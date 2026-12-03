@@ -264,7 +264,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
       </div>
     </div>
     <div class="help bul-how" id="bulHow" hidden>
-      <p><strong>Import depuis PRONOTE :</strong> ouvrez <strong>Bulletins &gt; Bulletin de la classe</strong>, cliquez sur le favori « Appréciations → PRONOTE » (version 6, à installer dans l'onglet « PRONOTE et sauvegarde »), puis sur « Lire le bulletin de chaque élève » et enfin sur « Envoyer dans l'outil ». Les élèves et leurs moyennes arrivent ici et sont enregistrés.</p>
+      <p><strong>Import depuis PRONOTE :</strong> ouvrez <strong>Bulletins &gt; Bulletin de la classe</strong>, cliquez sur le favori « Appréciations → PRONOTE » (version 7, à installer dans l'onglet « PRONOTE et sauvegarde »), puis sur « Lire le bulletin de chaque élève » et enfin sur « Envoyer dans l'outil ». Les élèves et leurs moyennes arrivent ici et sont enregistrés.</p>
       <p>Ou collez un tableau copié (une ligne par élève, une colonne par matière, les noms des matières en première ligne) :</p>
       <textarea id="coefTxt" placeholder="Élève&#9;FRANCAIS&#9;MATHEMATIQUES&#10;DUPONT Léa&#9;12,5&#9;14&#10;…" aria-label="Tableau à coller"></textarea>
       <div class="actions"><button type="button" class="primary" id="coefGo">Importer ce tableau</button><button type="button" class="ghost" id="bulHowClose">Fermer</button></div>
@@ -279,7 +279,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
       <summary>Favori PRONOTE</summary>
       <div class="import-body">
         <div class="help">
-          <p><strong>Installer le favori (une seule fois) :</strong> faites glisser ce bouton dans la barre de favoris de votre navigateur. Le panneau du favori doit afficher « version 6 » ; sinon, supprimez l'ancien favori et refaites-le glisser.</p>
+          <p><strong>Installer le favori (une seule fois) :</strong> faites glisser ce bouton dans la barre de favoris de votre navigateur. Le panneau du favori doit afficher « version 7 » ; sinon, supprimez l'ancien favori et refaites-le glisser.</p>
           <p><a class="bm" id="bmLink" href="#" title="Faites-moi glisser dans la barre de favoris">Appréciations → PRONOTE</a></p>
           <p>Si le glisser-déposer ne marche pas : <button type="button" id="bmCopy">Copier le code du favori</button>, créez un nouveau favori et collez ce code à la place de l'adresse.</p>
         </div>
@@ -365,7 +365,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
   var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
   var P=document.createElement("div"); P.id="apx-panel";
   P.style.cssText="position:fixed;top:70px;right:16px;width:360px;max-height:80vh;overflow:auto;z-index:2147483647;background:#fff;color:#16242a;border:2px solid #1e5d71;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);font:13px/1.4 system-ui,sans-serif;padding:12px";
-  P.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">Appréciations → PRONOTE</b> <span style="font-size:11px;color:#666">version 6</span><button id="apx-x" style="border:0;background:none;font-size:18px;cursor:pointer">×</button></div>'+
+  P.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">Appréciations → PRONOTE</b> <span style="font-size:11px;color:#666">version 7</span><button id="apx-x" style="border:0;background:none;font-size:18px;cursor:pointer">×</button></div>'+
    '<div style="margin-bottom:10px"><b>1. Lire les moyennes</b><br>Votre nom, comme écrit dans PRONOTE (vide = moyenne générale) :<br><input id="apx-prof" style="width:100%;margin:4px 0;padding:4px" placeholder="ex. COTTIN"><button id="apx-read" style="padding:5px 10px;cursor:pointer">Lire et copier les moyennes</button></div>'+
    '<div><b>2. Remplir les appréciations</b><br>Dans l\'outil, cliquez sur « Copier toutes les appréciations », puis collez ici :<textarea id="apx-txt" style="width:100%;height:90px;margin:4px 0;font:12px monospace"></textarea><button id="apx-fill" style="padding:5px 10px;cursor:pointer;background:#1e5d71;color:#fff;border:0;border-radius:6px">Remplir les cases</button></div>'+
    '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #ccd"><b>3. Moyennes de toutes les matières</b><br>Sur Bulletins &gt; Bulletin de la classe : <button id="apx-bul" style="padding:5px 10px;cursor:pointer;margin:4px 0">Lire le bulletin de chaque élève</button><br><span style="font-size:12px">Si la lecture automatique échoue : choisissez un élève dans PRONOTE, puis <button id="apx-one" style="padding:2px 8px;cursor:pointer">Ajouter l\'élève affiché</button> <span id="apx-n"></span></span></div>'+
@@ -590,7 +590,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
     return out;
   }
   async function findOpt(name){
-    var f=function(){return visOpts().filter(function(o){return o.t===name;})[0];};
+    var f=function(){var m=visOpts().filter(function(o){return o.t===name;}); return m.filter(function(o){return LSC&&LSC.contains(o.el);})[0]||m.filter(function(o){return !(FIXED&&FIXED.el&&FIXED.el.contains&&FIXED.el.contains(o.el));})[0];};
     var h=f(); if(h||!LSC||!LSC.isConnected) return h;
     LSC.scrollTop=0; await wait(200);
     for(var g=0;g<40;g++){ h=f(); if(h) return h; var b=LSC.scrollTop; LSC.scrollTop=b+Math.max(60,LSC.clientHeight*0.7); await wait(200); if(LSC.scrollTop===b) break; }
@@ -647,7 +647,9 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
       if(!ro.length) ro=leaves().filter(function(o){return NAME.test(o.t)&&before.indexOf(o.t)<0;}).map(function(o){return o.t;});
       var firstEl=[].slice.call(document.querySelectorAll('[role=option],li')).filter(function(e){return !P.contains(e)&&visible(e)&&NAME.test((e.innerText||"").trim());})[0]||(leaves().filter(function(o){return NAME.test(o.t)&&before.indexOf(o.t)<0;})[0]||{}).el;
       if(firstEl){ var more=await moreOpts([{t:(firstEl.innerText||"").trim(),el:firstEl}]); more.forEach(function(o){ro.push(o.t);}); }
-      var sn={}; names=ro.filter(function(t){if(sn[t])return false;sn[t]=1;return true;});
+      var shown=((clicked.el.innerText||clicked.el.value||"")+"").trim().split(/\n/)[0].trim(); if(NAME.test(shown)) ro.push(shown);
+      if(LSC&&LSC.isConnected) leaves().forEach(function(o){ if(NAME.test(o.t)&&LSC.contains(o.el)) ro.push(o.t); });
+      var sn={}; names=ro.filter(function(t){if(sn[t])return false;sn[t]=1;return true;}).sort(function(a,b){return a.localeCompare(b,"fr");});
       closeList(); await wait(400);
       if(!names.length){showDiag("Je ne vois pas de noms d'élèves après votre clic. Choisissez chaque élève à la main et cliquez sur « Ajouter l'élève affiché ».");return;}
       var tg=clicked.el; for(var k=0,x=tg;x&&k<4;k++,x=x.parentElement){ if(x.getAttribute&&(x.getAttribute("role")==="combobox"||x.hasAttribute("aria-haspopup")||x.getAttribute("role")==="button")){tg=x;break;} }
@@ -657,7 +659,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
     for(var i=0;i<names.length;i++){
       log("Lecture du bulletin… "+(i+1)+" / "+names.length+" : "+names[i]);
       var s2=FIXED||selector(); if(!s2) break;
-      var o2=await openList(s2), hit=o2.filter(function(o){return o.t===names[i]&&o.el&&o.el.isConnected&&visible(o.el);})[0];
+      var o2=await openList(s2), hit=o2.filter(function(o){return o.t===names[i]&&o.el&&o.el.isConnected&&visible(o.el)&&!(s2.el&&s2.el.contains&&s2.el.contains(o.el));})[0];
       if(!hit&&!(o2[0]&&o2[0].opt)) hit=await findOpt(names[i]); else if(!hit) hit=o2.filter(function(o){return o.t===names[i];})[0];
       if(!hit){closeList();await wait(200);continue;}
       if(hit.opt){ s2.native.value=hit.opt.value; s2.native.dispatchEvent(new Event("input",{bubbles:true})); s2.native.dispatchEvent(new Event("change",{bubbles:true})); }
