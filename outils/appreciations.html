@@ -66,6 +66,16 @@ details.import[open] summary::before{content:"–"}
 .import-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:12px}
 .import-body textarea{width:100%;min-height:130px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 .help{color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.coef-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;margin-top:10px;align-items:start}
+.coef-grid table{width:100%;border-collapse:collapse;font-size:13px}
+.coef-grid th,.coef-grid td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.coef-grid td.n,.coef-grid th.n{text-align:right;font-variant-numeric:tabular-nums}
+.coef-grid input[type=number]{width:70px;padding:3px 6px}
+.coef-grid tr.cl td{font-weight:600;border-top:2px solid var(--line)}
+.coef-scroll{overflow-x:auto}
+#coefPasteBox>summary{font-weight:500;font-size:13px;color:var(--muted)}#coefPasteBox>summary::before{content:none}#coefPasteBox>summary::after{content:" ▸"}#coefPasteBox[open]>summary::after{content:" ▾"}
+.coef-up{color:var(--t-E)}.coef-down{color:var(--t-A)}
+@media (max-width:760px){.coef-grid{grid-template-columns:minmax(0,1fr)}}
 .help p{margin:0}
 .help code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:12px}
 .list{display:flex;flex-direction:column;gap:10px}
@@ -278,6 +288,19 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
   </section>
 
   <section class="panel">
+    <details class="import" id="coefBox">
+      <summary>Moyenne générale avec coefficients</summary>
+      <div class="coef-wrap">
+        <p style="margin:10px 0;color:var(--muted);font-size:13px">Dans PRONOTE, ouvrez <strong>Bulletins &gt; Bulletin de la classe</strong>, cliquez sur le favori puis sur « Lire le bulletin de chaque élève » et « Envoyer dans l'outil ». Vous pouvez aussi coller ici un tableau (une ligne par élève, une colonne par matière, avec les noms des matières en première ligne).</p>
+        <details id="coefPasteBox"><summary>Ou coller un tableau</summary>
+          <textarea id="coefTxt" style="width:100%;min-height:90px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px" placeholder="Élève&#9;FRANCAIS&#9;MATHEMATIQUES&#10;DUPONT Léa&#9;12,5&#9;14&#10;…"></textarea>
+          <div class="actions" style="margin-top:6px"><button type="button" class="primary" id="coefGo">Utiliser ce tableau</button></div>
+        </details>
+        <div id="coefArea"></div>
+      </div>
+    </details>
+  </section>
+  <section class="panel">
     <details class="import" id="pronoteBox">
       <summary>Remplir PRONOTE automatiquement</summary>
       <div class="import-body">
@@ -289,6 +312,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
         <div class="help">
           <p><strong>Dans PRONOTE</strong>, ouvrez Bulletins, puis Appréciations des professeurs du bulletin, choisissez la classe et la période, puis cliquez sur le favori. Un panneau s'ouvre :</p>
           <p>1. <em>Lire et copier les moyennes</em> (indiquez votre nom, par exemple COTTIN, pour avoir votre moyenne à vous), puis cliquez sur « Envoyer dans l'outil d'appréciations » : l'outil s'ouvre, efface la liste de la classe affichée et la remplace par les élèves et moyennes de PRONOTE. Sinon, cliquez ici sur « Coller la liste copiée » dans « Importer une liste d'élèves » (même effet).</p>
+          <p>3. Pour la <strong>moyenne générale avec vos coefficients</strong> : ouvrez Bulletins &gt; Bulletin de la classe, cliquez sur le favori puis sur <em>Lire le bulletin de chaque élève</em>. Si vous aviez déjà installé le favori, refaites-le glisser pour avoir cette nouvelle fonction.</p>
           <p>2. Rédigez les appréciations ici, cliquez sur « Copier toutes les appréciations », collez-les dans le panneau et cliquez sur <em>Remplir les cases</em>. Vérifiez, puis enregistrez avec la disquette de PRONOTE.</p>
         </div>
       </div>
@@ -307,6 +331,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
   P.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">Appréciations → PRONOTE</b><button id="apx-x" style="border:0;background:none;font-size:18px;cursor:pointer">×</button></div>'+
    '<div style="margin-bottom:10px"><b>1. Lire les moyennes</b><br>Votre nom, comme écrit dans PRONOTE (vide = moyenne générale) :<br><input id="apx-prof" style="width:100%;margin:4px 0;padding:4px" placeholder="ex. COTTIN"><button id="apx-read" style="padding:5px 10px;cursor:pointer">Lire et copier les moyennes</button></div>'+
    '<div><b>2. Remplir les appréciations</b><br>Dans l\'outil, cliquez sur « Copier toutes les appréciations », puis collez ici :<textarea id="apx-txt" style="width:100%;height:90px;margin:4px 0;font:12px monospace"></textarea><button id="apx-fill" style="padding:5px 10px;cursor:pointer;background:#1e5d71;color:#fff;border:0;border-radius:6px">Remplir les cases</button></div>'+
+   '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #ccd"><b>3. Moyennes de toutes les matières</b><br>Sur Bulletins &gt; Bulletin de la classe : <button id="apx-bul" style="padding:5px 10px;cursor:pointer;margin:4px 0">Lire le bulletin de chaque élève</button><br><span style="font-size:12px">Si la lecture automatique échoue : choisissez un élève dans PRONOTE, puis <button id="apx-one" style="padding:2px 8px;cursor:pointer">Ajouter l\'élève affiché</button> <span id="apx-n"></span></span></div>'+
    '<div id="apx-log" style="margin-top:10px;font-size:12px"></div>';
   document.body.appendChild(P);
   var log=function(h){document.getElementById("apx-log").innerHTML=h;};
@@ -427,6 +452,90 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
       ok.push(name);
     }
     log("<b>"+ok.length+" appréciation(s) collée(s).</b> Vérifiez, puis cliquez sur la disquette de PRONOTE pour enregistrer."+(ko.length?"<br><br>Non remplies :<br>"+ko.join("<br>"):""));
+  };
+  var SKIP=/^(ENSEIGNEMENT|MOYENNE G|MATI[EÈ]RES?$|MOY|CLASSE$|[ÉE]L[ÈE]VE$|APPR)/i;
+  function header(L,re){return L.filter(function(o){return re.test(o.t);}).sort(function(a,b){return a.r.top-b.r.top;})[0];}
+  function readBulletin(){
+    var L=leaves(), hm=header(L,/^Mati[eè]res$/i); if(!hm) return null;
+    var hEl=L.filter(function(o){return /^[ÉE]l[èe]ve$/i.test(o.t)&&o.r.top>=hm.r.top-40&&o.r.bottom<=hm.r.bottom+40;})[0];
+    var hMoy=header(L,/^Moy\.?$/i);
+    var rows={};
+    L.forEach(function(o){
+      if(o.r.top<=hm.r.bottom||Math.abs(((o.r.left+o.r.right)/2)-((hm.r.left+hm.r.right)/2))>Math.max(60,hm.r.width)) return;
+      var first=o.t.split(/\n/)[0].trim(); if(!first||SKIP.test(first)||NUM.test(first)||first.length<2) return;
+      if(first!==first.toUpperCase()) return;
+      var box={top:o.r.top,bottom:o.r.bottom,left:o.r.right};
+      var nums=L.filter(function(n){ if(!/^\d{1,2}([,.]\d{1,2})?$/.test(n.t)) return false; var cy=(n.r.top+n.r.bottom)/2; return cy>=box.top-3&&cy<=box.bottom+3&&n.r.left>=box.left-2; });
+      if(hEl&&hMoy){ nums=nums.filter(function(n){return Math.abs((n.r.left+n.r.right)/2-(hEl.r.left+hEl.r.right)/2)<Math.max(30,hEl.r.width);}); }
+      nums.sort(function(a,b){return a.r.left-b.r.left;});
+      var key=first.replace(/\s+/g," ");
+      if(!(key in rows)||(!rows[key]&&nums[0])) rows[key]=nums[0]?nums[0].t.replace(".",","):"";
+    });
+    return rows;
+  }
+  function selector(){
+    var L=leaves(), hm=header(L,/^Mati[eè]res$/i);
+    var cand=L.filter(function(o){return (/De la classe/i.test(o.t)||NAME.test(o.t))&&(!hm||o.r.bottom<=hm.r.top+60);});
+    var best=null;
+    cand.forEach(function(o){ for(var e=o.el,k=0;e&&k<5;e=e.parentElement,k++){ if(e.getAttribute&&(e.getAttribute("role")==="combobox"||e.hasAttribute("aria-haspopup")||e.hasAttribute("aria-expanded")||/combo|select/i.test(e.className||""))){ if(!best) best={el:e,o:o}; return; } } });
+    if(!best&&cand.length) best={el:cand[0].el,o:cand[0]};
+    return best;
+  }
+  async function openList(sel){
+    var before=leaves().map(function(o){return o.t;});
+    var r=sel.el.getBoundingClientRect(); clickAt(r.left+r.width/2,r.top+r.height/2,false); await wait(500);
+    var opts=leaves().filter(function(o){return NAME.test(o.t)&&before.indexOf(o.t)<0||(NAME.test(o.t)&&o.r.top>r.bottom-2&&Math.abs(o.r.left-r.left)<250);});
+    var seen={}; opts=opts.filter(function(o){ if(seen[o.t]) return false; seen[o.t]=1; return true; }).sort(function(a,b){return a.r.top-b.r.top;});
+    return opts;
+  }
+  function closeList(){ document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",code:"Escape",keyCode:27,which:27,bubbles:true})); }
+  async function scrollReadBulletin(){
+    var rows=readBulletin()||{}, L=leaves(), hm=header(L,/^Mati[eè]res$/i); if(!hm) return rows;
+    var sc=scroller(hm.el); if(sc.scrollHeight<=sc.clientHeight+20) return rows;
+    var start=sc.scrollTop; sc.scrollTop=0; await wait(300);
+    for(var g=0;g<30;g++){ var part=readBulletin()||{}; Object.keys(part).forEach(function(k){ if(!(k in rows)||(!rows[k]&&part[k])) rows[k]=part[k]; });
+      var b=sc.scrollTop; sc.scrollTop=b+Math.max(150,sc.clientHeight*0.6); await wait(350); if(sc.scrollTop===b) break; }
+    sc.scrollTop=start; return rows;
+  }
+  var BUL={order:[],subj:[],data:{}};
+  function addBul(name,rows){
+    if(BUL.order.indexOf(name)<0) BUL.order.push(name);
+    Object.keys(rows).forEach(function(k){ if(BUL.subj.indexOf(k)<0) BUL.subj.push(k); });
+    BUL.data[name]=rows;
+  }
+  function bulText(){
+    var lines=["Élève\t"+BUL.subj.join("\t")];
+    BUL.order.forEach(function(n){ lines.push(n+"\t"+BUL.subj.map(function(k){return BUL.data[n][k]||"";}).join("\t")); });
+    return lines.join("\n");
+  }
+  function bulDone(){
+    var txt=bulText();
+    copy(txt,function(){ log("<b>"+BUL.order.length+" élèves, "+BUL.subj.length+" matières lus et copiés.</b><br><a href='"+"https://dcottin.github.io/siteweb/outils/appreciations.html#moy="+encodeURIComponent(txt).replace(/'/g,"%27")+"' target='_blank' rel='noopener' style='display:inline-block;margin:8px 0;padding:6px 12px;background:#1e5d71;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold'>Envoyer dans l'outil (moyennes avec coefficients)</a><pre style='white-space:pre-wrap;max-height:160px;overflow:auto;font-size:11px'>"+txt.replace(/</g,"&lt;")+"</pre>"); });
+  }
+  document.getElementById("apx-bul").onclick=async function(){
+    var sel=selector(); if(!sel){log("Liste des élèves introuvable. Êtes-vous sur Bulletins &gt; Bulletin de la classe ? Sinon, utilisez « Ajouter l'élève affiché ».");return;}
+    var opts=await openList(sel), names=opts.map(function(o){return o.t;});
+    closeList(); await wait(300);
+    if(!names.length){log("Je n'arrive pas à ouvrir la liste des élèves. Choisissez chaque élève à la main et cliquez sur « Ajouter l'élève affiché ».");return;}
+    BUL={order:[],subj:[],data:{}};
+    for(var i=0;i<names.length;i++){
+      log("Lecture du bulletin… "+(i+1)+" / "+names.length+" : "+names[i]);
+      var s2=selector(); if(!s2) break;
+      var o2=await openList(s2), hit=o2.filter(function(o){return o.t===names[i];})[0];
+      if(!hit){closeList();await wait(200);continue;}
+      hit.el.scrollIntoView({block:"nearest"}); await wait(150);
+      var r=hit.el.getBoundingClientRect(); clickAt(r.left+Math.min(40,r.width/2),r.top+r.height/2,false);
+      await wait(1300);
+      addBul(names[i],await scrollReadBulletin());
+    }
+    document.getElementById("apx-n").textContent=BUL.order.length?"("+BUL.order.length+" élèves)":"";
+    bulDone();
+  };
+  document.getElementById("apx-one").onclick=async function(){
+    var sel=selector(), name=sel&&NAME.test(sel.o.t)?sel.o.t:"";
+    if(!name){log("Choisissez d'abord un élève dans la liste de PRONOTE.");return;}
+    var rows=await scrollReadBulletin(); if(!Object.keys(rows).length){log("Aucune matière lue sur la page.");return;}
+    addBul(name,rows); document.getElementById("apx-n").textContent="("+BUL.order.length+" élève"+(BUL.order.length>1?"s":"")+")"; bulDone();
   };
 })();</script>
 <script id="engine">
@@ -1303,6 +1412,7 @@ function renderSettings(){
   $("cls").innerHTML=DB.classes.map(function(k){return '<option value="'+k.id+'"'+(k.id===c.id?" selected":"")+">"+esc(k.name)+"</option>";}).join("");
   $("niv").value=c.niv;$("mat").value=c.mat;$("max").value=c.max;$("useName").checked=!!c.useName;
   [["per",c.per],["len",c.len]].forEach(function(p){$(p[0]).querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===p[1]));});});
+  try{renderCoef();}catch(e){}
 }
 function status(msg){
   var c=cls(), n=c.students.length, over=c.students.filter(function(s){return c.max&&s.txt.length>+c.max;}).length;
@@ -1855,6 +1965,62 @@ $("importGo").addEventListener("click",function(){
 load();
 DB.classes.forEach(function(c){var u={};c.students.forEach(function(st){if(!st.txt){var save=DB.cur;DB.cur=c.id;regen(st,false);DB.cur=save;}});});
 renderSettings();renderList();save();
+
+/* ---------- moyenne générale avec coefficients ---------- */
+function num(v){var x=parseFloat(String(v==null?"":v).replace(",",".").trim());return isNaN(x)?null:x;}
+function fr(x){return x==null?"—":x.toFixed(2).replace(".",",");}
+function parseBul(t){
+  var lines=String(t||"").split(/\r?\n/).map(function(l){return l.replace(/\s+$/,"");}).filter(function(l){return l.indexOf("\t")>=0||l.indexOf(";")>=0;});
+  if(lines.length<2) return null;
+  var sep=lines[0].indexOf("\t")>=0?"\t":";", head=lines[0].split(sep).map(function(x){return x.trim();});
+  var subj=head.slice(1), rows=[];
+  lines.slice(1).forEach(function(l){ var c=l.split(sep); var n=(c[0]||"").trim(); if(!n) return; rows.push([n,subj.map(function(_,i){return (c[i+1]||"").trim();})]); });
+  /* matières sans aucune note (chef-d'œuvre, soutien…) écartées */
+  var keep=subj.map(function(_,i){return rows.some(function(r){return num(r[1][i])!=null;});});
+  return {subj:subj.filter(function(_,i){return keep[i];}),rows:rows.map(function(r){return [r[0],r[1].filter(function(_,i){return keep[i];})];})};
+}
+function coefOf(c,k){ var v=(c.coef||{})[k]; if(v==null) v=(DB.coefDef||{})[k]; return v==null?1:+v; }
+function bulMeans(c){
+  var B=c.bul; if(!B) return [];
+  return B.rows.map(function(r){ var s=0,w=0,s1=0,w1=0;
+    B.subj.forEach(function(k,i){ var v=num(r[1][i]); if(v==null) return; var cf=coefOf(c,k); s1+=v; w1++; if(cf>0){s+=cf*v; w+=cf;} });
+    return {name:r[0],plain:w1?s1/w1:null,real:w?s/w:null}; });
+}
+function renderCoef(onlyRes){
+  var c=cls(), A=$("coefArea"); if(!A) return;
+  if(!c.bul){A.innerHTML='<p class="help">Aucun bulletin lu pour la classe « '+esc(c.name)+' ».</p>';return;}
+  var M=bulMeans(c), avg=function(k){var v=M.map(function(m){return m[k];}).filter(function(x){return x!=null;});return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null;};
+  var subjRows=c.bul.subj.map(function(k,i){return '<tr><td>'+esc(k)+'</td><td class="n"><input type="number" min="0" max="20" step="0.5" data-coef="'+i+'" value="'+coefOf(c,k)+'" aria-label="Coefficient '+esc(k)+'"></td></tr>';}).join("");
+  var resRows=M.map(function(m){var d=m.real!=null&&m.plain!=null?m.real-m.plain:null;
+    return '<tr><td>'+esc(m.name)+'</td><td class="n">'+fr(m.plain)+'</td><td class="n"><b>'+fr(m.real)+'</b></td><td class="n '+(d>0.005?"coef-up":d<-0.005?"coef-down":"")+'">'+(d==null?"":(d>0?"+":"")+fr(d))+'</td></tr>';}).join("");
+  var res='<div class="coef-scroll"><table><thead><tr><th>Élève</th><th class="n">PRONOTE (coef. 1)</th><th class="n">Avec vos coef.</th><th class="n">Écart</th></tr></thead><tbody>'+resRows+
+    '<tr class="cl"><td>Moyenne de la classe</td><td class="n">'+fr(avg("plain"))+'</td><td class="n">'+fr(avg("real"))+'</td><td></td></tr></tbody></table></div>';
+  if(onlyRes&&$("coefRes")){ $("coefRes").innerHTML=res; return; }
+  A.innerHTML='<div class="coef-grid"><div><table><thead><tr><th>Matière</th><th class="n">Coef.</th></tr></thead><tbody>'+subjRows+'</tbody></table>'+
+    '<div class="actions" style="margin-top:8px"><button type="button" id="coefAll1" class="ghost">Tout remettre à 1</button></div></div>'+
+    '<div><div id="coefRes">'+res+'</div>'+
+    '<div class="actions" style="margin-top:8px"><button type="button" class="primary" id="coefUse">Mettre ces moyennes dans les fiches</button><button type="button" id="coefCopy">Copier le tableau</button></div></div></div>';
+}
+function bulReceived(t,tries){
+  tries=tries||0; if(!SYNC_READY&&tries<60){ setTimeout(function(){bulReceived(t,tries+1);},500); return; }
+  var B=parseBul(t); if(!B||!B.rows.length){toast("Aucun tableau de moyennes reconnu");return;}
+  var best=null,bm=0; DB.classes.forEach(function(c){var m=B.rows.filter(function(r){return c.students.some(function(st){return normName(st.name)===normName(r[0]);});}).length; if(m>bm){bm=m;best=c;}});
+  var c=best&&bm>=Math.ceil(B.rows.length/2)?best:cls();
+  DB.cur=c.id; c.bul=B; save(); renderSettings(); renderList(); status(); renderCoef();
+  $("coefBox").open=true; $("coefBox").scrollIntoView({behavior:"smooth",block:"start"});
+  toast(c.name+" : "+B.rows.length+" élèves, "+B.subj.length+" matières");
+}
+$("coefGo").addEventListener("click",function(){ var t=$("coefTxt").value; if(!parseBul(t)){toast("Tableau non reconnu : noms des matières en 1re ligne, puis une ligne par élève");return;} bulReceived(t,99); $("coefTxt").value=""; $("coefPasteBox").open=false; });
+$("coefArea").addEventListener("change",function(e){ var t=e.target; if(t.dataset.coef==null) return; var c=cls(), k=c.bul.subj[+t.dataset.coef], v=num(t.value); if(v==null||v<0) v=0;
+  c.coef=c.coef||{}; c.coef[k]=v; DB.coefDef=DB.coefDef||{}; DB.coefDef[k]=v; t.value=v; save(); renderCoef(true); });
+$("coefArea").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; var c=cls();
+  if(b.id==="coefAll1"){ c.coef={}; (c.bul.subj||[]).forEach(function(k){c.coef[k]=1;}); save(); renderCoef(); }
+  else if(b.id==="coefCopy"){ var M=bulMeans(c); copyText(["Élève\tMoyenne PRONOTE\tMoyenne avec coefficients"].concat(M.map(function(m){return m.name+"\t"+fr(m.plain)+"\t"+fr(m.real);})).join("\n"),null); }
+  else if(b.id==="coefUse"){ var M=bulMeans(c), n=0, miss=[];
+    M.forEach(function(m){ if(m.real==null) return; var st=c.students.find(function(s){return normName(s.name)===normName(m.name);});
+      if(!st){miss.push(m.name);return;} st.moy=fr(m.real); n++; if(!st.edited&&!st.ai) regen(st,false); });
+    save(); renderList(); status(); toast(n+" moyenne"+(n>1?"s":"")+" mise"+(n>1?"s":"")+" à jour"+(miss.length?", "+miss.length+" élève"+(miss.length>1?"s":"")+" absent"+(miss.length>1?"s":"")+" de la classe":"")); }
+});
 /* plusieurs onglets ouverts : celui qui n'a pas changé se met à jour */
 window.addEventListener("storage",function(e){
   if(IN_ARTIFACT||e.key!==KEY||!e.newValue) return;
@@ -1893,8 +2059,9 @@ function importReceived(t,src,tries){
   toast(c.name+" : "+(msg.length?msg.join(", "):"rien n'a changé"));
   window.scrollTo({top:0,behavior:"smooth"});
 }
+try{ var hb=location.hash.match(/^#moy=(.*)$/); if(hb){ var gotb=decodeURIComponent(hb[1]); history.replaceState(null,"",location.pathname+location.search); setTimeout(function(){bulReceived(gotb);},300); } }catch(e){}
 try{ var hm=location.hash.match(/^#apx=(.*)$/); if(hm){ var got=decodeURIComponent(hm[1]); history.replaceState(null,"",location.pathname+location.search); setTimeout(function go(){ var g=$("gate"); if(g&&!g.hidden){ window.__afterGate=go; return; } importReceived(got,"Liste reçue de PRONOTE");},300); } }catch(e){}
-window.addEventListener("hashchange",function(){ var hm=location.hash.match(/^#apx=(.*)$/); if(!hm) return; var got=decodeURIComponent(hm[1]); history.replaceState(null,"",location.pathname+location.search); importReceived(got,"Liste reçue de PRONOTE"); });
+window.addEventListener("hashchange",function(){ var hb=location.hash.match(/^#moy=(.*)$/); if(hb){ var g=decodeURIComponent(hb[1]); history.replaceState(null,"",location.pathname+location.search); bulReceived(g); return; } var hm=location.hash.match(/^#apx=(.*)$/); if(!hm) return; var got=decodeURIComponent(hm[1]); history.replaceState(null,"",location.pathname+location.search); importReceived(got,"Liste reçue de PRONOTE"); });
 $("importPaste").addEventListener("click",function(){
   if(!navigator.clipboard||!navigator.clipboard.readText){toast("Collez la liste dans la zone avec Ctrl+V");$("importTxt").focus();return;}
   navigator.clipboard.readText().then(function(t){importReceived(t,"Liste collée");},function(){toast("Collez la liste dans la zone avec Ctrl+V");$("importBox").open=true;$("importTxt").focus();});
