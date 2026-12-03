@@ -2072,7 +2072,7 @@ try{ showTab(localStorage.getItem("appr-tab")||"appr"); }catch(e){ showTab("appr
 function num(v){var x=parseFloat(String(v==null?"":v).replace(",",".").trim());return isNaN(x)?null:x;}
 function fr(x){return x==null?"—":x.toFixed(2).replace(".",",");}
 /* matières du bulletin (noms PRONOTE), libellé court, coefficient d'examen du bac pro TCI, reconnaissance d'un autre nom.
-   Construction = E2 analyse et exploitation de données techniques (5) ; atelier = E31 PFMP 12 + E32 fabrication 6 + E33 réhabilitation 4 = 22 */
+   Construction = E2 analyse et exploitation de données techniques (5) ; atelier = E32 fabrication 6 + E33 réhabilitation 4 = 10 (E31 PFMP 12 hors bulletin) */
 var BUL=[["ANGLAIS LV1","Anglais LV1",2,/ANGLAIS|^LV ?1|LANGUE VIV/],
   ["ED.PHYSIQUE & SPORT.","EPS",1,/PHYSIQUE.*SPORT|^EPS\b|ED\.? ?PHYS|SPORT/],
   ["FRANCAIS","Français",2.5,/FRANCAIS/],
@@ -2081,7 +2081,7 @@ var BUL=[["ANGLAIS LV1","Anglais LV1",2,/ANGLAIS|^LV ?1|LANGUE VIV/],
   ["PHYSIQUE-CHIMIE","Physique-chimie",1.5,/PHYSIQUE|CHIMIE|SC.* PHYS/],
   ["CONSTRUCTION","Construction",5,/CONSTRUCTION|ANALYSE/],
   ["PREVENT.-SANTE-ENV.","PSE",1,/PREVENT|^PSE\b|SANTE/],
-  ["ATELIER","Atelier",22,/ATELIER|FABRICATION|REHABILITATION/],
+  ["ATELIER","Atelier",10,/ATELIER|FABRICATION|REHABILITATION/],
   ["ECONOMIE-GESTION","Éco-gestion",1,/ECO.*GEST|ECONOMIE/],
   ["HIST.GEO.EN.MOR.CIV.","Hist.-géo.-EMC",2.5,/HIST|GEO/]];
 var BUL_K=BUL.map(function(b){return b[0];});
