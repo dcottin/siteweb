@@ -328,7 +328,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
   var wait=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
   var P=document.createElement("div"); P.id="apx-panel";
   P.style.cssText="position:fixed;top:70px;right:16px;width:360px;max-height:80vh;overflow:auto;z-index:2147483647;background:#fff;color:#16242a;border:2px solid #1e5d71;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);font:13px/1.4 system-ui,sans-serif;padding:12px";
-  P.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">Appréciations → PRONOTE</b> <span style="font-size:11px;color:#666">version 3</span><button id="apx-x" style="border:0;background:none;font-size:18px;cursor:pointer">×</button></div>'+
+  P.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">Appréciations → PRONOTE</b> <span style="font-size:11px;color:#666">version 4</span><button id="apx-x" style="border:0;background:none;font-size:18px;cursor:pointer">×</button></div>'+
    '<div style="margin-bottom:10px"><b>1. Lire les moyennes</b><br>Votre nom, comme écrit dans PRONOTE (vide = moyenne générale) :<br><input id="apx-prof" style="width:100%;margin:4px 0;padding:4px" placeholder="ex. COTTIN"><button id="apx-read" style="padding:5px 10px;cursor:pointer">Lire et copier les moyennes</button></div>'+
    '<div><b>2. Remplir les appréciations</b><br>Dans l\'outil, cliquez sur « Copier toutes les appréciations », puis collez ici :<textarea id="apx-txt" style="width:100%;height:90px;margin:4px 0;font:12px monospace"></textarea><button id="apx-fill" style="padding:5px 10px;cursor:pointer;background:#1e5d71;color:#fff;border:0;border-radius:6px">Remplir les cases</button></div>'+
    '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #ccd"><b>3. Moyennes de toutes les matières</b><br>Sur Bulletins &gt; Bulletin de la classe : <button id="apx-bul" style="padding:5px 10px;cursor:pointer;margin:4px 0">Lire le bulletin de chaque élève</button><br><span style="font-size:12px">Si la lecture automatique échoue : choisissez un élève dans PRONOTE, puis <button id="apx-one" style="padding:2px 8px;cursor:pointer">Ajouter l\'élève affiché</button> <span id="apx-n"></span></span></div>'+
@@ -455,20 +455,32 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
   };
   var SKIP=/^(ENSEIGNEMENT|MOYENNE G|MATI[EÈ]RES?$|MOY|CLASSE$|[ÉE]L[ÈE]VE$|APPR)/i;
   function header(L,re){return L.filter(function(o){return re.test(o.t);}).sort(function(a,b){return a.r.top-b.r.top;})[0];}
+  var TEACH=/^(M\.|MM\.|MME|Mme|Mlle|MLLE|Mr|MR)\s/;
   function readBulletin(){
     var L=leaves(), hm=header(L,/^Mati[eè]res$/i); if(!hm) return null;
-    var hEl=L.filter(function(o){return /^[ÉE]l[èe]ve$/i.test(o.t)&&o.r.top>=hm.r.top-40&&o.r.bottom<=hm.r.bottom+40;})[0];
-    var hMoy=header(L,/^Moy\.?$/i);
+    var hEl=L.filter(function(o){return /^[ÉE]l[èe]ve$/i.test(o.t)&&o.r.top>=hm.r.top-40&&o.r.bottom<=hm.r.bottom+60;})[0];
+    var hMoy=L.filter(function(o){return /^Moy\.?$/i.test(o.t)&&Math.abs(o.r.top-hm.r.top)<60&&o.r.left>hm.r.left;}).sort(function(a,b){return a.r.left-b.r.left;})[0];
+    var end=L.filter(function(o){return /^Moyenne g[ée]n[ée]rale/i.test(o.t)&&o.r.top>hm.r.bottom;}).sort(function(a,b){return a.r.top-b.r.top;})[0];
+    var bottom=end?end.r.top-2:Infinity;
+    var cx=hEl?(hEl.r.left+hEl.r.right)/2:null, tol=hEl?Math.max(30,hEl.r.width):0;
+    var mx0=hMoy?hMoy.r.left-50:hm.r.right, mx1=hMoy?hMoy.r.right+90:hm.r.right+250;
+    var hTab=null; if(end){ for(var e=hm.el;e&&e!==document.body;e=e.parentElement){ if(e.contains(end.el)){hTab=e;break;} } }
+    if(!hTab){ var tb=hm.el.closest("table"); if(tb&&tb.rows&&tb.rows.length>3) hTab=tb; }
     var rows={};
     L.forEach(function(o){
-      if(o.r.top<=hm.r.bottom||Math.abs(((o.r.left+o.r.right)/2)-((hm.r.left+hm.r.right)/2))>Math.max(60,hm.r.width)) return;
-      var first=o.t.split(/\n/)[0].trim(); if(!first||SKIP.test(first)||NUM.test(first)||first.length<2) return;
-      if(first!==first.toUpperCase()) return;
-      var box={top:o.r.top,bottom:o.r.bottom,left:o.r.right};
-      var nums=L.filter(function(n){ if(!/^\d{1,2}([,.]\d{1,2})?$/.test(n.t)) return false; var cy=(n.r.top+n.r.bottom)/2; return cy>=box.top-3&&cy<=box.bottom+3&&n.r.left>=box.left-2; });
-      if(hEl&&hMoy){ nums=nums.filter(function(n){return Math.abs((n.r.left+n.r.right)/2-(hEl.r.left+hEl.r.right)/2)<Math.max(30,hEl.r.width);}); }
+      if(o.r.top<=hm.r.bottom||o.r.top>=bottom) return;
+      if(o.r.left<hm.r.left-30||o.r.right>hm.r.right+30) return;
+      if(o.r.bottom<0||o.r.top>innerHeight+2000||o.el.closest('[role=menu],[role=menubar],[role=navigation],nav,header,[aria-hidden=true],[role=tree],[role=tablist]')) return;
+      var cs=getComputedStyle(o.el); if(cs.visibility==="hidden"||cs.opacity==="0") return;
+      if(hTab&&!hTab.contains(o.el)) return;
+      var lines=o.t.split(/\n/).map(function(x){return x.trim();}).filter(Boolean), first=lines[0]||"";
+      if(!first||SKIP.test(first)||TEACH.test(first)||NUM.test(first)||first.length<2||first!==first.toUpperCase()) return;
+      var nums=L.filter(function(n){ if(!/^\d{1,2}([,.]\d{1,2})?$/.test(n.t)) return false; var cy=(n.r.top+n.r.bottom)/2, nx=(n.r.left+n.r.right)/2;
+        if(cy<o.r.top-3||cy>Math.max(o.r.bottom,o.r.top+30)+3) return false;
+        return cx!=null?Math.abs(nx-cx)<tol:(nx>=mx0&&nx<=mx1); });
       nums.sort(function(a,b){return a.r.left-b.r.left;});
       var key=first.replace(/\s+/g," ");
+      if(!nums[0]&&!hMoy) return;
       if(!(key in rows)||(!rows[key]&&nums[0])) rows[key]=nums[0]?nums[0].t.replace(".",","):"";
     });
     return rows;
@@ -2001,7 +2013,7 @@ function parseBul(t){
   var subj=head.slice(1), rows=[];
   lines.slice(1).forEach(function(l){ var c=l.split(sep); var n=(c[0]||"").trim(); if(!n) return; rows.push([n,subj.map(function(_,i){return (c[i+1]||"").trim();})]); });
   /* matières sans aucune note (chef-d'œuvre, soutien…) écartées */
-  var keep=subj.map(function(_,i){return rows.some(function(r){return num(r[1][i])!=null;});});
+  var keep=subj.map(function(k,i){return !/^(M\.|MM\.|MME|Mme|Mlle|MLLE)\s/.test(k)&&!/^(CLASSES\/[ÉE]L[ÈE]VES|PERSONNELS|EMPLOI DU TEMPS|MOYENNE G)/i.test(k)&&rows.some(function(r){return num(r[1][i])!=null;});});
   return {subj:subj.filter(function(_,i){return keep[i];}),rows:rows.map(function(r){return [r[0],r[1].filter(function(_,i){return keep[i];})];})};
 }
 function coefOf(c,k){ var v=(c.coef||{})[k]; if(v==null) v=(DB.coefDef||{})[k]; return v==null?1:+v; }
@@ -2022,7 +2034,7 @@ function renderCoef(onlyRes){
     '<tr class="cl"><td>Moyenne de la classe</td><td class="n">'+fr(avg("plain"))+'</td><td class="n">'+fr(avg("real"))+'</td><td></td></tr></tbody></table></div>';
   if(onlyRes&&$("coefRes")){ $("coefRes").innerHTML=res; return; }
   A.innerHTML='<div class="coef-grid"><div><table><thead><tr><th>Matière</th><th class="n">Coef.</th></tr></thead><tbody>'+subjRows+'</tbody></table>'+
-    '<div class="actions" style="margin-top:8px"><button type="button" id="coefAll1" class="ghost">Tout remettre à 1</button></div></div>'+
+    '<p style="font-size:12px;color:var(--muted);margin:6px 0 0">Coefficient 0 : matière non comptée.</p><div class="actions" style="margin-top:8px"><button type="button" id="coefAll1" class="ghost">Tout remettre à 1</button></div></div>'+
     '<div><div id="coefRes">'+res+'</div>'+
     '<div class="actions" style="margin-top:8px"><button type="button" class="primary" id="coefUse">Mettre ces moyennes dans les fiches</button><button type="button" id="coefCopy">Copier le tableau</button></div></div></div>';
 }
