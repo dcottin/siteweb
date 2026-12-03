@@ -2191,8 +2191,46 @@ function renderCoef(onlyRes){
   var foot='<tr><td class="nm">Moyenne de la classe</td>'+BUL.map(function(_,k){return '<td data-avg="'+k+'"></td>';}).join("")+'<td class="r" data-avg="plain"></td><td class="r" data-avg="real"></td><td class="r"></td><td></td></tr>';
   A.innerHTML='<div class="bul-scroll"><table class="bul"><thead>'+head+'</thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot></table></div>'+
     '<p class="bul-note" style="margin-top:8px">Les moyennes et les coefficients sont enregistrés à chaque modification. Coefficient 0 : matière non comptée. Les coefficients d\'origine sont ceux de l\'examen du bac pro TCI.</p>'+
-    '<div class="actions" style="margin-top:10px"><button type="button" class="primary" id="coefUse">Mettre les moyennes avec coefficients dans les fiches</button><button type="button" id="coefCopy">Copier le tableau</button><button type="button" id="coefTci">Remettre les coefficients du bac pro TCI</button><span class="spacer"></span><button type="button" class="ghost danger" id="bulClear">Vider le bulletin</button></div>';
+    '<div class="actions" style="margin-top:10px"><button type="button" class="primary" id="coefUse">Mettre les moyennes avec coefficients dans les fiches</button><button type="button" id="bulPdf">Télécharger en PDF</button><button type="button" id="coefCopy">Copier le tableau</button><button type="button" id="coefTci">Remettre les coefficients du bac pro TCI</button><span class="spacer"></span><button type="button" class="ghost danger" id="bulClear">Vider le bulletin</button></div>';
   renderCoef(true);
+}
+function loadJs(src){ return new Promise(function(ok,ko){ var x=document.createElement("script"); x.src=src; x.onload=ok; x.onerror=ko; document.head.appendChild(x); }); }
+function bulPdf(c){
+  var B=bulOf(c); if(!B||!B.rows.length){toast("Le bulletin est vide");return;}
+  toast("Préparation du PDF…");
+  var p=window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable?Promise.resolve():loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js").then(function(){return loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");});
+  p.then(function(){
+    var doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"}), M=bulMeans(c), W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+    var f=function(x){return x==null?"":fr(x);}, cf=function(i){return String(coefOf(c,i)).replace(".",",");};
+    var avg=function(a){return f(mean(a));};
+    var PL={"Construction":"Construc-\ntion","Éco-gestion":"Éco-\ngestion","Hist.-géo.-EMC":"Hist.-géo.\nEMC","Physique-chimie":"Physique-\nchimie","Arts appliqués":"Arts\nappliqués","Anglais LV1":"Anglais\nLV1"};
+    var head=[["Élève"].concat(BUL.map(function(b){return PL[b[1]]||b[1];})).concat(["Moyenne PRONOTE","Moyenne avec coef.","Écart"]),
+      ["Coefficient"].concat(BUL.map(function(_,i){return cf(i);})).concat(["coef. 1","total "+String(BUL.reduce(function(s,_,i){return s+coefOf(c,i);},0)).replace(".",","),""])];
+    var body=B.rows.map(function(r,i){var m=M[i], d=m.real!=null&&m.plain!=null?m.real-m.plain:null; return [r[0]].concat(r[1].map(function(x){var n=num(x);return n==null?String(x||""):fr(n);})).concat([f(m.plain),f(m.real),d==null?"":(d>0?"+":"")+fr(d)]);});
+    var foot=[["Moyenne de la classe"].concat(BUL.map(function(_,k){return avg(B.rows.map(function(r){return num(r[1][k]);}));})).concat([avg(M.map(function(m){return m.plain;})),avg(M.map(function(m){return m.real;})),""])];
+    var nc=head[0].length;
+    doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.text("Bulletin de la classe : "+c.name,12,14);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(90);
+    doc.text("Moyenne PRONOTE : toutes les matières au coefficient 1. Moyenne avec coef. : coefficients indiqués sur la 2e ligne. Édité le "+new Date().toLocaleDateString("fr-FR")+".",12,20);
+    doc.setTextColor(0);
+    doc.autoTable({head:head,body:body,foot:foot,startY:24,margin:{left:8,right:8,bottom:14},theme:"grid",showFoot:"lastPage",
+      styles:{font:"helvetica",fontSize:8,cellPadding:1.4,halign:"center",valign:"middle",lineColor:[200,208,207],lineWidth:0.15,textColor:[22,36,42]},
+      headStyles:{fillColor:[225,237,240],textColor:[22,36,42],fontStyle:"bold",fontSize:7.5},
+      footStyles:{fillColor:[238,242,241],textColor:[22,36,42],fontStyle:"bold"},
+      columnStyles:(function(){var o={0:{halign:"left",cellWidth:48}}; for(var k=1;k<=BUL.length;k++) o[k]={cellWidth:15.6}; o[nc-3]={cellWidth:22}; o[nc-2]={fontStyle:"bold",cellWidth:22}; o[nc-1]={cellWidth:16}; return o;})(),
+      didParseCell:function(d){
+        if(d.section==="head"&&d.row.index===1){ d.cell.styles.fontStyle="normal"; d.cell.styles.fillColor=[246,248,248]; }
+        if(d.section==="body"&&d.column.index>0&&d.column.index<=BUL.length){ var n=num(d.cell.raw); if(n!=null&&n<10) d.cell.styles.textColor=[179,54,43]; }
+        if(d.section==="body"&&d.column.index===nc-1){ var t=String(d.cell.raw); if(t[0]==="+") d.cell.styles.textColor=[44,122,75]; else if(t[0]==="-") d.cell.styles.textColor=[179,54,43]; }
+        if(d.column.index>=nc-3&&d.section!=="head") d.cell.styles.fillColor=d.section==="foot"?[230,236,235]:[246,248,248];
+      },
+      didDrawPage:function(){ var n=doc.internal.getNumberOfPages(); doc.setFontSize(8); doc.setTextColor(120); doc.text("Bulletin de la classe : "+c.name,8,H-6); doc.text("page "+n,W-8,H-6,{align:"right"}); doc.setTextColor(0); }
+    });
+    var tot=doc.internal.getNumberOfPages(); for(var i=1;i<=tot;i++){ doc.setPage(i); doc.setFillColor(255,255,255); doc.rect(W-30,H-10,24,6,"F"); doc.setFontSize(8); doc.setTextColor(120); doc.text("page "+i+" / "+tot,W-8,H-6,{align:"right"}); }
+    var fname="bulletin-"+String(c.name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()+".pdf", blob=doc.output("blob");
+    if(IN_ARTIFACT){ window.claude.use("downloads").then(function(dl){ if(!dl) throw 0; return dl.save({filename:fname,data:blob}); }).then(function(){toast("PDF téléchargé");},function(e){ if(!(e&&e.code==="declined")) toast("Téléchargement impossible ici : utilisez la version en ligne de l'outil"); }); return; }
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500); toast("PDF téléchargé");
+  },function(){ toast("Impossible de charger le module PDF (connexion ?)"); });
 }
 function bulReceived(t,tries){
   tries=tries||0; if(!SYNC_READY&&tries<60){ setTimeout(function(){bulReceived(t,tries+1);},500); return; }
@@ -2232,6 +2270,7 @@ $("coefArea").addEventListener("click",function(e){ var b=e.target.closest("butt
   if(b.id==="coefTci"){ c.coefB={}; DB.coefB={}; save(); renderCoef(); toast("Coefficients du bac pro TCI remis"); return; }
   if(b.id==="bulClear"){ if(b.dataset.ok!=="1"){ b.dataset.ok="1"; b.textContent="Confirmer : vider le bulletin"; setTimeout(function(){ if(b.isConnected){b.dataset.ok="";b.textContent="Vider le bulletin";} },4000); return; }
     c.bul=null; save(); renderCoef(); toast("Bulletin vidé"); return; }
+  if(b.id==="bulPdf"){ bulPdf(c); return; }
   if(b.id==="coefCopy"){ var M=bulMeans(c);
     copyText(["Élève\t"+BUL_K.join("\t")+"\tMoyenne PRONOTE\tMoyenne avec coefficients"].concat(B.rows.map(function(r,i){return r[0]+"\t"+r[1].join("\t")+"\t"+fr(M[i].plain)+"\t"+fr(M[i].real);})).join("\n"),null); return; }
   if(b.id==="coefUse"){ var M2=bulMeans(c), n=0, miss=[];
