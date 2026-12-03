@@ -473,18 +473,42 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
     });
     return rows;
   }
+  function txtOf(e){ return ((e.value!==undefined&&e.tagName==="INPUT"?e.value:"")||e.getAttribute&&(e.getAttribute("aria-label")||"")||"")+" "+(e.innerText||""); }
+  function visible(e){ var r=e.getBoundingClientRect(); return r.width>0&&r.height>0; }
   function selector(){
-    var L=leaves(), hm=header(L,/^Mati[eè]res$/i);
-    var cand=L.filter(function(o){return (/De la classe/i.test(o.t)||NAME.test(o.t))&&(!hm||o.r.bottom<=hm.r.top+60);});
-    var best=null;
-    cand.forEach(function(o){ for(var e=o.el,k=0;e&&k<5;e=e.parentElement,k++){ if(e.getAttribute&&(e.getAttribute("role")==="combobox"||e.hasAttribute("aria-haspopup")||e.hasAttribute("aria-expanded")||/combo|select/i.test(e.className||""))){ if(!best) best={el:e,o:o}; return; } } });
-    if(!best&&cand.length) best={el:cand[0].el,o:cand[0]};
-    return best;
+    var natives=[].slice.call(document.querySelectorAll("select")).filter(function(x){return [].some.call(x.options,function(o){return NAME.test(o.text.trim());});});
+    if(natives.length) return {native:natives[0],el:natives[0],o:{t:natives[0].options[natives[0].selectedIndex]?natives[0].options[natives[0].selectedIndex].text.trim():""}};
+    var cands=[].slice.call(document.querySelectorAll('[role=combobox],[aria-haspopup],[aria-expanded],input,[class*=ombo],[class*=elect],[class*=Saisie]')).filter(function(e){return !P.contains(e)&&visible(e);});
+    var good=cands.filter(function(e){var t=txtOf(e).trim();return /De la classe/i.test(t)||NAME.test(t.split(/\n/)[0].trim());});
+    var e=good[0];
+    if(!e){ var all=[].slice.call(document.body.querySelectorAll("*")).filter(function(x){return !P.contains(x)&&visible(x)&&x.children.length<6&&/^\s*<?\s*De la classe\s*>?\s*$/i.test(x.innerText||"");});
+      e=all.sort(function(a,b){return a.getBoundingClientRect().width-b.getBoundingClientRect().width;})[0]; }
+    if(!e) e=cands.filter(function(x){return x.getAttribute("role")==="combobox"||x.hasAttribute("aria-haspopup");})[0];
+    if(!e) return null;
+    for(var k=0,x=e;x&&k<4;k++,x=x.parentElement){ if(x.getAttribute&&(x.getAttribute("role")==="combobox"||x.hasAttribute("aria-haspopup"))){e=x;break;} }
+    var t=txtOf(e).trim().split(/\n/)[0].trim(); t=t.replace(/^\s+|\s+$/g,"");
+    return {el:e,o:{t:NAME.test(t)?t:""}};
+  }
+  function diag(){
+    var out=[]; out.push("URL: "+location.pathname);
+    [].slice.call(document.querySelectorAll('[role=combobox],[aria-haspopup],select,input')).filter(function(e){return !P.contains(e)&&visible(e);}).slice(0,15).forEach(function(e){
+      out.push(e.tagName+" role="+(e.getAttribute("role")||"")+" class="+String(e.className||"").slice(0,60)+" txt="+txtOf(e).replace(/\s+/g," ").trim().slice(0,60)); });
+    [].slice.call(document.body.querySelectorAll("*")).filter(function(x){return !P.contains(x)&&x.children.length<4&&/De la classe/i.test(x.innerText||x.value||"");}).slice(0,6).forEach(function(x){
+      out.push("CLASSE "+x.tagName+" role="+(x.getAttribute("role")||"")+" class="+String(x.className||"").slice(0,60)+" parent="+(x.parentElement?x.parentElement.tagName+"."+String(x.parentElement.className||"").slice(0,40):"")); });
+    var L=leaves(); out.push("Matières: "+(header(L,/^Mati[eè]res$/i)?"oui":"non")+", Élève: "+(L.some(function(o){return /^[ÉE]l[èe]ve$/i.test(o.t);})?"oui":"non"));
+    return out.join("\n");
+  }
+  function showDiag(msg){
+    var d=diag();
+    log(msg+"<br><button id='apx-dg' style='margin-top:6px;padding:4px 10px;cursor:pointer'>Copier le diagnostic</button> puis collez-le à Claude.<pre style='white-space:pre-wrap;max-height:140px;overflow:auto;font-size:10px'>"+d.replace(/</g,"&lt;")+"</pre>");
+    document.getElementById("apx-dg").onclick=function(){copy(d,function(){document.getElementById("apx-dg").textContent="Copié";});};
   }
   async function openList(sel){
+    if(sel.native) return [].slice.call(sel.native.options).filter(function(o){return NAME.test(o.text.trim());}).map(function(o){return {t:o.text.trim(),opt:o};});
     var before=leaves().map(function(o){return o.t;});
-    var r=sel.el.getBoundingClientRect(); clickAt(r.left+r.width/2,r.top+r.height/2,false); await wait(500);
-    var opts=leaves().filter(function(o){return NAME.test(o.t)&&before.indexOf(o.t)<0||(NAME.test(o.t)&&o.r.top>r.bottom-2&&Math.abs(o.r.left-r.left)<250);});
+    var r=sel.el.getBoundingClientRect(); clickAt(r.left+r.width/2,r.top+r.height/2,false); await wait(600);
+    var roleOpts=[].slice.call(document.querySelectorAll('[role=option],li')).filter(function(e){return !P.contains(e)&&visible(e)&&NAME.test((e.innerText||"").trim());}).map(function(e){return {t:e.innerText.trim(),el:e,r:e.getBoundingClientRect()};});
+    var opts=roleOpts.length?roleOpts:leaves().filter(function(o){return NAME.test(o.t)&&(before.indexOf(o.t)<0||(o.r.top>r.bottom-2&&Math.abs(o.r.left-r.left)<250));});
     var seen={}; opts=opts.filter(function(o){ if(seen[o.t]) return false; seen[o.t]=1; return true; }).sort(function(a,b){return a.r.top-b.r.top;});
     return opts;
   }
@@ -513,18 +537,19 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
     copy(txt,function(){ log("<b>"+BUL.order.length+" élèves, "+BUL.subj.length+" matières lus et copiés.</b><br><a href='"+"https://dcottin.github.io/siteweb/outils/appreciations.html#moy="+encodeURIComponent(txt).replace(/'/g,"%27")+"' target='_blank' rel='noopener' style='display:inline-block;margin:8px 0;padding:6px 12px;background:#1e5d71;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold'>Envoyer dans l'outil (moyennes avec coefficients)</a><pre style='white-space:pre-wrap;max-height:160px;overflow:auto;font-size:11px'>"+txt.replace(/</g,"&lt;")+"</pre>"); });
   }
   document.getElementById("apx-bul").onclick=async function(){
-    var sel=selector(); if(!sel){log("Liste des élèves introuvable. Êtes-vous sur Bulletins &gt; Bulletin de la classe ? Sinon, utilisez « Ajouter l'élève affiché ».");return;}
+    var sel=selector(); if(!sel){showDiag("Liste des élèves introuvable. Êtes-vous sur Bulletins &gt; Bulletin de la classe ? Vous pouvez aussi choisir chaque élève vous-même et cliquer sur « Ajouter l'élève affiché ».");return;}
     var opts=await openList(sel), names=opts.map(function(o){return o.t;});
     closeList(); await wait(300);
-    if(!names.length){log("Je n'arrive pas à ouvrir la liste des élèves. Choisissez chaque élève à la main et cliquez sur « Ajouter l'élève affiché ».");return;}
+    if(!names.length){showDiag("Je n'arrive pas à ouvrir la liste des élèves. Choisissez chaque élève à la main et cliquez sur « Ajouter l'élève affiché ».");return;}
     BUL={order:[],subj:[],data:{}};
     for(var i=0;i<names.length;i++){
       log("Lecture du bulletin… "+(i+1)+" / "+names.length+" : "+names[i]);
       var s2=selector(); if(!s2) break;
       var o2=await openList(s2), hit=o2.filter(function(o){return o.t===names[i];})[0];
       if(!hit){closeList();await wait(200);continue;}
-      hit.el.scrollIntoView({block:"nearest"}); await wait(150);
-      var r=hit.el.getBoundingClientRect(); clickAt(r.left+Math.min(40,r.width/2),r.top+r.height/2,false);
+      if(hit.opt){ s2.native.value=hit.opt.value; s2.native.dispatchEvent(new Event("input",{bubbles:true})); s2.native.dispatchEvent(new Event("change",{bubbles:true})); }
+      else { hit.el.scrollIntoView({block:"nearest"}); await wait(150);
+        var r=hit.el.getBoundingClientRect(); clickAt(r.left+Math.min(40,r.width/2),r.top+r.height/2,false); }
       await wait(1300);
       addBul(names[i],await scrollReadBulletin());
     }
@@ -533,7 +558,7 @@ body.has-ai .ai-only,body.has-albert .albert-only{display:inline-flex}
   };
   document.getElementById("apx-one").onclick=async function(){
     var sel=selector(), name=sel&&NAME.test(sel.o.t)?sel.o.t:"";
-    if(!name){log("Choisissez d'abord un élève dans la liste de PRONOTE.");return;}
+    if(!name){ name=(window.prompt("Nom de l'élève affiché (NOM Prénom) :","")||"").trim(); if(!name) return; }
     var rows=await scrollReadBulletin(); if(!Object.keys(rows).length){log("Aucune matière lue sur la page.");return;}
     addBul(name,rows); document.getElementById("apx-n").textContent="("+BUL.order.length+" élève"+(BUL.order.length>1?"s":"")+")"; bulDone();
   };
