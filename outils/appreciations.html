@@ -31,7 +31,7 @@
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
-.wrap{max-width:1180px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
 h1{font-family:var(--f-head);font-size:1.75rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
 h2{font-family:var(--f-head);font-size:1.05rem;margin:0}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px}
@@ -79,12 +79,12 @@ details.import[open] summary::before{content:"–"}
 .bul-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .bul{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
 .bul th,.bul td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;background:var(--surface)}
-.bul thead th{position:sticky;top:0;background:var(--surface-2);font-size:11.5px;font-weight:600;color:var(--muted);vertical-align:bottom;white-space:normal;line-height:1.2;min-width:62px}
+.bul thead th{position:sticky;top:0;background:var(--surface-2);font-size:11.5px;font-weight:600;color:var(--muted);vertical-align:bottom;white-space:normal;line-height:1.2;min-width:52px}
 .bul thead tr.cf th{font-weight:500;top:auto}
-.bul th.nm,.bul td.nm{position:sticky;left:0;z-index:1;text-align:left;min-width:215px;max-width:260px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line)}
+.bul th.nm,.bul td.nm{position:sticky;left:0;z-index:1;text-align:left;min-width:190px;max-width:240px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line)}
 .bul thead th.nm{z-index:2}
 .bul td.nm input{width:100%;font-weight:500;background:transparent;border-color:transparent;padding:3px 4px}
-.bul td input.v{width:54px;text-align:center;padding:3px 4px;background:transparent;border-color:transparent;font-variant-numeric:tabular-nums}
+.bul td input.v{width:50px;text-align:center;padding:3px 4px;background:transparent;border-color:transparent;font-variant-numeric:tabular-nums}
 .bul td input:hover,.bul td input:focus{background:var(--surface-2);border-color:var(--line)}
 .bul thead input.cf{width:52px;text-align:center;padding:2px 4px;font-weight:600;color:var(--ink)}
 .bul td.r,.bul th.r{font-variant-numeric:tabular-nums;background:var(--surface-2)}
@@ -2164,7 +2164,7 @@ function bulOf(c,create){
 function coefOf(c,i){ var k=BUL_K[i], v=(c.coefB||{})[k]; if(v==null) v=(DB.coefB||{})[k]; return v==null?BUL[i][2]:+v; }
 function rowMeans(c,r){ var s=0,w=0,s1=0,w1=0;
   r[1].forEach(function(x,i){ var v=num(x); if(v==null) return; var cf=coefOf(c,i); s1+=v; w1++; if(cf>0){s+=cf*v; w+=cf;} });
-  return {plain:w1?s1/w1:null,real:w?s/w:null}; }
+  return {plain:w1?s1/w1:null,real:w?s/w:null,pts:w?s:null,w:w}; }
 function bulMeans(c){ var B=bulOf(c); return B?B.rows.map(function(r){var m=rowMeans(c,r); m.name=r[0]; return m;}):[]; }
 function mean(a){a=a.filter(function(x){return x!=null;});return a.length?a.reduce(function(p,q){return p+q;},0)/a.length:null;}
 function diffCell(m){var d=m.real!=null&&m.plain!=null?m.real-m.plain:null; return {cls:d>0.005?"coef-up":d<-0.005?"coef-down":"",txt:d==null?"":(d>0?"+":"")+fr(d)};}
@@ -2174,21 +2174,21 @@ function renderCoef(onlyRes){
   if($("bulSub")) $("bulSub").textContent="Classe « "+c.name+" » : moyenne PRONOTE (toutes les matières au coefficient 1) et vraie moyenne avec les coefficients du bac pro.";
   if(onlyRes&&B){
     B.rows.forEach(function(r,i){ var m=rowMeans(c,r), d=diffCell(m), tr=A.querySelector('tr[data-r="'+i+'"]'); if(!tr) return;
-      tr.querySelector(".plain").textContent=fr(m.plain); tr.querySelector(".real").textContent=fr(m.real); var e=tr.querySelector(".ec"); e.textContent=d.txt; e.className="r ec "+d.cls;
+      tr.querySelector(".plain").textContent=fr(m.plain); tr.querySelector(".real").textContent=fr(m.real); tr.querySelector(".pts").textContent=fr(m.pts); tr.querySelector(".pts").title=m.w?"Somme des notes × coefficients, divisée par "+String(m.w).replace(".",",")+" pour la moyenne":""; var e=tr.querySelector(".ec"); e.textContent=d.txt; e.className="r ec "+d.cls;
       tr.querySelectorAll("td[data-k]").forEach(function(td){var v=num(r[1][+td.dataset.k]); td.classList.toggle("low",v!=null&&v<10);}); });
     var M=bulMeans(c);
-    A.querySelectorAll("tfoot [data-avg]").forEach(function(td){var k=td.dataset.avg; td.textContent=fr(k==="plain"||k==="real"?mean(M.map(function(m){return m[k];})):mean(B.rows.map(function(r){return num(r[1][+k]);})));});
+    A.querySelectorAll("tfoot [data-avg]").forEach(function(td){var k=td.dataset.avg; td.textContent=fr(k==="plain"||k==="real"||k==="pts"?mean(M.map(function(m){return m[k];})):mean(B.rows.map(function(r){return num(r[1][+k]);})));});
     var tot=$("coefTot"); if(tot) tot.textContent="Total : "+String(BUL.reduce(function(s,_,i){return s+coefOf(c,i);},0)).replace(".",",");
     return;
   }
   if(!B||!B.rows.length){ A.innerHTML='<div class="bul-empty">Aucun élève dans le bulletin de cette classe.<br>Cliquez sur « Importer depuis PRONOTE », ou sur « Ajouter un élève » pour saisir les moyennes à la main.</div>'; return; }
-  var head='<tr><th class="nm">Élève</th>'+BUL.map(function(b){return '<th title="'+esc(b[0])+'">'+esc(b[1])+'</th>';}).join("")+'<th class="r">Moyenne PRONOTE</th><th class="r">Moyenne avec coef.</th><th class="r">Écart</th><th><span class="sr-only">Supprimer</span></th></tr>'+
-    '<tr class="cf"><th class="nm">Coefficient</th>'+BUL.map(function(b,i){return '<th><input class="cf" type="text" inputmode="decimal" data-cf="'+i+'" value="'+String(coefOf(c,i)).replace(".",",")+'" aria-label="Coefficient '+esc(b[1])+'"></th>';}).join("")+'<th colspan="3" class="r" id="coefTot"></th><th></th></tr>';
+  var head='<tr><th class="nm">Élève</th>'+BUL.map(function(b){return '<th title="'+esc(b[0])+'">'+esc(b[1])+'</th>';}).join("")+'<th class="r">Moyenne PRONOTE</th><th class="r">Somme notes × coef.</th><th class="r">Moyenne avec coef.</th><th class="r">Écart</th><th><span class="sr-only">Supprimer</span></th></tr>'+
+    '<tr class="cf"><th class="nm">Coefficient</th>'+BUL.map(function(b,i){return '<th><input class="cf" type="text" inputmode="decimal" data-cf="'+i+'" value="'+String(coefOf(c,i)).replace(".",",")+'" aria-label="Coefficient '+esc(b[1])+'"></th>';}).join("")+'<th colspan="4" class="r" id="coefTot"></th><th></th></tr>';
   var body=B.rows.map(function(r,i){
     return '<tr data-r="'+i+'"><td class="nm"><input type="text" data-nm="'+i+'" value="'+esc(r[0])+'" aria-label="Nom de l\'élève"></td>'+
       r[1].map(function(x,k){return '<td data-k="'+k+'"><input class="v" type="text" inputmode="decimal" data-r="'+i+'" data-k="'+k+'" value="'+esc(x)+'" aria-label="'+esc(BUL[k][1])+' de '+esc(r[0])+'"></td>';}).join("")+
-      '<td class="r plain"></td><td class="r real"></td><td class="r ec"></td><td><button type="button" class="del" data-del="'+i+'" title="Retirer cet élève du bulletin" aria-label="Retirer '+esc(r[0])+'">×</button></td></tr>';}).join("");
-  var foot='<tr><td class="nm">Moyenne de la classe</td>'+BUL.map(function(_,k){return '<td data-avg="'+k+'"></td>';}).join("")+'<td class="r" data-avg="plain"></td><td class="r" data-avg="real"></td><td class="r"></td><td></td></tr>';
+      '<td class="r plain"></td><td class="r pts"></td><td class="r real"></td><td class="r ec"></td><td><button type="button" class="del" data-del="'+i+'" title="Retirer cet élève du bulletin" aria-label="Retirer '+esc(r[0])+'">×</button></td></tr>';}).join("");
+  var foot='<tr><td class="nm">Moyenne de la classe</td>'+BUL.map(function(_,k){return '<td data-avg="'+k+'"></td>';}).join("")+'<td class="r" data-avg="plain"></td><td class="r" data-avg="pts"></td><td class="r" data-avg="real"></td><td class="r"></td><td></td></tr>';
   A.innerHTML='<div class="bul-scroll"><table class="bul"><thead>'+head+'</thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot></table></div>'+
     '<p class="bul-note" style="margin-top:8px">Les moyennes et les coefficients sont enregistrés à chaque modification. Coefficient 0 : matière non comptée. Les coefficients d\'origine sont ceux de l\'examen du bac pro TCI.</p>'+
     '<div class="actions" style="margin-top:10px"><button type="button" class="primary" id="coefUse">Mettre les moyennes avec coefficients dans les fiches</button><button type="button" id="bulPdf">Télécharger en PDF</button><button type="button" id="coefCopy">Copier le tableau</button><button type="button" id="coefTci">Remettre les coefficients du bac pro TCI</button><span class="spacer"></span><button type="button" class="ghost danger" id="bulClear">Vider le bulletin</button></div>';
@@ -2203,11 +2203,11 @@ function bulPdf(c){
     var doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"}), M=bulMeans(c), W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
     var f=function(x){return x==null?"":fr(x);}, cf=function(i){return String(coefOf(c,i)).replace(".",",");};
     var avg=function(a){return f(mean(a));};
-    var PL={"Construction":"Construc-\ntion","Éco-gestion":"Éco-\ngestion","Hist.-géo.-EMC":"Hist.-géo.\nEMC","Physique-chimie":"Physique-\nchimie","Arts appliqués":"Arts\nappliqués","Anglais LV1":"Anglais\nLV1"};
-    var head=[["Élève"].concat(BUL.map(function(b){return PL[b[1]]||b[1];})).concat(["Moyenne PRONOTE","Moyenne avec coef.","Écart"]),
-      ["Coefficient"].concat(BUL.map(function(_,i){return cf(i);})).concat(["coef. 1","total "+String(BUL.reduce(function(s,_,i){return s+coefOf(c,i);},0)).replace(".",","),""])];
-    var body=B.rows.map(function(r,i){var m=M[i], d=m.real!=null&&m.plain!=null?m.real-m.plain:null; return [r[0]].concat(r[1].map(function(x){var n=num(x);return n==null?String(x||""):fr(n);})).concat([f(m.plain),f(m.real),d==null?"":(d>0?"+":"")+fr(d)]);});
-    var foot=[["Moyenne de la classe"].concat(BUL.map(function(_,k){return avg(B.rows.map(function(r){return num(r[1][k]);}));})).concat([avg(M.map(function(m){return m.plain;})),avg(M.map(function(m){return m.real;})),""])];
+    var PL={"Somme notes × coef.":"Somme notes\n× coef.","Construction":"Constr.","Éco-gestion":"Éco-\ngestion","Hist.-géo.-EMC":"Hist.-géo.\nEMC","Physique-chimie":"Phys.-\nchimie","Arts appliqués":"Arts\nappl.","Anglais LV1":"Anglais\nLV1"};
+    var head=[["Élève"].concat(BUL.map(function(b){return PL[b[1]]||b[1];})).concat(["Moyenne PRONOTE","Somme notes\n× coef.","Moyenne avec coef.","Écart"]),
+      ["Coefficient"].concat(BUL.map(function(_,i){return cf(i);})).concat(["coef. 1","","total "+String(BUL.reduce(function(s,_,i){return s+coefOf(c,i);},0)).replace(".",","),""])];
+    var body=B.rows.map(function(r,i){var m=M[i], d=m.real!=null&&m.plain!=null?m.real-m.plain:null; return [r[0]].concat(r[1].map(function(x){var n=num(x);return n==null?String(x||""):fr(n);})).concat([f(m.plain),f(m.pts),f(m.real),d==null?"":(d>0?"+":"")+fr(d)]);});
+    var foot=[["Moyenne de la classe"].concat(BUL.map(function(_,k){return avg(B.rows.map(function(r){return num(r[1][k]);}));})).concat([avg(M.map(function(m){return m.plain;})),avg(M.map(function(m){return m.pts;})),avg(M.map(function(m){return m.real;})),""])];
     var nc=head[0].length;
     doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.text("Bulletin de la classe : "+c.name,12,14);
     doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(90);
@@ -2217,12 +2217,12 @@ function bulPdf(c){
       styles:{font:"helvetica",fontSize:8,cellPadding:1.4,halign:"center",valign:"middle",lineColor:[200,208,207],lineWidth:0.15,textColor:[22,36,42]},
       headStyles:{fillColor:[225,237,240],textColor:[22,36,42],fontStyle:"bold",fontSize:7.5},
       footStyles:{fillColor:[238,242,241],textColor:[22,36,42],fontStyle:"bold"},
-      columnStyles:(function(){var o={0:{halign:"left",cellWidth:48}}; for(var k=1;k<=BUL.length;k++) o[k]={cellWidth:15.6}; o[nc-3]={cellWidth:22}; o[nc-2]={fontStyle:"bold",cellWidth:22}; o[nc-1]={cellWidth:16}; return o;})(),
+      columnStyles:(function(){var o={0:{halign:"left",cellWidth:44}}; for(var k=1;k<=BUL.length;k++) o[k]={cellWidth:14.5}; o[nc-4]={cellWidth:18}; o[nc-3]={cellWidth:20}; o[nc-2]={fontStyle:"bold",cellWidth:20}; o[nc-1]={cellWidth:14}; return o;})(),
       didParseCell:function(d){
         if(d.section==="head"&&d.row.index===1){ d.cell.styles.fontStyle="normal"; d.cell.styles.fillColor=[246,248,248]; }
         if(d.section==="body"&&d.column.index>0&&d.column.index<=BUL.length){ var n=num(d.cell.raw); if(n!=null&&n<10) d.cell.styles.textColor=[179,54,43]; }
         if(d.section==="body"&&d.column.index===nc-1){ var t=String(d.cell.raw); if(t[0]==="+") d.cell.styles.textColor=[44,122,75]; else if(t[0]==="-") d.cell.styles.textColor=[179,54,43]; }
-        if(d.column.index>=nc-3&&d.section!=="head") d.cell.styles.fillColor=d.section==="foot"?[230,236,235]:[246,248,248];
+        if(d.column.index>=nc-4&&d.section!=="head") d.cell.styles.fillColor=d.section==="foot"?[230,236,235]:[246,248,248];
       },
       didDrawPage:function(){ var n=doc.internal.getNumberOfPages(); doc.setFontSize(8); doc.setTextColor(120); doc.text("Bulletin de la classe : "+c.name,8,H-6); doc.text("page "+n,W-8,H-6,{align:"right"}); doc.setTextColor(0); }
     });
@@ -2272,7 +2272,7 @@ $("coefArea").addEventListener("click",function(e){ var b=e.target.closest("butt
     c.bul=null; save(); renderCoef(); toast("Bulletin vidé"); return; }
   if(b.id==="bulPdf"){ bulPdf(c); return; }
   if(b.id==="coefCopy"){ var M=bulMeans(c);
-    copyText(["Élève\t"+BUL_K.join("\t")+"\tMoyenne PRONOTE\tMoyenne avec coefficients"].concat(B.rows.map(function(r,i){return r[0]+"\t"+r[1].join("\t")+"\t"+fr(M[i].plain)+"\t"+fr(M[i].real);})).join("\n"),null); return; }
+    copyText(["Élève\t"+BUL_K.join("\t")+"\tMoyenne PRONOTE\tSomme notes × coef.\tMoyenne avec coefficients"].concat(B.rows.map(function(r,i){return r[0]+"\t"+r[1].join("\t")+"\t"+fr(M[i].plain)+"\t"+fr(M[i].pts)+"\t"+fr(M[i].real);})).join("\n"),null); return; }
   if(b.id==="coefUse"){ var M2=bulMeans(c), n=0, miss=[];
     M2.forEach(function(m){ if(m.real==null) return; var st=c.students.find(function(s){return normName(s.name)===normName(m.name);});
       if(!st){miss.push(m.name);return;} st.moy=fr(m.real); n++; if(!st.edited&&!st.ai) regen(st,false); });
