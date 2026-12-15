@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le tableur et les indicateurs statistiques</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>
+/* ===== contenu d'origine (repris tel quel) ===== */
+
+body{margin:0;background:#FFFFFF}
+a{color:#17201B}a:hover{color:#000000}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:19px;line-height:1.2;font-weight:800}
+.tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.v,i{font-family:'STIX Two Text',serif;font-style:italic;font-size:1.12em;line-height:1}
+.mf i,i i{font-size:1em}
+.mf{font-family:'STIX Two Text',serif;font-size:1.12em;white-space:nowrap}
+.ov{text-decoration:overline}
+code{font-family:'JetBrains Mono',monospace;font-size:13px;background:#EDF0EE;padding:1px 4px;border-radius:4px}
+.sh{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid #17201B;padding-bottom:4px}
+.sh .no{width:26px;height:26px;border-radius:7px;color:#FFFFFF;font:800 15px/26px 'Bricolage Grotesque',sans-serif;text-align:center;flex:none}
+.sh .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;flex:1;line-height:1.15}
+.sh .pt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+.ql{display:flex;flex-direction:column;gap:7px}
+.q{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 8px;align-items:start}
+.q .qn{height:22px;border-radius:6px;background:#EDF0EE;font:800 13px/22px 'Bricolage Grotesque',sans-serif;text-align:center;margin-top:1px}
+.q .qr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.q .fl{flex:1 1 90px;min-width:90px;border-bottom:1px solid #8A938C;height:20px}
+.q .tg{display:flex;gap:5px;align-items:center;justify-content:flex-end;padding-top:1px}
+.q .pp{font-family:'JetBrains Mono',monospace;font-size:12px;color:#3F4741;white-space:nowrap;min-width:34px;text-align:right;padding-top:3px}
+.cp{display:inline-block;min-width:34px;box-sizing:border-box;text-align:center;font:700 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.02em;padding:4px 3px;border-radius:5px;border:1.5px solid currentColor;background:#FFFFFF}
+.cp.APP{color:#0F766E}.cp.ANA{color:#7C3AED}.cp.REA{color:#1D4ED8}.cp.VAL{color:#B45309}.cp.COM{color:#9F1239}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:#3F4741}
+.leg span.it{display:inline-flex;align-items:center;gap:5px}
+.lns{display:flex;flex-direction:column}
+.lns span{display:block;height:26px;border-bottom:1px solid #8A938C}
+.bl{display:inline-block;min-width:70px;border-bottom:1px solid #17201B;height:17px;vertical-align:baseline}
+.box{display:inline-block;width:15px;height:15px;border:1.5px solid #17201B;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.dt{border-collapse:collapse;width:100%;font-size:14.5px;text-align:center;font-variant-numeric:tabular-nums}
+.dt td{border:1px solid #BFC7C1;padding:4px 4px;height:21px}
+.dt td.h{background:#F4F6F4;font-weight:700;text-align:left;padding:4px 8px}
+.dt td.e{background:#FFF7EA}
+.dt td.k{background:#EEF3FC;font-weight:700}
+.memo{border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+.def{border:2px solid #1D4ED8;border-radius:12px;padding:9px 14px;display:flex;flex-direction:column;gap:4px}
+.def .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px;color:#1D4ED8}
+.exb{background:#EEF3FC;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.warn{background:#FBF1E6;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.note{background:#F2F5F3;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.code{border:1px solid #BFC7C1;border-radius:10px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.55}
+.code .bar{background:#EDF0EE;border-bottom:1px solid #BFC7C1;padding:3px 12px;font-size:12px;color:#3F4741}
+.code pre{margin:0;padding:6px 12px;font:inherit;white-space:pre}
+.kw{color:#1D4ED8;font-weight:700}.nu{color:#B45309}.cm{color:#5F6B63}
+.keys{font-family:'JetBrains Mono',monospace;font-size:12px;background:#EDF0EE;border:1px solid #BFC7C1;border-radius:4px;padding:0 4px;white-space:nowrap}
+.step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.step b{display:block;height:22px;border-radius:50%;background:#17201B;color:#FFFFFF;font:800 12px/22px 'Bricolage Grotesque',sans-serif;text-align:center}
+.auto{border:2px dashed #17201B;border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:8px}
+.auto .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.auto .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px}
+.auto .sx{font-family:'JetBrains Mono',monospace;font-size:12px;color:#FFFFFF;border-radius:6px;padding:3px 8px}
+.ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.ai{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;border:1px solid #DDE3DE;border-radius:10px;padding:6px 9px;min-height:54px;box-sizing:border-box}
+.ai .n{height:24px;border-radius:50%;color:#FFFFFF;font:800 13px/24px 'Bricolage Grotesque',sans-serif;text-align:center}
+.ai .rp{display:block;border-bottom:1px solid #8A938C;height:20px;margin-top:4px}
+.ans{color:#1F5FBF;font-weight:700}
+.cx{display:flex;flex-direction:column;gap:3px;padding-bottom:7px;border-bottom:1px solid #DDE3DE}
+.cx h3{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:800}
+.grille{border-collapse:collapse;width:100%;font-size:13px}
+.grille td,.grille th{border:1px solid #BFC7C1;padding:4px 6px;text-align:left}
+.grille th{background:#F4F6F4;font-weight:700;font-size:12px}
+.grille td.c{text-align:center;width:42px}
+.zt td{height:19px}
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ex .m{border:1px solid #DDE3DE;border-radius:10px;padding:6px 9px;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;font-size:13px}
+.ex .m b{font-family:'Bricolage Grotesque',sans-serif;font-size:14px}
+.vf{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px auto;gap:6px 10px;align-items:center}
+.vf .c{border:1.5px solid #17201B;border-radius:5px;height:20px;text-align:center;font:700 12px/20px 'JetBrains Mono',monospace}
+.so{display:inline-block;min-width:22px;border-bottom:1px solid #17201B;height:17px;vertical-align:baseline}
+
+.ans{color:#1F5FBF;font-weight:700}
+.ansb{color:#1F5FBF;font-weight:700;display:block;padding:2px 0 3px;line-height:1.4}
+.dt td.e.ans{color:#1F5FBF;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fig{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fig .cap{font-size:12px;color:#3F4741;text-align:center}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.auto .ag{gap:7px 14px}.auto .ai{min-height:50px;padding:5px 9px}
+.lbl{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px}
+
+.ansb{color:#1F5FBF;font-weight:700;display:block;padding:1px 0 2px 34px;line-height:1.4}
+.dt td.e.ans{color:#1F5FBF;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fig{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fig .cap{font-size:12px;color:#3F4741;text-align:center}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.auto .ag{gap:6px 14px}.auto .ai{min-height:48px;padding:5px 9px}
+.vf{display:grid;grid-template-columns:26px minmax(0,1fr) 54px 54px;gap:5px 8px;align-items:center}
+.vf .c{border:1.5px solid #17201B;border-radius:5px;height:20px;text-align:center;font:700 12px/20px 'JetBrains Mono',monospace}
+.vf .c.on{background:#1F5FBF;border-color:#1F5FBF;color:#FFFFFF}
+.vf .hd{font:700 11px/1 'JetBrains Mono',monospace;text-align:center;color:#3F4741}
+.ess{border:2px solid #17201B;border-radius:12px;padding:9px 14px;display:flex;flex-direction:column;gap:4px}
+.ess .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px}
+
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:'STIX Two Text',serif;font-size:1.02em;line-height:1.08;margin:0 2px;white-space:nowrap}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.fr>span:last-child{padding:0 3px}
+.mf sub{font-size:.72em;vertical-align:-.25em}
+.ai{min-height:0}
+.autoq .ai{padding:6px 10px}
+.autoq .ai .rp{margin-top:auto;height:24px}
+.autoq .ai>div{display:flex;flex-direction:column;height:100%}
+code,.code,.code pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.bigtt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px}
+.dt td.g{background:#FFFFFF}
+.tiny{font-size:12px;color:#3F4741}
+.ess .ans,.def .ans,.exb .ans{color:#1F5FBF}
+
+.gwrap{display:flex;justify-content:center}
+.tv{border-collapse:collapse;font-size:14px}
+.tv td{border:1px solid #17201B;padding:3px 10px;height:24px;text-align:center}
+.tv td.h{background:#F4F6F4;font-weight:700}
+.cmd{font-family:'JetBrains Mono',monospace;font-size:13px;background:#EDF0EE;border:1px solid #BFC7C1;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.mini{display:flex;gap:8px;align-items:center}
+.ai .gq{display:flex;gap:8px;align-items:center}
+.ai .gq svg{flex:none}
+
+
+body{margin:0;background:#FFFFFF}
+a{color:#17201B}a:hover{color:#000000}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:19px;line-height:1.2;font-weight:800}
+.tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.v{font-family:'STIX Two Text',serif;font-style:italic;font-size:1.12em}
+.mf{font-family:'STIX Two Text',serif;font-size:1.12em;white-space:nowrap}
+.ev{font-family:'STIX Two Text',serif;font-style:italic;font-size:1.1em;line-height:1}.mf .ev{font-size:1em}
+code{font-family:'JetBrains Mono',monospace;font-size:13px;background:#EDF0EE;padding:1px 4px;border-radius:4px}
+.sh{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid #17201B;padding-bottom:4px}
+.sh .no{width:26px;height:26px;border-radius:7px;color:#FFFFFF;font:800 15px/26px 'Bricolage Grotesque',sans-serif;text-align:center;flex:none}
+.sh .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;flex:1;line-height:1.15}
+.sh .pt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+.ql{display:flex;flex-direction:column;gap:7px}
+.q{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 8px;align-items:start}
+.q .qn{height:22px;border-radius:6px;background:#EDF0EE;font:800 13px/22px 'Bricolage Grotesque',sans-serif;text-align:center;margin-top:1px}
+.q .qr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.q .fl{flex:1 1 90px;min-width:90px;border-bottom:1px solid #8A938C;height:20px}
+.q .tg{display:flex;gap:5px;align-items:center;justify-content:flex-end;padding-top:1px}
+.q .pp{font-family:'JetBrains Mono',monospace;font-size:12px;color:#3F4741;white-space:nowrap;min-width:34px;text-align:right;padding-top:3px}
+.cp{display:inline-block;min-width:34px;box-sizing:border-box;text-align:center;font:700 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.02em;padding:4px 3px;border-radius:5px;border:1.5px solid currentColor;background:#FFFFFF}
+.cp.APP{color:#0F766E}.cp.ANA{color:#7C3AED}.cp.REA{color:#1D4ED8}.cp.VAL{color:#B45309}.cp.COM{color:#9F1239}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:#3F4741}
+.leg span.it{display:inline-flex;align-items:center;gap:5px}
+.lns{display:flex;flex-direction:column}
+.lns span{display:block;height:26px;border-bottom:1px solid #8A938C}
+.bl{display:inline-block;min-width:70px;border-bottom:1px solid #17201B;height:17px;vertical-align:baseline}
+.box{display:inline-block;width:15px;height:15px;border:1.5px solid #17201B;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.dt{border-collapse:collapse;width:100%;font-size:14.5px;text-align:center;font-variant-numeric:tabular-nums}
+.dt td{border:1px solid #BFC7C1;padding:4px 4px;height:21px}
+.dt td.h{background:#F4F6F4;font-weight:700;text-align:left;padding:4px 8px}
+.dt td.e{background:#FFF7EA}
+.dt td.k{background:#EEF3FC;font-weight:700}
+.memo{border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+.def{border:2px solid #1D4ED8;border-radius:12px;padding:9px 14px;display:flex;flex-direction:column;gap:4px}
+.def .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px;color:#1D4ED8}
+.exb{background:#EEF3FC;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.warn{background:#FBF1E6;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.note{background:#F2F5F3;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.code{border:1px solid #BFC7C1;border-radius:10px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.55}
+.code .bar{background:#EDF0EE;border-bottom:1px solid #BFC7C1;padding:3px 12px;font-size:12px;color:#3F4741}
+.code pre{margin:0;padding:6px 12px;font:inherit;white-space:pre}
+.kw{color:#1D4ED8;font-weight:700}.nu{color:#B45309}.cm{color:#5F6B63}
+.keys{font-family:'JetBrains Mono',monospace;font-size:12px;background:#EDF0EE;border:1px solid #BFC7C1;border-radius:4px;padding:0 4px;white-space:nowrap}
+.step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.step b{display:block;height:22px;border-radius:50%;background:#17201B;color:#FFFFFF;font:800 12px/22px 'Bricolage Grotesque',sans-serif;text-align:center}
+.auto{border:2px dashed #17201B;border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:8px}
+.auto .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.auto .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px}
+.auto .sx{font-family:'JetBrains Mono',monospace;font-size:12px;color:#FFFFFF;border-radius:6px;padding:3px 8px}
+.ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.ai{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;border:1px solid #DDE3DE;border-radius:10px;padding:6px 9px;min-height:54px;box-sizing:border-box}
+.ai .n{height:24px;border-radius:50%;color:#FFFFFF;font:800 13px/24px 'Bricolage Grotesque',sans-serif;text-align:center}
+.ai .rp{display:block;border-bottom:1px solid #8A938C;height:20px;margin-top:4px}
+.ans{color:#1F5FBF;font-weight:700}
+.cx{display:flex;flex-direction:column;gap:3px;padding-bottom:7px;border-bottom:1px solid #DDE3DE}
+.cx h3{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:800}
+.grille{border-collapse:collapse;width:100%;font-size:13px}
+.grille td,.grille th{border:1px solid #BFC7C1;padding:4px 6px;text-align:left}
+.grille th{background:#F4F6F4;font-weight:700;font-size:12px}
+.grille td.c{text-align:center;width:42px}
+.zt td{height:19px}
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ex .m{border:1px solid #DDE3DE;border-radius:10px;padding:6px 9px;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;font-size:13px}
+.ex .m b{font-family:'Bricolage Grotesque',sans-serif;font-size:14px}
+.vf{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px auto;gap:6px 10px;align-items:center}
+.vf .c{border:1.5px solid #17201B;border-radius:5px;height:20px;text-align:center;font:700 12px/20px 'JetBrains Mono',monospace}
+.so{display:inline-block;min-width:22px;border-bottom:1px solid #17201B;height:17px;vertical-align:baseline}
+
+.ans{color:#1F5FBF;font-weight:700}
+.ansb{color:#1F5FBF;font-weight:700;display:block;padding:2px 0 3px;line-height:1.4}
+.dt td.e.ans{color:#1F5FBF;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fig{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fig .cap{font-size:12px;color:#3F4741;text-align:center}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.auto .ag{gap:7px 14px}.auto .ai{min-height:50px;padding:5px 9px}
+.lbl{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px}
+
+.ansb{color:#1F5FBF;font-weight:700;display:block;padding:1px 0 2px 34px;line-height:1.4}
+.dt td.e.ans{color:#1F5FBF;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fig{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fig .cap{font-size:12px;color:#3F4741;text-align:center}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.auto .ag{gap:6px 14px}.auto .ai{min-height:48px;padding:5px 9px}
+.vf{display:grid;grid-template-columns:26px minmax(0,1fr) 54px 54px;gap:5px 8px;align-items:center}
+.vf .c{border:1.5px solid #17201B;border-radius:5px;height:20px;text-align:center;font:700 12px/20px 'JetBrains Mono',monospace}
+.vf .c.on{background:#1F5FBF;border-color:#1F5FBF;color:#FFFFFF}
+.vf .hd{font:700 11px/1 'JetBrains Mono',monospace;text-align:center;color:#3F4741}
+.ess{border:2px solid #17201B;border-radius:12px;padding:9px 14px;display:flex;flex-direction:column;gap:4px}
+.ess .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px}
+
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:'STIX Two Text',serif;font-size:1.02em;line-height:1.12;margin:1px 2px;white-space:nowrap}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 4px 3px}
+.fr>span:last-child{padding:3px 4px 0}
+.mf sub{font-size:.72em;vertical-align:-.25em}
+.ai{min-height:0}
+.autoq .ai{padding:6px 10px}
+.autoq .ai .rp{margin-top:auto;height:24px}
+.autoq .ai>div{display:flex;flex-direction:column;height:100%}
+code,.code,.code pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.bigtt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px}
+.dt td.g{background:#FFFFFF}
+.tiny{font-size:12px;color:#3F4741}
+.ess .ans,.def .ans,.exb .ans{color:#1F5FBF}
+
+
+body{margin:0;background:#FFFFFF}
+a{color:#17201B}a:hover{color:#000000}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:19px;line-height:1.2;font-weight:800}
+.tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.v{font-family:'STIX Two Text',serif;font-style:italic;font-size:1.12em}
+.mf{font-family:'STIX Two Text',serif;font-size:1.12em;white-space:nowrap}
+.ov{text-decoration:overline}
+code{font-family:'JetBrains Mono',monospace;font-size:13px;background:#EDF0EE;padding:1px 4px;border-radius:4px}
+.sh{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid #17201B;padding-bottom:4px}
+.sh .no{width:26px;height:26px;border-radius:7px;color:#FFFFFF;font:800 15px/26px 'Bricolage Grotesque',sans-serif;text-align:center;flex:none}
+.sh .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;flex:1;line-height:1.15}
+.sh .pt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+.ql{display:flex;flex-direction:column;gap:7px}
+.q{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 8px;align-items:start}
+.q .qn{height:22px;border-radius:6px;background:#EDF0EE;font:800 13px/22px 'Bricolage Grotesque',sans-serif;text-align:center;margin-top:1px}
+.q .qr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.q .fl{flex:1 1 90px;min-width:90px;border-bottom:1px solid #8A938C;height:20px}
+.q .tg{display:flex;gap:5px;align-items:center;justify-content:flex-end;padding-top:1px}
+.q .pp{font-family:'JetBrains Mono',monospace;font-size:12px;color:#3F4741;white-space:nowrap;min-width:34px;text-align:right;padding-top:3px}
+.cp{display:inline-block;min-width:34px;box-sizing:border-box;text-align:center;font:700 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.02em;padding:4px 3px;border-radius:5px;border:1.5px solid currentColor;background:#FFFFFF}
+.cp.APP{color:#0F766E}.cp.ANA{color:#7C3AED}.cp.REA{color:#1D4ED8}.cp.VAL{color:#B45309}.cp.COM{color:#9F1239}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:#3F4741}
+.leg span.it{display:inline-flex;align-items:center;gap:5px}
+.lns{display:flex;flex-direction:column}
+.lns span{display:block;height:26px;border-bottom:1px solid #8A938C}
+.bl{display:inline-block;min-width:70px;border-bottom:1px solid #17201B;height:17px;vertical-align:baseline}
+.box{display:inline-block;width:15px;height:15px;border:1.5px solid #17201B;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.dt{border-collapse:collapse;width:100%;font-size:14.5px;text-align:center;font-variant-numeric:tabular-nums}
+.dt td{border:1px solid #BFC7C1;padding:4px 4px;height:21px}
+.dt td.h{background:#F4F6F4;font-weight:700;text-align:left;padding:4px 8px}
+.dt td.e{background:#FFF7EA}
+.dt td.k{background:#EEF3FC;font-weight:700}
+.memo{border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+.def{border:2px solid #1D4ED8;border-radius:12px;padding:9px 14px;display:flex;flex-direction:column;gap:4px}
+.def .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px;color:#1D4ED8}
+.exb{background:#EEF3FC;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.warn{background:#FBF1E6;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.note{background:#F2F5F3;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.code{border:1px solid #BFC7C1;border-radius:10px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.55}
+.code .bar{background:#EDF0EE;border-bottom:1px solid #BFC7C1;padding:3px 12px;font-size:12px;color:#3F4741}
+.code pre{margin:0;padding:6px 12px;font:inherit;white-space:pre}
+.kw{color:#1D4ED8;font-weight:700}.nu{color:#B45309}.cm{color:#5F6B63}
+.keys{font-family:'JetBrains Mono',monospace;font-size:12px;background:#EDF0EE;border:1px solid #BFC7C1;border-radius:4px;padding:0 4px;white-space:nowrap}
+.step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.step b{display:block;height:22px;border-radius:50%;background:#17201B;color:#FFFFFF;font:800 12px/22px 'Bricolage Grotesque',sans-serif;text-align:center}
+.auto{border:2px dashed #17201B;border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:8px}
+.auto .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.auto .tt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px}
+.auto .sx{font-family:'JetBrains Mono',monospace;font-size:12px;color:#FFFFFF;border-radius:6px;padding:3px 8px}
+.ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.ai{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;border:1px solid #DDE3DE;border-radius:10px;padding:6px 9px;min-height:54px;box-sizing:border-box}
+.ai .n{height:24px;border-radius:50%;color:#FFFFFF;font:800 13px/24px 'Bricolage Grotesque',sans-serif;text-align:center}
+.ai .rp{display:block;border-bottom:1px solid #8A938C;height:20px;margin-top:4px}
+.ans{color:#1F5FBF;font-weight:700}
+.cx{display:flex;flex-direction:column;gap:3px;padding-bottom:7px;border-bottom:1px solid #DDE3DE}
+.cx h3{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:800}
+.grille{border-collapse:collapse;width:100%;font-size:13px}
+.grille td,.grille th{border:1px solid #BFC7C1;padding:4px 6px;text-align:left}
+.grille th{background:#F4F6F4;font-weight:700;font-size:12px}
+.grille td.c{text-align:center;width:42px}
+.zt td{height:19px}
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ex .m{border:1px solid #DDE3DE;border-radius:10px;padding:6px 9px;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;font-size:13px}
+.ex .m b{font-family:'Bricolage Grotesque',sans-serif;font-size:14px}
+.vf{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px auto;gap:6px 10px;align-items:center}
+.vf .c{border:1.5px solid #17201B;border-radius:5px;height:20px;text-align:center;font:700 12px/20px 'JetBrains Mono',monospace}
+.so{display:inline-block;min-width:22px;border-bottom:1px solid #17201B;height:17px;vertical-align:baseline}
+
+.ag{grid-auto-rows:auto!important}.ai{min-height:0!important}.auto{flex:1 1 auto}.auto>.ag{flex:1 1 auto}
+.ag{grid-auto-rows:auto!important}.ai{min-height:0!important}
+
+/* ===== format du modèle « Suites numériques » : livrets de pages A4, apparence claire unique (papier) ===== */
+:root{
+  --paper:#FFFFFF; --desk:#E7EAE8; --ink:#17201B; --ink2:#3F4741; --hair:#BFC7C1; --chip:#EDF0EE;
+  --c-act:#1D4ED8; --c-cours:#1D4ED8; --c-exos:#1F7A4D; --c-auto:#6D28D9; --c-pre:#0F766E; --c-eval:#9F1239; --c-tice:#0E7490;
+  --f-text:'Atkinson Hyperlegible', Arial, sans-serif;
+  --f-title:'Bricolage Grotesque', 'Atkinson Hyperlegible', Arial, sans-serif;
+  --f-mono:'JetBrains Mono', Consolas, monospace;
+  color-scheme: light;
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font-family:var(--f-text);margin:0}
+
+/* navigation (écran seulement) */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--hair);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+.nav-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.brand{font-family:var(--f-title);font-weight:800;font-size:18px;margin-right:auto}
+.brand small{font-family:var(--f-text);font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.docs button{font:inherit;border:1px solid var(--hair);background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.docs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.docs button{font-size:13px;padding:4px 10px;min-height:32px}
+.docs button[aria-pressed="true"]{background:var(--chip);border-color:var(--ink);font-weight:700}
+button:focus-visible{outline:3px solid var(--c-cours);outline-offset:2px}
+.sheets{padding-block:24px 60px;overflow-x:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* page A4 */
+.page{width:794px;height:1123px;margin:0 auto 24px;background:var(--paper);box-shadow:0 1px 4px rgba(20,30,25,.18);
+  padding:38px 50px 34px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.38;overflow:hidden;position:relative;color:var(--ink);font-family:var(--f-text)}
+.page::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--acc)}
+.page[data-tab]::after{content:attr(data-tab);position:absolute;right:32px;top:150px;transform-origin:100% 0;transform:rotate(-90deg);white-space:nowrap;background:var(--acc);color:#fff;
+  font:700 10.5px/1 var(--f-text);letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:6px}
+.phd{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding-bottom:10px;border-bottom:2px solid var(--acc);flex:none;position:relative}
+.phd .badge{width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:2px}
+.phd .badge .l{font-size:8.5px;letter-spacing:.12em;font-weight:700}
+.phd .badge .n{font-family:var(--f-title);font-size:28px;font-weight:800}
+.phd .badge .n.sm{font-size:19px}
+.phd img{width:64px;height:64px;object-fit:contain;display:block}
+.phd .ti{display:flex;flex-direction:column;gap:6px;min-width:0}
+.phd h1{margin:0;font-family:var(--f-title);font-size:26px;line-height:1.05;font-weight:800;text-wrap:balance}
+.phd .st{font-size:14px;color:var(--ink2)}
+.phd .st:empty{display:none}
+.phd .rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:var(--f-mono)}
+.phd .rt .a{font-size:16px;font-weight:700;white-space:nowrap;color:var(--acc)}
+.phd .rt .b{font-size:12px;color:var(--ink2);white-space:nowrap}
+.plan-hd .eyebrow{display:inline-block;width:fit-content;background:var(--c-cours);color:#fff;padding:4px 10px;border-radius:999px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;line-height:1.1}
+.plan-hd h1{font-size:30px;letter-spacing:-.015em;line-height:1.02}
+.plan-hd .rt .a{font-family:var(--f-title);font-size:15px;font-weight:800;color:var(--c-cours)}
+.pc{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--pcgap,8px)}
+.pc.overflow{outline:3px dashed red}
+.pc.t1{gap:5px;line-height:1.32}
+.pc.t2{gap:4px;line-height:1.27}.pc.t2 .lns span,.pc.t2 .nq .lns span{height:22px}
+.pc.t3{gap:2px;line-height:1.22;font-size:13px}.pc.t3 h2{font-size:16px}.pc.t3 .ansb{padding:0}.pc.t3 .lns span,.pc.t3 .nq .lns span{height:20px}
+.pft{margin-top:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-size:12px;color:var(--ink2);border-top:1px solid var(--acc);padding-top:7px;flex:none}
+.pft img{width:24px;height:24px;object-fit:contain;display:block}
+.pft .pg{font-family:var(--f-mono);white-space:nowrap;background:var(--acc);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px}
+.pft .pg:empty{display:none}
+
+/* habillage du modèle appliqué au contenu */
+.pc{text-wrap:wrap}
+.pc h2{color:var(--acc);font-size:18px;display:flex;align-items:center;gap:8px;letter-spacing:-.005em}
+.pc h2::after{content:"";flex:1;height:1px;background:var(--hair)}
+.q .qn{width:auto;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--acc);color:#fff;font:700 12px/24px var(--f-title);margin-top:0}
+.q .pp{font-weight:700;color:var(--acc)}
+.cp{border:none;border-radius:999px;padding:3px 5px;min-width:0;font-size:9.5px;background:#F1F3F2}
+.cp.APP{background:#E4F2F0}.cp.ANA{background:#EFE9FB}.cp.REA{background:#E7EDFB}.cp.VAL{background:#FBEFE3}.cp.COM{background:#F8E6EB}
+.q .tg{gap:3px 4px}
+.lns span{border-bottom-color:#B9C1BB}
+.bl,.so{border-bottom-color:#8A938C}
+.sh{border-bottom-color:var(--acc)}
+.sh .no{background:var(--acc)!important;border-radius:50%}
+.sh .pt{color:var(--acc)}
+.def{position:relative;margin-top:9px;border:1.3px solid var(--c-cours);background:#F3F6FD;border-radius:8px;padding:12px 14px 9px}
+.def>.tt:first-child{position:absolute;top:-8px;left:12px;background:linear-gradient(#fff 50%,#F3F6FD 50%);padding:0 6px;font:700 10.5px/15px var(--f-text);letter-spacing:.09em;text-transform:uppercase;color:var(--c-cours)}
+.ess{position:relative;margin-top:9px;border:2px solid var(--acc);border-radius:8px;padding:12px 14px 9px;background:#fff}
+.ess>.tt:first-child{position:absolute;top:-8px;left:12px;background:#fff;padding:0 6px;font:700 10.5px/15px var(--f-text);letter-spacing:.09em;text-transform:uppercase;color:var(--acc)}
+.note{background:#F3F5F4;border-radius:8px;padding:10px 14px}
+.note>strong:first-child{font-family:var(--f-title);font-size:15px;color:var(--acc)}
+.exb{background:#F3F6FD;border:1.5px dashed #9DB3EA;border-radius:8px}
+.warn{background:#fff;border:1.5px solid var(--c-eval);border-radius:8px}
+.dt td.h,.tv td.h,.grille th{background:#EEF1EF}
+.dt td.e{background:#FFFBF3}
+/* automatismes épurés */
+.auto{border:none;background:none;padding:0;gap:6px}
+.auto .hd{border-bottom:1.5px solid var(--c-auto);padding-bottom:6px}
+.auto .tt{font-size:17px;color:var(--c-auto)}
+.auto .sx{background:none!important;color:var(--c-auto);border:1.5px solid var(--c-auto);font-weight:700}
+.ai{border:1px solid #D5DBD7;border-radius:8px;background:#fff}
+.ai .n{background:#fff!important;color:var(--c-auto);border:1.5px solid var(--c-auto);width:22px;height:22px;font-size:11.5px;line-height:19px}
+.ai .rp{border-bottom:1px dotted #8A938C}
+
+/* mobile : pages réduites à la largeur de l'écran, barre des documents défilante */
+.dr [hidden]{display:none!important}
+html.fitm .sheets{overflow-x:hidden}
+html.fitm .page{transform:scale(var(--z));transform-origin:0 0;margin:0 calc(-794px * (1 - var(--z))) calc(24px - 1123px * (1 - var(--z))) 0}
+@media (max-width:820px){
+  .docs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:thin}
+  .docs button{flex:0 0 auto}
+}
+@media print{
+  html.fitm .page{transform:none;margin:0}
+  body{background:#fff}
+  .nav{display:none}
+  .sheets{padding:0}
+  .page{margin:0;box-shadow:none;break-after:page}
+  @page{size:210mm 297mm;margin:0}
+}
+
+.plan-hd .comp{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:3px 7px;font-size:10.5px;color:var(--ink2);margin-top:4px}
+.plan-hd .comp b{color:var(--ink);font-weight:700}
+.plan-hd .comp .it{display:inline-flex;align-items:center;gap:4px}
+.mbox{position:relative;margin-top:9px;border-radius:8px;padding:12px 14px 9px;display:flex;flex-direction:column;gap:4px;background:#fff}
+.mbox[data-label]::before{content:attr(data-label);position:absolute;top:-8px;left:12px;padding:0 6px;font:700 10.5px/15px var(--f-text);letter-spacing:.09em;text-transform:uppercase}
+.mbox.exemple{border:1.3px solid #B9C2BD;background:#F7F9F8}
+.mbox.exemple::before{color:var(--ink2);background:linear-gradient(#fff 50%,#F7F9F8 50%)}
+.mbox.exemple .ans,.mbox.exemple .ansb{color:inherit;font-weight:400}
+.mbox.exemple .ansb{padding-left:0}
+.mbox.exemple .q .qn,.mbox.exemple .q .tg{display:none}
+.mbox.exemple .q{display:block}
+.mbox.exemple .q .qr>span{flex:0 1 auto !important}
+.mbox.exemple .ctx{display:flex;flex-direction:column;gap:2px;padding-bottom:4px;margin-bottom:2px;border-bottom:1px solid #DDE3DE}
+.mbox.app{border:1.3px solid #9AA5A0;background:#fff}
+.mbox.app::before{color:var(--ink2);background:#fff}
+.def.prop{border-color:#0F766E;background:#EFF7F5}
+.def.prop>.tt:first-child{color:#0F766E;background:linear-gradient(#fff 50%,#EFF7F5 50%)}
+.note.meth{background:#fff;border:1.3px solid var(--ink);position:relative;margin-top:9px;padding:12px 14px 9px;border-radius:8px}
+.note.meth>strong:first-child{position:absolute;top:-8px;left:12px;background:#fff;padding:0 6px;font:700 10.5px/15px var(--f-text);letter-spacing:.09em;text-transform:uppercase;color:var(--ink)}
+.pc>*{flex-shrink:0}
+.apres{font-family:var(--f-text,inherit);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#F1F4F2;color:var(--acc);padding:1px 10px;border-radius:8px;margin:0;flex:none}
+.pbox{position:relative;border:1px solid var(--hair);border-left:4px solid var(--hair);border-radius:6px;padding:15px 18px 10px;margin-top:9px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.38}
+.pbox>.lab{position:absolute;top:-8px;left:12px;background:#fff;padding:0 6px;font-size:10.5px;line-height:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.pbox.cap{border-color:#D62828}.pbox.cap>.lab{color:#D62828}
+.pbox.cap ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pbox.cap li{position:relative;padding-left:16px}
+.pbox.cap li::before{content:"";position:absolute;left:1px;top:.5em;width:6px;height:6px;border-radius:2px;background:#D62828}
+.pbox.cap .muted{margin-top:4px;padding-top:6px;border-top:1px solid #DDE3DE;font-style:italic;color:var(--ink2);font-size:12px}
+.pbox.prob{border-color:#0F766E;padding-bottom:12px}.pbox.prob>.lab{color:#0F766E}
+.pbox.prob .pq{font-weight:700;font-size:14px;line-height:1.4}
+.pbox.liens{border:1.3px dashed var(--c-cours);border-radius:8px;width:100%;font-size:12.5px}.pbox.liens>.lab{color:var(--c-cours)}
+.deroul>div>div{padding:1px 0 !important}
+.deroul.se>div>div{padding:0 !important;grid-template-columns:28px 76px minmax(0,1fr) 36px !important;gap:8px !important}
+.deroul.se>div>div>div:first-child{width:24px !important;height:24px !important;font-size:13px !important;line-height:24px !important;border-radius:6px !important}
+.deroul.se strong{font-size:13px;line-height:1.15}
+.deroul.se span[style]{font-size:11px !important;line-height:1.15}
+.deroul.se .tag{font-size:10px !important}
+.pc:has(.deroul.se){gap:8px !important}
+.pc:has(.deroul.se) .pbox.cap li{margin-top:0 !important;margin-bottom:0 !important;line-height:1.3}
+.def>.tt.lg,.ess>.tt.lg{position:static;background:none;padding:0;margin:-4px 0 2px}
+.q .qn.al{background:none;color:var(--acc);min-width:0;padding:0 2px 0 0;border-radius:0;font:700 14px/24px var(--f-text);text-align:left}
+.q .qn.al::after{content:")"}
+
+/* ===== cours et pré-requis réécrits (format séquence type) ===== */
+.nbox{position:relative;margin-top:9px;border-radius:8px;padding:12px 14px 9px;display:flex;flex-direction:column;gap:5px;background:#fff;line-height:1.45}
+.nbox[data-label]::before{content:attr(data-label);position:absolute;top:-8px;left:12px;padding:0 6px;background:#fff;font:700 10.5px/15px var(--f-text);letter-spacing:.09em;text-transform:uppercase}
+.nbox.def{border:2px solid var(--c-cours)}.nbox.def::before{color:var(--c-cours)}
+.nbox.prop{border:2px solid var(--c-pre)}.nbox.prop::before{color:var(--c-pre)}
+.nbox.meth{border:1.5px solid var(--ink)}.nbox.meth::before{color:var(--ink)}
+.nbox.warn{border:1.5px solid var(--c-eval)}.nbox.warn::before{color:var(--c-eval)}
+.nbox.ess{border:2px solid var(--ink)}.nbox.ess::before{color:var(--ink)}
+.nbox.rappel{border:1px solid #D62828;border-left:4px solid #D62828;border-radius:6px}.nbox.rappel::before{color:#D62828}
+.nbox.bilan{border:2px solid var(--acc)}.nbox.bilan::before{color:var(--acc)}
+.nbox.exemple{border:1.3px solid #B9C2BD;background:#F7F9F8}.nbox.exemple::before{color:var(--ink2);background:linear-gradient(#fff 50%,#F7F9F8 50%)}
+.nbox.plus{border:1.5px dashed #6B7A72;background:#F7F9F8}.nbox.plus::before{color:#4A5852;background:linear-gradient(#fff 50%,#F7F9F8 50%)}
+.nbox.app{border:1.3px solid #9AA5A0}.nbox.app::before{color:var(--ink2)}
+.nbox[data-label^="À retenir"]{border:1.5px solid #D62828;border-left:5px solid #D62828;border-radius:6px;background:#fff}.nbox[data-label^="À retenir"]::before{color:#D62828;background:#fff}
+.nbox.sit{border:2px solid #B45309;border-left:6px solid #B45309;background:#FFFBF2;padding:13px 16px 11px}.nbox.sit::before{color:#B45309;background:linear-gradient(#fff 50%,#FFFBF2 50%);font-size:11.5px}
+.nbox .lns,.nq .lns{display:flex;flex-direction:column}
+.nbox .lns span,.nq .lns span{display:block;height:27px;border-bottom:1px solid #B9C1BB}
+.nbox .ansl{display:flex;flex-direction:column;gap:2px;padding-top:2px}
+.ans,.nbox .ansl,.nq .ansb{color:#1F5FBF;font-weight:700}
+.nbox.exemple .ans{color:inherit;font-weight:400}
+.nbox.exemple .nq .ansb .ans{color:inherit;font-weight:700}
+.blank{display:inline-block;min-width:90px;height:1.05em;border-bottom:1px solid #8A938C;vertical-align:baseline}
+.nbox code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:#EEF1EF;padding:1px 4px;border-radius:4px}
+.nbox .data{display:block;text-align:center;font-weight:600;padding:2px 0}
+.nq{display:flex;flex-direction:column;gap:4px}
+.comp .it{display:inline-flex;align-items:center;gap:5px;margin-right:8px}
+.nq .q{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 8px;align-items:start}
+.nq .q>.qr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0;padding-top:2px}
+.nq .q>.tg{display:flex;gap:4px;justify-content:flex-end}
+.nq .lns,.nq .ansb,.nq .qx{margin-left:34px}
+.nq .lns span{height:23px}
+.nq .ansb{display:block;padding:2px 0 3px;line-height:1.45;font-weight:700;font-family:var(--f-text);font-size:inherit}
+.mf{white-space:nowrap}
+.mf i{font-family:'STIX Two Text',serif;font-style:italic;font-size:1.07em;line-height:1}
+.mf i.d{padding-left:.1em}
+.mf i.l{padding-left:.06em}
+.mf sup{font-size:.66em;vertical-align:.55em;line-height:0}
+.mf sub{font-size:.66em;vertical-align:-.25em;line-height:0}
+.frc{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.1;font-size:.92em}
+.frc>span:first-child{padding:0 3px 3px;border-bottom:1px solid currentColor}
+.frc>span:last-child{padding:3px 3px 0}
+.figc{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0}
+.figc .cap{font-size:12px;color:var(--ink2);text-align:center}
+.dt.nt{border-collapse:collapse;margin:4px auto}
+.dt.nt td{border:1px solid #B9C1BB;padding:4px 10px;text-align:center;min-width:44px;height:26px}
+.dt.nt td.h{background:#EEF1EF;font-weight:700}
+.dt.nt td.e{background:#FFFBF3}
+</style>
+
+<style>
+#fils{display:none}
+.ch{white-space:nowrap}.ch sub{font-size:.7em;vertical-align:-.25em;line-height:0}.ch sup{font-size:.7em;vertical-align:.5em;line-height:0}
+.sh .no{background:var(--acc)}
+.auto .sx{background:none}
+.ai .n{background:#fff}
+.matl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}
+.matl>span{position:relative;padding-left:14px}
+.matl>span::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.steps{display:flex;flex-direction:column;gap:5px}
+.step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.step b{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;border-radius:4px;background:#fff;border:1.5px solid var(--acc);color:var(--acc);font:800 12px/1 'Bricolage Grotesque',sans-serif;text-align:center}
+.duo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.duo2>div{display:flex;flex-direction:column;gap:7px;min-width:0}
+.chk{display:flex;flex-direction:column;gap:4px;margin-left:34px}
+.dr{display:flex;flex-direction:column;gap:3px}
+.drr{display:grid;grid-template-columns:24px 74px minmax(0,1fr) 76px;gap:8px;align-items:center;border-bottom:1px solid #DDE3DE;padding:1px 0}
+.drn{width:22px;height:22px;border-radius:6px;line-height:22px!important;background:var(--ink);color:#fff;font:800 12px/24px 'Bricolage Grotesque',sans-serif;text-align:center}
+.drt{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.drr>div>strong{display:block;font-size:13px;line-height:1.2}
+.drr>div>span{display:block;font-size:11.5px;color:#3F4741;line-height:1.2}
+.pse{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;border-bottom:1px solid #DDE3DE;padding:1px 0}
+.psn b{display:block;font:800 13px/1.2 'Bricolage Grotesque',sans-serif}.psn span{font-size:11px;color:#3F4741}
+.psi{display:grid;grid-template-columns:74px minmax(0,1fr) 52px;gap:8px;align-items:baseline;font-size:12.5px;line-height:1.24}
+.psi strong{font-weight:600}
+.psl{font-size:11.5px;color:#3F4741;margin-top:4px}
+.drd{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right;white-space:nowrap}
+.figc svg{max-width:100%;height:auto}
+.dt td{padding:4px 6px}
+.grille td{height:24px}
+.nbox .nq{margin-top:2px}
+.vt{width:100%;border-collapse:collapse;font-size:12.5px}.vt th,.vt td{border:1px solid #BFC7C1;padding:5px 7px;vertical-align:top;text-align:left}.vt th{background:#EEF1EF}.vt a{color:#1D4ED8;text-decoration:underline;word-break:break-word}.vt td.v{font-weight:800;text-align:center;font-size:15px}
+
+/* aide sous la question, légèrement décalée (Dc 2026-11-01) ; indices */
+.nq .ah{margin:3px 0 3px 40px}
+section[data-doc="act1"] .sh .no{width:auto !important;min-width:26px;padding:0 8px;border-radius:7px !important;box-sizing:border-box}
+.keep>.figc:nth-child(3){margin-top:-6px}
+/* définitions, propriétés, méthodes du cours en rouge, comme « À retenir » des autres séquences (Dc 2026-11-01) */
+section[data-doc^="cours"] .nbox.def,section[data-doc^="cours"] .nbox.prop,section[data-doc^="cours"] .nbox.meth{border:1.5px solid #D62828 !important;border-left:5px solid #D62828 !important;border-radius:6px !important;background:#fff !important}
+section[data-doc^="cours"] .nbox.def::before,section[data-doc^="cours"] .nbox.prop::before,section[data-doc^="cours"] .nbox.meth::before{color:#D62828 !important;background:#fff !important}
+section[data-doc^="cours"] .nbox.meth .step b{border-color:#D62828 !important;color:#D62828 !important}
+.phd .badge.solo .l{font-size:12.5px;letter-spacing:.1em}
+.nbox .dl{display:flex;flex-direction:column;gap:0}
+.nbox .dlr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:4px 0;border-bottom:1px solid #F1D5D5}
+.nbox .dlr:last-child{border-bottom:none}
+.nbox .dlt{font-weight:700;color:#B91C1C}
+.nbox .mini{display:block !important;font-size:12px;color:var(--ink2);font-style:italic;margin-top:2px;line-height:1.35}
+.nbox .step .mini{margin-top:1px}
+.pc>.autoq{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.ag.ag10{flex:1 1 0;min-height:0;grid-template-rows:repeat(5,minmax(auto,1fr)) !important;grid-auto-rows:auto !important}
+.ag10 .ai{overflow:visible}
+.ag10 .ai>div{gap:4px;height:auto !important}
+.ag10 .ans{margin-top:2px}
+.atab{border-collapse:collapse;margin:6px 0 34px;font-size:12px}
+.atab th,.atab td{border:1px solid #BFC7C1;padding:2px 7px;text-align:center}
+.atab th{background:#F1EEFB;font-weight:700}
+.ai .gq{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ai .gq>span{flex:1 1 auto}
+.atab td{min-width:34px;height:22px}
+.atab .ac{color:#1F5FBF}
+.rappel{flex:none;margin:8px 0 0}
+.rappel .nbox{margin:0 !important;padding-top:8px !important;padding-bottom:6px !important;font-size:12px;line-height:1.35}
+.rappel .nbox>div{margin:0}
+.rappel .data{margin:2px 0 0 !important;padding:0 !important}
+section[data-doc="cours2"] .page:first-child .rappel{display:none}
+.ah>span{display:inline-flex !important;max-width:none !important}
+sub{font-size:.72em;line-height:0;vertical-align:sub}
+sub i{font-size:1em}
+</style>
+<style>
+.ag.ag12{flex:1 1 0;min-height:0;grid-template-rows:repeat(6,minmax(auto,1fr)) !important;grid-auto-rows:auto !important}
+.ag12 .ai{overflow:visible}.ag12 .ai>div{gap:4px;height:auto !important}.ag12 .ans{margin-top:2px}
+#fils{display:none !important}
+.pdfbar{display:flex}.pdfbar a.pdfdl{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 12px;border-radius:8px;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}
+@media print{.pdfbar{display:none}}
+.cxr{display:flex;gap:12px;align-items:center}.cxt{flex:1;min-width:0}
+.vg{flex:none;border-radius:12px;background:#F4F6F4;border:1px solid #DDE3DE;padding:6px;box-sizing:border-box;object-fit:contain}
+.mf i.l{padding-left:.06em}
+.nbox .data .mf{font-size:1.12em}
+.sbox{text-align:center;font-weight:600;line-height:1.7;padding:2px 0}
+pre{white-space:pre}
+i.mb{padding-right:.05em}
+.dt td.g{background:#fff}
+.nq .figc{margin-left:34px}
+.nq .dt{margin-left:34px;width:calc(100% - 34px)}
+section[data-doc="exos"] .data,section[data-doc="interro"] .data,section[data-doc="ds"] .data{display:block;text-align:center;font-weight:600;padding:2px 0}
+section[data-doc^="cours"] .nbox.def::before,section[data-doc^="cours"] .nbox.meth::before{content:"À retenir · " attr(data-label)}
+section[data-doc^="cours"] .nbox.def,section[data-doc^="cours"] .nbox.meth{border:1.5px solid #D62828 !important;border-left:4px solid #D62828 !important;border-radius:0 8px 8px 0 !important;background:#FDF4F3 !important;padding:16px 12px 10px 10px !important;margin-top:12px !important}
+section[data-doc^="cours"] .nbox.def::before,section[data-doc^="cours"] .nbox.meth::before{top:-8px !important;left:8px !important;background:#D62828 !important;color:#fff !important;font:700 10px/16px var(--f-text) !important;letter-spacing:.1em !important;text-transform:uppercase;padding:0 7px !important;border-radius:4px !important}
+.aide{margin:3px 0 0 34px;font-size:12.5px;font-style:italic;color:#7A2E2A;display:flex;align-items:center;gap:6px}
+.aide .qm{display:inline-flex;width:16px;height:16px;border-radius:50%;background:#B3261E;color:#fff;font:700 10.5px/16px var(--f-text);font-style:normal;justify-content:center;flex:none}
+section.doc:not([data-doc^="auto"]) .nq+.nq{margin-top:12px}
+.sitdata{margin-top:7px;padding-top:2px;text-align:center;font-weight:700;line-height:1.75;text-wrap:balance}
+.sitdata .dt{margin:0 auto}
+.lns span,.nq .lns span,.nbox .lns span,.pc.t1 .lns span,.pc.t2 .lns span,.pc.t3 .lns span,.pc.t2 .nq .lns span,.pc.t3 .nq .lns span{height:30px!important}
+.blank{height:1.2em}
+.dq{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 0;border-bottom:1px dashed #E3B5B1}.dq:last-child{border-bottom:0}.dqd{line-height:1.9}
+.dqq{display:flex;align-items:center;gap:7px;background:#FBEAE8;border-radius:7px;padding:6px 9px;font-style:italic;font-weight:600;color:#7A1A14;white-space:nowrap}.dqq .qm{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#B3261E;color:#fff;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.tree2{position:relative;margin:2px auto 0}.tsvg{position:absolute;left:0;top:0}.tsvg line{stroke:#B3261E;stroke-width:1.5}
+.tnode{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center}.tnode .tn{box-sizing:border-box;height:26px;line-height:22px;padding:0 14px;border:1.5px solid #B3261E;border-radius:6px;font-weight:700;background:#fff;color:#B3261E}.tnode .root{background:#B3261E;color:#fff}
+.tnode .tx{height:30px;line-height:30px;white-space:nowrap}.tnode .te{height:18px;line-height:18px;font-size:.86em;color:#555;font-style:italic;white-space:nowrap}
+.sh .no:empty{display:none}
+.step b{height:20px;line-height:20px !important;display:flex !important;align-items:center;justify-content:center;padding-top:0}
+section[data-doc="tice"] .nbox.def,section[data-doc="plan"] .nbox.def{border:1.5px solid #D62828 !important;border-left:5px solid #D62828 !important;border-radius:6px !important;background:#fff !important}
+section[data-doc="tice"] .nbox.def::before,section[data-doc="plan"] .nbox.def::before{color:#D62828 !important;background:#fff !important}
+.nq .figc{margin-left:34px}
+</style><style>.pdfbar{display:flex;align-items:center}.pdfbar button.pdfdl{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 12px;border-radius:8px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;box-sizing:border-box}@media print{.pdfbar{display:none}}.pdfbar a.pdfdl{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 12px;border-radius:8px;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}</style><style>.pdfbar{display:flex;flex-wrap:wrap;gap:6px}.pdfbar button{font:inherit;font-size:14px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center}.pdfbar button.pdfdl{background:var(--ink);color:#fff;font-weight:700}@media print{.pdfbar{display:none}}</style></head><body>
+<div class="nav" id="nav">
+  <div class="nav-row">
+    <div class="brand">Le tableur et les indicateurs statistiques <small>Mathématiques · Seconde</small></div>
+    <div class="seg" id="fils" role="group" aria-label="Version"></div>
+    <div class="seg" id="parts" role="group" aria-label="Livret"></div>
+  <div class="pdfbar" role="group" aria-label="PDF"><button type="button" class="pdfdl" id="pdfdl">⬇ Télécharger le PDF (A4)</button></div></div>
+  <div class="docs" id="docs" role="group" aria-label="Documents"></div>
+</div>
+<main class="sheets" id="sheets"><div class="booklet" data-fil="com" data-part="E" data-name="Fiche" hidden><section class="doc" data-doc="plan" data-kind="plan" data-short="Déroulement"><div class="page" style="--acc:var(--c-tice);--pcgap:7px" data-tab="Déroulement"><header class="phd"><div class="badge solo"><span class="l">TICE</span></div><div class="ti"><h1>Le tableur et les indicateurs statistiques</h1></div><div class="rt"><div class="a">55 min</div><div class="b"></div></div></header><div class="pc" style="font-size:13.5px"><div class="nbox def" data-label="Capacités travaillées"><ul style="margin:0 0 0 20px;padding:0;display:flex;flex-direction:column;gap:4px"><li>Saisir une série statistique dans un tableur, écrire et recopier une formule.</li><li>Calculer les indicateurs de position et de dispersion d'une série avec les fonctions du tableur.</li><li>Comparer deux séries à l'aide de leurs indicateurs et interpréter les résultats.</li><li>Construire un tableau d'effectifs avec la fonction NB.SI.</li></ul></div><div class="nbox meth" data-label="Matériel"><div>Un ordinateur par élève ou par binôme, avec un tableur (LibreOffice Calc ou Excel) et le fichier « donnees-seance-tableur.xlsx » (feuilles « Trajets » et « Applis »). Les noms des fonctions et le séparateur <code style="white-space:nowrap">;</code> sont les mêmes dans les deux logiciels.</div></div><section style="display:flex;flex-direction:column;gap:6px"><div class="sh"><span class="no"></span><span class="tt">Déroulement de la séance</span></div><table class="dt" style="width:100%;font-size:13.5px"><tr><td class="h" style="width:46px;text-align:center">Partie</td><td class="h">Contenu</td><td class="h" style="width:130px">Fiche</td><td class="h" style="width:70px;text-align:center">Durée</td></tr><tr><td class="g" style="text-align:center;font-weight:700">I</td><td class="g">Saisir une série, recopier une formule, fonctions SOMME, NB et MOYENNE</td><td class="g">Questions 1 à 5</td><td class="g" style="text-align:center">15 min</td></tr><tr><td class="g" style="text-align:center;font-weight:700">II</td><td class="g">MIN, MAX, étendue, MEDIANE, trier, effet d'une valeur extrême</td><td class="g">Questions 6 à 10</td><td class="g" style="text-align:center">15 min</td></tr><tr><td class="g" style="text-align:center;font-weight:700">III</td><td class="g">Comparer deux séries : recopie vers la droite, QUARTILE, ECARTYPEP</td><td class="g">Questions 11 à 15</td><td class="g" style="text-align:center">25 min</td></tr><tr><td class="g" style="text-align:center;font-weight:700">IV</td><td class="g">Pour aller plus loin : tableau d'effectifs avec NB.SI, MODE, pourcentage</td><td class="g">Questions 16 à 20</td><td class="g" style="text-align:center">20 min</td></tr><tr><td class="h" colspan="3" style="text-align:right">Séance (parties I à III)</td><td class="h" style="text-align:center">55 min</td></tr></table></section><div class="nbox warn" data-label="Pré-requis"><div>Cours sur les indicateurs : moyenne, médiane, étendue, quartiles, écart type. La partie IV sert d'approfondissement pour les plus rapides, ou peut être faite à la séance suivante.</div></div></div><footer class="pft"><img data-logo alt=""><span>Le tableur et les indicateurs statistiques - M. COTTIN</span><span class="pg"></span></footer></div></section><section class="doc" data-doc="tice" data-kind="tice" data-short="Fiche tableur"><div class="page" style="--acc:var(--c-tice);--pcgap:7px" data-tab="Fiche tableur"><header class="phd"><div class="badge solo"><span class="l">TICE</span></div><div class="ti"><h1>Le tableur et les indicateurs statistiques</h1></div><div class="rt"><div class="a">55 min</div><div class="b"></div></div></header><div class="pc" style="font-size:13.5px"><section style="display:flex;flex-direction:column;gap:7px"><div class="leg"><strong>Compétences</strong><span class="it"><span class="cp APP">APP</span>s'approprier</span><span class="it"><span class="cp ANA">ANA</span>analyser, raisonner</span><span class="it"><span class="cp REA">RÉA</span>réaliser</span><span class="it"><span class="cp VAL">VAL</span>valider</span><span class="it"><span class="cp COM">COM</span>communiquer</span></div><div class="sh"><span class="no">I</span><span class="tt">Saisir une série et utiliser des fonctions</span></div><div class="nbox sit" data-label="Situation"><div class="cxr"><img class="vg" data-vg="phone" alt="" style="width:84px;height:84px"><div class="cxt">Sami veut savoir combien de temps il passe sur son téléphone. Pendant deux semaines, il relève chaque jour son temps d'écran, en minutes, du jour 1 au jour 14.</div></div><div class="sitdata"><strong style="white-space:nowrap">190 ; 210 ; 150 ; 240 ; 195 ; 320 ; 300</strong><br><strong style="white-space:nowrap">170 ; 205 ; 160 ; 230 ; 190 ; 200 ; 250</strong></div></div><div class="nbox meth" data-label="Saisir la série"><div class="steps"><div class="step"><b>1</b><div>Ouvrir une feuille vide. En A1, écrire <code style="white-space:nowrap">Jour</code> ; en B1, écrire <code style="white-space:nowrap">Temps (min)</code>.</div></div><div class="step"><b>2</b><div>En A2, écrire <code style="white-space:nowrap">1</code>. En A3, écrire <code style="white-space:nowrap">=A2+1</code>, puis recopier cette formule vers le bas jusqu'à la ligne 15 : sélectionner A3, puis faire glisser la poignée (le petit carré en bas à droite de la cellule).</div></div><div class="step"><b>3</b><div>De B2 à B15, saisir les 14 temps d'écran, dans l'ordre des jours.</div></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">1</span><div class="qr"><span style="flex:1 1 auto">Dans quelle cellule se trouve le temps d'écran du jour 5 ? Quelle valeur contient-elle ?</span></div><span class="tg"><span class="cp APP">APP</span></span></div><div class="lns"><span></span></div></div></div><div class="nbox def" data-label="Une fonction du tableur"><div>Une fonction s'écrit après le signe <code style="white-space:nowrap">=</code>, avec une <b>plage</b> de cellules entre parenthèses. La plage <code style="white-space:nowrap">B2:B15</code> désigne toutes les cellules de B2 à B15. Par exemple, <code style="white-space:nowrap">=SOMME(B2:B15)</code> additionne les nombres de ces 14 cellules.</div></div><div class="nbox meth" data-label="Premiers calculs"><div class="steps"><div class="step"><b>1</b><div>En D1, écrire <code style="white-space:nowrap">Total</code> ; en E1, écrire <code style="white-space:nowrap">=SOMME(B2:B15)</code>.</div></div><div class="step"><b>2</b><div>En D2, écrire <code style="white-space:nowrap">Nombre de jours</code> ; en E2, écrire <code style="white-space:nowrap">=NB(B2:B15)</code>.</div></div><div class="step"><b>3</b><div>En D3, écrire <code style="white-space:nowrap">Moyenne</code> ; en E3, écrire <code style="white-space:nowrap">=E1/E2</code>.</div></div></div></div><div class="figc" style="display:flex;justify-content:center;margin:2px 0 4px"><table class="dt tab" style="width:auto;font-size:12.5px"><tr><td class="h" style="text-align:center;width:26px"></td><td class="h" style="text-align:center;min-width:56px">A</td><td class="h" style="text-align:center;min-width:92px">B</td><td class="h" style="text-align:center;min-width:20px">C</td><td class="h" style="text-align:center;min-width:120px">D</td><td class="h" style="text-align:center;min-width:130px">E</td></tr><tr><td class="h" style="text-align:center">1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Jour</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Temps (min)</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Total</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=SOMME(B2:B15)</td></tr><tr><td class="h" style="text-align:center">2</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">190</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Nombre de jours</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=NB(B2:B15)</td></tr><tr><td class="h" style="text-align:center">3</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=A2+1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">210</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Moyenne</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=E1/E2</td></tr><tr><td class="h" style="text-align:center">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td></tr></table></div><div class="nq"><div class="qi"><div class="q"><span class="qn">2</span><div class="qr"><span style="flex:1 1 auto">Lire les nombres affichés dans les cellules E1 et E2. Que représente chacun de ces nombres ?</span></div><span class="tg"><span class="cp APP">APP</span><span class="cp COM">COM</span></span></div><div class="lns"><span></span><span></span><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">3</span><div class="qr"><span style="flex:1 1 auto">Expliquer pourquoi la formule <code style="white-space:nowrap">=E1/E2</code> donne le temps d'écran moyen par jour. Quel est ce temps moyen ?</span></div><span class="tg"><span class="cp ANA">ANA</span><span class="cp COM">COM</span></span></div><div class="lns"><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">4</span><div class="qr"><span style="flex:1 1 auto">En D4, écrire <code style="white-space:nowrap">Moyenne (fonction)</code> et en E4, écrire <code style="white-space:nowrap">=MOYENNE(B2:B15)</code>. Comparer les cellules E3 et E4.</span></div><span class="tg"><span class="cp REA">RÉA</span><span class="cp VAL">VAL</span></span></div><div class="lns"><span></span><span></span><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">5</span><div class="qr"><span style="flex:1 1 auto">Sami s'est trompé : le jour 6, son temps d'écran était de 250 min, et non de 320 min. Corriger la cellule B7. Que deviennent le total et la moyenne ? Faut-il refaire les calculs ?</span></div><span class="tg"><span class="cp REA">RÉA</span><span class="cp VAL">VAL</span></span></div><div class="lns"><span></span><span></span><span></span></div></div></div></section><section style="display:flex;flex-direction:column;gap:7px"><div class="sh"><span class="no">II</span><span class="tt">Étendue, médiane et valeur extrême</span></div><div>On garde la feuille de la partie I, avec la valeur corrigée du jour 6.</div><div class="nbox meth" data-label="Minimum, maximum et médiane"><div class="steps"><div class="step"><b>1</b><div>En D5, écrire <code style="white-space:nowrap">Minimum</code> ; en E5, écrire <code style="white-space:nowrap">=MIN(B2:B15)</code>. En D6, écrire <code style="white-space:nowrap">Maximum</code> ; en E6, écrire <code style="white-space:nowrap">=MAX(B2:B15)</code>.</div></div><div class="step"><b>2</b><div>En D7, écrire <code style="white-space:nowrap">Étendue</code> ; en E7, écrire une formule qui utilise les cellules E5 et E6.</div></div><div class="step"><b>3</b><div>En D8, écrire <code style="white-space:nowrap">Médiane</code> ; en E8, écrire <code style="white-space:nowrap">=MEDIANE(B2:B15)</code>.</div></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">6</span><div class="qr"><span style="flex:1 1 auto">Quelle formule faut-il écrire dans la cellule E7 pour obtenir l'étendue ? Quelle est l'étendue de la série ?</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><div class="lns"><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">7</span><div class="qr"><span style="flex:1 1 auto">Quelle est la médiane affichée en E8 ?</span></div><span class="tg"><span class="cp APP">APP</span></span></div><div class="lns"><span></span><span></span></div></div></div><div class="nbox meth" data-label="Trier les valeurs"><div class="steps"><div class="step"><b>1</b><div>Sélectionner les cellules A1 à B15 (la colonne A aussi, pour que chaque temps reste avec son jour).</div></div><div class="step"><b>2</b><div>Menu Données, Trier : trier selon la colonne B, dans l'ordre croissant.</div></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">8</span><div class="qr"><span style="flex:1 1 auto">Après le tri, vérifier la médiane avec la méthode du cours : séparer la série rangée en deux groupes de même effectif.</span></div><span class="tg"><span class="cp ANA">ANA</span><span class="cp VAL">VAL</span></span></div><div class="lns"><span></span><span></span><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">9</span><div class="qr"><span style="flex:1 1 auto">Interpréter la médiane par une phrase.</span></div><span class="tg"><span class="cp COM">COM</span></span></div><div class="lns"><span></span><span></span><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">10</span><div class="qr"><span style="flex:1 1 auto">Après le tri, la plus grande valeur est en B15. Un jour de vacances, Sami pourrait passer 720 min sur son téléphone : remplacer 300 par 720 dans la cellule B15. Relever la nouvelle moyenne et la nouvelle médiane. Quel indicateur a le plus changé ? Expliquer pourquoi.</span></div><span class="tg"><span class="cp ANA">ANA</span><span class="cp COM">COM</span></span></div><div class="lns"><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div></section><section style="display:flex;flex-direction:column;gap:7px"><div class="sh"><span class="no">III</span><span class="tt">Comparer deux séries : quartiles et écart type</span></div><div class="nbox sit" data-label="Situation"><div class="cxr"><img class="vg" data-vg="velo" alt="" style="width:84px;height:84px"><div class="cxt">Inès peut aller au lycée en bus ou à vélo. Elle a chronométré 12 trajets avec chaque moyen de transport, en minutes.</div></div><div class="sitdata">Bus : <strong style="white-space:nowrap">22 ; 31 ; 18 ; 25 ; 35 ; 25 ; 15 ; 27 ; 20 ; 34 ; 26 ; 22</strong><br>Vélo : <strong style="white-space:nowrap">25 ; 24 ; 26 ; 25 ; 23 ; 26 ; 25 ; 27 ; 24 ; 25 ; 26 ; 24</strong></div></div><div class="nbox meth" data-label="Calculer les indicateurs des deux séries"><div class="steps"><div class="step"><b>1</b><div>Ouvrir la feuille « Trajets » du fichier donné par le professeur : les temps en bus sont de B2 à B13, les temps à vélo de C2 à C13.</div></div><div class="step"><b>2</b><div>En F1, écrire <code style="white-space:nowrap">Bus</code> et en G1, <code style="white-space:nowrap">Vélo</code>. De E2 à E6, écrire <code style="white-space:nowrap">Moyenne</code>, <code style="white-space:nowrap">Médiane</code>, <code style="white-space:nowrap">Q1 (tableur)</code>, <code style="white-space:nowrap">Q3 (tableur)</code> et <code style="white-space:nowrap">Écart type</code>.</div></div><div class="step"><b>3</b><div>De F2 à F6, écrire <code style="white-space:nowrap">=MOYENNE(B2:B13)</code>, <code style="white-space:nowrap">=MEDIANE(B2:B13)</code>, <code style="white-space:nowrap">=QUARTILE(B2:B13;1)</code>, <code style="white-space:nowrap">=QUARTILE(B2:B13;3)</code> et <code style="white-space:nowrap">=ECARTYPEP(B2:B13)</code>.</div></div><div class="step"><b>4</b><div>Sélectionner les cellules F2 à F6, puis les recopier vers la droite dans la colonne G (poignée).</div></div></div></div><div class="figc" style="display:flex;justify-content:center;margin:2px 0 4px"><table class="dt tab" style="width:auto;font-size:12.5px"><tr><td class="h" style="text-align:center;width:26px"></td><td class="h" style="text-align:center;min-width:48px">A</td><td class="h" style="text-align:center;min-width:36px">B</td><td class="h" style="text-align:center;min-width:40px">C</td><td class="h" style="text-align:center;min-width:14px">D</td><td class="h" style="text-align:center;min-width:86px">E</td><td class="h" style="text-align:center;min-width:136px">F</td><td class="h" style="text-align:center;min-width:40px">G</td></tr><tr><td class="h" style="text-align:center">1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Trajet</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Bus</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Vélo</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Bus</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Vélo</td></tr><tr><td class="h" style="text-align:center">2</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">22</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">25</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Moyenne</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=MOYENNE(B2:B13)</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td></tr><tr><td class="h" style="text-align:center">3</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">2</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">31</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">24</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Médiane</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=MEDIANE(B2:B13)</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td></tr><tr><td class="h" style="text-align:center">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td></tr></table></div><div class="nq"><div class="qi"><div class="q"><span class="qn">11</span><div class="qr"><span style="flex:1 1 auto">Cliquer sur la cellule G2. Quelle formule le tableur y a-t-il écrite ? Expliquer pourquoi.</span></div><span class="tg"><span class="cp APP">APP</span><span class="cp ANA">ANA</span></span></div><div class="lns"><span></span><span></span><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">12</span><div class="qr"><span style="flex:1 1 auto">Relever la moyenne et la médiane des deux séries. Ces indicateurs permettent-ils de choisir entre le bus et le vélo ?</span></div><span class="tg"><span class="cp REA">RÉA</span><span class="cp ANA">ANA</span></span></div><div class="lns"><span></span><span></span><span></span><span></span></div></div></div><div class="nbox warn" data-label="Attention aux quartiles"><div>Le tableur ne calcule pas <span class="mf"><i>Q</i><sub>1</sub></span> et <span class="mf"><i>Q</i><sub>3</sub></span> avec la méthode du cours : ses résultats peuvent être un peu différents. On garde la méthode du cours : rang de <span class="mf"><i>Q</i><sub>1</sub></span> = 0,25 × <span class="mf"><i>N</i></span> et rang de <span class="mf"><i>Q</i><sub>3</sub></span> = 0,75 × <span class="mf"><i>N</i></span>, arrondis à l'entier supérieur.</div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">13</span><div class="qr"><span style="flex:1 1 auto">Ranger les temps en bus dans l'ordre croissant. Déterminer <span class="mf"><i>Q</i><sub>1</sub></span> et <span class="mf"><i>Q</i><sub>3</sub></span> avec la méthode du cours, puis comparer avec les cellules F4 et F5.</span></div><span class="tg"><span class="cp REA">RÉA</span><span class="cp VAL">VAL</span></span></div><div class="lns"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">14</span><div class="qr"><span style="flex:1 1 auto">Relever l'écart type de chaque série, arrondi au dixième.</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><div class="lns"><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">15</span><div class="qr"><span style="flex:1 1 auto">Inès doit arriver à l'heure tous les matins. Quel moyen de transport lui conseiller ? Justifier à l'aide d'un indicateur.</span></div><span class="tg"><span class="cp VAL">VAL</span><span class="cp COM">COM</span></span></div><div class="lns"><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div></section><section style="display:flex;flex-direction:column;gap:7px"><div class="sh"><span class="no">IV</span><span class="tt">Pour aller plus loin : un tableau d'effectifs</span></div><div class="nbox sit" data-label="Situation"><div class="cxr"><img class="vg" data-vg="phone2" alt="" style="width:84px;height:84px"><div class="cxt">On a demandé à 24 élèves combien d'applications de réseaux sociaux sont installées sur leur téléphone.</div></div><div class="sitdata"><strong style="white-space:nowrap">5 ; 2 ; 4 ; 3 ; 2 ; 0 ; 3 ; 1 ; 5 ; 3 ; 4 ; 4</strong><br><strong style="white-space:nowrap">3 ; 2 ; 2 ; 0 ; 3 ; 1 ; 1 ; 3 ; 3 ; 1 ; 2 ; 2</strong></div></div><div class="nbox def" data-label="La fonction NB.SI"><div><code style="white-space:nowrap">=NB.SI(plage;critère)</code> compte les cellules de la plage qui vérifient le critère. Par exemple, <code style="white-space:nowrap">=NB.SI(B2:B25;3)</code> compte les élèves qui ont 3 applications, et <code style="white-space:nowrap">=NB.SI(B2:B25;"&gt;=3")</code> ceux qui en ont 3 ou plus. Dans <code style="white-space:nowrap">&#36;B&#36;2:&#36;B&#36;25</code>, le symbole <code style="white-space:nowrap">&#36;</code> bloque la plage quand on recopie la formule.</div></div><div class="nbox meth" data-label="Construire le tableau d'effectifs"><div class="steps"><div class="step"><b>1</b><div>Ouvrir la feuille « Applis » : les réponses des 24 élèves sont de B2 à B25.</div></div><div class="step"><b>2</b><div>En D1, écrire <code style="white-space:nowrap">Applis</code> ; de D2 à D7, écrire 0, 1, 2, 3, 4 et 5.</div></div><div class="step"><b>3</b><div>En E1, écrire <code style="white-space:nowrap">Effectif</code>. En E2, écrire <code style="white-space:nowrap">=NB.SI(&#36;B&#36;2:&#36;B&#36;25;D2)</code>, puis recopier cette formule vers le bas jusqu'à E7.</div></div><div class="step"><b>4</b><div>En E8, écrire <code style="white-space:nowrap">=SOMME(E2:E7)</code>.</div></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">16</span><div class="qr"><span style="flex:1 1 auto">Compléter le tableau d'effectifs avec les résultats du tableur.</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><table class="dt nt"><tr><td class="h">Nombre d'applications</td><td class="e">0</td><td class="e">1</td><td class="e">2</td><td class="e">3</td><td class="e">4</td><td class="e">5</td><td class="e">Total</td></tr><tr><td class="h">Effectif</td><td class="g"></td><td class="g"></td><td class="g"></td><td class="g"></td><td class="g"></td><td class="g"></td><td class="g"></td></tr></table></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">17</span><div class="qr"><span style="flex:1 1 auto">À quoi sert la formule de la cellule E8 ?</span></div><span class="tg"><span class="cp ANA">ANA</span></span></div><div class="lns"><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">18</span><div class="qr"><span style="flex:1 1 auto">Quel est le mode de la série ? Vérifier avec la formule <code style="white-space:nowrap">=MODE(B2:B25)</code>.</span></div><span class="tg"><span class="cp APP">APP</span><span class="cp VAL">VAL</span></span></div><div class="lns"><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">19</span><div class="qr"><span style="flex:1 1 auto">Écrire une formule qui calcule la proportion d'élèves ayant au moins 3 applications. Donner le résultat en pourcentage.</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><div class="lns"><span></span><span></span></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">20</span><div class="qr"><span style="flex:1 1 auto">Calculer la moyenne de la série avec le tableur. Arrondir au dixième.</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><div class="lns"><span></span><span></span></div></div></div></section><section style="display:flex;flex-direction:column;gap:7px"><div class="sh"><span class="no"></span><span class="tt">Bilan de la séance</span></div><div class="nbox def" data-label="À retenir · les fonctions statistiques du tableur"><table class="dt" style="width:100%;font-size:13px"><tr><td class="h" style="width:44%">Formule</td><td class="h">Ce que le tableur calcule</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=SOMME(plage)</code></td><td class="g" style="text-align:left">la somme des valeurs</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=NB(plage)</code></td><td class="g" style="text-align:left">le nombre de valeurs (l'effectif total)</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=MOYENNE(plage)</code></td><td class="g" style="text-align:left">la moyenne</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=MEDIANE(plage)</code></td><td class="g" style="text-align:left">la médiane</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=MIN(plage)</code> <code style="white-space:nowrap">=MAX(plage)</code></td><td class="g" style="text-align:left">la plus petite et la plus grande valeur</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=MODE(plage)</code></td><td class="g" style="text-align:left">la valeur la plus fréquente</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=ECARTYPEP(plage)</code></td><td class="g" style="text-align:left">l'écart type</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=NB.SI(plage;critère)</code></td><td class="g" style="text-align:left">le nombre de valeurs qui vérifient le critère</td></tr></table><div style="margin-top:6px">Pour <span class="mf"><i>Q</i><sub>1</sub></span> et <span class="mf"><i>Q</i><sub>3</sub></span>, on utilise la méthode du cours (rangs 0,25 × <span class="mf"><i>N</i></span> et 0,75 × <span class="mf"><i>N</i></span>) plutôt que la fonction QUARTILE.</div></div></section></div><footer class="pft"><img data-logo alt=""><span>Le tableur et les indicateurs statistiques - M. COTTIN</span><span class="pg"></span></footer></div></section></div><div class="booklet" data-fil="com" data-part="C" data-name="Fiche" hidden><section class="doc" data-doc="tice" data-kind="tice" data-short="Fiche tableur"><div class="page" style="--acc:var(--c-tice);--pcgap:7px" data-tab="Fiche tableur"><header class="phd"><div class="badge solo"><span class="l">TICE</span></div><div class="ti"><h1>Le tableur et les indicateurs statistiques</h1></div><div class="rt"><div class="a">55 min</div><div class="b"></div></div></header><div class="pc" style="font-size:13.5px"><section style="display:flex;flex-direction:column;gap:7px"><div class="leg"><strong>Compétences</strong><span class="it"><span class="cp APP">APP</span>s'approprier</span><span class="it"><span class="cp ANA">ANA</span>analyser, raisonner</span><span class="it"><span class="cp REA">RÉA</span>réaliser</span><span class="it"><span class="cp VAL">VAL</span>valider</span><span class="it"><span class="cp COM">COM</span>communiquer</span></div><div class="sh"><span class="no">I</span><span class="tt">Saisir une série et utiliser des fonctions</span></div><div class="nbox sit" data-label="Situation"><div class="cxr"><img class="vg" data-vg="phone" alt="" style="width:84px;height:84px"><div class="cxt">Sami veut savoir combien de temps il passe sur son téléphone. Pendant deux semaines, il relève chaque jour son temps d'écran, en minutes, du jour 1 au jour 14.</div></div><div class="sitdata"><strong style="white-space:nowrap">190 ; 210 ; 150 ; 240 ; 195 ; 320 ; 300</strong><br><strong style="white-space:nowrap">170 ; 205 ; 160 ; 230 ; 190 ; 200 ; 250</strong></div></div><div class="nbox meth" data-label="Saisir la série"><div class="steps"><div class="step"><b>1</b><div>Ouvrir une feuille vide. En A1, écrire <code style="white-space:nowrap">Jour</code> ; en B1, écrire <code style="white-space:nowrap">Temps (min)</code>.</div></div><div class="step"><b>2</b><div>En A2, écrire <code style="white-space:nowrap">1</code>. En A3, écrire <code style="white-space:nowrap">=A2+1</code>, puis recopier cette formule vers le bas jusqu'à la ligne 15 : sélectionner A3, puis faire glisser la poignée (le petit carré en bas à droite de la cellule).</div></div><div class="step"><b>3</b><div>De B2 à B15, saisir les 14 temps d'écran, dans l'ordre des jours.</div></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">1</span><div class="qr"><span style="flex:1 1 auto">Dans quelle cellule se trouve le temps d'écran du jour 5 ? Quelle valeur contient-elle ?</span></div><span class="tg"><span class="cp APP">APP</span></span></div><div class="ansb">Dans la cellule B6 : 195 min.</div></div></div><div class="nbox def" data-label="Une fonction du tableur"><div>Une fonction s'écrit après le signe <code style="white-space:nowrap">=</code>, avec une <b>plage</b> de cellules entre parenthèses. La plage <code style="white-space:nowrap">B2:B15</code> désigne toutes les cellules de B2 à B15. Par exemple, <code style="white-space:nowrap">=SOMME(B2:B15)</code> additionne les nombres de ces 14 cellules.</div></div><div class="nbox meth" data-label="Premiers calculs"><div class="steps"><div class="step"><b>1</b><div>En D1, écrire <code style="white-space:nowrap">Total</code> ; en E1, écrire <code style="white-space:nowrap">=SOMME(B2:B15)</code>.</div></div><div class="step"><b>2</b><div>En D2, écrire <code style="white-space:nowrap">Nombre de jours</code> ; en E2, écrire <code style="white-space:nowrap">=NB(B2:B15)</code>.</div></div><div class="step"><b>3</b><div>En D3, écrire <code style="white-space:nowrap">Moyenne</code> ; en E3, écrire <code style="white-space:nowrap">=E1/E2</code>.</div></div></div></div><div class="figc" style="display:flex;justify-content:center;margin:2px 0 4px"><table class="dt tab" style="width:auto;font-size:12.5px"><tr><td class="h" style="text-align:center;width:26px"></td><td class="h" style="text-align:center;min-width:56px">A</td><td class="h" style="text-align:center;min-width:92px">B</td><td class="h" style="text-align:center;min-width:20px">C</td><td class="h" style="text-align:center;min-width:120px">D</td><td class="h" style="text-align:center;min-width:130px">E</td></tr><tr><td class="h" style="text-align:center">1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Jour</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Temps (min)</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Total</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=SOMME(B2:B15)</td></tr><tr><td class="h" style="text-align:center">2</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">190</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Nombre de jours</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=NB(B2:B15)</td></tr><tr><td class="h" style="text-align:center">3</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=A2+1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">210</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Moyenne</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=E1/E2</td></tr><tr><td class="h" style="text-align:center">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td></tr></table></div><div class="nq"><div class="qi"><div class="q"><span class="qn">2</span><div class="qr"><span style="flex:1 1 auto">Lire les nombres affichés dans les cellules E1 et E2. Que représente chacun de ces nombres ?</span></div><span class="tg"><span class="cp APP">APP</span><span class="cp COM">COM</span></span></div><div class="ansb">E1 affiche 3 010 : c'est le temps d'écran total, en minutes, sur les 14 jours. E2 affiche 14 : c'est le nombre de valeurs, c'est-à-dire l'effectif total.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">3</span><div class="qr"><span style="flex:1 1 auto">Expliquer pourquoi la formule <code style="white-space:nowrap">=E1/E2</code> donne le temps d'écran moyen par jour. Quel est ce temps moyen ?</span></div><span class="tg"><span class="cp ANA">ANA</span><span class="cp COM">COM</span></span></div><div class="ansb">La moyenne est égale à la somme de toutes les valeurs divisée par l'effectif total : <span class="mf"><span class="frc"><span>3 010</span><span>14</span></span> = 215</span>. Sami passe en moyenne 215 min par jour sur son téléphone.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">4</span><div class="qr"><span style="flex:1 1 auto">En D4, écrire <code style="white-space:nowrap">Moyenne (fonction)</code> et en E4, écrire <code style="white-space:nowrap">=MOYENNE(B2:B15)</code>. Comparer les cellules E3 et E4.</span></div><span class="tg"><span class="cp REA">RÉA</span><span class="cp VAL">VAL</span></span></div><div class="ansb">E3 et E4 affichent toutes les deux 215 : la fonction MOYENNE fait directement le calcul « somme ÷ effectif ».</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">5</span><div class="qr"><span style="flex:1 1 auto">Sami s'est trompé : le jour 6, son temps d'écran était de 250 min, et non de 320 min. Corriger la cellule B7. Que deviennent le total et la moyenne ? Faut-il refaire les calculs ?</span></div><span class="tg"><span class="cp REA">RÉA</span><span class="cp VAL">VAL</span></span></div><div class="ansb">Le total devient 2 940 min et la moyenne 210 min. Il n'y a rien à refaire : le tableur recalcule toutes les formules dès qu'une valeur change.</div></div></div></section><section style="display:flex;flex-direction:column;gap:7px"><div class="sh"><span class="no">II</span><span class="tt">Étendue, médiane et valeur extrême</span></div><div>On garde la feuille de la partie I, avec la valeur corrigée du jour 6.</div><div class="nbox meth" data-label="Minimum, maximum et médiane"><div class="steps"><div class="step"><b>1</b><div>En D5, écrire <code style="white-space:nowrap">Minimum</code> ; en E5, écrire <code style="white-space:nowrap">=MIN(B2:B15)</code>. En D6, écrire <code style="white-space:nowrap">Maximum</code> ; en E6, écrire <code style="white-space:nowrap">=MAX(B2:B15)</code>.</div></div><div class="step"><b>2</b><div>En D7, écrire <code style="white-space:nowrap">Étendue</code> ; en E7, écrire une formule qui utilise les cellules E5 et E6.</div></div><div class="step"><b>3</b><div>En D8, écrire <code style="white-space:nowrap">Médiane</code> ; en E8, écrire <code style="white-space:nowrap">=MEDIANE(B2:B15)</code>.</div></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">6</span><div class="qr"><span style="flex:1 1 auto">Quelle formule faut-il écrire dans la cellule E7 pour obtenir l'étendue ? Quelle est l'étendue de la série ?</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><div class="ansb"><code style="white-space:nowrap">=E6-E5</code> ; l'étendue est <span class="mf">300 − 150 = 150</span> min.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">7</span><div class="qr"><span style="flex:1 1 auto">Quelle est la médiane affichée en E8 ?</span></div><span class="tg"><span class="cp APP">APP</span></span></div><div class="ansb">La médiane est 202,5 min.</div></div></div><div class="nbox meth" data-label="Trier les valeurs"><div class="steps"><div class="step"><b>1</b><div>Sélectionner les cellules A1 à B15 (la colonne A aussi, pour que chaque temps reste avec son jour).</div></div><div class="step"><b>2</b><div>Menu Données, Trier : trier selon la colonne B, dans l'ordre croissant.</div></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">8</span><div class="qr"><span style="flex:1 1 auto">Après le tri, vérifier la médiane avec la méthode du cours : séparer la série rangée en deux groupes de même effectif.</span></div><span class="tg"><span class="cp ANA">ANA</span><span class="cp VAL">VAL</span></span></div><div class="ansb">14 valeurs : deux groupes de 7.<br>La 7ᵉ valeur est 200 et la 8ᵉ est 205, donc la médiane est <span class="mf"><span class="frc"><span>200 + 205</span><span>2</span></span> = 202,5</span> min.<br>C'est bien la valeur du tableur.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">9</span><div class="qr"><span style="flex:1 1 auto">Interpréter la médiane par une phrase.</span></div><span class="tg"><span class="cp COM">COM</span></span></div><div class="ansb">La moitié des jours, Sami a passé moins de 202,5 min sur son téléphone ; l'autre moitié des jours, il a passé plus de 202,5 min.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">10</span><div class="qr"><span style="flex:1 1 auto">Après le tri, la plus grande valeur est en B15. Un jour de vacances, Sami pourrait passer 720 min sur son téléphone : remplacer 300 par 720 dans la cellule B15. Relever la nouvelle moyenne et la nouvelle médiane. Quel indicateur a le plus changé ? Expliquer pourquoi.</span></div><span class="tg"><span class="cp ANA">ANA</span><span class="cp COM">COM</span></span></div><div class="ansb">La moyenne passe de 210 min à 240 min ; la médiane reste 202,5 min. La moyenne utilise toutes les valeurs, donc une valeur très grande la fait augmenter. La médiane ne dépend que des valeurs du milieu de la série rangée.</div></div></div></section><section style="display:flex;flex-direction:column;gap:7px"><div class="sh"><span class="no">III</span><span class="tt">Comparer deux séries : quartiles et écart type</span></div><div class="nbox sit" data-label="Situation"><div class="cxr"><img class="vg" data-vg="velo" alt="" style="width:84px;height:84px"><div class="cxt">Inès peut aller au lycée en bus ou à vélo. Elle a chronométré 12 trajets avec chaque moyen de transport, en minutes.</div></div><div class="sitdata">Bus : <strong style="white-space:nowrap">22 ; 31 ; 18 ; 25 ; 35 ; 25 ; 15 ; 27 ; 20 ; 34 ; 26 ; 22</strong><br>Vélo : <strong style="white-space:nowrap">25 ; 24 ; 26 ; 25 ; 23 ; 26 ; 25 ; 27 ; 24 ; 25 ; 26 ; 24</strong></div></div><div class="nbox meth" data-label="Calculer les indicateurs des deux séries"><div class="steps"><div class="step"><b>1</b><div>Ouvrir la feuille « Trajets » du fichier donné par le professeur : les temps en bus sont de B2 à B13, les temps à vélo de C2 à C13.</div></div><div class="step"><b>2</b><div>En F1, écrire <code style="white-space:nowrap">Bus</code> et en G1, <code style="white-space:nowrap">Vélo</code>. De E2 à E6, écrire <code style="white-space:nowrap">Moyenne</code>, <code style="white-space:nowrap">Médiane</code>, <code style="white-space:nowrap">Q1 (tableur)</code>, <code style="white-space:nowrap">Q3 (tableur)</code> et <code style="white-space:nowrap">Écart type</code>.</div></div><div class="step"><b>3</b><div>De F2 à F6, écrire <code style="white-space:nowrap">=MOYENNE(B2:B13)</code>, <code style="white-space:nowrap">=MEDIANE(B2:B13)</code>, <code style="white-space:nowrap">=QUARTILE(B2:B13;1)</code>, <code style="white-space:nowrap">=QUARTILE(B2:B13;3)</code> et <code style="white-space:nowrap">=ECARTYPEP(B2:B13)</code>.</div></div><div class="step"><b>4</b><div>Sélectionner les cellules F2 à F6, puis les recopier vers la droite dans la colonne G (poignée).</div></div></div></div><div class="figc" style="display:flex;justify-content:center;margin:2px 0 4px"><table class="dt tab" style="width:auto;font-size:12.5px"><tr><td class="h" style="text-align:center;width:26px"></td><td class="h" style="text-align:center;min-width:48px">A</td><td class="h" style="text-align:center;min-width:36px">B</td><td class="h" style="text-align:center;min-width:40px">C</td><td class="h" style="text-align:center;min-width:14px">D</td><td class="h" style="text-align:center;min-width:86px">E</td><td class="h" style="text-align:center;min-width:136px">F</td><td class="h" style="text-align:center;min-width:40px">G</td></tr><tr><td class="h" style="text-align:center">1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Trajet</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Bus</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Vélo</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Bus</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Vélo</td></tr><tr><td class="h" style="text-align:center">2</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">1</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">22</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">25</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Moyenne</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=MOYENNE(B2:B13)</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td></tr><tr><td class="h" style="text-align:center">3</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">2</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">31</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">24</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">Médiane</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">=MEDIANE(B2:B13)</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td></tr><tr><td class="h" style="text-align:center">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap">…</td><td class="g" style="font-family:JetBrains Mono,monospace;white-space:nowrap"></td></tr></table></div><div class="nq"><div class="qi"><div class="q"><span class="qn">11</span><div class="qr"><span style="flex:1 1 auto">Cliquer sur la cellule G2. Quelle formule le tableur y a-t-il écrite ? Expliquer pourquoi.</span></div><span class="tg"><span class="cp APP">APP</span><span class="cp ANA">ANA</span></span></div><div class="ansb"><code style="white-space:nowrap">=MOYENNE(C2:C13)</code> : en recopiant vers la droite, le tableur décale les colonnes, B devient C. La formule calcule donc la moyenne des temps à vélo.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">12</span><div class="qr"><span style="flex:1 1 auto">Relever la moyenne et la médiane des deux séries. Ces indicateurs permettent-ils de choisir entre le bus et le vélo ?</span></div><span class="tg"><span class="cp REA">RÉA</span><span class="cp ANA">ANA</span></span></div><div class="ansb">Bus : moyenne 25 min, médiane 25 min. Vélo : moyenne 25 min, médiane 25 min. Les deux séries ont la même moyenne et la même médiane : ces indicateurs ne permettent pas de choisir.</div></div></div><div class="nbox warn" data-label="Attention aux quartiles"><div>Le tableur ne calcule pas <span class="mf"><i>Q</i><sub>1</sub></span> et <span class="mf"><i>Q</i><sub>3</sub></span> avec la méthode du cours : ses résultats peuvent être un peu différents. On garde la méthode du cours : rang de <span class="mf"><i>Q</i><sub>1</sub></span> = 0,25 × <span class="mf"><i>N</i></span> et rang de <span class="mf"><i>Q</i><sub>3</sub></span> = 0,75 × <span class="mf"><i>N</i></span>, arrondis à l'entier supérieur.</div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">13</span><div class="qr"><span style="flex:1 1 auto">Ranger les temps en bus dans l'ordre croissant. Déterminer <span class="mf"><i>Q</i><sub>1</sub></span> et <span class="mf"><i>Q</i><sub>3</sub></span> avec la méthode du cours, puis comparer avec les cellules F4 et F5.</span></div><span class="tg"><span class="cp REA">RÉA</span><span class="cp VAL">VAL</span></span></div><div class="ansb">Série rangée : 15 ; 18 ; 20 ; 22 ; 22 ; 25 ; 25 ; 26 ; 27 ; 31 ; 34 ; 35.<br>Rang de <span class="mf"><i>Q</i><sub>1</sub></span> : <span class="mf">0,25 × 12 = 3</span>, donc <span class="mf"><i>Q</i><sub>1</sub> = 20</span> min.<br>Rang de <span class="mf"><i>Q</i><sub>3</sub></span> : <span class="mf">0,75 × 12 = 9</span>, donc <span class="mf"><i>Q</i><sub>3</sub> = 27</span> min.<br>Le tableur affiche 21,5 et 28 : les valeurs sont un peu différentes, on garde celles du cours.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">14</span><div class="qr"><span style="flex:1 1 auto">Relever l'écart type de chaque série, arrondi au dixième.</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><div class="ansb">Bus : σ ≈ 5,9 min. Vélo : σ ≈ 1,1 min.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">15</span><div class="qr"><span style="flex:1 1 auto">Inès doit arriver à l'heure tous les matins. Quel moyen de transport lui conseiller ? Justifier à l'aide d'un indicateur.</span></div><span class="tg"><span class="cp VAL">VAL</span><span class="cp COM">COM</span></span></div><div class="ansb">Le vélo : les deux moyens de transport durent en moyenne 25 min, mais l'écart type est beaucoup plus petit à vélo (environ 1,1 min contre 5,9 min en bus). Les temps à vélo sont plus réguliers : Inès sait à quelle heure elle arrivera.</div></div></div></section><section style="display:flex;flex-direction:column;gap:7px"><div class="sh"><span class="no">IV</span><span class="tt">Pour aller plus loin : un tableau d'effectifs</span></div><div class="nbox sit" data-label="Situation"><div class="cxr"><img class="vg" data-vg="phone2" alt="" style="width:84px;height:84px"><div class="cxt">On a demandé à 24 élèves combien d'applications de réseaux sociaux sont installées sur leur téléphone.</div></div><div class="sitdata"><strong style="white-space:nowrap">5 ; 2 ; 4 ; 3 ; 2 ; 0 ; 3 ; 1 ; 5 ; 3 ; 4 ; 4</strong><br><strong style="white-space:nowrap">3 ; 2 ; 2 ; 0 ; 3 ; 1 ; 1 ; 3 ; 3 ; 1 ; 2 ; 2</strong></div></div><div class="nbox def" data-label="La fonction NB.SI"><div><code style="white-space:nowrap">=NB.SI(plage;critère)</code> compte les cellules de la plage qui vérifient le critère. Par exemple, <code style="white-space:nowrap">=NB.SI(B2:B25;3)</code> compte les élèves qui ont 3 applications, et <code style="white-space:nowrap">=NB.SI(B2:B25;"&gt;=3")</code> ceux qui en ont 3 ou plus. Dans <code style="white-space:nowrap">&#36;B&#36;2:&#36;B&#36;25</code>, le symbole <code style="white-space:nowrap">&#36;</code> bloque la plage quand on recopie la formule.</div></div><div class="nbox meth" data-label="Construire le tableau d'effectifs"><div class="steps"><div class="step"><b>1</b><div>Ouvrir la feuille « Applis » : les réponses des 24 élèves sont de B2 à B25.</div></div><div class="step"><b>2</b><div>En D1, écrire <code style="white-space:nowrap">Applis</code> ; de D2 à D7, écrire 0, 1, 2, 3, 4 et 5.</div></div><div class="step"><b>3</b><div>En E1, écrire <code style="white-space:nowrap">Effectif</code>. En E2, écrire <code style="white-space:nowrap">=NB.SI(&#36;B&#36;2:&#36;B&#36;25;D2)</code>, puis recopier cette formule vers le bas jusqu'à E7.</div></div><div class="step"><b>4</b><div>En E8, écrire <code style="white-space:nowrap">=SOMME(E2:E7)</code>.</div></div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">16</span><div class="qr"><span style="flex:1 1 auto">Compléter le tableau d'effectifs avec les résultats du tableur.</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><table class="dt nt"><tr><td class="h">Nombre d'applications</td><td class="e">0</td><td class="e">1</td><td class="e">2</td><td class="e">3</td><td class="e">4</td><td class="e">5</td><td class="e">Total</td></tr><tr><td class="h">Effectif</td><td class="e ans">2</td><td class="e ans">4</td><td class="e ans">6</td><td class="e ans">7</td><td class="e ans">3</td><td class="e ans">2</td><td class="e ans">24</td></tr></table></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">17</span><div class="qr"><span style="flex:1 1 auto">À quoi sert la formule de la cellule E8 ?</span></div><span class="tg"><span class="cp ANA">ANA</span></span></div><div class="ansb">Elle vérifie que tous les élèves ont été comptés : la somme des effectifs est bien égale à 24.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">18</span><div class="qr"><span style="flex:1 1 auto">Quel est le mode de la série ? Vérifier avec la formule <code style="white-space:nowrap">=MODE(B2:B25)</code>.</span></div><span class="tg"><span class="cp APP">APP</span><span class="cp VAL">VAL</span></span></div><div class="ansb">Le mode est 3 applications (effectif 7, le plus grand). La cellule affiche bien 3.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">19</span><div class="qr"><span style="flex:1 1 auto">Écrire une formule qui calcule la proportion d'élèves ayant au moins 3 applications. Donner le résultat en pourcentage.</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><div class="ansb"><code style="white-space:nowrap">=NB.SI(B2:B25;"&gt;=3")/24</code> affiche 0,5 ; avec le format pourcentage (bouton %), on lit 50 %.</div></div></div><div class="nq"><div class="qi"><div class="q"><span class="qn">20</span><div class="qr"><span style="flex:1 1 auto">Calculer la moyenne de la série avec le tableur. Arrondir au dixième.</span></div><span class="tg"><span class="cp REA">RÉA</span></span></div><div class="ansb"><code style="white-space:nowrap">=MOYENNE(B2:B25)</code> affiche 2,458333… : en moyenne, un élève a environ 2,5 applications.</div></div></div></section><section style="display:flex;flex-direction:column;gap:7px"><div class="sh"><span class="no"></span><span class="tt">Bilan de la séance</span></div><div class="nbox def" data-label="À retenir · les fonctions statistiques du tableur"><table class="dt" style="width:100%;font-size:13px"><tr><td class="h" style="width:44%">Formule</td><td class="h">Ce que le tableur calcule</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=SOMME(plage)</code></td><td class="g" style="text-align:left">la somme des valeurs</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=NB(plage)</code></td><td class="g" style="text-align:left">le nombre de valeurs (l'effectif total)</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=MOYENNE(plage)</code></td><td class="g" style="text-align:left">la moyenne</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=MEDIANE(plage)</code></td><td class="g" style="text-align:left">la médiane</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=MIN(plage)</code> <code style="white-space:nowrap">=MAX(plage)</code></td><td class="g" style="text-align:left">la plus petite et la plus grande valeur</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=MODE(plage)</code></td><td class="g" style="text-align:left">la valeur la plus fréquente</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=ECARTYPEP(plage)</code></td><td class="g" style="text-align:left">l'écart type</td></tr><tr><td class="g" style="text-align:left"><code style="white-space:nowrap">=NB.SI(plage;critère)</code></td><td class="g" style="text-align:left">le nombre de valeurs qui vérifient le critère</td></tr></table><div style="margin-top:6px">Pour <span class="mf"><i>Q</i><sub>1</sub></span> et <span class="mf"><i>Q</i><sub>3</sub></span>, on utilise la méthode du cours (rangs 0,25 × <span class="mf"><i>N</i></span> et 0,75 × <span class="mf"><i>N</i></span>) plutôt que la fonction QUARTILE.</div></div></section></div><footer class="pft"><img data-logo alt=""><span>Le tableur et les indicateurs statistiques - M. COTTIN</span><span class="pg"></span></footer></div></section></div></main>
+<script>const VG={"phone": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTI4IDEyOCI+PGxpbmVhckdyYWRpZW50IGlkPSJjcHlhIiB4MT0iNjQiIHgyPSI2NCIgeTE9IjEyNCIgeTI9IjQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9Ii4wMDMiIHN0b3AtY29sb3I9IiMyMTIxMjEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0RDRENEQiLz48L2xpbmVhckdyYWRpZW50PjxwYXRoIGZpbGw9InVybCgjY3B5YSkiIGQ9Ik04Ny40MSAxMjRINDAuNTljLTQuNzEgMC04LjU2LTMuODUtOC41Ni04LjU2VjEyLjU2YzAtNC43MSAzLjg1LTguNTYgOC41Ni04LjU2SDg3LjRjNC43MSAwIDguNTYgMy44NSA4LjU2IDguNTZ2MTAyLjg3Yy4wMSA0LjcyLTMuODQgOC41Ny04LjU1IDguNTd6Ii8+PHBhdGggZmlsbD0iI2VlZSIgZD0iTTg3LjQxIDdjMy4wNyAwIDUuNTYgMi41IDUuNTYgNS41NnYxMDIuODdjMCAzLjA3LTIuNSA1LjU2LTUuNTYgNS41Nkg0MC41OWMtMy4wNyAwLTUuNTYtMi41LTUuNTYtNS41NlYxMi41NmMwLTMuMDcgMi41LTUuNTYgNS41Ni01LjU2aDQ2LjgybTAtM0g0MC41OWMtNC43MSAwLTguNTYgMy44NS04LjU2IDguNTZ2MTAyLjg3YzAgNC43MSAzLjg1IDguNTYgOC41NiA4LjU2SDg3LjRjNC43MSAwIDguNTYtMy44NSA4LjU2LTguNTZWMTIuNTZDOTUuOTcgNy44NSA5Mi4xMiA0IDg3LjQxIDR6IiBvcGFjaXR5PSIuMiIvPjxsaW5lYXJHcmFkaWVudCBpZD0iY3B5YiIgeDE9IjY0LjAwNyIgeDI9IjY0LjAwNyIgeTE9IjEwOC4wMyIgeTI9IjE5Ljk3NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iLjAwOSIgc3RvcC1jb2xvcj0iIzlFOUU5RSIvPjxzdG9wIG9mZnNldD0iLjk5OSIgc3RvcC1jb2xvcj0iIzYxNjE2MSIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdGggZmlsbD0idXJsKCNjcHliKSIgZD0iTTg2LjYgMTA4LjAzSDQxLjQyYy0uNzUgMC0xLjM2LS42MS0xLjM2LTEuMzZWMjEuMzRjMC0uNzUuNjEtMS4zNiAxLjM2LTEuMzZIODYuNmMuNzUgMCAxLjM2LjYxIDEuMzYgMS4zNnY4NS4zM2MwIC43NC0uNjEgMS4zNi0xLjM2IDEuMzZ6Ii8+PHBhdGggZmlsbD0iIzIxMjEyMSIgZD0iTTczLjU2IDE0LjY1SDU0LjQ0YTEuMjUgMS4yNSAwIDAgMSAwLTIuNWgxOS4xMmExLjI1IDEuMjUgMCAwIDEgMCAyLjV6Ii8+PHBhdGggZD0iTTczLjU2IDExNS44NUg1NC40NGExLjI1IDEuMjUgMCAwIDEgMC0yLjVoMTkuMTJjLjY5IDAgMS4yNS41NiAxLjI1IDEuMjUgMCAuNjgtLjU2IDEuMjUtMS4yNSAxLjI1eiIvPjxwYXRoIGZpbGw9IiNGNUY1RjUiIGQ9Ik04My4zOSAzMS45OEg0NC43NmMtLjM4IDAtLjY4LS4zLS42OC0uNjh2LTYuNTdjMC0uMzguMy0uNjguNjgtLjY4aDM4LjYyYy4zOCAwIC42OC4zLjY4LjY4djYuNTdjLjAxLjM3LS4zLjY4LS42Ny42OHoiLz48cGF0aCBmaWxsPSIjMTU5RTVDIiBkPSJNNDkuNzggODRINDYuMmEyLjIgMi4yIDAgMCAxLTIuMi0yLjJ2LTMuNThjMC0xLjIxLjk4LTIuMiAyLjItMi4yaDMuNThjMS4yMSAwIDIuMi45OCAyLjIgMi4ydjMuNThjMCAxLjIyLS45OCAyLjItMi4yIDIuMnoiLz48cGF0aCBmaWxsPSIjRkI1MzUyIiBkPSJNNDkuNzggOTZINDYuMmEyLjIgMi4yIDAgMCAxLTIuMi0yLjJ2LTMuNThjMC0xLjIxLjk4LTIuMiAyLjItMi4yaDMuNThjMS4yMSAwIDIuMi45OCAyLjIgMi4ydjMuNThjMCAxLjIyLS45OCAyLjItMi4yIDIuMnoiLz48cGF0aCBmaWxsPSIjNDU4N0Y1IiBkPSJNNjAuNDMgOTZoLTMuNThhMi4yIDIuMiAwIDAgMS0yLjItMi4ydi0zLjU4YzAtMS4yMS45OC0yLjIgMi4yLTIuMmgzLjU4YzEuMjEgMCAyLjIuOTggMi4yIDIuMnYzLjU4YTIuMiAyLjIgMCAwIDEtMi4yIDIuMnoiLz48cGF0aCBmaWxsPSIjMTU5RTVDIiBkPSJNNzEuMzkgOTZINjcuOGEyLjIgMi4yIDAgMCAxLTIuMi0yLjJ2LTMuNThjMC0xLjIxLjk4LTIuMiAyLjItMi4yaDMuNThjMS4yMSAwIDIuMi45OCAyLjIgMi4ydjMuNThjLjAxIDEuMjItLjk4IDIuMi0yLjE5IDIuMnoiLz48cGF0aCBmaWxsPSIjRkVDRDQxIiBkPSJNODEuNzIgOTZoLTMuNThhMi4yIDIuMiAwIDAgMS0yLjItMi4ydi0zLjU4YzAtMS4yMS45OC0yLjIgMi4yLTIuMmgzLjU4YzEuMjEgMCAyLjIuOTggMi4yIDIuMnYzLjU4YTIuMiAyLjIgMCAwIDEtMi4yIDIuMnpNNjAuNDMgODRoLTMuNThhMi4yIDIuMiAwIDAgMS0yLjItMi4ydi0zLjU4YzAtMS4yMS45OC0yLjIgMi4yLTIuMmgzLjU4YzEuMjEgMCAyLjIuOTggMi4yIDIuMnYzLjU4YTIuMiAyLjIgMCAwIDEtMi4yIDIuMnoiLz48cGF0aCBmaWxsPSIjRkY2RDAwIiBkPSJNNzEuMzkgODRINjcuOGEyLjIgMi4yIDAgMCAxLTIuMi0yLjJ2LTMuNThjMC0xLjIxLjk4LTIuMiAyLjItMi4yaDMuNThjMS4yMSAwIDIuMi45OCAyLjIgMi4ydjMuNThjLjAxIDEuMjItLjk4IDIuMi0yLjE5IDIuMnoiLz48cGF0aCBmaWxsPSIjREU0OTNDIiBkPSJNODEuNzIgODRoLTMuNThhMi4yIDIuMiAwIDAgMS0yLjItMi4ydi0zLjU4YzAtMS4yMS45OC0yLjIgMi4yLTIuMmgzLjU4YzEuMjEgMCAyLjIuOTggMi4yIDIuMnYzLjU4YTIuMiAyLjIgMCAwIDEtMi4yIDIuMnoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNNjQgMTAyLjVjLjgzIDAgMS41LjY3IDEuNSAxLjVzLS42NyAxLjUtMS41IDEuNS0xLjUtLjY3LTEuNS0xLjUuNjctMS41IDEuNS0xLjVtMC0uNWMtMS4xIDAtMiAuOS0yIDJzLjkgMiAyIDIgMi0uOSAyLTItLjktMi0yLTJ6bTE1LjE1LjVjLjE1IDAgLjI4LjEzLjI4LjI4djIuNDRjMCAuMTUtLjEzLjI4LS4yOC4yOGgtMi40NGMtLjE1IDAtLjI4LS4xMy0uMjgtLjI4di0yLjQ0YzAtLjE1LjEzLS4yOC4yOC0uMjhoMi40NG0wLS41aC0yLjQ0Yy0uNDMgMC0uNzguMzUtLjc4Ljc4djIuNDRjMCAuNDMuMzUuNzguNzguNzhoMi40NGMuNDMgMCAuNzgtLjM1Ljc4LS43OHYtMi40NGMwLS40My0uMzUtLjc4LS43OC0uNzh6bS0yNy42Ny43MnYyLjU2TDQ4LjkzIDEwNGwyLjU1LTEuMjhtLjM1LS43MmMtLjAyIDAtLjA0IDAtLjA2LjAybC0zLjcgMS44NmMtLjExLjA1LS4xMS4yIDAgLjI2bDMuNyAxLjg2Yy4wMi4wMS4wNC4wMi4wNi4wMi4wOCAwIC4xNC0uMDYuMTQtLjE0di0zLjc0Yy4wMS0uMDgtLjA2LS4xNC0uMTQtLjE0eiIvPjwvc3ZnPg==", "phone2": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTI4IDEyOCI+PGxpbmVhckdyYWRpZW50IGlkPSJjcHphIiB4MT0iOTIiIHgyPSI5MiIgeTE9IjgzNy44OSIgeTI9IjcxNy44OSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIC03MTMuODkpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMDAzIiBzdHlsZT0ic3RvcC1jb2xvcjojMjEyMTIxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdHlsZT0ic3RvcC1jb2xvcjojNGQ0ZDRkIi8+PC9saW5lYXJHcmFkaWVudD48cGF0aCBkPSJNMTE1LjQgMTI0SDY4LjZjLTQuNyAwLTguNi0zLjgtOC42LTguNlYxMi42QzYwIDcuOSA2My45IDQgNjguNiA0aDQ2LjhjNC43IDAgOC42IDMuOCA4LjYgOC42djEwMi45YzAgNC43LTMuOSA4LjUtOC42IDguNXoiIHN0eWxlPSJmaWxsOnVybCgjY3B6YSkiLz48ZyBzdHlsZT0ib3BhY2l0eTouMiI+PHBhdGggZD0iTTExNS40IDdjMy4xIDAgNS42IDIuNSA1LjYgNS42djEwMi45YzAgMy4xLTIuNSA1LjYtNS42IDUuNkg2OC42Yy0zLjEgMC01LjYtMi41LTUuNi01LjZWMTIuNkM2MyA5LjUgNjUuNSA3IDY4LjYgN2g0Ni44bTAtM0g2OC42QzYzLjkgNCA2MCA3LjggNjAgMTIuNnYxMDIuOWMwIDQuNyAzLjggOC42IDguNiA4LjZoNDYuOGM0LjcgMCA4LjYtMy44IDguNi04LjZWMTIuNmMwLTQuOC0zLjktOC42LTguNi04LjZ6IiBzdHlsZT0iZmlsbDojZWVlIi8+PC9nPjxsaW5lYXJHcmFkaWVudCBpZD0iY3B6YiIgeDE9IjkyIiB4Mj0iOTIiIHkxPSI4MjEuODkiIHkyPSI3MzMuNzkiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAtNzEzLjg5KSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iLjAwOSIgc3R5bGU9InN0b3AtY29sb3I6IzllOWU5ZSIvPjxzdG9wIG9mZnNldD0iLjk5OSIgc3R5bGU9InN0b3AtY29sb3I6IzYxNjE2MSIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdGggZD0iTTExNC42IDEwOEg2OS40Yy0uOCAwLTEuNC0uNi0xLjQtMS40VjIxLjNjMC0uOC42LTEuNCAxLjQtMS40aDQ1LjJjLjggMCAxLjQuNiAxLjQgMS40djg1LjNjMCAuOC0uNyAxLjQtMS40IDEuNHoiIHN0eWxlPSJmaWxsOnVybCgjY3B6YikiLz48cGF0aCBkPSJNMTAxLjYgMTQuNkg4Mi40Yy0uNyAwLTEuMi0uNi0xLjItMS4ycy42LTEuMiAxLjItMS4yaDE5LjFjLjcgMCAxLjIuNiAxLjIgMS4ycy0uNSAxLjItMS4xIDEuMnoiIHN0eWxlPSJmaWxsOiMyMTIxMjEiLz48cGF0aCBkPSJNMTAxLjYgMTE1LjhIODIuNGMtLjcgMC0xLjItLjYtMS4yLTEuMnMuNi0xLjIgMS4yLTEuMmgxOS4xYy43IDAgMS4yLjYgMS4yIDEuMi4xLjctLjUgMS4yLTEuMSAxLjJ6Ii8+PHBhdGggZD0iTTExMS40IDMySDcyLjhjLS40IDAtLjctLjMtLjctLjd2LTYuNmMwLS40LjMtLjcuNy0uN2gzOC42Yy40IDAgLjcuMy43Ljd2Ni42YzAgLjQtLjMuNy0uNy43eiIgc3R5bGU9ImZpbGw6I2Y1ZjVmNSIvPjxjaXJjbGUgY3g9Ijc2IiBjeT0iOTIiIHI9IjQiIHN0eWxlPSJmaWxsOiNmYjUzNTIiLz48Y2lyY2xlIGN4PSI4Ni42IiBjeT0iOTIiIHI9IjQiIHN0eWxlPSJmaWxsOiM0NTg3ZjUiLz48Y2lyY2xlIGN4PSI5Ny42IiBjeT0iOTIiIHI9IjQiIHN0eWxlPSJmaWxsOiMxNTllNWMiLz48Y2lyY2xlIGN4PSIxMDcuOSIgY3k9IjkyIiByPSI0IiBzdHlsZT0iZmlsbDojZmVjZDQxIi8+PGNpcmNsZSBjeD0iNzYiIGN5PSI4MCIgcj0iNCIgc3R5bGU9ImZpbGw6IzE1OWU1YyIvPjxjaXJjbGUgY3g9Ijg2LjYiIGN5PSI4MCIgcj0iNCIgc3R5bGU9ImZpbGw6I2ZlY2Q0MSIvPjxjaXJjbGUgY3g9Ijk3LjYiIGN5PSI4MCIgcj0iNCIgc3R5bGU9ImZpbGw6I2ZmNmQwMCIvPjxjaXJjbGUgY3g9IjEwNy45IiBjeT0iODAiIHI9IjQiIHN0eWxlPSJmaWxsOiNkZTQ5M2MiLz48cGF0aCBkPSJNOTIgMTAyLjVjLjggMCAxLjUuNyAxLjUgMS41cy0uNyAxLjUtMS41IDEuNS0xLjUtLjctMS41LTEuNS43LTEuNSAxLjUtMS41bTAtLjVjLTEuMSAwLTIgLjktMiAycy45IDIgMiAyIDItLjkgMi0yLS45LTItMi0yem0xNS4yLjVjLjIgMCAuMy4xLjMuM3YyLjRjMCAuMi0uMS4zLS4zLjNoLTIuNGMtLjIgMC0uMy0uMS0uMy0uM3YtMi40YzAtLjIuMS0uMy4zLS4zaDIuNG0wLS41aC0yLjRjLS40IDAtLjguMy0uOC44djIuNGMwIC40LjMuOC44LjhoMi40Yy40IDAgLjgtLjMuOC0uOHYtMi40Yy0uMS0uNS0uNC0uOC0uOC0uOHptLTI3LjcuN3YyLjZsLTIuNi0xLjMgMi42LTEuM20uMy0uNy0zLjggMS45Yy0uMS4xLS4xLjIgMCAuM2wzLjcgMS45aC4xYy4xIDAgLjEtLjEuMS0uMXYtMy43Yy4xLS4yIDAtLjMtLjEtLjN6IiBzdHlsZT0iZmlsbDojZmZmIi8+PHBhdGggZD0iTTUwLjUgNjAuNyAzMi4yIDQyLjRDMzAgNDAuMSAyNiA0MS43IDI2IDQ1djcuNmMwIDEuNC0xLjEgMi41LTIuNSAyLjVoLTE1QzYgNTUgNCA1NyA0IDU5LjV2OS45QzQgNzEuOSA2LjEgNzQgOC42IDc0aDE0LjljMS40IDAgMi41IDEuMSAyLjUgMi41VjgzYzAgMy4yIDQgNC45IDYuMyAyLjZsMTguMy0xOC4zYzEuOC0xLjggMS44LTQuOC0uMS02LjZ6IiBzdHlsZT0iZmlsbDojZmZhYjAwIi8+PGcgc3R5bGU9Im9wYWNpdHk6LjIiPjxwYXRoIGQ9Ik0yOS43IDQ0LjNjLjIgMCAuMy4xLjQuMmwxOC4zIDE4LjNjLjMuMy41LjguNSAxLjIgMCAuNS0uMi45LS41IDEuMkwzMC4xIDgzLjVjLS4xLjEtLjMuMi0uNC4yIDAgMC0uNyAwLS43LS43di02LjZjMC0zLTIuNS01LjUtNS41LTUuNUg4LjZjLS45LjEtMS42LS42LTEuNi0xLjV2LTkuOWMwLS44LjctMS41IDEuNS0xLjVoMTVjMyAwIDUuNS0yLjUgNS41LTUuNVY0NWMwLS43LjctLjcuNy0uN20wLTNjLTEuOSAwLTMuNyAxLjUtMy43IDMuN3Y3LjZjMCAxLjQtMS4xIDIuNS0yLjUgMi41aC0xNUM2IDU1IDQgNTcgNCA1OS41djkuOUM0IDcxLjkgNi4xIDc0IDguNiA3NGgxNC45YzEuNCAwIDIuNSAxLjEgMi41IDIuNVY4M2MwIDIuMiAxLjggMy43IDMuNyAzLjcuOSAwIDEuOC0uMyAyLjYtMS4xbDE4LjMtMTguM2MxLjgtMS44IDEuOS00LjggMC02LjdMMzIuMyA0Mi40Yy0uOC0uOC0xLjctMS4xLTIuNi0xLjF6IiBzdHlsZT0iZmlsbDojNDI0MjQyIi8+PC9nPjwvc3ZnPg==", "velo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTI4IDEyOCI+PHBhdGggZmlsbD0iI0UwRTBFMCIgZD0iTTY4LjMyIDQ0LjUyYy0yLjY5LS43MS0xMi4yNS0zLjIxLTEyLjkzLTMuMzktLjAzLS4wMS0uMDUtLjAxLS4wOC0uMDItNC41MS0uNjktNi40Mi41Mi03LjEyIDQuMDlsLTEuMDggNWMtLjI2IDEuNTEuMjIgMi45NiAxLjA5IDQuMTZsLTI0LjgyIDQ2LjY5Yy0uNTIuOTgtLjE1IDIuMTkuODMgMi43LjMuMTYuNjIuMjMuOTQuMjMuNzIgMCAxLjQxLS4zOCAxLjc3LTEuMDZsMjUuMTctNDcuMzVjLjUyLS45OC4xNS0yLjE5LS44My0yLjctLjE0LS4wNy0uMjgtLjEyLS40Mi0uMTYtMS4wNy0yLjEuMDItNS42OC4wMi01LjY4LjUtMi40NiAxLjY1LTIuODEgNC4yMS0yLjVsMTIuNDQgMi45M2EuNy43IDAgMCAwIC44My0uNDhsLjQ4LTEuNTlhLjcwMi43MDIgMCAwIDAtLjUtLjg3eiIvPjxwYXRoIGZpbGw9IiNCREJEQkQiIGQ9Ik00OCAxMDN2LTNIMzAuODRhNS43OSA1Ljc5IDAgMCAwLS4yNy0uOEw0Mi45IDg2Ljg3bC0yLjEyLTIuMTItMTIuMjIgMTIuMjJjLS40OC0uMjktMS0uNTEtMS41Ni0uNjNWODBoLTN2MTYuNjVjLS4xOC4wOC0uMzQuMTgtLjUuMjdMMTIuMDYgODUuNDlsLTIuMTIgMi4xMiAxMS41MiAxMS41MmMtLjEzLjI4LS4yMy41Ny0uMzEuODdINXYzaDE2LjI5Yy4xMS4yOS4yNC41Ny40Ljg0TDkuODYgMTE1LjY2bDIuMTIgMi4xMiAxMS45NC0xMS45NGMuMDMuMDEuMDUuMDMuMDcuMDRWMTIzaDN2LTE2LjgxYy40LS4wOC43Ny0uMjIgMS4xMy0uMzlsMTEuOTQgMTEuOTQgMi4xMi0yLjEyLTExLjg2LTExLjg2Yy4xNC0uMjQuMjYtLjQ5LjM2LS43Nkg0OHptNzUtM2gtMTguMjNsMTMuMTMtMTMuMTMtMi4xMi0yLjEyTDEwMiA5OC41M1Y4MGgtM3YxNy40M0w4Ny4wNiA4NS40OWwtMi4xMiAyLjEyTDk3LjMzIDEwMEg4MHYzaDE3LjUzbC0xMi42NyAxMi42NiAyLjEyIDIuMTJMOTkgMTA1Ljc3VjEyM2wzIC41di0xOC44M2wxMy4wNyAxMy4wNyAyLjEyLTIuMTJMMTA0LjU3IDEwM0gxMjN6Ii8+PHBhdGggZmlsbD0iIzQzQTA0NyIgZD0iTTI2LjU3IDgxLjQ0YzEwLjg1IDAgMTkuNjggOC44MyAxOS42OCAxOS42OHMtOC44MyAxOS42OC0xOS42OCAxOS42OC0xOS42OC04LjgzLTE5LjY4LTE5LjY4IDguODMtMTkuNjggMTkuNjgtMTkuNjhtMC0zLjExYy0xMi41OSAwLTIyLjggMTAuMjEtMjIuOCAyMi44czEwLjIxIDIyLjggMjIuOCAyMi44IDIyLjgtMTAuMjEgMjIuOC0yMi44Yy4wMS0xMi42LTEwLjItMjIuOC0yMi44LTIyLjh6Ii8+PHBhdGggZmlsbD0iIzAyODhEMSIgZD0iTTEwMS41NyA4MS40NGMxMC44NSAwIDE5LjY4IDguODMgMTkuNjggMTkuNjhzLTguODMgMTkuNjgtMTkuNjggMTkuNjgtMTkuNjgtOC44My0xOS42OC0xOS42OCA4LjgzLTE5LjY4IDE5LjY4LTE5LjY4bTAtMy4xMWMtMTIuNTkgMC0yMi44IDEwLjIxLTIyLjggMjIuOHMxMC4yMSAyMi44IDIyLjggMjIuOCAyMi44LTEwLjIxIDIyLjgtMjIuOGMuMDEtMTIuNi0xMC4yLTIyLjgtMjIuOC0yMi44eiIvPjxwYXRoIGZpbGw9IiNGNDQzMzYiIGQ9Im00Mi4xIDY1Ljg1LTE4LjcyIDM1LjIxYy0uNTIuOTgtLjE1IDIuMTkuODMgMi43LjMuMTYuNjIuMjMuOTQuMjMuNzIgMCAxLjQxLS4zOCAxLjc3LTEuMDZsMTcuNzItMzMuMzRjLS45Mi0xLjIxLTEuNzctMi40NS0yLjU0LTMuNzR6Ii8+PHBhdGggZmlsbD0iIzQyNDI0MiIgZD0iTTUzLjE0IDQxLjkzYy41OCAwIDEuMjYuMDYgMiAuMTdsMSAuMjYgMTEuNjMgMy4wNS0uMzEgMS4wMi0xMi4xNy0yLjg3Yy0uMDQtLjAxLS4wNy0uMDItLjExLS4wMi0uNTgtLjA3LTEuMDQtLjEtMS40NS0uMS0yLjE4IDAtMy4zNyAxLjAzLTMuODUgMy4zNS0uMTcuNTgtMS4xMiA0LjA3LjA2IDYuMzguMTMuMjUuMzYuNDQuNjMuNTEuMDguMDIuMTUuMDUuMjEuMDhhMSAxIDAgMCAxIC40MiAxLjM1bC0yNS4xNyA0Ny4zNWMtLjE3LjMzLS41MS41My0uODguNTMtLjE2IDAtLjMyLS4wNC0uNDctLjEyLS4yNC0uMTItLjQxLS4zMy0uNDktLjU5cy0uMDUtLjUzLjA3LS43NmwyNC44Mi00Ni42OWMuMTgtLjM0LjE1LS43NS0uMDctMS4wNi0uNTUtLjc2LTEuMTYtMS45Ny0uOTItMy4zNmwxLjA5LTUuMDJjLjUtMi41NSAxLjU0LTMuNDYgMy45Ni0zLjQ2bTAtMWMtMi45OCAwLTQuMzcgMS4zNC00Ljk1IDQuMjhsLTEuMDggNWMtLjI2IDEuNTEuMjIgMi45NiAxLjA5IDQuMTZsLTI0LjgyIDQ2LjY5Yy0uNTIuOTgtLjE1IDIuMTkuODMgMi43LjMuMTYuNjIuMjMuOTQuMjMuNzIgMCAxLjQxLS4zOCAxLjc3LTEuMDZsMjUuMTctNDcuMzVjLjUyLS45OC4xNS0yLjE5LS44My0yLjctLjE0LS4wNy0uMjgtLjEyLS40Mi0uMTYtMS4wNy0yLjEuMDItNS42OC4wMi01LjY4LjQtMS45OCAxLjIzLTIuNTkgMi44OC0yLjU5LjM5IDAgLjg0LjAzIDEuMzMuMDlsMTIuNDQgMi45M2MuMDUuMDEuMTEuMDIuMTYuMDIuMyAwIC41OC0uMi42Ny0uNWwuNDgtMS41OWEuNzA1LjcwNSAwIDAgMC0uNDktLjg4Yy0yLjY5LS43MS0xMi4yNS0zLjIxLTEyLjkzLTMuMzktLjAzLS4wMS0uMDUtLjAxLS4wOC0uMDItLjgxLS4xMi0xLjUzLS4xOC0yLjE4LS4xOHoiIG9wYWNpdHk9Ii4xNSIvPjxwYXRoIGZpbGw9IiNGNDQzMzYiIGQ9Im01Ny4zNyA0MC4xOCAyLjU0LjUyYzEuMzUuMjggMi42OC0uNiAyLjk1LTEuOTUuMjgtMS4zNS0uNi0yLjY4LTEuOTUtMi45NWwtMi41NC0uNTJjLTEuMzUtLjI4LTIuNjguNi0yLjk1IDEuOTVzLjYgMi42OCAxLjk1IDIuOTV6Ii8+PGxpbmVhckdyYWRpZW50IGlkPSJkaGthIiB4MT0iNzMuMTA0IiB4Mj0iNzMuMTA0IiB5MT0iNjUuMTY3IiB5Mj0iMTExLjYzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZFRTU4Ii8+PHN0b3Agb2Zmc2V0PSIuMjMzIiBzdG9wLWNvbG9yPSIjRkVFMzREIi8+PHN0b3Agb2Zmc2V0PSIuOTk4IiBzdG9wLWNvbG9yPSIjRkJDMDJEIi8+PC9saW5lYXJHcmFkaWVudD48cGF0aCBmaWxsPSJ1cmwoI2Roa2EpIiBkPSJNMTAyIDk3LjM1di0uMDljLTEgMC0xLjE4IDAtMi4xNy0uMDEtMy43OS0uMDEtMTYuMTIuMDMtMjQuNzUuMDVsMTcuNzEtMzMuMzdjLjUxLS45OC4yLTIuMTktLjc4LTIuNy0uOTgtLjUyLTIuMTUtLjE0LTIuNjcuODRMNzAuNzkgOTcuMzJjLTEuMjEgMC0yLjIuMDEtMi44OS4wMUw0Mi40IDY1LjJsLTIuNzMgNS4wOSAyMi4wOSAyOC43N2MtMS40OSAxLjItMi42MiAzLjE0LTIuNjIgNi4yMiAwIDUuMjQgNS4zNSA5LjIyIDEwLjM1IDcuNTJsMzMuODItNy41M2MyLjE0LS4wNiAzLjIzLTEuODEgMy4yMy0zLjk2IDAtMi4xMy0xLjU0LTMuODQtNC41NC0zLjk2eiIvPjxwYXRoIGZpbGw9IiM0MjQyNDIiIGQ9Ik05MS4xMiA2Mi41Yy4wOCAwIC4xNS4wMi4yMy4wNi4xNC4wNy4yLjE5LjIyLjI3cy4wNS4yMy0uMDQuNEw3My44OSA5Ni42MWwtMS4xNyAyLjIxIDIuNS0uMDFINzZjNy43Ni0uMDIgMTguMTgtLjA1IDIyLjgyLS4wNWgyLjE5di4wNGwxLjQ0LjA1YzEuOTEuMDcgMi44NC44NyAyLjg0IDIuNDUgMCAxLjExLS41MyAyLjQyLTIuMDIgMi40NmgtLjE0bC0uMTQuMDMtMzMuODIgNy41My0uMDguMDItLjA4LjAzYy0uNjIuMjEtMS4yNi4zMi0xLjkxLjMyLTMuNSAwLTYuNDYtMi45NC02LjQ2LTYuNDIgMC0yLjI1LjY5LTMuOTUgMi4wNi01LjA1bDEuMTQtLjkyLS44OS0xLjE2LTIxLjUtMjggMS4xOS0yLjIzIDI0LjA5IDMwLjM0LjQ1LjU3aC43M2wyLjg5LS4wMWguOWwuNDItLjggMTguNTYtMzUuMjVjLjExLS4xOS4zLS4yNi40NC0uMjZtMC0xLjVjLS43MSAwLTEuNC4zOS0xLjc2IDEuMDdMNzAuOCA5Ny4zMmMtMS4yMSAwLTIuMi4wMS0yLjg5LjAxTDQyLjQgNjUuMmwtMi43MyA1LjA5IDIyLjA5IDI4Ljc3Yy0xLjQ5IDEuMi0yLjYyIDMuMTQtMi42MiA2LjIyIDAgNC40IDMuNzggNy45MiA3Ljk2IDcuOTIuNzkgMCAxLjYtLjEzIDIuMzktLjRsMzMuODItNy41M2MyLjE0LS4wNiAzLjIzLTEuODEgMy4yMy0zLjk2IDAtMi4xMi0xLjU0LTMuODQtNC41NC0zLjk1di0uMDljLTEgMC0xLjE4IDAtMi4xNy0uMDFoLTEuMTRjLTQuOCAwLTE1LjcyLjAzLTIzLjU0LjA1bDE3LjY3LTMzLjM3Yy41MS0uOTguMTktMi4xOS0uNzktMi43LS4yOS0uMTctLjU5LS4yNC0uOTEtLjI0eiIgb3BhY2l0eT0iLjEiLz48Y2lyY2xlIGN4PSI2OC4xMyIgY3k9IjEwNS4yOCIgcj0iNS4yMiIgZmlsbD0iI0ZGOEYwMCIvPjxwYXRoIGZpbGw9IiNGREQ4MzUiIGQ9Ik01OS42NyAxMTkuMzJjLS4yIDAtLjQtLjA2LS41OC0uMTdhMS4wNSAxLjA1IDAgMCAxLS4zLTEuNDZsOC40Ni0xMi45MmMuMzItLjQ5Ljk3LS42MyAxLjQ2LS4zLjQ5LjMyLjYyLjk3LjMgMS40NmwtOC40NiAxMi45MmMtLjE5LjMtLjUzLjQ3LS44OC40N3oiLz48cGF0aCBmaWxsPSIjRTBFMEUwIiBkPSJNNTYuOTUgMTIwLjc4aDcuNTdhMi42NyAyLjY3IDAgMSAwIDAtNS4zNGgtNy41N2EyLjY3IDIuNjcgMCAwIDAtMi42NyAyLjY3Yy4wMSAxLjQ4IDEuMiAyLjY3IDIuNjcgMi42N3oiLz48cGF0aCBmaWxsPSIjNDI0MjQyIiBkPSJNNjQuNTIgMTE2LjQ1Yy45MiAwIDEuNjcuNzUgMS42NyAxLjY3cy0uNzUgMS42Ny0xLjY3IDEuNjdoLTcuNTdjLS45MiAwLTEuNjctLjc1LTEuNjctMS42N3MuNzUtMS42NyAxLjY3LTEuNjdoNy41N20wLTFoLTcuNTdhMi42NyAyLjY3IDAgMSAwIDAgNS4zNGg3LjU3YTIuNjcgMi42NyAwIDEgMCAwLTUuMzR6IiBvcGFjaXR5PSIuMiIvPjxwYXRoIGZpbGw9IiNGNDQzMzYiIGQ9Ik0xMDAuNzEgNjMuNjlhNS4zNTEgNS4zNTEgMCAwIDAtNS42My00LjQ3Yy0uMjEtLjAxLS40My0uMDEtLjY1IDAtLjE3LS4wMS0uMzQuMDEtLjUxLjAyLS4yMS0uMDItLjQyLS4wMS0uNjQgMC0uMjEtLjAyLS40Mi0uMDEtLjY0IDAtLjIxLS4wMi0uNDItLjAxLS42NCAwLS4yMS0uMDItLjQyLS4wMS0uNjQgMC0uMjEtLjAyLS40Mi0uMDEtLjY0IDAtLjIxLS4wMi0uNDItLjAxLS42NCAwLS4yMS0uMDItLjQyLS4wMS0uNjQgMC0uMjEtLjAyLS40Mi0uMDEtLjY0IDAtLjIxLS4wMi0uNDItLjAxLS42NCAwLS4yMS0uMDItLjQyLS4wMS0uNjQgMC0uMjEtLjAyLS40Mi0uMDEtLjY0IDAtLjIxLS4wMi0uNDItLjAxLS42NCAwLS4yMS0uMDItLjQyLS4wMS0uNjQgMC0uMjEtLjAyLS40Mi0uMDEtLjY0IDAtLjIxLS4wMi0uNDItLjAxLS42NCAwLS4yMS0uMDItLjQyLS4wMS0uNjQgMGEzLjQyIDMuNDIgMCAwIDAtLjY0IDAgMy40MiAzLjQyIDAgMCAwLS42NCAwYy0uMzEtLjAzLS42My0uMDMtLjk2LjAyYTMuNzU0IDMuNzU0IDAgMCAwLTMuMDkgNC4zMWMuMjcgMS42NCAxLjU3IDIuODMgMy4xMyAzLjA4LjIuMDcuNC4xMi42Mi4xNS4yLjA3LjQuMTIuNjIuMTUuMi4wNy40LjEyLjYyLjE1LjIuMDcuNC4xMi42Mi4xNS4yLjA3LjQuMTIuNjIuMTUuMi4wNy40LjEyLjYyLjE1LjIuMDcuNC4xMi42Mi4xNS4yLjA3LjQuMTIuNjIuMTUuMi4wNi40LjExLjYyLjE1LjIuMDYuNDEuMTEuNjIuMTUuMi4wNi40LjExLjYyLjE1LjIuMDYuNDEuMTEuNjIuMTUuMi4wNi40MS4xMS42Mi4xNS4yLjA2LjQxLjExLjYyLjE1LjIuMDYuNDEuMTEuNjIuMTUuMi4wNi40MS4xMS42Mi4xNS4yLjA2LjQxLjExLjYyLjE1LjIuMDYuNDEuMTEuNjIuMTUuMTcuMDUuMzMuMS41MS4xNC4yMy4wOC40Ny4xMy43MS4xOC43Ny4yNCAxLjYxLjMxIDIuNDYuMTcgMi45LS40NyA0Ljg4LTMuMjMgNC4zOS02LjE1eiIvPjxwYXRoIGZpbGw9IiM0MjQyNDIiIGQ9Ik05NS40MyA2MC43MWMxLjg5IDAgMy40OSAxLjM2IDMuOCAzLjIzLjM1IDIuMS0xLjA4IDQuMDktMy4xOCA0LjQ0YTMuNzgzIDMuNzgzIDAgMCAxLTEuNzctLjEzbC0uMDktLjAzLS4wOS0uMDJjLS4xOS0uMDMtLjM1LS4wOC0uNTEtLjEzbC0uMDktLjAzLS4wOS0uMDJjLS4xMi0uMDItLjI0LS4wNi0uMzYtLjFsLS4wOS0uMDMtLjA5LS4wMmMtLjE1LS4wMy0uMjktLjA2LS40My0uMTFsLS4wOS0uMDMtLjA5LS4wMmMtLjE1LS4wMy0uMjktLjA2LS40My0uMTFsLS4wOS0uMDMtLjA5LS4wMmMtLjE0LS4wMy0uMjgtLjA2LS40My0uMWwtLjA5LS4wMy0uMS0uMDJjLS4xNC0uMDMtLjI4LS4wNi0uNDMtLjFsLS4wOS0uMDMtLjEtLjAyYy0uMTQtLjAyLS4yOC0uMDYtLjQyLS4xbC0uMS0uMDMtLjEtLjAyYy0uMTQtLjAyLS4yOC0uMDYtLjQyLS4xbC0uMS0uMDMtLjEtLjAyYy0uMTQtLjAyLS4yOC0uMDYtLjQyLS4xbC0uMS0uMDMtLjEtLjAyYy0uMTQtLjAyLS4yOC0uMDYtLjQxLS4xbC0uMS0uMDMtLjEtLjAyYy0uMTQtLjAyLS4yNy0uMDYtLjQxLS4xbC0uMS0uMDMtLjExLS4wMmMtLjE0LS4wMi0uMjctLjA2LS40MS0uMWwtLjEtLjAzLS4xMS0uMDJjLS4xNC0uMDItLjI3LS4wNi0uNC0uMWwtLjExLS4wMy0uMTEtLjAyYy0uMTQtLjAyLS4yNy0uMDUtLjQtLjFsLS4xMS0uMDQtLjExLS4wMmMtLjE0LS4wMi0uMjYtLjA1LS4zOS0uMWwtLjExLS4wNC0uMTEtLjAyYy0uMTMtLjAyLS4yNi0uMDUtLjM5LS4xbC0uMTEtLjA0LS4xMi0uMDJjLS4xMy0uMDItLjI2LS4wNS0uMzktLjA5bC0uMTEtLjA0LS4xMi0uMDJhMi4zNCAyLjM0IDAgMCAxLS4zOC0uMDlsLS4xMi0uMDQtLjEyLS4wMmMtLjEzLS4wMi0uMjUtLjA1LS4zOC0uMDlsLS4xMi0uMDQtLjEyLS4wMmMtLjEzLS4wMi0uMjUtLjA1LS4zNy0uMDlsLS4xLjAyLS4xMy0uMDJhMi4yNCAyLjI0IDAgMCAxLTEuNDktMy41MmMuMzUtLjQ5Ljg3LS44MSAxLjQ2LS45MS4wOS0uMDEuMTgtLjAyLjI5LS4wMi4xIDAgLjE5LjAxLjI5LjAxbC4xMy4wMS4xMy0uMDFjLjA3LS4wMS4xNS0uMDEuMjItLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xMi4wMS4xMi0uMDFjLjA4LS4wMS4xNS0uMDEuMjMtLjAxLjA2IDAgLjExIDAgLjE2LjAxbC4xMi4wMS4xMi0uMDFjLjA4LS4wMS4xNi0uMDEuMjMtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xMi4wMS4xMi0uMDFjLjA4LS4wMS4xNi0uMDEuMjQtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xNC4wMS4xMi0uMDFjLjA4LS4wMS4xNi0uMDEuMjQtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xMS4wMS4xMS0uMDFjLjA4LS4wMS4xNi0uMDEuMjUtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xMS4wMS4xMS0uMDFjLjA4LS4wMS4xNy0uMDEuMjUtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xMS4wMS4xMS0uMDFjLjA5LS4wMS4xNy0uMDEuMjUtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xMS4wMS4xMS0uMDFjLjA5LS4wMS4xNy0uMDEuMjYtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xMS4wMS4xMS0uMDFjLjA5LS4wMS4xNy0uMDEuMjYtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xMS4wMS4xMS0uMDFjLjA5LS4wMS4xOC0uMDEuMjctLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xLjAxLjEtLjAxYy4wOS0uMDEuMTgtLjAxLjI3LS4wMS4wNSAwIC4xMSAwIC4xNi4wMWwuMS4wMS4xLS4wMWMuMDkgMCAuMTgtLjAxLjI3LS4wMS4wNSAwIC4xMSAwIC4xNi4wMWwuMS4wMS4xLS4wMWMuMDkgMCAuMTgtLjAxLjI4LS4wMS4wNSAwIC4xMSAwIC4xNi4wMWwuMS4wMS4xLS4wMWMuMDkgMCAuMTktLjAxLjI4LS4wMS4wNSAwIC4xMSAwIC4xNi4wMWwuMS4wMWguMWMuMSAwIC4xOS0uMDEuMjgtLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4xLjAxaC4xYy4xIDAgLjE5LS4wMS4yOS0uMDEuMDUgMCAuMTEgMCAuMTYuMDFsLjA5LjAxaC4wOWMuMSAwIC4xOS0uMDEuMjktLjAxLjA1IDAgLjExIDAgLjE2LjAxbC4wOS4wMWguMDlsLjE3LjEzYy4wNiAwIC4xMS4xMy4xOC4xM2guMDFsLjA5LS4xNC4wOS0uMDhjLjA4LS4wMS4xNi0uMDQuMjQtLjA0cy4xNS0uMDIuMjMtLjAxaC4wOWwuMDktLjAxYy4wOS0uMDUuMTgtLjA1LjI2LS4wNW0wLTEuNWMtLjEyIDAtLjIzIDAtLjM1LjAxLS4xLS4wMS0uMjEtLjAxLS4zMS0uMDEtLjExIDAtLjIzIDAtLjM0LjAxaC0uMDljLS4xNCAwLS4yOC4wMS0uNDIuMDItLjA5LS4wMS0uMTgtLjAxLS4yOC0uMDEtLjEyIDAtLjI0IDAtLjM2LjAxLS4wOS0uMDEtLjE4LS4wMS0uMjgtLjAxLS4xMiAwLS4yNCAwLS4zNi4wMS0uMDktLjAxLS4xOS0uMDEtLjI4LS4wMS0uMTIgMC0uMjQgMC0uMzYuMDEtLjA5LS4wMS0uMTktLjAxLS4yOC0uMDEtLjEyIDAtLjI0IDAtLjM2LjAxLS4wOS0uMDEtLjE5LS4wMS0uMjgtLjAxLS4xMiAwLS4yNCAwLS4zNS4wMS0uMDktLjAxLS4xOS0uMDEtLjI4LS4wMS0uMTIgMC0uMjMgMC0uMzUuMDEtLjA5LS4wMS0uMTktLjAxLS4yOC0uMDEtLjEyIDAtLjIzIDAtLjM1LjAxLS4wOS0uMDEtLjE5LS4wMS0uMjktLjAxLS4xMiAwLS4yMyAwLS4zNS4wMS0uMS0uMDEtLjE5LS4wMS0uMjktLjAxLS4xMiAwLS4yMyAwLS4zNS4wMS0uMS0uMDEtLjE5LS4wMS0uMjktLjAxLS4xMiAwLS4yMyAwLS4zNS4wMS0uMS0uMDEtLjE5LS4wMS0uMjktLjAxLS4xMSAwLS4yMyAwLS4zNS4wMS0uMS0uMDEtLjE5LS4wMS0uMjktLjAxLS4xMSAwLS4yMyAwLS4zNS4wMS0uMS0uMDEtLjE5LS4wMS0uMjktLjAxLS4xMSAwLS4yMyAwLS4zNC4wMS0uMS0uMDEtLjItLjAxLS4yOS0uMDEtLjExIDAtLjIzIDAtLjM0LjAxLS4xLS4wMS0uMi0uMDEtLjMtLjAxLS4xMSAwLS4yMyAwLS4zNC4wMS0uMS0uMDEtLjItLjAxLS4zLS4wMS0uMTEgMC0uMjMgMC0uMzQuMDEtLjEtLjAxLS4yLS4wMS0uMy0uMDEtLjExIDAtLjIyIDAtLjM0LjAxLS4xLS4wMS0uMi0uMDEtLjMtLjAxLS4xMSAwLS4yMiAwLS4zNC4wMS0uMTQtLjAxLS4yOC0uMDItLjQyLS4wMi0uMTggMC0uMzUuMDEtLjUzLjA0YTMuNzU0IDMuNzU0IDAgMCAwLTMuMDkgNC4zMWMuMjcgMS42NCAxLjU3IDIuODMgMy4xMyAzLjA4LjIuMDcuNC4xMi42Mi4xNS4yLjA3LjQuMTIuNjIuMTUuMi4wNy40LjEyLjYyLjE1LjIuMDcuNC4xMi42Mi4xNS4yLjA3LjQuMTIuNjIuMTUuMi4wNy40LjEyLjYyLjE1LjIuMDcuNC4xMi42Mi4xNS4yLjA3LjQuMTIuNjIuMTUuMi4wNi40LjExLjYyLjE1LjIuMDYuNDEuMTEuNjIuMTUuMi4wNi40LjExLjYyLjE1LjIuMDYuNDEuMTEuNjIuMTUuMi4wNi40MS4xMS42Mi4xNS4yLjA2LjQxLjExLjYyLjE1LjIuMDYuNDEuMTEuNjIuMTUuMi4wNi40MS4xMS42Mi4xNS4yLjA2LjQxLjExLjYyLjE1LjIuMDYuNDEuMTEuNjIuMTUuMTcuMDUuMzMuMS41MS4xNC4yMy4wOC40Ny4xMy43MS4xOC41MS4xNiAxLjA0LjI0IDEuNTkuMjRhNS4zNDkgNS4zNDkgMCAwIDAgNS4yOC02LjIzYy0uNTEtMi42MS0yLjc5LTQuNDctNS4zNi00LjQ3eiIgb3BhY2l0eT0iLjIiLz48cGF0aCBmaWxsPSIjMDM5QkU1IiBkPSJtNjMuNSA0Ny45OSA5LjYgMi40N2MuODMuMjEgMS42Ny0uMjkgMS44OS0xLjExbC42Ny0yLjZjLjIxLS44My0uMjktMS42Ny0xLjExLTEuODlsLTkuNi0yLjQ3Yy0uODMtLjIxLTEuNjcuMjktMS44OSAxLjExbC0uNjcgMi42Yy0uMjIuODMuMjggMS42NyAxLjExIDEuODl6Ii8+PHBhdGggZmlsbD0iIzQyNDI0MiIgZD0iTTY0LjU1IDQzLjMzYy4wNSAwIC4wOS4wMS4xNC4wMmw5LjYgMi40N2MuMjkuMDguNDcuMzguNC42N2wtLjY3IDIuNmMtLjA2LjI0LS4yOC40MS0uNTMuNDEtLjA1IDAtLjA5LS4wMS0uMTQtLjAybC05LjYtMi40N2EuNTY1LjU2NSAwIDAgMS0uNC0uNjdsLjY3LTIuNmMuMDctLjI0LjI4LS40MS41My0uNDFtMC0xYy0uNjkgMC0xLjMyLjQ2LTEuNSAxLjE2bC0uNjcgMi42Yy0uMjEuODMuMjkgMS42NyAxLjExIDEuODlsOS42IDIuNDdhMS41NDcgMS41NDcgMCAwIDAgMS44OS0xLjExbC42Ny0yLjZjLjIxLS44My0uMjktMS42Ny0xLjExLTEuODlsLTkuNi0yLjQ3Yy0uMTMtLjAzLS4yNi0uMDUtLjM5LS4wNXoiIG9wYWNpdHk9Ii4yIi8+PC9zdmc+"};document.querySelectorAll("img[data-vg]").forEach(i=>i.src=VG[i.dataset.vg]);</script>
+<script>
+const KEY='stat-tableur-2nde';
+const LOGO="data:image/jpeg;base64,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";
+document.querySelectorAll('img[data-logo]').forEach(i=>i.src=LOGO);
+const books=[...document.querySelectorAll('.booklet')];
+const filsEl=document.getElementById('fils'), partsEl=document.getElementById('parts'), docsEl=document.getElementById('docs');
+const filList=[...new Set(books.map(b=>b.dataset.fil))];
+let cur={fil:filList[0],part:'E',doc:'*'};
+/* pagination : pages du livret visibles ; automatismes non paginés ; TICE, interrogation et DS paginés à part */
+document.querySelectorAll('.q .qn').forEach(q=>{if(/^[a-z]$/.test(q.textContent.trim())) q.classList.add('al');});
+function renumber(){
+  const vis=[...document.querySelectorAll('.sheets .page')].filter(p=>p.offsetParent!==null);
+  const kindOf=p=>p.closest('section.doc').dataset.kind;
+  const own=['tice','interro','ds'];
+  const std=vis.filter(p=>!['auto',...own].includes(kindOf(p)));
+  std.forEach((p,i)=>{const pg=p.querySelector('.pft .pg'); if(pg) pg.textContent='page '+(i+1)+' / '+std.length;});
+  vis.filter(p=>own.includes(kindOf(p))).forEach(p=>{const ps=[...p.closest('section.doc').querySelectorAll(':scope>.page')];
+    const pg=p.querySelector('.pft .pg'); if(pg) pg.textContent='page '+(ps.indexOf(p)+1)+' / '+ps.length;});
+}
+function show(fil,part,doc){
+  cur={fil,part,doc};
+  books.forEach(b=>b.hidden=!(b.dataset.fil===fil&&b.dataset.part===part));
+  [...filsEl.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.fil===fil));
+  [...partsEl.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===part));
+  const bk=books.find(b=>b.dataset.fil===fil&&b.dataset.part===part)||books.find(b=>b.dataset.fil===fil);
+  const secs=[...bk.querySelectorAll('section.doc')];
+  const sel=doc==='*'?[]:doc.split(',');
+  docsEl.innerHTML='';
+  const mkb=(t,d)=>{const b=document.createElement('button'); b.textContent=t; b.dataset.doc=d; b.setAttribute('aria-pressed',d==='*'?doc==='*':sel.includes(d)); docsEl.appendChild(b);};
+  mkb('Tout le livret','*'); secs.forEach(s=>mkb(s.dataset.short,s.dataset.doc));
+  secs.forEach(s=>s.hidden=!(doc==='*'?!s.dataset.aux:sel.includes(s.dataset.doc)));
+  renumber();
+  try{localStorage.setItem(KEY,JSON.stringify(cur));}catch(e){}
+}
+filList.forEach(f=>{const b=document.createElement('button'); b.textContent=books.find(x=>x.dataset.fil===f).dataset.name; b.dataset.fil=f; b.onclick=()=>show(f,cur.part,'*'); filsEl.appendChild(b);});
+[['E','Énoncés'],['C','Corrigés']].forEach(([p,t])=>{const b=document.createElement('button'); b.textContent=t; b.dataset.part=p; b.onclick=()=>show(cur.fil,p,'*'); partsEl.appendChild(b);});
+docsEl.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const d=b.dataset.doc; let next;
+  if(d==='*') next='*'; else { const L=cur.doc==='*'?[]:cur.doc.split(','); const k=L.indexOf(d); if(k>=0) L.splice(k,1); else L.push(d); next=L.length?L.join(','):'*'; }
+  show(cur.fil,cur.part,next); window.scrollTo({top:0});});
+if(new URLSearchParams(location.search).has('all')){ books.forEach(b=>b.hidden=false); document.getElementById('nav').hidden=true; renumber(); }
+else { let s=null; try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(s&&filList.includes(s.fil)) show(s.fil,s.part||'E',s.doc||'*'); else show(filList[0],'E','*'); }
+/* étiquettes trop longues pour tenir sur le bord de l'encadré */
+function fixLab(){ document.querySelectorAll('.def>.tt:first-child,.ess>.tt:first-child').forEach(l=>{ if(l.offsetParent!==null && l.offsetHeight>20) l.classList.add('lg'); }); }
+{ const _show=show; show=function(){ _show.apply(this,arguments); fixLab(); }; }
+(document.fonts?document.fonts.ready:Promise.resolve()).then(fixLab);
+/* cours : un bloc qui ne tient plus sur la page passe en tête de la page suivante (nouvelle page si besoin) */
+function paginateCours(){
+  const els=[...document.querySelectorAll('.booklet,section.doc')], was=els.map(e=>e.hidden);
+  els.forEach(e=>e.hidden=false);
+  const over=pc=>pc.scrollHeight>pc.clientHeight;
+  const ATOM='.keep,.mbox,.nbox,.figc,.qi,.box,.def,.note,.exb,.gwrap,.fig,table,.ess,.warn,svg,.dt,.ql,.col,.cols,.duo,.trio,.q,.lns,.reps,.itv';
+  const split=L=>L&&L.children.length>1&&(L.tagName==='SECTION'||(L.tagName==='DIV'&&!L.matches(ATOM)&&getComputedStyle(L).display!=='grid'&&getComputedStyle(L).flexDirection!=='row'));
+  let uid=0;
+  const canMove=pc=>pc.children.length>1||split(pc.firstElementChild);
+  function moveLast(pc,nx){
+    let L=pc.lastElementChild, host=pc, dst=nx;
+    while(split(L)&&(host!==pc||pc.children.length===1||L.tagName==='SECTION')){
+      if(!L.dataset.cid) L.dataset.cid='c'+(++uid);
+      let c=dst.firstElementChild;
+      if(!(c&&c.dataset.cont===L.dataset.cid)){ c=L.cloneNode(false); c.removeAttribute('data-cid'); c.dataset.cont=L.dataset.cid; dst.prepend(c); }
+      host=L; dst=c; L=L.lastElementChild;
+      if(!split(L)) break;
+    }
+    dst.prepend(L);
+    if(host!==pc){ const last=host.lastElementChild; if(last&&(last.tagName==='H2'||last.matches('.sh'))&&host.children.length>1) dst.prepend(last); if(!host.children.length) host.remove(); }
+  }
+  const isHead=e=>e&&(e.matches('.sh,.apres')||(e.tagName==='SECTION'&&e.firstElementChild&&e.firstElementChild.matches('.sh'))||(e.matches('.cx')&&e.firstElementChild&&e.firstElementChild.tagName==='H3'));
+  const orphan=e=>e&&(e.matches('.sh,.apres')||((e.tagName==='SECTION'||e.matches('.cx'))&&e.children.length===1&&e.firstElementChild.matches('.sh,h3,h2')));
+  function suite(doc,pc){
+    const F=pc.firstElementChild; if(!F||isHead(F)) return;
+    let last=null; for(const h of doc.querySelectorAll('.sh,.cx>h3')){ if(pc.contains(h)) break; last=h; }
+    if(!last||last.closest('.page')===pc.closest('.page')) return;
+    let c;
+    if(last.matches('.sh')){ c=last.cloneNode(true); const t=c.querySelector('.tt'); t.textContent=t.textContent.replace(/ \(suite\)$/,'')+' (suite)'; c.querySelectorAll('.tag,[aria-hidden]').forEach(x=>x.remove()); }
+    else { c=document.createElement('div'); c.className='cx'; const h=last.cloneNode(true); h.textContent=h.textContent.replace(/ \(suite\)$/,'')+' (suite)'; c.append(h); }
+    pc.prepend(c);
+  }
+  document.querySelectorAll('section.doc[data-kind=cours],section.doc[data-kind=exos],section.doc[data-kind=prereq],section.doc[data-kind=interro],section.doc[data-kind=ds],section.doc[data-kind=tice]').forEach(doc=>{
+    const ex=['exos','interro','ds','tice'].includes(doc.dataset.kind);
+    const pages=[...doc.querySelectorAll(':scope>.page')];
+    for(let i=0;i<pages.length;i++){
+      const pc=pages[i].querySelector('.pc');
+      if(ex&&i>0) suite(doc,pc);
+      let guard=0;
+      while(over(pc)&&canMove(pc)&&guard++<200){
+        let nx=pages[i+1];
+        if(!nx){ nx=pages[i].cloneNode(true); nx.querySelector('.pc').innerHTML=''; pages[i].after(nx); pages.splice(i+1,0,nx); }
+        const kids=[...pc.children]; let h=kids.length-1; while(h>0&&!isHead(kids[h])) h--;
+        const grp=kids.slice(h), gh=grp.length?grp[grp.length-1].getBoundingClientRect().bottom-grp[0].getBoundingClientRect().top:1e9;
+        /* Dc 2026-11-16 : un exercice qui tient sur une page reste entier ; on ne le coupe (entre deux questions, au moins
+           2 questions sur la première page) que s'il commence dans le haut de la page ou s'il est plus long qu'une page. */
+        const H=pc.clientHeight, PR=pc.getBoundingClientRect(), sec=grp.find(e=>e.tagName==='SECTION');
+        const nqs=sec?[...sec.querySelectorAll(':scope>.nq')]:[], fitN=nqs.filter(q=>q.getBoundingClientRect().bottom<=PR.bottom-2).length;
+        const top=grp.length?grp[0].getBoundingClientRect().top-PR.top:0;
+        let whole=false;
+        if(ex&&h>0&&!(sec&&sec.dataset.cid)) whole = gh<0.5*pc.clientHeight ? (top>0.45*H||fitN<2) : fitN<2;
+        if(whole){ const npc=nx.querySelector('.pc'); grp.reverse().forEach(e=>npc.prepend(e)); }
+        else moveLast(pc,nx.querySelector('.pc'));
+        while(ex&&pc.children.length>1&&orphan(pc.lastElementChild)) nx.querySelector('.pc').prepend(pc.lastElementChild);
+        while(!ex&&pc.children.length>1&&pc.lastElementChild.tagName==='H2') nx.querySelector('.pc').prepend(pc.lastElementChild);
+        while(!ex&&pc.children.length>1&&orphan(pc.lastElementChild)) nx.querySelector('.pc').prepend(pc.lastElementChild);
+      }
+      /* jamais une question seule sur la page suivante : on lui adjoint la question précédente (Dc 2026-11-16) */
+      if(ex){ const L=pc.lastElementChild, np=pages[i+1], c=np&&np.querySelector('.pc').firstElementChild;
+        if(L&&L.tagName==='SECTION'&&L.dataset.cid&&c&&c.dataset.cont===L.dataset.cid){
+          const A=[...L.querySelectorAll(':scope>.nq')], B=[...c.querySelectorAll(':scope>.nq')];
+          if(B.length===1&&A.length>=3) c.prepend(A[A.length-1]); } }
+    }
+  });
+  els.forEach((e,k)=>e.hidden=was[k]);
+}
+function fillCircle(){
+  const L=[...document.querySelectorAll('svg[viewBox="30 30 408 408"]')], W=[];
+  L.forEach(sv=>{
+    const pc=sv.closest('.pc'); if(!pc) return;
+    let w=345; sv.setAttribute('width',w); sv.setAttribute('height',w);
+    const over=()=>pc.scrollHeight>pc.clientHeight+0.5;
+    if(!over()) for(let i=0;i<60&&w<460;i++){ const n=w+4; sv.setAttribute('width',n); sv.setAttribute('height',n); if(over()){ sv.setAttribute('width',w); sv.setAttribute('height',w); break; } w=n; }
+    W.push(w);
+  });
+  const m=Math.min(...W); L.forEach(sv=>{ sv.setAttribute('width',m); sv.setAttribute('height',m); });
+}
+/* contrôle de débordement : si une page dépasse (autre navigateur, autre police), on resserre progressivement avant de signaler */
+/* Dc 2026-11-16 : la place libre en bas d'une page de l'énoncé est rendue aux élèves (lignes de réponse en plus,
+   réparties en proportion de la place déjà prévue, au plus le double par question). */
+function growLines(){
+  const els=[...document.querySelectorAll('.booklet,section.doc')], was=els.map(e=>e.hidden);
+  els.forEach(e=>e.hidden=false);
+  const K=['exos','interro','ds','prereq','cours'].map(k=>'.booklet[data-part="E"] section.doc[data-kind='+k+'] .pc').join(',');
+  document.querySelectorAll(K).forEach(pc=>{
+    const L=[...pc.querySelectorAll('.lns:not(.fix)')]; if(!L.length) return;
+    const over=()=>{ if(pc.scrollHeight>pc.clientHeight) return true; const R=pc.getBoundingClientRect().bottom-2; return [...pc.children].some(e=>e.getBoundingClientRect().bottom>R); };
+    if(over()) return;
+    const base=L.map(l=>l.children.length), add=L.map(()=>0); let guard=0;
+    while(guard++<300){
+      let k=-1, best=1e9;
+      L.forEach((l,i)=>{ if(add[i]>=(base[i]<2?0:Math.min(4,base[i]))) return; const r=(add[i]+1)/base[i]; if(r<best){best=r;k=i;} });
+      if(k<0) break;
+      L[k].appendChild(document.createElement('span')); add[k]++;
+      if(over()){ L[k].lastChild.remove(); add[k]=1e9; }
+    }
+  });
+  els.forEach((e,k)=>e.hidden=was[k]);
+}
+function fitPages(){
+  const els=[...document.querySelectorAll('.booklet,section.doc')], was=els.map(e=>e.hidden);
+  els.forEach(e=>e.hidden=false);
+  const bad=[];
+  document.querySelectorAll('.pc').forEach(pc=>{
+    pc.classList.remove('t1','t2','t3','overflow');
+    const over=()=>{ if(pc.scrollHeight>pc.clientHeight) return true; const R=pc.getBoundingClientRect().bottom; return [...pc.children].some(e=>e.getBoundingClientRect().bottom>R+0.5); };
+    for(const c of ['t1','t2','t3']){ if(!over()) break; pc.classList.add(c); }
+    if(over()){ pc.classList.add('overflow');
+      const s=pc.closest('section.doc'), bk=pc.closest('.booklet'); bad.push(bk.dataset.fil+'/'+bk.dataset.part+' · '+s.dataset.doc+' p'+([...s.querySelectorAll(':scope>.page')].indexOf(pc.parentNode)+1)+' +'+(pc.scrollHeight-pc.clientHeight)+'px'); }
+  });
+  els.forEach((e,k)=>e.hidden=was[k]);
+  fillCircle();
+  window.__overflow=bad;
+}
+/* veuves : si la dernière ligne d'un paragraphe ne contient qu'un mot ou deux, on lie les derniers mots par des espaces insécables (Dc 2026-10-25) */
+function fixWidows(){
+  // Mot seul en dernière ligne : 1) si la dernière ligne commence une nouvelle phrase, on va à la ligne à la fin de la phrase précédente ;
+  // 2) sinon on lie au plus 2 mots, seulement si la ligne précédente reste pleine (sinon on garde la ligne courte, Dc 2026-10-25).
+  const els=[...document.querySelectorAll('.booklet,section.doc')], was=els.map(e=>e.hidden);
+  els.forEach(e=>e.hidden=false);
+  const SEL='.nbox > span, .nbox > div, .qr > span, section > div:not([class]), .nq, .ans, .ansb, figcaption > div, .cx > div, li, p';
+  const lines=b=>{ const rg=document.createRange(); rg.selectNodeContents(b);
+    const rs=[...rg.getClientRects()].filter(r=>r.width>0.5&&r.height>6); if(!rs.length) return null;
+    const L=[]; rs.sort((a,c)=>a.top-c.top).forEach(r=>{ const m=(r.top+r.bottom)/2, l=L[L.length-1]; if(l&&m-l.m<10){ l.a=Math.min(l.a,r.left); l.b=Math.max(l.b,r.right); l.m=m; } else L.push({m,a:r.left,b:r.right}); });
+    return L; };
+  document.querySelectorAll(SEL).forEach(b=>{
+    if(!b.closest('section.doc')||b.querySelector('svg,table')) return;
+    const box=b.getBoundingClientRect(), W=box.width; let L=lines(b); if(!L||L.length<2) return;
+    const lw=l=>l.b-l.a; if(lw(L[L.length-1])>=0.2*W) return;
+    const n0=L.length;
+    const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT); const T=[]; while(tw.nextNode()) if(!tw.currentNode.parentElement.closest('.mf,.frc')) T.push(tw.currentNode);
+    // 1) fin de phrase la plus proche de la fin
+    for(let i=T.length-1;i>=0;i--){ const t=T[i], v=t.nodeValue; const m=[...v.matchAll(/[.?!] (?=[A-ZÀ-Ý«])/g)]; if(!m.length) continue;
+      const j=m[m.length-1].index+1; const br=document.createElement('br');
+      const rest=t.splitText(j); rest.nodeValue=rest.nodeValue.replace(/^ /,''); t.parentNode.insertBefore(br,rest);
+      const L2=lines(b); if(L2&&L2.length<=n0&&lw(L2[L2.length-1])>=0.2*W) return;
+      br.remove(); t.nodeValue=t.nodeValue+' '+rest.nodeValue; rest.remove(); break; }
+    // 2) lier au plus 2 mots si la ligne précédente reste remplie à 80 %
+    let done=[];
+    for(let i=T.length-1;i>=0&&done.length<2;i--){ const t=T[i]; let v=t.nodeValue;
+      for(let j=v.length-1;j>=0&&done.length<2;j--){ if(v[j]!==' ') continue; if(j===v.length-1&&i===T.length-1) continue;
+        v=v.slice(0,j)+' '+v.slice(j+1); t.nodeValue=v; done.push([t,j]);
+        const L2=lines(b); const ok=L2&&L2.length<=n0&&L2.length>1&&lw(L2[L2.length-2])>=0.8*W;
+        if(ok&&lw(L2[L2.length-1])>=0.2*W) return;
+        if(!ok){ done.forEach(([tt,jj])=>{ tt.nodeValue=tt.nodeValue.slice(0,jj)+' '+tt.nodeValue.slice(jj+1); }); return; } } }
+    done.forEach(([tt,jj])=>{ tt.nodeValue=tt.nodeValue.slice(0,jj)+' '+tt.nodeValue.slice(jj+1); });
+  });
+  els.forEach((e,k)=>e.hidden=was[k]);
+}
+/* trait à compléter trop long pour la fin de ligne : il commence après le texte et continue sur la ligne suivante (Dc 2026-11-16) */
+function fixBlanks(){
+  const els=[...document.querySelectorAll('.booklet,section.doc')], was=els.map(e=>e.hidden); els.forEach(e=>e.hidden=false);
+  document.querySelectorAll('.blank').forEach(b=>{
+    const mk=document.createElement('span'); b.before(mk);
+    const r=mk.getBoundingClientRect(), br=b.getBoundingClientRect(); mk.remove();
+    if(!br.width||br.top<r.bottom-2) return;               // pas passé à la ligne
+    const c=b.parentElement.closest('div,p,li,td,span.qr')||b.parentElement, cs=getComputedStyle(c), cr=c.getBoundingClientRect();
+    const right=cr.right-parseFloat(cs.paddingRight||0), avail=Math.floor(right-r.right-14), w=br.width;
+    if(avail<60) return;
+    b.style.minWidth=avail+'px'; b.style.width=avail+'px';
+    const rest=Math.round(w-avail);
+    if(rest>=40){ const b2=b.cloneNode(); b2.style.minWidth=rest+'px'; b2.style.width=rest+'px'; b.after(b2); }
+  });
+  els.forEach((e,i)=>e.hidden=was[i]);
+}
+/* valeurs de la situation sur une seule ligne (Dc 2026-11-16) : police réduite jusqu'à 11,5 px, sinon lignes équilibrées */
+function fitSit(){
+  const els=[...document.querySelectorAll('.booklet,section.doc')], was=els.map(e=>e.hidden); els.forEach(e=>e.hidden=false);
+  document.querySelectorAll('.sitdata').forEach(x=>{ x.style.whiteSpace='nowrap';
+    let fs=parseFloat(getComputedStyle(x).fontSize); const f0=fs;
+    while(x.scrollWidth>x.clientWidth+0.5&&fs>11.5){ fs-=0.25; x.style.fontSize=fs+'px'; }
+    if(x.scrollWidth>x.clientWidth+0.5){ x.style.whiteSpace=''; x.style.fontSize=f0+'px'; } });
+  els.forEach((e,i)=>e.hidden=was[i]);
+}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{ fitSit(); fixBlanks(); paginateCours(); growLines(); fixLab(); renumber(); fitPages(); });
+if(document.fonts){ document.fonts.addEventListener('loadingdone',()=>{ if(window.__overflow!==undefined) fitPages(); }); }
+window.addEventListener('load',()=>{ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{ if(window.__overflow!==undefined) fitPages(); }); });
+
+/* plan dynamique (Dc 2026-10-31) : ordre = ordre des clics ; séances de 55 min ; activités/TP/auto/interro/DS jamais coupés ; cours/exos coupés seulement si morceaux >=10 min (suite) */
+function planSync(){
+  const bk=books.find(b=>b.dataset.fil===cur.fil&&b.dataset.part==='E'); if(!bk) return;
+  const dr=bk.querySelector('.dr'); if(!dr) return;
+  const sel=cur.doc==='*'?[]:cur.doc.split(',').filter(d=>d!=='plan');
+  const isA=i=>/^auto\d/.test(i);
+  const all=!sel.length, tot=bk.querySelector('.plan-hd .rt .a');
+  dr.querySelectorAll('.pse.dyn').forEach(e=>e.remove());
+  const stat=[...dr.querySelectorAll('.pse')];
+  stat.forEach(se=>{ se.hidden=!all; se.querySelectorAll('.psi').forEach(r=>{ r.hidden=false; r.querySelector('strong').innerHTML=r.dataset.full; r.querySelector('.drd').textContent=r.dataset.min+' min'; }); });
+  const sl=dr.querySelector('.psl'); if(sl) sl.hidden=!(all||sel.some(d=>d.startsWith('exos')));
+  if(all){ if(tot) tot.textContent=tot.dataset.tot; return; }
+  const fmt=m=>{ m=Math.round(m/5)*5; return m<60?m+' min':'1 h'+(m%60?' '+String(m%60).padStart(2,'0'):''); };
+  const CAP=60, sessions=[]; let rows=null, rem=0;
+  const open=()=>{ rows=[]; sessions.push(rows); rem=CAP; };
+  const rowsAll=stat.flatMap(se=>[...se.querySelectorAll('.psi')]);
+  const put=(r,label,m,ex)=>{ const c=r.cloneNode(true); c.querySelector('strong').innerHTML=label; c.dataset.min=m; c.querySelector('.drd').textContent=fmt(m);
+    rows.push({el:c,min:m,ex:ex||null}); rem-=m; };
+  rowsAll.forEach(r=>{ const ids=r.dataset.ids.split(','); if(!ids.some(i=>sel.includes(i))) return;
+    const m0=+r.dataset.min, label=r.dataset.full;
+    if(/^exos/.test(ids[0])){ const nn=(label.match(/\d+/g)||[]).map(Number), a=nn[0], z=nn[nn.length-1], per=m0/(z-a+1), q=[]; for(let n=a;n<=z;n++) q.push({n,min:per});
+      while(q.length){ if(!rows) open(); if(rem<=0.01) open();
+        const tot=q.reduce((s,x)=>s+x.min,0); let k=q.length, t=tot;
+        if(tot>rem+0.01){ t=0; k=0; while(k<q.length&&t+q[k].min<=rem+q[k].min/2){ t+=q[k].min; k++; }
+          if(k===0){ if(rows.length){ open(); continue; } k=1; t=q[0].min; } else if(k<q.length) t=rem; }
+        const part=q.splice(0,k), first=part[0].n, last=part[part.length-1].n, prev=rows[rows.length-1];
+        if(prev&&prev.ex&&prev.ex.last===first-1){ prev.ex.last=last; prev.min+=t; rem-=t; prev.el.querySelector('strong').innerHTML='Exercices '+prev.ex.first+' à '+last; prev.el.querySelector('.drd').textContent=fmt(prev.min); }
+        else put(r,first===last?'Exercice '+first:'Exercices '+first+' à '+last,t,{first,last}); }
+      return; }
+    if(/^cours/.test(ids[0])){ let m=m0, cont=false;
+      while(m>0.01){ if(!rows) open(); if(rem<=0.01) open();
+        if(m<=rem+0.01){ put(r,label+(cont?' (suite)':''),m); m=0; }
+        else if(rem>=5&&m-rem>=5){ const pt=rem; put(r,label+(cont?' (suite)':''),pt); m-=pt; cont=true; }
+        else if(rows.length) open();
+        else { put(r,label+(cont?' (suite)':''),m); m=0; } }
+      return; }
+    if(!rows||(m0>rem&&rows.length)) open(); put(r,label,m0); });
+  sessions.forEach((rs,k)=>{
+    const m=Math.round(rs.reduce((s,r)=>s+r.min,0)/5)*5;
+    const se=document.createElement('div'); se.className='pse dyn';
+    se.innerHTML='<div class="psn"><b>Séance '+(k+1)+'</b><span>'+m+' min</span></div><div class="psx"></div>';
+    rs.forEach(r=>se.querySelector('.psx').appendChild(r.el)); dr.insertBefore(se,sl||null); });
+  const n=sessions.length;
+  if(tot) tot.textContent=n+(n>1?' séances':' séance');
+}
+{ const _show2=show; show=function(){ _show2.apply(this,arguments); planSync(); }; }
+/* mobile : les pages A4 sont réduites à la largeur de l'écran (Dc 2026-10-31) ; mesures de mise en page faites à taille réelle */
+function fitMobile(){ const W=document.documentElement.clientWidth, z=Math.min(1,(W-32)/794);
+  document.documentElement.classList.toggle('fitm',z<1); document.documentElement.style.setProperty('--z',z.toFixed(4)); }
+['paginateCours','fitPages'].forEach(f=>{ const o=window[f]; if(typeof o!=='function') return;
+  window[f]=function(){ const h=document.documentElement, m=h.classList.contains('fitm'); h.classList.remove('fitm'); try{ return o.apply(this,arguments); } finally { if(m) h.classList.add('fitm'); } }; });
+paginateCours=window.paginateCours; fitPages=window.fitPages;
+window.addEventListener('resize',fitMobile); fitMobile();
+planSync();
+</script>
+<script src="../pdf-lib.min.js"></script><script src="../html2canvas.min.js"></script><script>
+const PDF_API='https://pdf-siteweb.cottindylan.workers.dev/', API_C=false;
+(function(){ const q=new URLSearchParams(location.search); if(!q.has('pdf')) return;
+  const go=async()=>{ try{ await document.fonts.ready; const sel=q.get('sel')||'*'; show(cur.fil,(q.get('part')==='C'?'C':'E'),sel); await document.fonts.ready; await new Promise(r=>setTimeout(r,800)); }catch(e){} document.body.dataset.pdfReady='1'; };
+  if(document.readyState==='complete') go(); else addEventListener('load',go); })();
+(function(){const btn=document.getElementById('pdfdl'); if(!btn) return;
+const BASE=location.pathname.split('/').pop().replace(/\.html$/,'')||'index', TITLE=document.title;
+const clean=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/[^\w ,.()-]+/g,' ').replace(/ +/g,' ').trim();
+const save=(blob,name)=>{const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=clean(name); document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},4000);};
+const get=u=>fetch(u).then(r=>{if(!r.ok) throw new Error(u); return r.arrayBuffer();});
+btn.addEventListener('click',async()=>{
+  const lab=btn.textContent; btn.disabled=true; btn.textContent='Préparation du PDF…';
+  try{
+    const PART=(typeof cur!=='undefined'&&cur.part==='C')?'C':'E', SUF=PART==='C'?' (corriges)':'';
+    if(PDF_API&&!window.__noApi&&(PART==='E'||API_C)){ try{ const cs=(typeof cur!=='undefined'&&cur.doc)||'*';
+        const rr=await fetch(PDF_API+'?p='+encodeURIComponent(location.pathname.split('/').slice(-2).join('/'))+'&sel='+encodeURIComponent(cs)+(PART==='C'?'&part=C':''));
+        if(!rr.ok) throw new Error(rr.status); const bl=await rr.blob(); if(bl.type!=='application/pdf') throw new Error('type');
+        const nm=cs==='*'?TITLE:TITLE+' - '+cs.split(',').map(d=>(document.querySelector('#docs button[data-doc="'+d+'"]')||{}).textContent).join(', ');
+        save(bl,nm+SUF+'.pdf'); btn.disabled=false; btn.textContent=lab; return; }catch(e){ console.warn('service PDF indisponible, repli',e); } }
+    const sel=(typeof cur!=='undefined'&&cur.doc&&cur.doc!=='*')?cur.doc.split(','):[...document.querySelectorAll('#docs button[aria-pressed="true"]')].map(b=>b.dataset.doc); /* ordre des clics, comme le plan */
+    if(!sel.length||sel.includes('*')){ save(new Blob([await get(PART==='C'?BASE+'-corriges.pdf':BASE+'.pdf')],{type:'application/pdf'}),TITLE+SUF+'.pdf'); }
+    else{
+      const names=sel.map(d=>document.querySelector('#docs button[data-doc="'+d+'"]').textContent);
+      /* le plan dépend de la sélection (plan dynamique) : on le capture tel qu'affiché, en image A4, au lieu du plan complet pré-généré */
+      const planImg=async()=>{ const pg=document.querySelector('section.doc[data-doc="plan"]:not([hidden]) .page'); if(!pg) return null;
+        const h=document.documentElement, m=h.classList.contains('fitm'); h.classList.remove('fitm');
+        try{ await document.fonts.ready; const cv=await html2canvas(pg,{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:1200});
+          return await new Promise(r=>cv.toBlob(r,'image/png')).then(b=>b.arrayBuffer()); } finally{ if(m) h.classList.add('fitm'); } };
+      const bufs=await Promise.all(sel.map(d=>d==='plan'&&sel.length>1?planImg().then(i=>i?{img:i}:get(BASE+'/plan.pdf')):get(BASE+'/'+(PART==='C'?'c-':'')+d+'.pdf')));
+      let out;
+      if(bufs.length===1) out=bufs[0];
+      else{ const {PDFDocument}=PDFLib; const doc=await PDFDocument.create();
+        for(const b of bufs){ if(b.img){ const im=await doc.embedPng(b.img); const pp=doc.addPage([595.28,841.89]); pp.drawImage(im,{x:0,y:0,width:595.28,height:841.89}); continue; }
+          const src=await PDFDocument.load(b); (await doc.copyPages(src,src.getPageIndices())).forEach(p=>doc.addPage(p)); }
+        doc.setTitle(TITLE); out=await doc.save(); }
+      save(new Blob([out],{type:'application/pdf'}),TITLE+' - '+names.join(', ')+SUF+'.pdf');
+    }
+  }catch(e){ alert('Le PDF n’a pas pu être téléchargé. Réessaie dans un instant.'); console.error(e); }
+  btn.disabled=false; btn.textContent=lab;
+});})();
+</script></body></html>
