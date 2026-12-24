@@ -266,6 +266,11 @@ label.f{display:block;font-weight:800;margin:14px 0 6px}
 
 @media(max-width:480px){.pb .tw{margin-left:-42px;margin-right:-4px}.tw .qt .cell{width:38px!important;font-size:15px}.tw .qt .cell.wide{width:66px!important}.pb .tw .qt{font-size:14px}.lg .csel{font-size:16px;padding:6px 4px}}
 .lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lvs button{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 4px;line-height:1.25}.lvs button.on{border-color:var(--pri);background:#F1EFFF}.lvs b{display:block;font-size:15px}.lvs small{font-size:12px;color:var(--soft);font-weight:700}.dif{margin:22px 0 10px;font-size:18px}
+.bar.thin{height:9px;margin-top:8px;flex:none}
+.exo .nb{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.exo .off{opacity:.25}.exo.now{border-color:var(--c);background:#F6F4FF}
+.btn.go2{margin:14px 0 4px;line-height:1.3}.btn.go2 small{display:block;font-size:13px;font-weight:700;opacity:.9}
+main>.link{margin-bottom:6px}
 </style></head>
 <body><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
@@ -441,11 +446,11 @@ G.frac_add = l => {
 
 /* ----- Puissances ----- */
 G.puissances = l => {
-  if (l === 1) { const a = R(2, 12), e = a <= 5 ? pick([2, 3]) : 2; return num(`Calculer ${sup(a, e)}.`, a ** e, `${sup(a, e)} = ${Array(e).fill(a).join(' × ')} = ${a ** e}.`); }
+  if (l === 1) { const a = R(2, 15), e = a <= 3 ? R(2, 5) : a <= 5 ? pick([2, 3]) : 2; return num(`Calculer ${sup(a, e)}.`, a ** e, `${sup(a, e)} = ${Array(e).fill(a).join(' × ')} = ${a ** e}.`); }
   if (l === 2) return pick([
-    () => { const n = R(3, 6); return num(`Écrire ${sup(10, n)} sous forme d'un nombre entier.`, 10 ** n, `${sup(10, n)} s'écrit avec un 1 suivi de ${n} zéros : ${nf(10 ** n)}.`); },
-    () => { const a = R(2, 5), e = 3; return num(`Calculer ${sup('(−' + a + ')', e)}.`, -(a ** e), `(−${a}) × (−${a}) × (−${a}) = −${a ** e} : trois facteurs négatifs donnent un résultat négatif.`); },
-    () => { const n = R(1, 3); return num(`Écrire ${sup(10, '−' + n)} sous forme décimale.`, 10 ** -n, `${sup(10, '−' + n)} = ${FR(1, sup(10, n))} = ${nf(10 ** -n)}.`); }
+    () => { const n = R(2, 9); return num(`Écrire ${sup(10, n)} sous forme d'un nombre entier.`, 10 ** n, `${sup(10, n)} s'écrit avec un 1 suivi de ${n} zéros : ${nf(10 ** n)}.`); },
+    () => { const a = R(2, 6), e = 3; return num(`Calculer ${sup('(−' + a + ')', e)}.`, -(a ** e), `(−${a}) × (−${a}) × (−${a}) = −${a ** e} : trois facteurs négatifs donnent un résultat négatif.`); },
+    () => { const n = R(1, 5); return num(`Écrire ${sup(10, '−' + n)} sous forme décimale.`, 10 ** -n, `${sup(10, '−' + n)} = ${FR(1, sup(10, n))} = ${nf(10 ** -n)}.`); }
   ])();
   return pick([
     () => { const m = R(11, 99) / 10, n = R(3, 6); return num(`Écrire le nombre ${nf(m * 10 ** n)} en notation scientifique : ${nf(m)} × 10<sup>…</sup>. Donner l'exposant.`, n, `${nf(m * 10 ** n)} = ${nf(m)} × ${sup(10, n)} : on a décalé la virgule de ${n} rangs.`); },
@@ -477,9 +482,9 @@ G.pourcent = l => {
   return num(up ? `Un article coûte ${eur(p)}. Son prix augmente de ${t} %. Quel est son nouveau prix ?` : `Un article coûte ${eur(p)}. Il est soldé à −${t} %. Quel est son prix soldé ?`, rnd(up ? p + r : p - r, 2), `${up ? 'Augmentation' : 'Réduction'} : ${t} % de ${p} = ${nf(r)} €.<br>Nouveau prix : ${p} ${up ? '+' : '−'} ${nf(r)} = ${nf(up ? p + r : p - r)} €.`, { unit: '€' });
 };
 G.vitesse = l => {
-  if (l === 1) { const v = pick([40, 50, 60, 80, 90, 110]), t = R(2, 4); return num(`Une voiture roule à ${v} km/h pendant ${t} h. Quelle distance parcourt-elle ?`, v * t, `Distance = vitesse × durée = ${v} × ${t} = ${v * t} km.`, { unit: 'km' }); }
-  if (l === 2) { const v = pick([45, 50, 60, 75, 90, 110]), t = R(2, 5); return num(`Une voiture parcourt ${v * t} km en ${t} h. Quelle est sa vitesse moyenne en km/h ?`, v, `Vitesse = ${FR('distance', 'durée')} = ${v * t} ÷ ${t} = ${v} km/h.`, { unit: 'km/h' }); }
-  const [m, f] = pick([[30, 0.5], [15, 0.25], [45, 0.75], [90, 1.5], [20, 1 / 3]]), v = pick([60, 90, 120]);
+  if (l === 1) { const v = R(3, 13) * 10, t = R(2, 8); return num(`Une voiture roule à ${v} km/h pendant ${t} h. Quelle distance parcourt-elle ?`, v * t, `Distance = vitesse × durée = ${v} × ${t} = ${v * t} km.`, { unit: 'km' }); }
+  if (l === 2) { const v = R(6, 26) * 5, t = R(2, 6); return num(`Une voiture parcourt ${v * t} km en ${t} h. Quelle est sa vitesse moyenne en km/h ?`, v, `Vitesse = ${FR('distance', 'durée')} = ${v * t} ÷ ${t} = ${v} km/h.`, { unit: 'km/h' }); }
+  const [m, f] = pick([[30, 0.5], [15, 0.25], [45, 0.75], [90, 1.5], [75, 1.25], [150, 2.5], [20, 1 / 3]]), v = f === 1 / 3 ? R(1, 4) * 30 : R(2, 6) * 20;
   return num(`Une voiture roule à ${v} km/h pendant ${m} min. Quelle distance parcourt-elle ?`, rnd(v * f, 2), `${m} min = ${f === 1 / 3 ? FR(1, 3) : nf(f)} h.<br>Distance = ${v} × ${f === 1 / 3 ? FR(1, 3) : nf(f)} = ${nf(v * f)} km.`, { unit: 'km' });
 };
 G.conversions = l => {
@@ -578,8 +583,8 @@ G.mediane = l => {
 G.probas = l => {
   if (l === 1) { const r = R(1, 6), b = R(1, 6), v = R(0, 4), T = r + b + v, c = pick(['rouge', 'bleue']), k = c === 'rouge' ? r : b, g = gcd(k, T); return { q: `Une urne contient ${r} boule${r > 1 ? 's' : ''} rouge${r > 1 ? 's' : ''}, ${b} bleue${b > 1 ? 's' : ''}${v ? ` et ${v} verte${v > 1 ? 's' : ''}` : ''}. On tire une boule au hasard. Quelle est la probabilité de tirer une boule ${c} ? Donner une fraction irréductible.`, kind: 'frac', a: [k / g, T / g], expl: `Il y a ${k} boule${k > 1 ? 's' : ''} ${c}${k > 1 ? 's' : ''} sur ${T} boules : ${FR(k, T)}${g > 1 ? ' = ' + FR(k / g, T / g) : ''}.` }; }
   if (l === 2) {
-    const ev = pick([['un nombre pair', 3], ['un multiple de 3', 2], ['un nombre supérieur ou égal à 5', 2], ['un 6', 1], ['un nombre inférieur à 5', 4]]), g = gcd(ev[1], 6);
-    return { q: `On lance un dé équilibré à 6 faces. Quelle est la probabilité d'obtenir ${ev[0]} ? Donner une fraction irréductible.`, kind: 'frac', a: [ev[1] / g, 6 / g], expl: `Il y a ${ev[1]} issue${ev[1] > 1 ? 's' : ''} favorable${ev[1] > 1 ? 's' : ''} sur 6 : ${FR(ev[1], 6)}${g > 1 ? ' = ' + FR(ev[1] / g, 6 / g) : ''}.` };
+    const N = pick([6, 6, 8, 10, 12, 20]), k = R(3, N - 1), ev = pick([['un nombre pair', N / 2], ['un multiple de 3', Math.floor(N / 3)], [`un nombre supérieur ou égal à ${k}`, N - k + 1], [`le nombre ${k}`, 1], [`un nombre strictement inférieur à ${k}`, k - 1]]), g = gcd(ev[1], N);
+    return { q: `On lance un dé équilibré à ${N} faces, numérotées de 1 à ${N}. Quelle est la probabilité d'obtenir ${ev[0]} ? Donner une fraction irréductible.`, kind: 'frac', a: [ev[1] / g, N / g], expl: `Il y a ${ev[1]} issue${ev[1] > 1 ? 's' : ''} favorable${ev[1] > 1 ? 's' : ''} sur ${N} : ${FR(ev[1], N)}${g > 1 ? ' = ' + FR(ev[1] / g, N / g) : ''}.` };
   }
   const p = pick([0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.6, 0.7]);
   const ctx = pick([['il pleuve demain', 'qu\'il ne pleuve pas demain'], ['un ticket soit gagnant', 'que le ticket soit perdant'], ['un client paie par carte', 'qu\'il ne paie pas par carte']]);
@@ -597,11 +602,11 @@ G.coef_mult = l => {
   let t = pick([2, 3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 4.5, 2.5]); if (l === 2) t = pick([5, 10, 15, 20, 25, 30, 40]); const up = Math.random() < .5;
   if (l === 1) return num(`Quel est le coefficient multiplicateur associé à ${up ? 'une hausse' : 'une baisse'} de ${nf(t)} % ?`, rnd(up ? 1 + t / 100 : 1 - t / 100, 4), `${up ? 'Hausse' : 'Baisse'} de ${nf(t)} % : 1 ${up ? '+' : '−'} ${FR(nf(t), 100)} = 1 ${up ? '+' : '−'} ${nf(t / 100)} = ${nf(up ? 1 + t / 100 : 1 - t / 100)}.`);
   if (l === 2) { const p = pick([20, 45, 60, 80, 120, 150, 250, 400, 1200]); const c = up ? 1 + t / 100 : 1 - t / 100; return num(`Un prix de ${eur(p)} ${up ? 'augmente' : 'baisse'} de ${nf(t)} %. Calculer le nouveau prix à l'aide du coefficient multiplicateur.`, rnd(p * c, 2), `Coefficient multiplicateur : ${nf(c)}.<br>Nouveau prix : ${nf(p)} × ${nf(c)} = ${money(p * c)} €.`, { unit: '€' }); }
-  const c = pick([1.05, 1.12, 1.2, 1.035, 0.85, 0.7, 0.92, 0.65, 1.4, 0.975]);
+  const c = rnd(1 + pick([1, -1]) * pick([R(1, 45), R(1, 45), 2.5, 3.5, 7.5]) / 100, 4);
   return qcm(`Un coefficient multiplicateur vaut ${nf(c)}. À quelle évolution correspond-il ?`, `${c > 1 ? 'une hausse' : 'une baisse'} de ${nf(Math.abs(c - 1) * 100, 1).replace(/,0$/, '')} %`, [`${c > 1 ? 'une baisse' : 'une hausse'} de ${nf(Math.abs(c - 1) * 100, 1).replace(/,0$/, '')} %`, `${c > 1 ? 'une hausse' : 'une baisse'} de ${nf(c * 100, 1).replace(/,0$/, '')} %`, `${c > 1 ? 'une hausse' : 'une baisse'} de ${nf(Math.abs(c - 1))} %`], `${nf(c)} ${c > 1 ? '>' : '<'} 1 : c'est une ${c > 1 ? 'hausse' : 'baisse'}.<br>${nf(c)} − 1 = ${nf(c - 1)}, soit ${nf((c - 1) * 100, 1).replace(/,0$/, '')} %.`);
 };
 G.tva = l => {
-  const t = pick(l === 1 ? [20] : [20, 10, 5.5]), ht = pick(t === 5.5 ? [20, 40, 60, 80, 120, 200] : [15, 25, 40, 60, 85, 120, 250, 480]);
+  const t = pick(l === 1 ? [20] : [20, 10, 5.5]), ht = pick(t === 5.5 ? [R(1, 25) * 20] : [R(2, 100) * 5]);
   if (l < 3) return num(`Un article coûte ${eur(ht)} hors taxes (HT). Le taux de TVA est ${nf(t)} %. Calculer son prix toutes taxes comprises (TTC).`, rnd(ht * (1 + t / 100), 2), `Montant de la TVA : ${nf(ht)} × ${nf(t / 100)} = ${money(ht * t / 100)} €.<br>Prix TTC : ${nf(ht)} + ${money(ht * t / 100)} = ${money(ht * (1 + t / 100))} €.<br>Autre méthode : ${nf(ht)} × ${nf(1 + t / 100)}.`, { unit: '€' });
   const ttc = rnd(ht * (1 + t / 100), 2);
   return num(`Un article coûte ${eur(ttc)} TTC. Le taux de TVA est ${nf(t)} %. Calculer son prix hors taxes (HT).`, ht, `Prix TTC = prix HT × ${nf(1 + t / 100)}.<br>Prix HT = ${money(ttc)} ÷ ${nf(1 + t / 100)} = ${money(ht)} €.`, { unit: '€' });
@@ -666,8 +671,8 @@ G.suite_raison = l => {
   return num(`Une suite arithmétique a pour premier terme ${U('u', 1)} = ${nf(u1)} et pour raison ${nf(r)}. Pour quel rang ${V('n')} a-t-on ${U('u', V('n'))} = ${nf(un)} ?`, N, `${nf(u1)} + (${V('n')} − 1) × ${P(r)} = ${nf(un)}.<br>(${V('n')} − 1) × ${P(r)} = ${nf(un - u1)}, donc ${V('n')} − 1 = ${nf((un - u1) / r)}.<br>${V('n')} = ${N}.`);
 };
 G.suite_somme = l => {
-  const u1 = R(1, 20), r = R(1, 6), n = l === 1 ? pick([10, 20]) : R(8, 30), un = u1 + (n - 1) * r, S = n * (u1 + un) / 2;
-  if (l === 1) return num(`Calculer la somme 1 + 2 + 3 + … + ${n * 10}.`, n * 10 * (n * 10 + 1) / 2, `Il y a ${n * 10} termes, le premier vaut 1 et le dernier ${n * 10}.<br>S = ${FR(n * 10 + ' × (1 + ' + n * 10 + ')', 2)} = ${nf(n * 10 * (n * 10 + 1) / 2)}.`);
+  const u1 = R(1, 20), r = R(1, 6), n = R(8, 30), un = u1 + (n - 1) * r, S = n * (u1 + un) / 2;
+  if (l === 1) { const m = R(2, 60) * 5; return num(`Calculer la somme 1 + 2 + 3 + … + ${m}.`, m * (m + 1) / 2, `Il y a ${m} termes, le premier vaut 1 et le dernier ${m}.<br>S = ${FR(m + ' × (1 + ' + m + ')', 2)} = ${nf(m * (m + 1) / 2)}.`); }
   if (l === 2) return num(`Une suite arithmétique a pour premier terme ${U('u', 1)} = ${u1} et ${U('u', n)} = ${un}. Calculer la somme S = ${U('u', 1)} + ${U('u', 2)} + … + ${U('u', n)}.`, S, `S = nombre de termes × ${FR('premier terme + dernier terme', 2)} = ${n} × ${FR(u1 + ' + ' + un, 2)} = ${nf(S)}.`);
   return num(`Un étudiant épargne ${u1 * 5} € le mois 1, puis, chaque mois, ${r * 5} € de plus que le mois précédent. Quelle somme totale a-t-il épargnée en ${n} mois ?`, S * 5, `Le mois ${n}, il épargne ${u1 * 5} + ${n - 1} × ${r * 5} = ${un * 5} €.<br>Total = ${n} × ${FR(u1 * 5 + ' + ' + un * 5, 2)} = ${nf(S * 5)} €.`, { unit: '€' });
 };
@@ -705,9 +710,13 @@ G.proba_union = l => {
   return num(`P(A) = ${nf(pa)}, P(B) = ${nf(pb)} et P(A ∪ B) = ${nf(pu)}. Calculer P(A ∩ B).`, pab, `P(A ∪ B) = P(A) + P(B) − P(A ∩ B), donc P(A ∩ B) = ${nf(pa)} + ${nf(pb)} − ${nf(pu)} = ${nf(pab)}.`);
 };
 G.trigo = l => {
-  const names = pick([['A', 'B', 'C'], ['E', 'F', 'G'], ['R', 'S', 'T']]), [A, B, C] = names;
+  const names = pick([['A', 'B', 'C'], ['E', 'F', 'G'], ['R', 'S', 'T'], ['M', 'N', 'P'], ['K', 'L', 'M'], ['D', 'E', 'F']]), [A, B, C] = names;
   const ang = R(20, 70), rad = ang * Math.PI / 180;
-  if (l === 1) return qcm(`Le triangle ${A}${B}${C} est rectangle en ${B}. Quelle formule donne cos(${A}${C}${B}) ?`.replace(`${A}${C}${B}`, `<span class="ang">${A}${C}${B}</span>`), FR(`${B}${C}`, `${A}${C}`), [FR(`${A}${B}`, `${A}${C}`), FR(`${A}${B}`, `${B}${C}`), FR(`${A}${C}`, `${B}${C}`)], `Pour l'angle en ${C} : côté adjacent = [${B}${C}], hypoténuse = [${A}${C}].<br>cos = ${FR('côté adjacent', 'hypoténuse')} = ${FR(B + C, A + C)}.`, { fig: triFig({ a: '', b: '', c: '', angle: '', names }) });
+  if (l === 1) { // cos, sin ou tan de l'angle en C ou en A
+    const enC = Math.random() < .5, S_ = enC ? C : A, adj = enC ? B + C : A + B, opp = enC ? A + B : B + C, hyp = A + C;
+    const [fn, hn, hd, n, d] = pick([['cos', 'côté adjacent', 'hypoténuse', adj, hyp], ['sin', 'côté opposé', 'hypoténuse', opp, hyp], ['tan', 'côté opposé', 'côté adjacent', opp, adj]]);
+    return qcm(`Le triangle ${A}${B}${C} est rectangle en ${B}. Quelle formule donne ${fn}(<span class="ang">${enC ? A + C + B : B + A + C}</span>) ?`, FR(n, d), shuffle([FR(adj, hyp), FR(opp, hyp), FR(opp, adj), FR(d, n)].filter(x => x !== FR(n, d))).slice(0, 3), `Pour l'angle en ${S_} : côté adjacent = [${adj}], côté opposé = [${opp}], hypoténuse = [${hyp}].<br>${fn} = ${FR(hn, hd)} = ${FR(n, d)}.`, { fig: triFig({ a: '', b: '', c: '', angle: enC ? '' : null, names }) });
+  }
   const h = R(5, 20);
   if (l === 2) return num(`Le triangle ${A}${B}${C} est rectangle en ${B}, avec ${A}${C} = ${h} cm et l'angle <span class="ang">${A}${C}${B}</span> = ${ang}°. Calculer ${B}${C} en cm. ${ARR[1]}`, rnd(h * Math.cos(rad), 1), `cos(<span class="ang">${A}${C}${B}</span>) = ${FR(B + C, A + C)}, donc ${B}${C} = ${A}${C} × cos(${ang}°) = ${h} × cos(${ang}°) ≈ ${nf(h * Math.cos(rad), 1)} cm.`, { unit: 'cm', round: 1, fig: triFig({ a: '', b: '?', c: h + ' cm', angle: ang + '°', names }) });
   const bc = R(4, 15), ab = R(3, 15), A2 = Math.atan(ab / bc) * 180 / Math.PI;
@@ -756,14 +765,14 @@ G.geo_reco = l => {
   return qcm(`Les premiers termes d'une suite sont : ${t.map(x => nf(x)).join(' ; ')}. Cette suite semble…`, rep, ['arithmétique', 'géométrique', 'ni arithmétique ni géométrique'], ex);
 };
 G.expo = l => {
-  if (l === 1) { const q = pick([1.05, 1.1, 0.9, 0.8, 1.2, 0.95, 2.5, 0.5]); return qcm(`La fonction ${V('f')}(${V('x')}) = ${nf(q)}<sup>${V('x')}</sup> est-elle croissante ou décroissante ?`, q > 1 ? 'croissante' : 'décroissante', [q > 1 ? 'décroissante' : 'croissante', 'constante'], `La base ${nf(q)} est ${q > 1 ? 'supérieure' : 'comprise entre 0 et'} ${q > 1 ? 'à 1' : '1'} : la fonction est ${q > 1 ? 'croissante' : 'décroissante'}.`); }
+  if (l === 1) { const q = Math.random() < .5 ? R(101, 300) / 100 : R(10, 99) / 100; return qcm(`La fonction ${V('f')}(${V('x')}) = ${nf(q)}<sup>${V('x')}</sup> est-elle croissante ou décroissante ?`, q > 1 ? 'croissante' : 'décroissante', [q > 1 ? 'décroissante' : 'croissante', 'constante'], `La base ${nf(q)} est ${q > 1 ? 'supérieure' : 'comprise entre 0 et'} ${q > 1 ? 'à 1' : '1'} : la fonction est ${q > 1 ? 'croissante' : 'décroissante'}.`); }
   const q = pick([1.05, 1.2, 0.9, 1.5, 0.8, 2]), x = l === 2 ? R(2, 6) : pick([0.5, 1.5, 2.5, 3.5]), k = l === 3 ? pick([100, 500, 2000]) : 1;
   const v = k * q ** x;
   return num(`Calculer ${k > 1 ? nf(k) + ' × ' : ''}${nf(q)}<sup>${nf(x)}</sup>. ${ARR[2]}`, rnd(v, 2), `${k > 1 ? nf(k) + ' × ' : ''}${nf(q)}<sup>${nf(x)}</sup> ≈ ${nf(v, 2)}.`, { round: 2 });
 };
 G.logdec = l => {
-  if (l === 1) { const n = R(-3, 6); return num(`Calculer log(${n >= 0 ? nf(10 ** n) : nf(10 ** n)}).`, n, `${nf(10 ** n)} = ${sup(10, nf(n))}, et log(${sup(10, V('n'))}) = ${V('n')}. Donc log(${nf(10 ** n)}) = ${nf(n)}.`); }
-  if (l === 2) { const a = pick([2, 3, 5, 7, 20, 50, 250, 0.4, 1500]); return num(`Calculer log(${nf(a)}). ${ARR[2]}`, rnd(Math.log10(a), 2), `log(${nf(a)}) ≈ ${nf(Math.log10(a), 2)}.`, { round: 2 }); }
+  if (l === 1) { const n = R(-5, 9); return num(`Calculer log(${n >= 0 ? nf(10 ** n) : nf(10 ** n)}).`, n, `${nf(10 ** n)} = ${sup(10, nf(n))}, et log(${sup(10, V('n'))}) = ${V('n')}. Donc log(${nf(10 ** n)}) = ${nf(n)}.`); }
+  if (l === 2) { const a = pick([R(2, 99), R(11, 99) * 10, R(2, 9) / 10, R(11, 99) / 10]); return num(`Calculer log(${nf(a)}). ${ARR[2]}`, rnd(Math.log10(a), 2), `log(${nf(a)}) ≈ ${nf(Math.log10(a), 2)}.`, { round: 2 }); }
   const q = pick([1.05, 1.1, 2, 1.2, 1.5]), a = pick([2, 3, 5, 10]);
   return num(`Résoudre l'équation ${nf(q)}<sup>${V('x')}</sup> = ${a}. ${ARR[2]}`, rnd(Math.log10(a) / Math.log10(q), 2), `${V('x')} = ${FR('log(' + a + ')', 'log(' + nf(q) + ')')} ≈ ${nf(Math.log10(a) / Math.log10(q), 2)}.`, { round: 2 });
 };
@@ -794,8 +803,8 @@ G.interets = l => {
   const C = pick([1000, 1500, 2000, 5000, 800, 3000]), t = pick([1, 1.5, 2, 2.5, 3, 4]), n = R(2, 10);
   if (l === 1) return num(`Un capital de ${eur(C)} est placé à ${nf(t)} % d'intérêts simples par an. Calculer les intérêts obtenus en ${n} ans.`, rnd(C * t / 100 * n, 2), `Intérêts d'une année : ${nf(C)} × ${nf(t / 100)} = ${money(C * t / 100)} €.<br>Sur ${n} ans : ${money(C * t / 100)} × ${n} = ${money(C * t / 100 * n)} €.`, { unit: '€' });
   if (l === 2) return num(`Un capital de ${eur(C)} est placé à ${nf(t)} % d'intérêts composés par an. Calculer le capital acquis au bout de ${n} ans. ${ARR[2]}`, rnd(C * (1 + t / 100) ** n, 2), `Chaque année, le capital est multiplié par ${nf(1 + t / 100)}.<br>Capital acquis : ${nf(C)} × ${nf(1 + t / 100)}<sup>${n}</sup> ≈ ${nf(C * (1 + t / 100) ** n, 2)} €.`, { unit: '€', round: 2 });
-  const N = Math.ceil(Math.log(2) / Math.log(1 + t / 100));
-  return num(`Un capital est placé à ${nf(t)} % d'intérêts composés par an. Au bout de combien d'années entières aura-t-il doublé pour la première fois ?`, N, `On cherche le plus petit entier ${V('n')} tel que ${nf(1 + t / 100)}<sup>${V('n')}</sup> ≥ 2.<br>${V('n')} ≥ ${FR('log(2)', 'log(' + nf(1 + t / 100) + ')')} ≈ ${nf(Math.log(2) / Math.log(1 + t / 100), 2)}, donc ${V('n')} = ${N} ans.`, { unit: 'ans' });
+  const [m_, mot] = pick([[2, 'doublé'], [3, 'triplé'], [1.5, 'augmenté de moitié']]), t3 = R(2, 16) / 2, N = Math.ceil(Math.log(m_) / Math.log(1 + t3 / 100));
+  return num(`Un capital est placé à ${nf(t3)} % d'intérêts composés par an. Au bout de combien d'années entières aura-t-il au moins ${mot} ?`, N, `On cherche le plus petit entier ${V('n')} tel que ${nf(1 + t3 / 100)}<sup>${V('n')}</sup> ≥ ${nf(m_)}.<br>${V('n')} ≥ ${FR('log(' + nf(m_) + ')', 'log(' + nf(1 + t3 / 100) + ')')} ≈ ${nf(Math.log(m_) / Math.log(1 + t3 / 100), 2)}, donc ${V('n')} = ${N} ans.`, { unit: 'ans' });
 };
 G.ajustement = l => {
   const a = pick([1.5, 2, 2.5, 3.2, -1.5, 4, 0.8]), b = pick([10, 12.5, 20, 35, 48]);
@@ -980,7 +989,7 @@ F.b_fracdec = [
   l => { const s = some(DEC.slice(0, 8), 4).sort((a, b) => a[2] - b[2]); return order('Ranger ces fractions de la plus petite à la plus grande.', s.map(e => FR(e[0], e[1])), 'On passe par les écritures décimales :<br>' + s.map(e => `${FR(e[0], e[1])} = ${nf(e[2])}`).join('<br>')); },
   l => { const [n, d, x] = pick([[1, 2, 1.2], [1, 4, 1.4], [3, 4, 3.4], [5, 2, 5.2], [1, 10, 1.1]]), v = n / d; return qcm(`${pr()} écrit : ${FR(n, d)} = ${nf(x)}. Quelle est la bonne écriture décimale de ${FR(n, d)} ?`, nf(v), [nf(x), nf(d / n), nf(v * 10)], `La barre de fraction est une division : ${FR(n, d)} = ${nf(v)}`); }
 ];
-const ECR = [[1.2, 12, 6, 5], [1.5, 15, 3, 2], [.6, 6, 3, 5], [.8, 8, 4, 5], [1.4, 14, 7, 5], [.5, 5, 1, 2], [2.5, 25, 5, 2]];
+const ECR = [[.2, 2, 1, 5], [.4, 4, 2, 5], [1.6, 16, 8, 5], [1.8, 18, 9, 5], [2.2, 22, 11, 5], [2.4, 24, 12, 5], [3.5, 35, 7, 2], [1.2, 12, 6, 5], [1.5, 15, 3, 2], [.6, 6, 3, 5], [.8, 8, 4, 5], [1.4, 14, 7, 5], [.5, 5, 1, 2], [2.5, 25, 5, 2]];
 F.b_ecritures = [
   l => { const [x, t, n, d] = pick(ECR); return M(`Compléter les différentes écritures de ${nf(x)}.`, f => row(`${nf(x)} = ${FR(f(t, { w: 3 }), 10)}`, `${nf(x)} = ${FR(f(t * 10, { w: 4 }), 100)}`, `${nf(x)} = ${f(rnd(x * 100))} %`), lines(`${nf(x)} = ${FR(t, 10)}`, `${nf(x)} = ${FR(t * 10, 100)}`, `${nf(x)} = ${nf(x * 100)} %`)); },
   l => { const [x, t, n, d] = pick(ECR), y = ECR.find(e => e[0] !== x); return check(`Cocher toutes les écritures égales à ${nf(x)}.`, [FR(t, 10), FR(n, d), nf(x * 100) + ' %'], [FR(y[2], y[3]) === FR(n, d) ? FR(1, 3) : FR(d, n), nf(x * 10) + ' %', FR(10, t)].filter((c, i, a) => c !== FR(n, d) && a.indexOf(c) === i), `${nf(x)} = ${FR(t, 10)} = ${FR(n, d)} = ${nf(x * 100)} %`); },
@@ -1027,10 +1036,10 @@ const TIERS = [['la moitié', 2], ['le tiers', 3], ['le quart', 4], ['le cinqui�
 F.b_fracde = [
   l => { const [t, d] = pick(TIERS), k = R(2, 12); return num(`Calculer ${t} de ${d * k}.`, k, `Prendre ${t}, c'est diviser par ${d} : ${FR(d * k, d)} = ${k}`); },
   l => { const p = pick([[50, 2, 'la moitié'], [25, 4, 'le quart'], [10, 10, 'le dixième'], [1, 100, 'le centième']]), N = p[1] === 100 ? R(2, 9) * 100 : p[1] * R(3, 20); return num(`Calculer ${p[0]} % de ${N}.`, N / p[1], `${p[0]} %, c'est ${p[2]} : ${FR(N, p[1])} = ${N / p[1]}`); },
-  l => { const N = pick([40, 80, 120, 200, 400, 60]); return M(`Compléter pour le nombre ${N}.`, f => row(`100 % de ${N} : ${f(N)}`, `50 % de ${N} : ${f(N / 2)}`, `25 % de ${N} : ${f(N / 4)}`, `10 % de ${N} : ${f(N / 10)}`, `1 % de ${N} : ${f(N / 100)}`), lines(`100 % : ${N}`, `50 % (la moitié) : ${N / 2}`, `25 % (le quart) : ${N / 4}`, `10 % (le dixième) : ${N / 10}`, `1 % (le centième) : ${nf(N / 100)}`)); },
+  l => { const N = R(1, 40) * 20; return M(`Compléter pour le nombre ${N}.`, f => row(`100 % de ${N} : ${f(N)}`, `50 % de ${N} : ${f(N / 2)}`, `25 % de ${N} : ${f(N / 4)}`, `10 % de ${N} : ${f(N / 10)}`, `1 % de ${N} : ${f(N / 100)}`), lines(`100 % : ${N}`, `50 % (la moitié) : ${N / 2}`, `25 % (le quart) : ${N / 4}`, `10 % (le dixième) : ${N / 10}`, `1 % (le centième) : ${nf(N / 100)}`)); },
   l => { const [n, d] = pick([[2, 3], [3, 4], [2, 5], [3, 5]]), k = R(3, 9), N = d * k; return num(`Un car contient ${N} places. Les ${FR(n, d)} des places sont occupées. Combien de places sont occupées ?`, n * k, `${FR(1, d)} de ${N} : ${FR(N, d)} = ${k}<br>${FR(n, d)} de ${N} : ${n} × ${k} = ${n * k}`, { unit: 'places' }); },
-  l => { const N = pick([24, 36, 48, 60]); return match(`Associer chaque calcul à son résultat.`, [[`la moitié de ${N}`, `${N / 2}`], [`le tiers de ${N}`, `${N / 3}`], [`le quart de ${N}`, `${N / 4}`], [`le double de ${N}`, `${N * 2}`]], lines(`Moitié : ${FR(N, 2)} = ${N / 2}`, `Tiers : ${FR(N, 3)} = ${N / 3}`, `Quart : ${FR(N, 4)} = ${N / 4}`, `Double : 2 × ${N} = ${N * 2}`)); },
-  l => { const N = pick([200, 300, 60, 80, 140]); return M(`Compléter pour trouver 30 % de ${N}.`, f => row(`10 % de ${N} : ${f(N / 10)}`, `30 % de ${N} : 3 × ${f(N / 10)} = ${f(N * .3)}`), `10 % de ${N} : ${N / 10}<br>30 % de ${N} : 3 × ${N / 10} = ${N * .3}`); }
+  l => { const N = 12 * R(1, 15); return match(`Associer chaque calcul à son résultat.`, [[`la moitié de ${N}`, `${N / 2}`], [`le tiers de ${N}`, `${N / 3}`], [`le quart de ${N}`, `${N / 4}`], [`le double de ${N}`, `${N * 2}`]], lines(`Moitié : ${FR(N, 2)} = ${N / 2}`, `Tiers : ${FR(N, 3)} = ${N / 3}`, `Quart : ${FR(N, 4)} = ${N / 4}`, `Double : 2 × ${N} = ${N * 2}`)); },
+  l => { const N = 10 * R(3, 50), k = pick([2, 3, 4, 6, 7, 8]); return M(`Compléter pour trouver ${k * 10} % de ${N}.`, f => row(`10 % de ${N} : ${f(N / 10)}`, `${k * 10} % de ${N} : ${k} × ${f(N / 10)} = ${f(k * N / 10)}`), `10 % de ${N} : ${N / 10}<br>${k * 10} % de ${N} : ${k} × ${N / 10} = ${k * N / 10}`); }
 ];
 F.b_scien = [
   l => { const m = R(11, 99) / 10, n = R(3, 7); return M(`Écrire ${nf(m * 10 ** n)} en notation scientifique.`, f => row(`${nf(m * 10 ** n)} = ${f(m)} × 10<sup>${f(n, { w: 2 })}</sup>`), `La virgule se place après le premier chiffre non nul : ${nf(m)}<br>On l'a déplacée de ${n} rangs : ${nf(m * 10 ** n)} = ${nf(m)} × ${sup(10, n)}`); },
@@ -1088,7 +1097,7 @@ F.b_valeur = [
   l => { const x = -R(1, 6), a = R(2, 6), b = R(1, 9); return num(`Calculer ${a}${V('x')} + ${b} pour ${V('x')} = ${nf(x)}.`, a * x + b, `${a} × (${nf(x)}) + ${b} = ${nf(a * x)} + ${b} = ${nf(a * x + b)}`); },
   l => { const x = R(2, 6), b = R(1, 9); return num(`Calculer ${V('x')}<sup>2</sup> + ${b} pour ${V('x')} = ${x}.`, x * x + b, `${sup(x, 2)} + ${b} = ${x * x} + ${b} = ${x * x + b}`); },
   l => { const a = R(2, 5), b = R(1, 8); return M(`Compléter le tableau de valeurs de l'expression ${a}${V('x')} − ${b}.`, f => tab([[V('x'), 1, 2, 5, 10], [`${a}${V('x')} − ${b}`, f(a - b, { w: 3 }), f(2 * a - b, { w: 3 }), f(5 * a - b, { w: 3 }), f(10 * a - b, { w: 3 })]]), [1, 2, 5, 10].map(x => `${a} × ${x} − ${b} = ${nf(a * x - b)}`).join('<br>')); },
-  l => { const x = R(3, 6); return qcm(`Combien vaut 2${V('x')}<sup>2</sup> pour ${V('x')} = ${x} ?`, String(2 * x * x), [String(4 * x * x), String(4 * x), String(2 * x + 2)], `Le carré ne porte que sur ${V('x')} :<br>${sup(x, 2)} = ${x * x}<br>2 × ${x * x} = ${2 * x * x}`); },
+  l => { const x = R(3, 10), k = R(2, 5); return qcm(`Combien vaut ${k}${V('x')}<sup>2</sup> pour ${V('x')} = ${x} ?`, String(k * x * x), [String(k * k * x * x), String(2 * k * x), String(k * x + 2)], `Le carré ne porte que sur ${V('x')} :<br>${sup(x, 2)} = ${x * x}<br>${k} × ${x * x} = ${k * x * x}`); },
   l => { const p = R(3, 8), k = R(5, 15), n = R(2, 9); return num(`Une salle de jeux fait payer ${k} € l'entrée, puis ${p} € par partie. Le prix en euros de ${V('n')} parties est ${p}${V('n')} + ${k}. Combien coûtent ${n} parties ?`, p * n + k, `${p} × ${n} + ${k} = ${p * n} + ${k} = ${p * n + k} €`, { unit: '€' }); }
 ];
 F.b_devfact = [
@@ -1174,7 +1183,7 @@ F.b_transfo = [
   l => { const x = nz(-4, 4), y = nz(-3, 3), k = pick([0, 1, 2]), a = [[x, -y], [-x, y], [-x, -y]][k]; return place(`Placer l'image du point A par la symétrie ${['dont l\'axe est l\'axe des abscisses', 'dont l\'axe est l\'axe des ordonnées', 'de centre O, l\'origine du repère'][k]}.`, repere({ ...REP, pts: [[x, y, 'A']] }), a, `A(${nf(x)} ; ${nf(y)}) a pour image le point de coordonnées (${nf(a[0])} ; ${nf(a[1])}).`); },
   l => { const a = R(30, 150), v = Math.random() < .5; return vf(`Vrai ou faux ? L'image d'un angle de ${a}° par une symétrie axiale est un angle de ${v ? a : 180 - a === a ? a + 10 : 180 - a}°.`, v, `La symétrie axiale conserve les angles : l'image mesure ${a}°.`); }
 ];
-const TRI = [['A', 'B', 'C'], ['E', 'F', 'G'], ['R', 'S', 'T'], ['M', 'N', 'P']], TP = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [12, 16, 20]];
+const TRI = [['A', 'B', 'C'], ['E', 'F', 'G'], ['R', 'S', 'T'], ['M', 'N', 'P']], TP = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [12, 16, 20], [8, 15, 17], [15, 20, 25]];
 const q2 = s => `${s}<sup>2</sup>`;
 F.b_pyth = [
   l => { const [A, B, C] = pick(TRI); return M(`Compléter l'égalité de Pythagore dans ce triangle.`, f => row(`${q2(A + C)} = ${f.s(q2T(A + B), [A + B, B + C, A + C].map(q2T))} + ${f.s(q2T(B + C), [A + B, B + C, A + C].map(q2T))}`), `L'hypoténuse est [${A}${C}], elle est en face de l'angle droit :<br>${q2(A + C)} = ${q2(A + B)} + ${q2(B + C)}`, { fig: triFig({ a: '', b: '', c: '', names: [A, B, C] }), swap: [[0, 1]] }); },
@@ -1211,22 +1220,22 @@ F.b_conv = [
   l => { const a = R(11, 29) / 10; return M('Compléter.', f => row(`${nf(a)} m = ${f(rnd(a * 100))} cm`, `${nf(a)} kg = ${f(rnd(a * 1000))} g`, `${nf(a)} L = ${f(rnd(a * 100))} cL`), lines(`${nf(a)} m = ${nf(a * 100)} cm`, `${nf(a)} kg = ${nf(a * 1000)} g`, `${nf(a)} L = ${nf(a * 100)} cL`)); },
   l => { const s = [[250, '250 cm'], [4, '4 cm'], [25, '2,5 dm'], [1500, '15 m']].sort((a, b) => a[0] - b[0]); return order('Ranger ces longueurs de la plus petite à la plus grande.', s.map(x => x[1]), 'On convertit tout en cm :<br>' + s.map(x => `${x[1]} = ${nf(x[0])} cm`).join('<br>')); },
   l => { const n = R(3, 8), v = pick([25, 50, 20]); return num(`On remplit ${n} verres de ${v} cL. Quelle quantité de jus faut-il, en litres ?`, n * v / 100, `${n} × ${v} = ${n * v} cL<br>${n * v} cL = ${nf(n * v / 100)} L`, { unit: 'L' }); },
-  l => { const T = [['la hauteur d\'une porte', '2 m', ['2 cm', '2 km', '20 m']], ['la masse d\'une pomme', '150 g', ['150 kg', '15 mg', '1,5 t']], ['la contenance d\'une canette', '33 cL', ['33 L', '33 mL', '3 L']], ['l\'épaisseur d\'un cahier', '8 mm', ['8 cm', '8 dm', '8 m']]], t = pick(T); return qcm(`Quelle est la mesure la plus plausible pour ${t[0]} ?`, t[1], t[2], `Ordre de grandeur : ${t[1]}`); }
+  l => { const T = [['la hauteur d\'une porte', '2 m', ['2 cm', '2 km', '20 m']], ['la masse d\'une pomme', '150 g', ['150 kg', '15 mg', '1,5 t']], ['la contenance d\'une canette', '33 cL', ['33 L', '33 mL', '3 L']], ['l\'épaisseur d\'un cahier', '8 mm', ['8 cm', '8 dm', '8 m']], ['la longueur d\'un stylo', '14 cm', ['14 mm', '14 dm', '1,4 m']], ['la masse d\'une voiture', '1,2 t', ['1,2 kg', '120 kg', '120 g']], ['la contenance d\'un seau', '10 L', ['10 mL', '10 cL', '1 cL']], ['la hauteur d\'un immeuble de 5 étages', '15 m', ['15 cm', '150 m', '1,5 m']], ['la masse d\'un paquet de sucre', '1 kg', ['1 g', '100 kg', '10 g']], ['la distance entre deux villes', '40 km', ['40 m', '400 m', '40 dm']]], t = pick(T); return qcm(`Quelle est la mesure la plus plausible pour ${t[0]} ?`, t[1], t[2], `Ordre de grandeur : ${t[1]}`); }
 ];
 F.b_convav = [
   l => { const [a, b, k] = pick([['m²', 'cm²', 1e4], ['m²', 'dm²', 100], ['cm²', 'mm²', 100], ['km²', 'm²', 1e6]]), x = pick([R(2, 9), R(1, 6) + .5]); return num(`Convertir ${nf(x)} ${a} en ${b}.`, x * k, `1 ${a} = ${nf(k)} ${b}<br>${nf(x)} × ${nf(k)} = ${nf(x * k)} ${b}`, { unit: b }); },
   l => { const x = pick([R(2, 9), R(1, 6) + .5]); return M('Compléter.', f => row(`${nf(x)} dm<sup>3</sup> = ${f(x)} L`, `${nf(x)} m<sup>3</sup> = ${f(x * 1000)} L`), `1 dm³ = 1 L<br>1 m³ = 1 000 L`); },
   l => { const s = shuffle([['1 m²', '10\u202f000 cm²'], ['1 dm²', '100 cm²'], ['1 dm³', '1 L'], ['1 m³', '1\u202f000 L']]); return match('Associer les mesures égales.', s, s.map(x => x.join(' = ')).join('<br>')); },
   l => { const x = R(2, 9); return qcm(`${pr()} écrit : ${x} m² = ${x * 100} cm². Quelle est la bonne conversion ?`, `${nf(x * 1e4)} cm²`, [`${x * 100} cm²`, `${nf(x * 1000)} cm²`, `${x * 10} cm²`], `1 m² est un carré de 100 cm de côté : 100 × 100 = 10 000 cm²<br>${x} × 10 000 = ${nf(x * 1e4)} cm²`); },
-  l => { const v = R(2, 9) * 1000; return num(`Une cuve contient ${nf(v)} L d'eau. Quel est ce volume en m³ ?`, v / 1000, `1 000 L = 1 m³<br>${FR(nf(v), '1\u202f000')} = ${v / 1000} m³`, { unit: 'm³' }); },
+  l => { const v = R(2, 60) * 1000; return num(`Une cuve contient ${nf(v)} L d'eau. Quel est ce volume en m³ ?`, v / 1000, `1 000 L = 1 m³<br>${FR(nf(v), '1\u202f000')} = ${v / 1000} m³`, { unit: 'm³' }); },
   l => { const v = R(12, 90) * 100; return num(`Un aquarium a un volume de ${nf(v)} cm³. Combien de litres d'eau peut-il contenir ?`, v / 1000, `1 L = 1 dm³ = 1 000 cm³<br>${FR(nf(v), '1\u202f000')} = ${nf(v / 1000)} L`, { unit: 'L' }); }
 ];
 F.b_durees = [
   l => { const h = R(1, 3), m = pick([10, 15, 20, 35, 40, 50]); return num(`Convertir ${h} h ${m} min en minutes.`, h * 60 + m, `${h} × 60 = ${h * 60}<br>${h * 60} + ${m} = ${h * 60 + m} min`, { unit: 'min' }); },
-  l => { const t = pick([75, 90, 130, 145, 200, 135, 105]); return M(`Convertir ${t} min en heures et minutes.`, f => row(`${t} min = ${f(Math.floor(t / 60), { w: 3 })} h ${f(t % 60, { w: 3 })} min`), `${t} = ${Math.floor(t / 60)} × 60 + ${t % 60}`); },
+  l => { let t; do t = R(13, 60) * 5; while (t % 60 === 0); return M(`Convertir ${t} min en heures et minutes.`, f => row(`${t} min = ${f(Math.floor(t / 60), { w: 3 })} h ${f(t % 60, { w: 3 })} min`), `${t} = ${Math.floor(t / 60)} × 60 + ${t % 60}`); },
   l => { const s = some([['0,5 h', '30 min'], ['0,25 h', '15 min'], ['1,5 h', '90 min'], ['0,75 h', '45 min'], ['0,1 h', '6 min'], ['1,25 h', '75 min']], 4); return match('Associer les durées égales.', s, s.map(x => x.join(' = ')).join('<br>')); },
   l => { const h = R(8, 17), m = pick([20, 35, 45, 50]), d = pick([25, 30, 40, 50]), t = h * 60 + m + d; return M(`Un film commence à ${h} h ${m} et dure 1 h ${d} min. À quelle heure se termine-t-il ?`, f => row(`${f(Math.floor((t + 60) / 60), { w: 3 })} h ${f(t % 60, { w: 3 })}`), `${h} h ${m} + 1 h = ${h + 1} h ${m}<br>On ajoute ${d} min : ${Math.floor((t + 60) / 60)} h ${String(t % 60).padStart(2, '0')}`); },
-  l => { const T = pick([[1.5, '1 h 30 min', '1 h 50 min', '1 h 05 min'], [2.25, '2 h 15 min', '2 h 25 min', '2 h 40 min'], [1.75, '1 h 45 min', '1 h 75 min', '1 h 25 min'], [3.5, '3 h 30 min', '3 h 50 min', '3 h 05 min']]); return qcm(`À quelle durée correspond ${nf(T[0])} h ?`, T[1], [T[2], T[3]], `${nf(T[0] % 1)} h = ${nf(T[0] % 1)} × 60 min = ${T[0] % 1 * 60} min`); },
+  l => { const h = R(1, 12), [z, ...m] = pick([[.5, 30, 50, '05'], [.25, 15, 25, 40], [.75, 45, 75, 25], [.1, '06', 10, 1], [.2, 12, 20, '02'], [.4, 24, 40, '04']]), T = [h + z, ...m.map(x => `${h} h ${x} min`)]; return qcm(`À quelle durée correspond ${nf(T[0])} h ?`, T[1], [T[2], T[3]], `${nf(z)} h = ${nf(z)} × 60 min = ${nf(z * 60)} min`); },
   l => { const x = R(2, 5); return M('Compléter.', f => row(`${x} jours = ${f(24 * x)} h`, `${x} min = ${f(60 * x)} s`, `${x} h = ${f(60 * x)} min`), `1 jour = 24 h ; 1 h = 60 min ; 1 min = 60 s`); }
 ];
 const rectF = (L, w) => svg(280, 160, pg([[50, 25], [230, 25], [230, 120], [50, 120]]) + sq(50, 120, 13, -13) + sq(50, 25, 13, 13) + sq(230, 120, -13, -13) + tx(140, 143, L) + tx(44, 77, w, { a: 'end' }), 'Rectangle', 280);
@@ -1251,7 +1260,7 @@ F.b_aires = [
 ];
 F.b_volumes = [
   l => { const a = R(3, 10), b = R(2, 5), c = R(2, 5); return num(`Calculer le volume d'un pavé droit de ${a} cm de long, ${b} cm de large et ${c} cm de haut.`, a * b * c, `${a} × ${b} × ${c} = ${a * b * c} cm³`, { unit: 'cm³', fig: solFig('pave') }); },
-  l => { const a = R(2, 5); return num(`Calculer le volume d'un cube de ${a} cm d'arête.`, a ** 3, `${a} × ${a} × ${a} = ${a ** 3} cm³`, { unit: 'cm³', fig: solFig('cube') }); },
+  l => { const a = R(2, 12); return num(`Calculer le volume d'un cube de ${a} cm d'arête.`, a ** 3, `${a} × ${a} × ${a} = ${a ** 3} cm³`, { unit: 'cm³', fig: solFig('cube') }); },
   l => { const B = R(4, 20), h = R(3, 10); return num(`Un prisme droit a une base d'aire ${B} cm² et une hauteur de ${h} cm. Calculer son volume.`, B * h, `aire de la base × hauteur = ${B} × ${h} = ${B * h} cm³`, { unit: 'cm³', fig: solFig('prisme') }); },
   l => { const r = R(2, 6), h = R(3, 10); return M(`Un cylindre a un rayon de ${r} cm et une hauteur de ${h} cm. Donner la valeur exacte de son volume.`, f => row(`π × ${sup(f(r, { w: 3 }), 2)} × ${f(h, { w: 3 })} = ${f(r * r * h)} π cm³`), `π × ${sup(r, 2)} × ${h} = π × ${r * r} × ${h} = ${r * r * h}π cm³`, { fig: solFig('cylindre') }); },
   l => match('Associer chaque solide à la formule de son volume.', [['cube', `côté<sup>3</sup>`], ['pavé droit', 'longueur × largeur × hauteur'], ['prisme droit', 'aire de la base × hauteur'], ['cylindre', 'π × rayon<sup>2</sup> × hauteur']], 'Pour les solides droits, le volume est toujours : aire de la base × hauteur.'),
@@ -1630,7 +1639,7 @@ ex('x_suite', 'Suivre une épargne mois après mois', '🐷', ['premiere'], () =
   ] };
 });
 ex('x_benef', 'Chercher un bénéfice maximal', '📈', ['premiere'], () => {
-  const m = pick([10, 15, 20, 25]), a = pick([1, 2]), c = 50 * R(1, 3), b = 2 * a * m, x = m - 5, B = t => -a * t * t + b * t - c;
+  const m = R(5, 15) * 2, a = pick([1, 2, 3]), c = 10 * R(1, Math.floor(a * m * m / 20)), b = 2 * a * m, x = m - 5, B = t => -a * t * t + b * t - c;
   return { intro: `Le bénéfice, en euros, réalisé pour la vente de ${V('x')} objets est modélisé par ${V('B')}(${V('x')}) = ${poly([-a, b, -c])}, pour ${V('x')} compris entre 0 et ${2 * m}.`, parts: [
     H(num(`Calculer ${V('B')}(${x}).`, B(x), `−${a === 1 ? '' : a + ' × '}${sup(x, 2)} + ${b} × ${x} − ${c} = ${nf(B(x))}`), 'Calculer le carré en premier.'),
     H(M(`Compléter la dérivée de ${V('B')}.`, f => row(`${V('B')}′(${V('x')}) = ${f(-2 * a)} ${V('x')} + ${f(b)}`), `${V('B')}′(${V('x')}) = ${poly([-2 * a, b])}`), `La dérivée de ${V('x')}<sup>2</sup> est 2${V('x')}.`),
@@ -1640,7 +1649,7 @@ ex('x_benef', 'Chercher un bénéfice maximal', '📈', ['premiere'], () => {
   ] };
 });
 ex('x_rampe', 'Vérifier une rampe d\'accès', '♿', ['premiere'], () => {
-  const h = pick([.2, .3, .4, .5]), ang = pick([3, 4, 5, 6]), L = h / Math.sin(ang * Math.PI / 180), l = rnd(L, 1), D = rnd(h / Math.tan(ang * Math.PI / 180), 1), p = rnd(Math.tan(ang * Math.PI / 180) * 100, 1), ok = p <= 8;
+  const h = R(4, 16) / 20, ang = pick([3, 4, 5, 6]), L = h / Math.sin(ang * Math.PI / 180), l = rnd(L, 1), D = rnd(h / Math.tan(ang * Math.PI / 180), 1), p = rnd(Math.tan(ang * Math.PI / 180) * 100, 1), ok = p <= 8;
   return { intro: `Une rampe [AC] permet d'accéder à une entrée située à ${nf(h)} m du sol. Le triangle ABC est rectangle en B et l'angle en C mesure ${ang}°.`, fig: triFig({ a: nf(h) + ' m', b: '', c: '?', angle: ang + '°' }), parts: [
     H(qcm(`Quelle formule relie l'angle en C, AB et AC ?`, `sin(C) = ${FR('AB', 'AC')}`, [`cos(C) = ${FR('AB', 'AC')}`, `tan(C) = ${FR('AB', 'AC')}`], '[AB] est le côté opposé à l\'angle en C, [AC] est l\'hypoténuse.'), '[AB] est le côté opposé à l\'angle en C.'),
     H(num('Calculer la longueur AC de la rampe. Arrondir au dixième.', l, `AC = ${FR(nf(h), `sin(${ang}°)`)} ≈ ${nf(l, 1)} m`, { unit: 'm', round: 1 }), `Diviser ${nf(h)} par sin(${ang}°).`),
@@ -1726,7 +1735,7 @@ niv('b_ecritures', '231213');
 add('b_ecritures', 1,
   () => { const [n, d] = pick([[R(11, 99), 100], [R(1, 9), 10], [R(1, 9), 100], [R(101, 250), 100]]); return num(`Écrire ${FR(n, d)} sous forme décimale.`, n / d, `${FR(n, d)} = ${nf(n / d)}`); },
   () => { const n = R(12, 98); return qcm(`Quelle fraction est égale à ${nf(n / 100)} ?`, FR(n, 100), [FR(n, 10), FR(n, '1\u202f000'), FR(100, n)], `${nf(n / 100)} se lit « ${n} centièmes » : ${FR(n, 100)}`); });
-add('b_ecritures', 2, () => { const [n, d, p] = pick([[3, 5, 60], [1, 4, 25], [4, 5, 80], [7, 10, 70], [3, 4, 75], [1, 5, 20]]); return M(`Compléter pour écrire ${FR(n, d)} sous forme de pourcentage.`, f => row(`${FR(n, d)} = ${FR(f(p, { w: 3 }), 100)}`, `${FR(n, d)} = ${f(p)} %`), `${FR(n, d)} = ${FR(`${n} × ${100 / d}`, `${d} × ${100 / d}`)} = ${FR(p, 100)} = ${p} %`); });
+add('b_ecritures', 2, () => { const [n, d, p] = (() => { let n, d; do { d = pick([2, 4, 5, 10, 20, 25, 50]); n = R(1, d - 1); } while (gcd(n, d) > 1); return [n, d, n * 100 / d]; })(); return M(`Compléter pour écrire ${FR(n, d)} sous forme de pourcentage.`, f => row(`${FR(n, d)} = ${FR(f(p, { w: 3 }), 100)}`, `${FR(n, d)} = ${f(p)} %`), `${FR(n, d)} = ${FR(`${n} × ${100 / d}`, `${d} × ${100 / d}`)} = ${FR(p, 100)} = ${p} %`); });
 add('b_ecritures', 3,
   () => { const s = some([['0,3', .3], ['35 %', .35], [FR(2, 5), .4], ['0,45', .45], [FR(1, 2), .5], ['60 %', .6], [FR(3, 4), .75], ['0,09', .09]], 4).sort((a, b) => a[1] - b[1]); return order('Ranger ces nombres du plus petit au plus grand.', s.map(e => e[0]), 'On écrit tous les nombres sous forme décimale :<br>' + s.map(e => `${e[0] === nf(e[1]) ? '' : e[0] + ' = '}${nf(e[1])}`).join('<br>')); },
   () => { const [n, d, p] = pick([[3, 5, 60], [1, 4, 25], [4, 5, 80], [3, 4, 75], [2, 5, 40], [3, 10, 30]]), c = pick(['des élèves du lycée mangent à la cantine', 'des habitants d\'un village trient leurs déchets', 'des adhérents d\'un club ont moins de 18 ans']); return num(`Dans une enquête, on lit : « ${FR(n, d)} ${c} ». Quel est le pourcentage correspondant ?`, p, `${FR(n, d)} = ${nf(n / d)} = ${FR(p, 100)} = ${p} %`, { unit: '%' }); },
@@ -1764,7 +1773,7 @@ add('b_fraccalc', 2, () => { const [a, b] = pick([[1, 2], [2, 3], [3, 4], [2, 5]
 add('b_fraccalc', 3,
   () => { const [a, b, c, d] = pick([[1, 2, 1, 4], [1, 3, 1, 6], [2, 5, 3, 10], [1, 4, 3, 8], [1, 2, 1, 3]]), D = b * d / gcd(b, d), s = a * D / b + c * D / d; return frac(`${pr()} dépense ${FR(a, b)} de son argent en sorties et ${FR(c, d)} en livres. Quelle fraction de son argent reste-t-il ?`, D - s, D, `${FR(a, b)} + ${FR(c, d)} = ${FR(a * D / b, D)} + ${FR(c * D / d, D)} = ${FR(s, D)}<br>1 − ${FR(s, D)} = ${FR(D - s, D)}${gcd(D - s, D) > 1 ? ' = ' + FR((D - s) / gcd(D - s, D), D / gcd(D - s, D)) : ''}`); },
   () => { const [n, d] = pick([[1, 4], [1, 5], [1, 3], [1, 2]]), L = R(2, 6); return num(`Une bouteille contient ${L} L de jus. Un verre contient ${FR(n, d)} de litre. Combien de verres peut-on remplir ?`, L * d, `Dans 1 L, il y a ${d} verres.<br>${L} × ${d} = ${L * d}`, { unit: 'verres' }); },
-  () => { const [a, b, c, d] = pick([[1, 2, 1, 3], [3, 4, 1, 3], [2, 3, 1, 4], [3, 5, 1, 2]]); return frac(`Un jardin occupe ${FR(a, b)} d'un terrain. Les fleurs occupent ${FR(c, d)} du jardin. Quelle fraction du terrain est occupée par les fleurs ?`, a * c, b * d, `On prend ${FR(c, d)} de ${FR(a, b)} :<br>${FR(c, d)} × ${FR(a, b)} = ${FR(a * c, b * d)}${gcd(a * c, b * d) > 1 ? ' = ' + FR(a * c / gcd(a * c, b * d), b * d / gcd(a * c, b * d)) : ''}`); });
+  () => { const fr = () => { let n, d; do { d = R(2, 6); n = R(1, d - 1); } while (gcd(n, d) > 1); return [n, d]; }, [a, b] = fr(), [c, d] = fr(); return frac(`Un jardin occupe ${FR(a, b)} d'un terrain. Les fleurs occupent ${FR(c, d)} du jardin. Quelle fraction du terrain est occupée par les fleurs ?`, a * c, b * d, `On prend ${FR(c, d)} de ${FR(a, b)} :<br>${FR(c, d)} × ${FR(a, b)} = ${FR(a * c, b * d)}${gcd(a * c, b * d) > 1 ? ' = ' + FR(a * c / gcd(a * c, b * d), b * d / gcd(a * c, b * d)) : ''}`); });
 
 niv('b_fracde', '112213');
 add('b_fracde', 1, () => { const p = pick([10, 50, 1, 100]), N = R(2, 9) * 100; return qcm(`Quel calcul donne ${p} % de ${N} ?`, { 10: FR(N, 10), 50: FR(N, 2), 1: FR(N, 100), 100: `${N} × 1` }[p], [FR(N, 10), FR(N, 2), FR(N, 100), `${N} × 1`], `${p} % = ${FR(p, 100)} = ${nf(p / 100)}`); });
@@ -1772,7 +1781,7 @@ add('b_fracde', 2, () => { const [n, d] = pick([[2, 3], [3, 4], [3, 5], [4, 5], 
 add('b_fracde', 3,
   () => { const N = pick([400, 600, 800, 1200]), p = pick([25, 10, 50]), r = N * (1 - p / 100); return M(`Un lycée compte ${nf(N)} élèves. ${p} % viennent en bus. Compléter.`, f => row(`élèves venant en bus : ${f(N * p / 100)}`, `autres élèves : ${f(r)}`), `${p} % de ${nf(N)} : ${FR(nf(N), 100 / p)} = ${nf(N * p / 100)}<br>${nf(N)} − ${nf(N * p / 100)} = ${nf(r)}`); },
   () => { const [n, d] = pick([[1, 3], [1, 4], [2, 5], [3, 4]]), k = R(4, 12), N = d * k; return num(`Un pot contient ${N} bonbons. On en mange ${FR(n, d)}. Combien de bonbons reste-t-il ?`, N - n * k, `${FR(n, d)} de ${N} : ${n * k}<br>${N} − ${n * k} = ${N - n * k}`, { unit: 'bonbons' }); },
-  () => { const N = pick([200, 400, 600, 240, 80]); return num(`Calculer 15 % de ${N}.`, N * .15, `10 % de ${N} : ${N / 10}<br>5 % de ${N} : ${N / 20}<br>15 % de ${N} : ${N / 10} + ${N / 20} = ${N * .15}`); },
+  () => { const N = 20 * R(2, 50); return num(`Calculer 15 % de ${N}.`, N * 15 / 100, `10 % de ${N} : ${N / 10}<br>5 % de ${N} : ${N / 20}<br>15 % de ${N} : ${N / 10} + ${N / 20} = ${N * 15 / 100}`); },
   () => { const k = R(3, 15), [t, d] = pick(TIERS.slice(0, 4)); return num(`${t[0].toUpperCase() + t.slice(1)} d'un nombre est ${k}. Quel est ce nombre ?`, k * d, `${d} × ${k} = ${k * d}`); });
 
 niv('b_scien', '122123');
@@ -1786,7 +1795,7 @@ add('b_scien', 3,
 
 niv('b_carres', '1112223');
 add('b_carres', 3,
-  () => { const a = R(5, 11); return num(`Un carrelage carré est formé de ${a * a} carreaux identiques. Combien de carreaux y a-t-il sur un côté ?`, a, `${a} × ${a} = ${a * a}`, { unit: 'carreaux' }); },
+  () => { const a = R(3, 12); return num(`Un carrelage carré est formé de ${a * a} carreaux identiques. Combien de carreaux y a-t-il sur un côté ?`, a, `${a} × ${a} = ${a * a}`, { unit: 'carreaux' }); },
   () => { let n; do n = R(20, 140); while (Number.isInteger(Math.sqrt(n))); const k = Math.floor(Math.sqrt(n)); return M(`Encadrer ${n} par deux carrés de nombres entiers qui se suivent.`, f => row(`${f(k, { w: 3 })}<sup>2</sup> &lt; ${n} &lt; ${f(k + 1, { w: 3 })}<sup>2</sup>`), `${sup(k, 2)} = ${k * k}<br>${sup(k + 1, 2)} = ${(k + 1) ** 2}`); },
   () => { const [p, q, r] = pick([[3, 4, 5], [6, 8, 10]]), a = R(7, 12), b = R(3, a - 2); return num(`Calculer ${sup(a, 2)} − ${sup(b, 2)}.`, a * a - b * b, `${sup(a, 2)} = ${a * a}<br>${sup(b, 2)} = ${b * b}<br>${a * a} − ${b * b} = ${a * a - b * b}`); },
   () => { const a = R(4, 11), p = pick([5, 10, 20]); return M(`Une terrasse carrée a un côté de ${a} m. Le revêtement coûte ${p} € le m². Compléter.`, f => row(`aire : ${f(a * a)} m²`, `prix : ${f(a * a * p)} €`), `${sup(a, 2)} = ${a * a} m²<br>${a * a} × ${p} = ${nf(a * a * p)} €`); });
@@ -1798,7 +1807,7 @@ add('b_divis', 1,
   () => { const n = R(112, 989), s = sumd(n); return M(`Le nombre ${n} est-il divisible par 3 ?`, f => row(`somme des chiffres : ${f(s)}`, `réponse : ${f.s(s % 3 ? 'non' : 'oui', ['oui', 'non'], 1)}`), `${String(n).split('').join(' + ')} = ${s}<br>${s} ${s % 3 ? 'n\'est pas' : 'est'} divisible par 3.`); });
 add('b_divis', 2, () => { const n = 9 * R(15, 90), w = []; while (w.length < 3) { const m = 3 * R(40, 270); if (m % 9 && !w.includes(String(m))) w.push(String(m)); } return qcm('Un seul de ces nombres est divisible par 9. Lequel ?', String(n), w, `${String(n).split('').join(' + ')} = ${sumd(n)}<br>${sumd(n)} est divisible par 9.`); });
 add('b_divis', 3,
-  () => { const [a, b, g] = pick([[24, 36, 12], [18, 30, 6], [20, 30, 10], [24, 40, 8], [27, 45, 9], [16, 24, 8]]); return num(`On prépare des sachets identiques avec ${a} chocolats et ${b} bonbons, sans reste. Quel est le plus grand nombre de sachets possible ?`, g, `On cherche le plus grand nombre qui divise ${a} et ${b}.<br>${a} = ${g} × ${a / g}<br>${b} = ${g} × ${b / g}`, { unit: 'sachets' }); },
+  () => { const g = R(4, 15), [m, n] = pick([[2, 3], [3, 4], [3, 5], [2, 5], [4, 5], [5, 6]]), a = g * m, b = g * n; return num(`On prépare des sachets identiques avec ${a} chocolats et ${b} bonbons, sans reste. Quel est le plus grand nombre de sachets possible ?`, g, `On cherche le plus grand nombre qui divise ${a} et ${b}.<br>${a} = ${g} × ${a / g}<br>${b} = ${g} × ${b / g}`, { unit: 'sachets' }); },
   () => { const k = pick([6, 8, 12]), n = k * R(8, 20) + R(1, k - 1), q = Math.floor(n / k); return M(`Un fermier range ${n} œufs dans des boîtes de ${k}. Compléter.`, f => row(`boîtes pleines : ${f(q)}`, `œufs restants : ${f(n - q * k)}`), `${k} × ${q} = ${k * q}<br>${n} − ${k * q} = ${n - k * q}`); });
 
 niv('b_droite', '12132');
@@ -1814,7 +1823,7 @@ add('b_droite', 3,
 niv('b_vocab', '112122');
 add('b_vocab', 1, () => { const n = R(12, 99), k = pick([['prédécesseur', -1], ['successeur', 1]]); return num(`Quel est le ${k[0]} de ${n} ?`, n + k[1], `${n} ${k[1] > 0 ? '+' : '−'} 1 = ${n + k[1]}`); });
 add('b_vocab', 3,
-  () => { const T = [[`le double de ${N_}, augmenté de 3`, `2${N_} + 3`, [`2(${N_} + 3)`, `${N_}<sup>2</sup> + 3`, `5${N_}`]], [`le triple de la somme de ${N_} et de 2`, `3(${N_} + 2)`, [`3${N_} + 2`, `${N_} + 6`, `3 + ${N_} + 2`]], [`la moitié de ${N_}, diminuée de 1`, `${FR(N_, 2)} − 1`, [FR(N_ + ' − 1', 2), `2${N_} − 1`, `${N_} − 2`]], [`le carré de ${N_}, augmenté de 5`, `${N_}<sup>2</sup> + 5`, [`2${N_} + 5`, `(${N_} + 5)<sup>2</sup>`, `5${N_}<sup>2</sup>`]]], t = pick(T); return qcm(`Quelle expression traduit : « ${t[0]} » ?`, t[1], t[2], `On suit la phrase dans l'ordre : ${t[1]}`); },
+  () => { const k = R(2, 9), T = [[`le double de ${N_}, augmenté de ${k}`, `2${N_} + ${k}`, [`2(${N_} + ${k})`, `${N_}<sup>2</sup> + ${k}`, `${k + 2}${N_}`]], [`le triple de la somme de ${N_} et de ${k}`, `3(${N_} + ${k})`, [`3${N_} + ${k}`, `${N_} + ${3 * k}`, `3 + ${N_} + ${k}`]], [`la moitié de ${N_}, diminuée de ${k}`, `${FR(N_, 2)} − ${k}`, [FR(N_ + ' − ' + k, 2), `2${N_} − ${k}`, `${N_} − ${2 * k}`]], [`le carré de ${N_}, augmenté de ${k}`, `${N_}<sup>2</sup> + ${k}`, [`2${N_} + ${k}`, `(${N_} + ${k})<sup>2</sup>`, `${k}${N_}<sup>2</sup>`]]], t = pick(T); return qcm(`Quelle expression traduit : « ${t[0]} » ?`, t[1], t[2], `On suit la phrase dans l'ordre : ${t[1]}`); },
   () => { const n = R(5, 40), S = 3 * n + 3; return qcm(`La somme de trois nombres entiers qui se suivent est ${S}. Quels sont ces nombres ?`, `${n} ; ${n + 1} ; ${n + 2}`, [`${n - 1} ; ${n} ; ${n + 1}`, `${n + 1} ; ${n + 2} ; ${n + 3}`, `${n - 2} ; ${n} ; ${n + 2}`], `${n} + ${n + 1} + ${n + 2} = ${S}`); },
   () => { const [a, b] = duo(), x = R(6, 15), k = pick([['le double', 2], ['le triple', 3]]); return M(`${a} a ${x} billes. ${b} en a ${k[0]}. Compléter.`, f => row(`billes de ${b} : ${f(k[1] * x)}`, `total : ${f((k[1] + 1) * x)}`), `${k[1]} × ${x} = ${k[1] * x}<br>${x} + ${k[1] * x} = ${(k[1] + 1) * x}`); },
   () => { const x = R(4, 20), b = R(2, 9); return num(`On ajoute ${b} au double d'un nombre et on trouve ${2 * x + b}. Quel est ce nombre ?`, x, `${2 * x + b} − ${b} = ${2 * x}<br>${FR(2 * x, 2)} = ${x}`); });
@@ -1834,9 +1843,9 @@ add('b_valeur', 3,
   () => { const x = -R(2, 5), a = R(1, 9); return num(`Calculer ${X_}<sup>2</sup> + ${a} pour ${X_} = ${nf(x)}.`, x * x + a, `(${nf(x)})<sup>2</sup> = (${nf(x)}) × (${nf(x)}) = ${x * x}<br>${x * x} + ${a} = ${x * x + a}`); },
   () => { const x = R(2, 5), a = R(2, 4), b = R(1, 5); return M(`Calculer ${a}${X_}<sup>2</sup> − ${b === 1 ? '' : b}${X_} pour ${X_} = ${x}.`, f => row(`${a} × ${f(x * x)} − ${b} × ${x} = ${f(a * x * x)} − ${f(b * x)}`, `Résultat : ${f(a * x * x - b * x)}`), `${sup(x, 2)} = ${x * x}<br>${a} × ${x * x} = ${a * x * x}<br>${b} × ${x} = ${b * x}<br>${a * x * x} − ${b * x} = ${a * x * x - b * x}`); },
   () => { const T = R(10, 35); return num(`Pour passer des degrés Celsius aux degrés Fahrenheit, on calcule 1,8${V('C')} + 32. Combien valent ${T * 5 > 100 ? 20 : T * 5 > 60 ? 15 : 10} °C en degrés Fahrenheit ?`, 1.8 * (T * 5 > 100 ? 20 : T * 5 > 60 ? 15 : 10) + 32, `1,8 × ${T * 5 > 100 ? 20 : T * 5 > 60 ? 15 : 10} = ${T * 5 > 100 ? 36 : T * 5 > 60 ? 27 : 18}<br>${T * 5 > 100 ? 36 : T * 5 > 60 ? 27 : 18} + 32 = ${(T * 5 > 100 ? 36 : T * 5 > 60 ? 27 : 18) + 32}`, { unit: '°F' }); },
-  () => { const v = pick([30, 50, 60, 80, 90, 100]); return num(`Sur route sèche, la distance de freinage d'une voiture est environ ${FR(`${V('v')}<sup>2</sup>`, 100)} mètres, quand ${V('v')} est la vitesse en km/h. Quelle est cette distance à ${v} km/h ?`, v * v / 100, `${sup(v, 2)} = ${nf(v * v)}<br>${FR(nf(v * v), 100)} = ${v * v / 100} m`, { unit: 'm' }); });
+  () => { const v = R(3, 13) * 10; return num(`Sur route sèche, la distance de freinage d'une voiture est environ ${FR(`${V('v')}<sup>2</sup>`, 100)} mètres, quand ${V('v')} est la vitesse en km/h. Quelle est cette distance à ${v} km/h ?`, v * v / 100, `${sup(v, 2)} = ${nf(v * v)}<br>${FR(nf(v * v), 100)} = ${v * v / 100} m`, { unit: 'm' }); });
 // la conversion Celsius est écrite plus simplement
-F.b_valeur[F.b_valeur.length - 2] = () => { const T = R(1, 7) * 5; return num(`Pour passer des degrés Celsius aux degrés Fahrenheit, on calcule 1,8 × ${V('C')} + 32. Quelle température en degrés Fahrenheit correspond à ${T} °C ?`, rnd(1.8 * T + 32, 1), `1,8 × ${T} = ${nf(1.8 * T)}<br>${nf(1.8 * T)} + 32 = ${nf(1.8 * T + 32)}`, { unit: '°F' }); };
+F.b_valeur[F.b_valeur.length - 2] = () => { const T = R(1, 40); return num(`Pour passer des degrés Celsius aux degrés Fahrenheit, on calcule 1,8 × ${V('C')} + 32. Quelle température en degrés Fahrenheit correspond à ${T} °C ?`, rnd(1.8 * T + 32, 1), `1,8 × ${T} = ${nf(1.8 * T)}<br>${nf(1.8 * T)} + 32 = ${nf(1.8 * T + 32)}`, { unit: '°F' }); };
 
 niv('b_devfact', '122233');
 add('b_devfact', 1,
@@ -1900,7 +1909,7 @@ add('b_angles', 3,
   () => { const h = R(1, 5); return M(`Il est ${h} h pile. Calculer l'angle entre les deux aiguilles d'une horloge.`, f => row(`angle entre deux heures qui se suivent : ${f(30)} °`, `angle entre les aiguilles : ${f(30 * h)} °`), `Un tour complet mesure 360° pour 12 heures : ${FR(360, 12)} = 30°<br>${h} × 30 = ${30 * h}°`); },
   () => { const a = R(20, 70); return num(`Un angle droit est partagé en deux angles. L'un mesure ${a}°. Combien mesure l'autre ?`, 90 - a, `90 − ${a} = ${90 - a}°`, { unit: '°' }); },
   () => { const a = R(38, 58); return qcm(`Sur cette figure, ${pr()} affirme que l'angle c mesure ${180 - a}°. Que penser de cette réponse ?`, `Elle est fausse : l'angle c mesure ${a}°.`, ['Elle est juste.', 'On ne peut pas savoir.'], 'Les deux angles sont opposés par le sommet : ils sont égaux.', { fig: croixFig(a + '°', '', 'c') }); },
-  () => { const n = pick([5, 6, 8, 10, 12]); return num(`Une pizza ronde est partagée en ${n} parts égales. Quelle est la mesure de l'angle au centre de chaque part ?`, 360 / n, `Un tour complet mesure 360°.<br>${FR(360, n)} = ${360 / n}°`, { unit: '°' }); });
+  () => { const n = pick([3, 4, 5, 6, 8, 9, 10, 12]); return num(`Une pizza ronde est partagée en ${n} parts égales. Quelle est la mesure de l'angle au centre de chaque part ?`, 360 / n, `Un tour complet mesure 360°.<br>${FR(360, n)} = ${360 / n}°`, { unit: '°' }); });
 
 niv('b_somang', '123221');
 add('b_somang', 1, () => { const a = R(3, 8) * 10, b = R(3, 8) * 10; return qcm(`Un triangle a deux angles de ${a}° et ${b}°. Combien mesure le troisième angle ?`, `${180 - a - b}°`, [`${a + b}°`, `${360 - a - b}°`, `${190 - a - b}°`], `${a} + ${b} = ${a + b}<br>180 − ${a + b} = ${180 - a - b}°`, { fig: triAng([a + '°', b + '°', '?'], ['A', 'B', 'C']) }); });
@@ -1915,9 +1924,9 @@ add('b_solides', 1, () => { const g = pick(Object.keys(SOL)), T = { cube: '6 fac
 add('b_solides', 1, () => { const k = pick(['cube', 'pave', 'cylindre', 'cone', 'pyramide']), v = Math.random() < .5, w = v ? k : pick(Object.keys(SOL).filter(x => x !== k && !(k === 'cube' && x === 'pave'))); return vf(`Vrai ou faux ? Ce solide est ${SOL[w][0]}.`, v, `C'est ${SOL[k][0]}.`, { fig: solFig(k) }); });
 add('b_solides', 3,
   () => { const T = some([['une tente de camping à toit triangulaire', 'un prisme droit'], ['un rouleau de papier essuie-tout', 'un cylindre'], ['un chapeau de fête pointu', 'un cône'], ['un carton de déménagement', 'un pavé droit'], ['le toit pointu d\'une tour carrée', 'une pyramide']], 4); return match('Associer chaque objet au solide qui le modélise.', T, T.map(t => t.join(' : ')).join('<br>')); },
-  () => { const a = R(3, 12); return num(`On fabrique un cube avec des tiges de métal. Chaque arête mesure ${a} cm. Quelle longueur totale de tige faut-il ?`, 12 * a, `Un cube a 12 arêtes.<br>12 × ${a} = ${12 * a} cm`, { unit: 'cm', fig: solFig('cube') }); },
+  () => { const a = R(3, 50); return num(`On fabrique un cube avec des tiges de métal. Chaque arête mesure ${a} cm. Quelle longueur totale de tige faut-il ?`, 12 * a, `Un cube a 12 arêtes.<br>12 × ${a} = ${12 * a} cm`, { unit: 'cm', fig: solFig('cube') }); },
   () => { const T = [['un cube', 'six carrés'], ['un cylindre', 'deux disques et un rectangle'], ['une pyramide à base carrée', 'un carré et quatre triangles'], ['un prisme droit à base triangulaire', 'deux triangles et trois rectangles']]; return match('Associer chaque solide à son patron.', T, T.map(t => t.join(' : ')).join('<br>')); },
-  () => { const a = R(2, 6); return M(`On peint toutes les faces d'un cube d'arête ${a} cm. Calculer l'aire à peindre.`, f => row(`aire d'une face : ${f(a * a)} cm²`, `aire totale : ${f(6 * a * a)} cm²`), `${a} × ${a} = ${a * a} cm²<br>Un cube a 6 faces : 6 × ${a * a} = ${6 * a * a} cm²`, { fig: solFig('cube') }); });
+  () => { const a = R(2, 12); return M(`On peint toutes les faces d'un cube d'arête ${a} cm. Calculer l'aire à peindre.`, f => row(`aire d'une face : ${f(a * a)} cm²`, `aire totale : ${f(6 * a * a)} cm²`), `${a} × ${a} = ${a * a} cm²<br>Un cube a 6 faces : 6 × ${a * a} = ${6 * a * a} cm²`, { fig: solFig('cube') }); });
 
 niv('b_transfo', '111232');
 add('b_transfo', 1, () => { const v = Math.random() < .5, k = pick(Object.keys(TR)), n = { axiale: 'une symétrie axiale', centrale: 'une symétrie centrale', translation: 'une translation' }, w = v ? k : pick(Object.keys(TR).filter(x => x !== k)); return vf(`Vrai ou faux ? On passe de la figure 1 à la figure 2 par ${n[w]}.`, v, `C'est ${n[k]}. ${TR[k][1]}`, { fig: transFig(k) }); });
@@ -1930,8 +1939,8 @@ add('b_transfo', 3,
 niv('b_pyth', '1122133');
 add('b_pyth', 1, () => { const [A, B, C] = pick(TRI); return qcm('Quelle est l\'hypoténuse de ce triangle rectangle ?', `[${A}${C}]`, [`[${A}${B}]`, `[${B}${C}]`], `L'hypoténuse est en face de l'angle droit : [${A}${C}].`, { fig: triFig({ a: '', b: '', c: '', names: [A, B, C] }) }); });
 add('b_pyth', 3,
-  () => { const [p, q, r] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13]]), k = pick([.5, 1]), n = x => nf(x * k); return num(`Une échelle [AC] est posée contre un mur [AB] de ${n(p)} m. Son pied C est à ${n(q)} m du mur. Quelle est la longueur de l'échelle ?`, r * k, `AC<sup>2</sup> = ${nf(p * p * k * k)} + ${nf(q * q * k * k)} = ${nf(r * r * k * k)}<br>AC = ${RAC(nf(r * r * k * k))} = ${n(r)} m`, { unit: 'm', fig: triFig({ a: n(p) + ' m', b: n(q) + ' m', c: '?' }) }); },
-  () => { const [p, q, r] = pick([[6, 8, 10], [9, 12, 15], [30, 40, 50], [12, 16, 20]]); return M(`Pour aller de A à C, on peut suivre le trottoir par B ou couper à travers le parc. Combien de mètres gagne-t-on en coupant ?`, f => row(`trajet par B : ${f(p + q)} m`, `trajet direct AC : ${f(r)} m`, `distance gagnée : ${f(p + q - r)} m`), `${p} + ${q} = ${p + q} m<br>AC<sup>2</sup> = ${p * p} + ${q * q} = ${nf(r * r)}, donc AC = ${r} m<br>${p + q} − ${r} = ${p + q - r} m`, { fig: triFig({ a: p + ' m', b: q + ' m', c: '?' }) }); });
+  () => { const [p, q, r] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [15, 8, 17]]), k = pick([.5, 1]), n = x => nf(x * k); return num(`Une échelle [AC] est posée contre un mur [AB] de ${n(p)} m. Son pied C est à ${n(q)} m du mur. Quelle est la longueur de l'échelle ?`, r * k, `AC<sup>2</sup> = ${nf(p * p * k * k)} + ${nf(q * q * k * k)} = ${nf(r * r * k * k)}<br>AC = ${RAC(nf(r * r * k * k))} = ${n(r)} m`, { unit: 'm', fig: triFig({ a: n(p) + ' m', b: n(q) + ' m', c: '?' }) }); },
+  () => { const k = pick([2, 3, 4, 5, 6, 10]), [p, q, r] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17]]).map(x => x * k); return M(`Pour aller de A à C, on peut suivre le trottoir par B ou couper à travers le parc. Combien de mètres gagne-t-on en coupant ?`, f => row(`trajet par B : ${f(p + q)} m`, `trajet direct AC : ${f(r)} m`, `distance gagnée : ${f(p + q - r)} m`), `${p} + ${q} = ${p + q} m<br>AC<sup>2</sup> = ${nf(p * p)} + ${nf(q * q)} = ${nf(r * r)}, donc AC = ${r} m<br>${p + q} − ${r} = ${p + q - r} m`, { fig: triFig({ a: p + ' m', b: q + ' m', c: '?' }) }); });
 
 niv('b_thales', '122113');
 add('b_thales', 1, () => { const s = ['AM', 'AN', 'MN']; return match('Les droites (MN) et (BC) sont parallèles. Associer chaque côté du petit triangle au côté correspondant du grand triangle.', [['[AM]', '[AB]'], ['[AN]', '[AC]'], ['[MN]', '[BC]']], 'M est sur [AB], N est sur [AC], et [MN] est parallèle à [BC].', { fig: thalesFig() }); });
@@ -1945,13 +1954,13 @@ niv('b_cos', '112321');
 add('b_cos', 1, () => { const [A, B, C] = pick(TRI); return qcm(`Quelle égalité est vraie pour l'angle en ${C} ?`, `cos(${C}) = ${FR(B + C, A + C)}`, [`cos(${C}) = ${FR(A + B, A + C)}`, `cos(${C}) = ${FR(A + C, B + C)}`, `cos(${C}) = ${FR(A + B, B + C)}`], `cos = ${FR('côté adjacent', 'hypoténuse')}`, { fig: triFig({ a: '', b: '', c: '', angle: '', names: [A, B, C] }) }); });
 add('b_cos', 2, () => { const [A, B, C] = pick(TRI), h = R(2, 9) * 10, c = pick([.5, .6, .8, .9]); return num(`Le triangle ${A}${B}${C} est rectangle en ${B}. On donne ${A}${C} = ${h} cm et cos(${C}) = ${nf(c)}. Calculer ${B}${C}.`, h * c, `cos(${C}) = ${FR(B + C, A + C)}<br>${B}${C} = ${h} × ${nf(c)} = ${nf(h * c)} cm`, { unit: 'cm', fig: triFig({ a: '', b: '?', c: h + ' cm', angle: '', names: [A, B, C] }) }); });
 add('b_cos', 3,
-  () => { const L = pick([4, 5, 6, 8, 10]); return num(`Une échelle [AC] de ${L} m forme un angle de 60° avec le sol. On donne cos(60°) = 0,5. À quelle distance du mur se trouve le pied C de l'échelle ?`, L / 2, `cos(60°) = ${FR('BC', 'AC')}<br>BC = ${L} × 0,5 = ${nf(L / 2)} m`, { unit: 'm', fig: triFig({ a: '', b: '?', c: L + ' m', angle: '60°' }) }); },
+  () => { const L = R(6, 24) / 2; return num(`Une échelle [AC] de ${nf(L)} m forme un angle de 60° avec le sol. On donne cos(60°) = 0,5. À quelle distance du mur se trouve le pied C de l'échelle ?`, L / 2, `cos(60°) = ${FR('BC', 'AC')}<br>BC = ${nf(L)} × 0,5 = ${nf(L / 2)} m`, { unit: 'm', fig: triFig({ a: '', b: '?', c: nf(L) + ' m', angle: '60°' }) }); },
   () => { const h = R(5, 12), w = h + R(1, 4); return qcm(`L'hypoténuse [AC] mesure ${h} cm. Avec le cosinus, ${pr()} trouve BC = ${w} cm. Que penser de ce résultat ?`, 'Il est impossible : BC doit être plus petit que l\'hypoténuse.', ['Il est possible.', 'Il est impossible : BC doit être égal à AC.'], 'L\'hypoténuse est le plus long côté du triangle rectangle.', { fig: triFig({ a: '', b: '?', c: h + ' cm', angle: '' }) }); },
-  () => { const b = R(2, 9); return num(`On donne BC = ${b} cm et cos(60°) = 0,5. Calculer AC.`, 2 * b, `cos(60°) = ${FR('BC', 'AC')}<br>AC = ${FR(b, '0,5')} = ${2 * b} cm`, { unit: 'cm', fig: triFig({ a: '', b: b + ' cm', c: '?', angle: '60°' }) }); });
+  () => { const b = R(2, 40); return num(`On donne BC = ${b} cm et cos(60°) = 0,5. Calculer AC.`, 2 * b, `cos(60°) = ${FR('BC', 'AC')}<br>AC = ${FR(b, '0,5')} = ${2 * b} cm`, { unit: 'cm', fig: triFig({ a: '', b: b + ' cm', c: '?', angle: '60°' }) }); });
 
 /* ---------- Grandeurs et mesures ---------- */
 niv('b_conv', '1212221');
-add('b_conv', 1, () => { const x = R(2, 9); return M('Compléter.', f => row(`${x} L = ${f(10 * x)} dL`, `${x} dL = ${f(10 * x)} cL`, `${x} cL = ${f(10 * x)} mL`), `1 L = 10 dL ; 1 dL = 10 cL ; 1 cL = 10 mL`); });
+add('b_conv', 1, () => { const x = R(2, 60); return M('Compléter.', f => row(`${x} L = ${f(10 * x)} dL`, `${x} dL = ${f(10 * x)} cL`, `${x} cL = ${f(10 * x)} mL`), `1 L = 10 dL ; 1 dL = 10 cL ; 1 cL = 10 mL`); });
 add('b_conv', 2, () => { const x = R(11, 95) / 10; return qcm(`Quelle longueur est égale à ${nf(x)} m ?`, `${nf(x * 100)} cm`, [`${nf(x * 10)} cm`, `${nf(x * 1000)} cm`, `${nf(x / 10)} cm`], `1 m = 100 cm<br>${nf(x)} × 100 = ${nf(x * 100)} cm`); });
 add('b_conv', 3,
   () => { const a = R(11, 19) / 10, n = R(3, 6), b = pick([25, 30, 35, 45]); return num(`Une planche mesure ${nf(a)} m. On coupe un morceau de ${b} cm. Quelle est la longueur restante, en cm ?`, rnd(a * 100) - b, `${nf(a)} m = ${nf(a * 100)} cm<br>${nf(a * 100)} − ${b} = ${nf(a * 100 - b)} cm`, { unit: 'cm' }); },
@@ -1963,11 +1972,11 @@ add('b_conv', 3,
 niv('b_convav', '121323');
 add('b_convav', 1,
   () => { const [a, b, k] = pick([['m²', 'dm²', 100], ['dm²', 'cm²', 100], ['cm²', 'mm²', 100]]); return qcm(`Combien de ${b} y a-t-il dans 1 ${a} ?`, String(k), ['10', '1\u202f000', '10\u202f000'], `1 ${a} est un carré de 10 sur 10 : 10 × 10 = 100 ${b}`); },
-  () => { const x = R(2, 9); return num(`Convertir ${x} dm³ en cm³.`, x * 1000, `1 dm³ = 1 000 cm³<br>${x} × 1 000 = ${nf(x * 1000)} cm³`, { unit: 'cm³' }); });
+  () => { const x = R(2, 60); return num(`Convertir ${x} dm³ en cm³.`, x * 1000, `1 dm³ = 1 000 cm³<br>${x} × 1 000 = ${nf(x * 1000)} cm³`, { unit: 'cm³' }); });
 add('b_convav', 2, () => { const x = R(2, 9), [a, b, k] = pick([['cm²', 'm²', 1e4], ['mm²', 'cm²', 100], ['dm³', 'm³', 1000], ['cm³', 'dm³', 1000]]); return num(`Convertir ${nf(x * k)} ${a} en ${b}.`, x, `${nf(k)} ${a} = 1 ${b}<br>${FR(nf(x * k), nf(k))} = ${x} ${b}`, { unit: b }); });
 add('b_convav', 3,
   () => { const v = pick([1.5, 2, 2.5, 3]), s = pick([10, 5, 20]); return num(`Un récupérateur d'eau contient ${nf(v)} m³. Combien d'arrosoirs de ${s} L peut-on remplir ?`, v * 1000 / s, `${nf(v)} m³ = ${nf(v * 1000)} L<br>${FR(nf(v * 1000), s)} = ${nf(v * 1000 / s)}`, { unit: 'arrosoirs' }); },
-  () => { const L = R(3, 8), p = pick([2, 5]); return num(`Un mur de ${L} m² est couvert avec des carreaux de 100 cm² chacun. Combien de carreaux faut-il ?`, L * 100, `1 m² = 10 000 cm²<br>${L} m² = ${nf(L * 1e4)} cm²<br>${FR(nf(L * 1e4), 100)} = ${L * 100}`, { unit: 'carreaux' }); });
+  () => { const L = R(3, 30); return num(`Un mur de ${L} m² est couvert avec des carreaux de 100 cm² chacun. Combien de carreaux faut-il ?`, L * 100, `1 m² = 10 000 cm²<br>${L} m² = ${nf(L * 1e4)} cm²<br>${FR(nf(L * 1e4), 100)} = ${L * 100}`, { unit: 'carreaux' }); });
 
 niv('b_durees', '121211');
 add('b_durees', 2, () => { const h = R(1, 4), m = pick([10, 20, 25, 40]), k = pick([45, 50, 55]); return M(`Calculer ${h} h ${m} min + ${k} min.`, f => row(`${f(Math.floor((h * 60 + m + k) / 60), { w: 3 })} h ${f((m + k) % 60, { w: 3 })} min`), `${m} + ${k} = ${m + k} min${m + k >= 60 ? ` = 1 h ${m + k - 60} min` : ''}<br>Total : ${Math.floor((h * 60 + m + k) / 60)} h ${(m + k) % 60} min`); });
@@ -2008,7 +2017,7 @@ niv('b_proba', '1121232');
 add('b_proba', 1, () => { const n = pick([6, 8, 10, 12]), k = R(1, n - 1); return qcm(`Une roue équilibrée a ${n} secteurs identiques, dont ${pl(k, 'gagnant')}. Quelle est la probabilité de gagner ?`, FR(k, n), [FR(n - k, n), FR(1, k + 1), FR(n, k)], `${k} secteur${k > 1 ? 's' : ''} sur ${n} : ${FR(k, n)}`); });
 add('b_proba', 3,
   () => { const a = R(3, 5), b = a + R(1, 4), T = 20, U_ = 50, x = a * 2, y = b * 5; return qcm(`Dans l'urne A, ${x} boules sur ${T} sont gagnantes. Dans l'urne B, ${y} boules sur ${U_} sont gagnantes. Quelle urne faut-il choisir pour gagner ?`, x / T > y / U_ ? 'l\'urne A' : x / T < y / U_ ? 'l\'urne B' : 'les deux urnes se valent', ['l\'urne A', 'l\'urne B', 'les deux urnes se valent'], `Urne A : ${FR(x, T)} = ${nf(x / T)}<br>Urne B : ${FR(y, U_)} = ${nf(y / U_)}`); },
-  () => { const N = pick([100, 200, 500]), p = pick([5, 10, 20]), g = N * p / 100; return M(`Une tombola vend ${N} billets. ${g} billets sont gagnants. Compléter.`, f => row(`probabilité de gagner : ${f(g / N)}`, `probabilité de perdre : ${f(1 - g / N)}`), `${FR(g, N)} = ${nf(g / N)}<br>1 − ${nf(g / N)} = ${nf(1 - g / N)}`); },
+  () => { const N = pick([100, 200, 400, 500, 1000]), p = pick([1, 2, 5, 10, 20, 25]), g = N * p / 100; return M(`Une tombola vend ${nf(N)} billets. ${g} billets sont gagnants. Compléter.`, f => row(`probabilité de gagner : ${f(g / N)}`, `probabilité de perdre : ${f(1 - g / N)}`), `${FR(g, nf(N))} = ${nf(g / N)}<br>1 − ${nf(g / N)} = ${nf(1 - g / N)}`); },
   () => { const a = R(5, 9), b = R(3, 8), c = R(4, 9), d = R(2, 7), T = a + b + c + d; return frac(`On choisit au hasard un élève de cette classe.${tab([['', 'Sport', 'Sans sport'], ['Filles', a, b], ['Garçons', c, d]])}Quelle est la probabilité que cet élève fasse du sport ?`, a + c, T, `Élèves qui font du sport : ${a} + ${c} = ${a + c}<br>Effectif total : ${T}<br>Probabilité : ${FR(a + c, T)}`, { any: true }); });
 
 niv('b_freq', '21223');
@@ -2053,7 +2062,7 @@ add('b_recprop', 1, () => { const p = pick([1.2, 1.5, 2, .9]), v = Math.random()
 add('b_recprop', 1, () => { const a = R(2, 5), x = [2, 4, 5], k = R(0, 2); return num(`Ce tableau est un tableau de proportionnalité. Quel est le coefficient qui permet de passer de la première à la deuxième ligne ?${tab([['Masse (kg)', ...x], ['Prix (€)', ...x.map(t => t * a)]])}`, a, `${FR(2 * a, 2)} = ${a}`); });
 add('b_recprop', 3,
   () => { const t = [R(9, 11), 0], d = 5; return qcm(`${pr()} court 1 km en 5 minutes et 10 km en ${pick([55, 58, 60])} minutes. La durée est-elle proportionnelle à la distance ?`, 'non', ['oui', 'on ne peut pas savoir'], 'À la même vitesse, 10 km demanderaient 10 × 5 = 50 minutes.'); },
-  () => { const f0 = pick([20, 30]), p = pick([5, 8, 10]); return M(`Une salle de sport demande ${f0} € d'inscription, puis ${p} € par séance. Compléter.`, f => row(`prix de 5 séances : ${f(f0 + 5 * p)} €`, `prix de 10 séances : ${f(f0 + 10 * p)} €`, `Le prix ${f.s('n\'est pas proportionnel', ['est proportionnel', 'n\'est pas proportionnel'], 1)} au nombre de séances.`), `${f0} + 5 × ${p} = ${f0 + 5 * p} €<br>${f0} + 10 × ${p} = ${f0 + 10 * p} €<br>Le double de ${f0 + 5 * p} est ${2 * (f0 + 5 * p)}, et non ${f0 + 10 * p}.`); },
+  () => { const f0 = R(3, 10) * 5, p = R(4, 12); return M(`Une salle de sport demande ${f0} € d'inscription, puis ${p} € par séance. Compléter.`, f => row(`prix de 5 séances : ${f(f0 + 5 * p)} €`, `prix de 10 séances : ${f(f0 + 10 * p)} €`, `Le prix ${f.s('n\'est pas proportionnel', ['est proportionnel', 'n\'est pas proportionnel'], 1)} au nombre de séances.`), `${f0} + 5 × ${p} = ${f0 + 5 * p} €<br>${f0} + 10 × ${p} = ${f0 + 10 * p} €<br>Le double de ${f0 + 5 * p} est ${2 * (f0 + 5 * p)}, et non ${f0 + 10 * p}.`); },
   () => { const a = R(2, 4), b = R(1, 3), v = Math.random() < .5, y = v ? 0 : 2; return qcm('Ce graphique donne le prix d\'une location en fonction de la durée. Le prix est-il proportionnel à la durée ?', v ? 'Oui, la droite passe par l\'origine.' : 'Non, la droite ne passe pas par l\'origine.', [v ? 'Non, la droite ne passe pas par l\'origine.' : 'Oui, la droite passe par l\'origine.', 'Oui, car le prix augmente.'], v ? 'Une droite qui passe par l\'origine traduit la proportionnalité.' : 'On paie déjà 2 € au départ.', { fig: repere({ x0: 0, x1: 6, y0: 0, y1: 8, u: 24, xn: 'durée (h)', yn: 'prix (€)', mr: 62, lines: [{ p: [[0, y], [5, y + 5]] }] }).html }); },
   () => { const p = pick([3, 4, 5]), l = [[1, p], [3, 3 * p], [5, 5 * p], [10, 10 * p - 5]]; return qcm(`Un magasin affiche ces prix.${tab([['Nombre de pots', ...l.map(x => x[0])], ['Prix (€)', ...l.map(x => x[1])]])}Pour quel nombre de pots fait-il une réduction ?`, '10 pots', ['3 pots', '5 pots', 'Il n\'y a pas de réduction.'], `10 × ${p} = ${10 * p} €, mais on paie ${10 * p - 5} €.`); });
 
@@ -2074,7 +2083,9 @@ add('b_evol', 3,
 
 niv('b_fgraph', '11232');
 const tempF = y => repere({ x0: 0, x1: 24, sx: 4, y0: 0, y1: 20, sy: 2, u: 26, xn: 'heure', yn: 'température (°C)', mr: 46, lines: [{ p: y.map((v, i) => [i * 4, v]) }] }).html;
-const tempY = () => { const m = 2 * R(2, 3); return [m + 2, m, m + 4, m + 10, m + 12, m + 8, m + 4]; };
+const tempY = () => { // toutes les 4 h : minimum à 4 h, maximum à 16 h
+  for (; ;) { const m = 2 * R(1, 3), a = m + 2 * R(2, 3), b = a + 2 * R(1, 3), c = b + 2 * R(1, 2), d = c - 2 * R(1, 2), e = d - 2 * R(1, 2), s = m + 2; if (c <= 18 && e > m && d > a) return [s, m, a, b, c, d, e]; }
+};
 add('b_fgraph', 1, () => { const y = tempY(), i = R(1, 5); return num(`Ce graphique donne la température au cours d'une journée. Quelle est la température à ${4 * i} h ?`, y[i], `On part de ${4 * i} sur l'axe horizontal, on monte jusqu'à la courbe et on lit ${y[i]} °C.`, { unit: '°C', fig: tempF(y) }); });
 add('b_fgraph', 1, () => { const y = tempY(); return M('Ce graphique donne la température au cours d\'une journée. Compléter.', f => row(`température la plus haute : ${f(Math.max(...y))} °C`, `heure de cette température : ${f(16)} h`), `Le point le plus haut correspond à 16 h et à ${Math.max(...y)} °C.`, { fig: tempF(y) }); });
 add('b_fgraph', 2, () => { const y = tempY(); return qcm('Ce graphique donne la température au cours d\'une journée. Pendant quelle période la température augmente-t-elle ?', 'de 4 h à 16 h', ['de 0 h à 4 h', 'de 16 h à 24 h', 'de 0 h à 24 h'], 'La courbe monte entre 4 h et 16 h.', { fig: tempF(y) }); });
@@ -2163,7 +2174,7 @@ ex('x_ville', 'Se repérer sur un plan', '🗺️', ['brevet', 'college'], () =>
   ] };
 });
 ex('x_echelle', 'Placer une échelle en sécurité', '🧗', ['brevet', 'college', 'seconde'], () => {
-  const [p, q, r] = pick([[4, 3, 5], [2.4, .7, 2.5], [4.8, 1.4, 5], [6, 2.5, 6.5]]), H_ = rnd(p + pick([-.2, .3]), 2), cs = q / r, lim = .35;
+  const [p, q, r] = pick([[4, 3, 5], [2.4, .7, 2.5], [4.8, 1.4, 5], [6, 2.5, 6.5], [2.4, 1, 2.6], [3.6, 1.5, 3.9], [3.2, 2.4, 4], [4.8, 3.6, 6], [7.2, 2.1, 7.5], [7.2, 3, 7.8]]), H_ = rnd(p + pick([-.4, -.3, -.2, .2, .3, .5]), 2), cs = q / r, lim = .35;
   return { intro: `Une échelle [AC] est posée contre un mur vertical [AB].${puces(`longueur de l'échelle : AC = ${nf(r)} m`, `distance du pied au mur : BC = ${nf(q)} m`)}`, fig: triFig({ a: '?', b: nf(q) + ' m', c: nf(r) + ' m', angle: '' }), parts: [
     H(qcm('Quelle égalité permet de calculer AB ?', 'AB<sup>2</sup> = AC<sup>2</sup> − BC<sup>2</sup>', ['AB<sup>2</sup> = AC<sup>2</sup> + BC<sup>2</sup>', 'AB = AC − BC'], 'Le triangle est rectangle en B : AC<sup>2</sup> = AB<sup>2</sup> + BC<sup>2</sup>'), 'L\'hypoténuse est [AC].'),
     H(M('Calculer la hauteur AB atteinte par l\'échelle.', f => row(`AB<sup>2</sup> = ${f(rnd(r * r, 4))} − ${f(rnd(q * q, 4))}`, `AB<sup>2</sup> = ${f(rnd(p * p, 4))}`, `AB = ${f(p)} m`), `AB<sup>2</sup> = ${nf(r * r)} − ${nf(q * q)} = ${nf(p * p)}<br>AB = ${RAC(nf(p * p))} = ${nf(p)} m`), `Calculer ${nf(r)} × ${nf(r)}, puis ${nf(q)} × ${nf(q)}.`),
@@ -2205,7 +2216,7 @@ ex('x_marge', 'Fixer un prix de vente', '🏪', ['seconde'], () => {
   ] };
 });
 ex('x_tole', 'Découper une tôle', '🔩', ['seconde'], () => {
-  const c = pick([200, 300, 400, 500]), r = c / 2, A = c * c, D = rnd(Math.PI * r * r), ch = A - D, pc = rnd(ch / A * 100, 1);
+  const c = R(6, 40) * 50, r = c / 2, A = c * c, D = rnd(Math.PI * r * r), ch = A - D, pc = rnd(ch / A * 100, 1);
   return { intro: `Un disque est découpé dans une tôle carrée. Le disque touche les quatre bords.${puces(`côté de la tôle : ${c} mm`)}`, fig: svg(220, 200, pg([[40, 15], [190, 15], [190, 165], [40, 165]]) + `<circle cx="115" cy="90" r="75" fill="#C9CEFF" stroke="${ORA}" stroke-width="2.4"/><circle cx="115" cy="90" r="3" fill="${INK}"/>` + tx(115, 188, c + ' mm'), 'Disque dans un carré', 240), parts: [
     H(num('Calculer l\'aire de la tôle carrée.', A, `${c} × ${c} = ${nf(A)} mm²`, { unit: 'mm²' }), 'Aire d\'un carré = côté × côté.'),
     H(num('Quel est le rayon du disque ?', r, `${FR(c, 2)} = ${r} mm`, { unit: 'mm' }), 'Le diamètre du disque est égal au côté du carré.'),
@@ -2228,7 +2239,7 @@ ex('x_portail', 'Percer une traverse de portail', '🚪', ['premiere'], () => {
 });
 const IX = '<tspan font-family="STIX Two Text, STIX Two Math, Cambria Math, serif" font-style="italic">x</tspan>';
 ex('x_gouttiere', 'Plier une gouttière', '📐', ['premiere'], () => {
-  const L = pick([200, 240, 320, 400]), x0 = L / 4, m = L * L / 8, x1 = 20;
+  const L = 8 * R(20, 75), x0 = L / 4, m = L * L / 8, x1 = pick([10, 20, 30]);
   return { intro: `On plie une tôle de ${L} mm de large pour former une gouttière à section rectangulaire. On relève deux bords de hauteur ${X_}, en mm. L'aire de la section, en mm², est ${V('A')}(${X_}) = −2${X_}<sup>2</sup> + ${L}${X_}, pour ${X_} compris entre 0 et ${L / 2}.`, fig: svg(280, 150, `<path d="M70 30 V115 H210 V30" fill="#EEF0FF" stroke="${INK}" stroke-width="3.4"/>` + tx(56, 78, IX) + tx(224, 78, IX) + tx(140, 137, `${L} − 2${IX}`), 'Section de la gouttière', 280), parts: [
     H(num(`Calculer ${V('A')}(${x1}).`, -2 * x1 * x1 + L * x1, `−2 × ${x1}<sup>2</sup> + ${L} × ${x1} = −${2 * x1 * x1} + ${nf(L * x1)} = ${nf(-2 * x1 * x1 + L * x1)}`), `Remplacer ${X_} par ${x1}.`),
     H(M(`Compléter la dérivée de ${V('A')}.`, f => row(`${V('A')}′(${X_}) = ${f(-4)} ${X_} + ${f(L)}`), `${V('A')}′(${X_}) = −4${X_} + ${L}`), `La dérivée de ${X_}<sup>2</sup> est 2${X_}.`),
@@ -2264,6 +2275,214 @@ ex('x_refroid', 'Suivre le refroidissement d\'une pièce', '🔥', ['terminale']
 const DIF = { 1: 'x_soldes x_diag x_recette x_facture x_scratch x_roue x_taxi x_suite x_evols x_portail x_place x_ventes', 3: 'x_echelle x_piscine x_thales x_terrain x_sortie x_ville x_cuve x_tole x_benef x_gouttiere x_expo x_refroid x_deg3' };
 for (const id in EX) EX[id].dif = 2;
 for (const n in DIF) DIF[n].split(' ').forEach(id => { EX[id].dif = +n; });
+
+/* ===== Problèmes : une situation par notion, et leur place dans les chapitres ===== */
+ex('x_releve', 'Comparer des performances', '🏅', ['brevet', 'college'], () => {
+  const n = some(PRENOMS, 4), b = R(3, 5), d = some([.08, .2, .35, .5, .09, .41, .3, .14], 4), t = d.map(x => rnd(b + x, 2)), o = n.map((x, i) => [x, t[i]]).sort((p, q) => q[1] - p[1]), s = rnd(b + .25, 2), k = t.filter(x => x > s).length;
+  return { intro: `Quatre élèves notent la longueur de leur meilleur saut.${tab([['Élève', ...n], ['Saut (m)', ...t.map(x => nf(x))]])}`, parts: [
+    H(qcm('Qui a réalisé le saut le plus long ?', o[0][0], n, `On écrit deux chiffres après la virgule :<br>${o.map(x => nf(x[1], 2)).join(' &gt; ')}`), 'Écrire tous les nombres avec deux chiffres après la virgule.'),
+    H(order('Ranger les élèves du saut le plus long au saut le plus court.', o.map(x => x[0]), o.map(x => nf(x[1], 2)).join(' &gt; ')), 'Comparer d\'abord les dixièmes, puis les centièmes.'),
+    H(num('Calculer l\'écart entre le meilleur saut et le moins bon.', rnd(o[0][1] - o[3][1], 2), `${nf(o[0][1], 2)} − ${nf(o[3][1], 2)} = ${nf(o[0][1] - o[3][1])} m`, { unit: 'm' }), 'Soustraire le plus petit nombre du plus grand.'),
+    H(num(`Il faut dépasser ${nf(s)} m pour être en finale. Combien d'élèves sont en finale ?`, k, `Sauts supérieurs à ${nf(s)} m : ${k}`), `Comparer chaque saut à ${nf(s, 2)}.`)
+  ] };
+});
+ex('x_sondage', 'Exploiter un sondage', '🗳️', ['brevet', 'college'], () => {
+  const N = pick([200, 400, 600, 800]), [a, b] = pick([[1, 4], [1, 5], [2, 5], [3, 10]]), p = pick([15, 35, 45].filter(x => x !== a * 100 / b)), pa = a * 100 / b, r = 100 - pa - p, g = gcd(p, 100);
+  return { intro: `Un sondage porte sur le transport de ${N} personnes.${puces(`${FR(a, b)} des personnes viennent à pied.`, `${nf(p / 100)} est la fréquence des personnes qui viennent en bus.`, 'Les autres personnes viennent en voiture.')}`, parts: [
+    H(M('Écrire chaque proportion en pourcentage.', f => row(`à pied : ${f(pa)} %`, `en bus : ${f(p)} %`), `${FR(a, b)} = ${FR(pa, 100)} = ${pa} %<br>${nf(p / 100)} = ${FR(p, 100)} = ${p} %`), 'Écrire chaque nombre avec le dénominateur 100.'),
+    H(qcm('Quel moyen de transport est le plus utilisé entre la marche et le bus ?', pa > p ? 'la marche' : 'le bus', ['la marche', 'le bus'], `Marche : ${pa} % ; bus : ${p} %`), 'Comparer les deux pourcentages.'),
+    H(frac('Écrire la proportion de personnes qui viennent en bus sous forme d\'une fraction irréductible.', p, 100, `${FR(p, 100)} = ${FR(p / g, 100 / g)}`), `Diviser le numérateur et le dénominateur de ${FR(p, 100)} par ${g}.`),
+    H(num('Quel est le pourcentage de personnes qui viennent en voiture ?', r, `100 − ${pa} − ${p} = ${r} %`, { unit: '%' }), 'Le total est égal à 100 %.'),
+    H(num('Combien de personnes viennent en bus ?', N * p / 100, `${FR(p, 100)} × ${N} = ${N * p / 100}`, { unit: 'personnes' }), 'Multiplier l\'effectif total par la proportion.')
+  ] };
+});
+ex('x_carrelage', 'Carreler une terrasse', '🟦', ['brevet', 'college'], () => {
+  const c = R(5, 12), s = pick([20, 25, 40, 50]), p = R(2, 6), e = 2 * c + 1;
+  return { intro: `Une terrasse carrée est recouverte de carreaux carrés identiques.${puces(`${c} carreaux sur chaque côté`, `côté d'un carreau : ${s} cm`, `prix d'un carreau : ${p} €`)}`, parts: [
+    H(M('Calculer le nombre total de carreaux.', f => row(`${c}<sup>2</sup> = ${f(c * c)}`), `${c}<sup>2</sup> = ${c} × ${c} = ${c * c}`), `${c}<sup>2</sup> signifie ${c} × ${c}.`),
+    H(num('Calculer le prix total des carreaux.', c * c * p, `${c * c} × ${p} = ${c * c * p} €`, { unit: '€' }), 'Multiplier le nombre de carreaux par le prix d\'un carreau.'),
+    H(num('Calculer la longueur du côté de la terrasse, en mètres.', rnd(c * s / 100, 2), `${c} × ${s} = ${c * s} cm<br>${FR(c * s, 100)} = ${nf(c * s / 100)} m`, { unit: 'm' }), 'Calculer en centimètres, puis convertir : 1 m = 100 cm.'),
+    H(num('On ajoute un carreau sur chaque côté pour obtenir un carré plus grand. Combien de carreaux faut-il en plus ?', e, `${c + 1}<sup>2</sup> = ${(c + 1) ** 2}<br>${(c + 1) ** 2} − ${c * c} = ${e}`, { unit: 'carreaux' }), `Calculer ${c + 1}<sup>2</sup>, puis comparer avec ${c}<sup>2</sup>.`)
+  ] };
+});
+ex('x_lots', 'Préparer des lots', '🎁', ['brevet', 'college'], () => {
+  const g = pick([6, 8, 9, 10, 12, 15]), [m, n] = pick([[3, 4], [3, 5], [4, 5], [2, 3], [2, 5]]), a = g * m, b = g * n, d = a % 5 ? 5 : 7, v = R(2, 5);
+  return { intro: `Une association prépare des lots identiques pour une tombola. Tous les objets doivent être utilisés.${puces(`${a} stylos`, `${b} carnets`)}`, parts: [
+    H(vf(`Vrai ou faux ? On peut répartir les ${a} stylos en ${d} lots identiques.`, a % d === 0, `${a} = ${d} × ${Math.floor(a / d)}${a % d ? ' + ' + a % d : ''}<br>${a} ${a % d ? 'n\'est pas' : 'est'} divisible par ${d}.`), `Chercher si ${a} est dans la table de ${d}.`),
+    H(num('Quel est le plus grand nombre de lots possible ?', g, `On cherche le plus grand nombre qui divise ${a} et ${b}.<br>${a} = ${g} × ${m}<br>${b} = ${g} × ${n}`, { unit: 'lots' }), `Écrire la liste des diviseurs de ${a}, puis chercher le plus grand qui divise aussi ${b}.`),
+    H(M('Donner la composition d\'un lot.', f => row(`stylos : ${f(m)}`, `carnets : ${f(n)}`), `${FR(a, g)} = ${m}<br>${FR(b, g)} = ${n}`), 'Diviser chaque quantité par le nombre de lots.'),
+    H(num(`Chaque lot est vendu ${v} €. Calculer la recette totale.`, g * v, `${g} × ${v} = ${g * v} €`, { unit: '€' }), 'Multiplier le nombre de lots par le prix d\'un lot.')
+  ] };
+});
+ex('x_meteo', 'Suivre des températures', '🌡️', ['brevet', 'college'], () => {
+  let a, b, h, soir; do { a = -R(2, 8); b = R(1, 8); h = R(5, 10); soir = b - h; } while (soir === a || soir >= 0);
+  return { intro: `On relève la température dans une station de ski. Sur cette droite graduée en °C, M est la température du matin et D celle de midi.`, fig: droite({ a: -10, n: 20, step: 1, lab: [0, 5, 10, 15, 20], pts: [[a + 10, 'M'], [b + 10, 'D']] }).html, parts: [
+    H(M('Lire les deux températures.', f => row(`matin : ${f(a, { w: 3 })} °C`, `midi : ${f(b, { w: 3 })} °C`), `Une graduation vaut 1 °C.<br>Matin : ${nf(a)} °C ; midi : ${b} °C`), 'Entre deux nombres écrits, il y a 5 intervalles pour 5 °C.'),
+    H(num('De combien de degrés la température a-t-elle augmenté entre le matin et midi ?', b - a, `${b} − (${nf(a)}) = ${b} + ${-a} = ${b - a} °C`, { unit: '°C' }), 'Compter les graduations entre M et D.'),
+    H(num(`Le soir, la température est inférieure de ${h} °C à celle de midi. Calculer cette température.`, soir, `${b} − ${h} = ${nf(soir)} °C`, { unit: '°C' }), `Partir de ${b} et reculer de ${h} graduations.`),
+    H(qcm('À quel moment fait-il le plus froid ?', a < soir ? 'le matin' : 'le soir', ['le matin', 'à midi', 'le soir'], `Matin : ${nf(a)} °C ; midi : ${b} °C ; soir : ${nf(soir)} °C`), 'La température la plus basse est la plus à gauche sur la droite graduée.')
+  ] };
+});
+ex('x_ages', 'Retrouver des âges', '🎂', ['brevet', 'college'], () => {
+  const [p, q] = duo(), x = R(8, 16), d = R(2, 6), S = 4 * x + d;
+  return { intro: `Une énigme porte sur trois âges. On note ${X_} l'âge de ${p}.${puces(`L'âge de ${q} est le double de l'âge de ${p}.`, `Leur cousine a ${d} ans de plus que ${p}.`, `La somme des trois âges est ${S} ans.`)}`, parts: [
+    H(qcm(`Quelle expression donne l'âge de ${q} ?`, `2${X_}`, [`${X_} + 2`, `${X_}<sup>2</sup>`, FR(X_, 2)], `Le double de ${X_} est 2 × ${X_}, soit 2${X_}.`), 'Prendre le double, c\'est multiplier par 2.'),
+    H(qcm('Quelle expression donne l\'âge de la cousine ?', `${X_} + ${d}`, [`${d}${X_}`, `${X_} − ${d}`], `« ${d} ans de plus » : on ajoute ${d}.`), 'Avoir des années de plus, c\'est une addition.'),
+    H(M('Compléter pour écrire la somme des trois âges sous forme réduite.', f => row(`${X_} + 2${X_} + ${X_} + ${d} = ${f(4)} ${X_} + ${f(d)}`), `1 + 2 + 1 = 4<br>La somme est 4${X_} + ${d}.`), `Compter les ${X_}.`),
+    H(M(`Résoudre l'équation pour trouver l'âge de ${p}.`, f => row(`4${X_} + ${d} = ${S}`, `4${X_} = ${f(4 * x)}`, `${X_} = ${f(x)}`), `${S} − ${d} = ${4 * x}<br>${FR(4 * x, 4)} = ${x}`), `Soustraire d'abord ${d}.`),
+    H(num(`Quel est l'âge de ${q} ?`, 2 * x, `2 × ${x} = ${2 * x} ans`, { unit: 'ans' }), `Utiliser l'expression de la première question.`)
+  ] };
+});
+ex('x_enclos', 'Dimensionner un enclos', '🐑', ['brevet', 'college'], () => {
+  const d = R(2, 9), x = R(4, 15), t = R(3, 10), P_ = 4 * x + 2 * d;
+  return { intro: `Un enclos rectangulaire a pour largeur ${X_} mètres. Sa longueur mesure ${d} mètres de plus que sa largeur.`, fig: rectF('?', IX + ' m'), parts: [
+    H(qcm('Quelle expression donne la longueur de l\'enclos ?', `${X_} + ${d}`, [`${d}${X_}`, `${X_} − ${d}`, `2${X_}`], `« ${d} mètres de plus » : on ajoute ${d}.`), 'Avoir des mètres de plus, c\'est une addition.'),
+    H(M('Compléter l\'expression réduite du périmètre.', f => row(`${X_} + ${X_} + ${d} + ${X_} + ${X_} + ${d} = ${f(4)} ${X_} + ${f(2 * d)}`), `Les ${X_} : ${X_} + ${X_} + ${X_} + ${X_} = 4${X_}<br>Les nombres : ${d} + ${d} = ${2 * d}`), `Regrouper les ${X_} entre eux et les nombres entre eux.`),
+    H(num(`Calculer le périmètre pour une largeur de ${t} m.`, 4 * t + 2 * d, `4 × ${t} + ${2 * d} = ${4 * t + 2 * d} m`, { unit: 'm' }), `Remplacer ${X_} par ${t} dans l'expression du périmètre.`),
+    H(M(`On dispose de ${P_} m de grillage. Trouver la largeur de l'enclos.`, f => row(`4${X_} + ${2 * d} = ${f(P_)}`, `4${X_} = ${f(4 * x)}`, `${X_} = ${f(x)}`), `${P_} − ${2 * d} = ${4 * x}<br>${FR(4 * x, 4)} = ${x} m`), 'Le périmètre est égal à la longueur de grillage.')
+  ] };
+});
+ex('x_toit', 'Étudier la charpente d\'un toit', '🏠', ['brevet', 'college'], () => {
+  const a = R(48, 58), c = 180 - 2 * a, L = R(8, 16) / 2, b = rnd(2 * L * Math.cos(a * Math.PI / 180), 1);
+  return { intro: `Le triangle ABC représente la façade d'un toit.${puces(`L'angle en A mesure ${a}°.`, `CA = ${nf(L)} m`, `AB = ${nf(b)} m`)}`, fig: isoFig(a + '°'), parts: [
+    H(qcm('Que signifie le codage des côtés [CA] et [CB] ?', 'Ils ont la même longueur.', ['Ils sont perpendiculaires.', 'Ils sont parallèles.'], 'Le même codage indique des longueurs égales.'), 'Le même petit trait est dessiné sur les deux côtés.'),
+    H(qcm('Quelle est la nature du triangle ABC ?', 'isocèle en C', ['isocèle en A', 'équilatéral', 'rectangle en C'], 'Les côtés [CA] et [CB] ont la même longueur : ABC est isocèle en C.'), 'Deux côtés ont la même longueur.'),
+    H(M('Calculer les deux autres angles.', f => row(`angle en B : ${f(a)}°`, `angle en C : ${f(c)}°`), `Les angles à la base sont égaux : ${a}°<br>180 − ${a} − ${a} = ${c}°`), 'Les deux angles à la base sont égaux et la somme des trois angles est 180°.'),
+    H(num('Calculer le périmètre du triangle ABC.', rnd(2 * L + b, 1), `2 × ${nf(L)} + ${nf(b)} = ${nf(2 * L + b)} m`, { unit: 'm' }), 'Utiliser le codage pour trouver CB.')
+  ] };
+});
+ex('x_rues', 'Mesurer des angles entre deux rues', '🛣️', ['brevet', 'college'], () => {
+  const a = R(38, 58);
+  return { intro: `Deux rues droites se croisent. L'une forme avec l'autre un angle de ${a}°.`, fig: croixFig(a + '°', 'b', 'c'), parts: [
+    H(qcm(`Quelle est la nature de l'angle de ${a}° ?`, 'aigu', ['obtus', 'droit', 'plat'], `${a}° est inférieur à 90° : l'angle est aigu.`), 'Comparer cet angle à 90°.'),
+    H(qcm(`Comment appelle-t-on l'angle c et l'angle de ${a}° ?`, 'des angles opposés par le sommet', ['des angles supplémentaires', 'des angles droits'], 'Ils ont le même sommet et leurs côtés sont dans le prolongement l\'un de l\'autre.'), 'Ces deux angles se font face.'),
+    H(M('Calculer les angles b et c.', f => row(`angle b : ${f(180 - a)}°`, `angle c : ${f(a)}°`), `L'angle b et l'angle de ${a}° forment un angle plat : 180 − ${a} = ${180 - a}°<br>L'angle c est opposé par le sommet : ${a}°`), 'Un angle plat mesure 180°.'),
+    H(num('Quelle est la somme des quatre angles formés par les deux rues ?', 360, `2 × ${a} + 2 × ${180 - a} = 360°`, { unit: '°' }), 'Ces quatre angles forment un tour complet.')
+  ] };
+});
+ex('x_boite', 'Fabriquer une boîte', '📦', ['brevet', 'college'], () => {
+  const L = R(8, 15) * 2, l = R(4, 7) * 2, h = R(2, 9), A = 2 * (L * l + L * h + l * h);
+  return { intro: `Une boîte a cette forme.${puces(`longueur : ${L} cm`, `largeur : ${l} cm`, `hauteur : ${h} cm`)}`, fig: solFig('pave'), parts: [
+    H(qcm('Quel est le nom de ce solide ?', 'un pavé droit', ['un cube', 'une pyramide', 'un cylindre'], 'Ses 6 faces sont des rectangles : c\'est un pavé droit.'), 'Toutes ses faces sont des rectangles.'),
+    H(M('Compter les éléments de ce solide.', f => row(`faces : ${f(6)}`, `arêtes : ${f(12)}`, `sommets : ${f(8)}`), 'Un pavé droit a 6 faces, 12 arêtes et 8 sommets.'), 'Compter aussi les éléments cachés à l\'arrière.'),
+    H(num('On colle un ruban sur toutes les arêtes. Calculer la longueur de ruban.', 4 * (L + l + h), `Chaque dimension apparaît sur 4 arêtes :<br>4 × (${L} + ${l} + ${h}) = ${4 * (L + l + h)} cm`, { unit: 'cm' }), 'Il y a 4 longueurs, 4 largeurs et 4 hauteurs.'),
+    H(num('Calculer l\'aire totale de carton des six faces.', A, `${L} × ${l} = ${L * l} cm²<br>${L} × ${h} = ${L * h} cm²<br>${l} × ${h} = ${l * h} cm²<br>2 × (${L * l} + ${L * h} + ${l * h}) = ${nf(A)} cm²`, { unit: 'cm²' }), 'Les faces sont identiques deux par deux.')
+  ] };
+});
+ex('x_motif', 'Construire une frise', '🎨', ['brevet', 'college'], () => {
+  const x = R(-4, -3), y = R(1, 2), a = R(2, 3), b = pick([0, 1]), x2 = x + a, y2 = y + b, x3 = x + 2 * a, y3 = y + 2 * b;
+  return { intro: 'Une artiste dessine une frise dans un repère. Le point A est le centre du premier motif et le point B est le centre du deuxième. Les motifs sont obtenus en répétant la même transformation.', fig: repere({ ...REP, pts: [[x, y, 'A'], [x2, y2, 'B']] }).html, parts: [
+    H(qcm('Le motif glisse sans tourner ni se retourner. Quelle est cette transformation ?', 'une translation', ['une symétrie axiale', 'une symétrie centrale'], 'Un glissement correspond à une translation.'), 'Penser au mouvement : pliage, demi-tour ou glissement.'),
+    H(M('Décrire le déplacement de A vers B.', f => row(`vers la droite : ${f(a)}`, `vers le haut : ${f(b)}`), `On lit A(${nf(x)} ; ${y}) et B(${nf(x2)} ; ${y2}).<br>On avance de ${a} et on monte de ${b}.`), 'Compter les carreaux entre A et B.'),
+    H(place('Placer le centre du troisième motif.', repere({ ...REP, pts: [[x, y, 'A'], [x2, y2, 'B']] }), [x3, y3], `On applique la même translation à partir de B : (${nf(x3)} ; ${y3})`), 'Refaire le même déplacement à partir de B.'),
+    H(M('Le point A′ est le symétrique de A par rapport à l\'axe des ordonnées. Donner les coordonnées de A′.', f => row(`A′ ( ${f(-x, { w: 3 })} ; ${f(y, { w: 3 })} )`), `A′ est à la même hauteur que A, de l'autre côté de l'axe vertical : A′(${-x} ; ${y})`), 'Imaginer un pliage le long de l\'axe vertical.')
+  ] };
+});
+ex('x_compte', 'Gérer un compte bancaire', '💳', ['brevet', 'college'], () => {
+  const s = R(20, 60), d = s + R(5, 40), ab = R(6, 15), n = R(2, 4), s1 = s - d, s2 = s1 - n * ab;
+  return { intro: `Voici les opérations d'un compte bancaire.${puces(`Solde de départ : ${s} €`, `Achat : ${d} €`, `Abonnement : ${ab} € retirés chaque mois`)}`, parts: [
+    H(num('Calculer le solde après l\'achat.', s1, `${s} − ${d} = ${nf(s1)} €`, { unit: '€' }), 'Le résultat est négatif : le compte est à découvert.'),
+    H(M(`Calculer l'effet de l'abonnement en ${n} mois.`, f => row(`${n} × (−${ab}) = ${f(-n * ab)} €`), `Le produit d'un nombre positif par un nombre négatif est négatif : ${n} × (−${ab}) = −${n * ab} €`), 'Penser au signe du produit.'),
+    H(num(`Calculer le solde après l'achat et ces ${n} mois d'abonnement.`, s2, `${nf(s1)} − ${n * ab} = ${nf(s2)} €`, { unit: '€' }), 'Ajouter deux nombres négatifs donne un nombre négatif.'),
+    H(num('Quelle somme faut-il déposer pour revenir à un solde de 0 € ?', -s2, `L'opposé de ${nf(s2)} est ${-s2} :<br>${nf(s2)} + ${-s2} = 0`, { unit: '€' }), 'Chercher l\'opposé du solde.')
+  ] };
+});
+ex('x_ticket', 'Prévoir une sortie au cinéma', '🍿', ['college', 'seconde'], () => {
+  const n = R(3, 7), p = R(6, 9), q = R(3, 5), r = R(5, 10), T = n * (p + q), F_ = T - r, B = Math.ceil((F_ + 1) / 50) * 50;
+  return { intro: `Un groupe de ${n} personnes va au cinéma.${puces(`une place : ${p} €`, `un pop-corn : ${q} €`, `un bon de réduction de ${r} € pour tout le groupe`)}Chaque personne prend une place et un pop-corn.`, parts: [
+    H(qcm('Quel calcul donne le prix à payer pour tout le groupe ?', `${n} × (${p} + ${q}) − ${r}`, [`${n} × ${p} + ${q} − ${r}`, `${n} × (${p} + ${q} − ${r})`], `Prix pour une personne : ${p} + ${q}<br>On multiplie par ${n}, puis on enlève ${r} une seule fois.`), 'Le bon de réduction ne compte qu\'une fois.'),
+    H(M('Effectuer ce calcul étape par étape.', f => row(`${n} × (${p} + ${q}) − ${r} = ${n} × ${f(p + q)} − ${r}`, `= ${f(T)} − ${r}`, `= ${f(F_)}`), `${p} + ${q} = ${p + q}<br>${n} × ${p + q} = ${T}<br>${T} − ${r} = ${F_} €`), 'Commencer par la parenthèse, puis la multiplication.'),
+    H(num(`Le groupe donne ${B} €. Calculer la monnaie rendue.`, B - F_, `${B} − ${F_} = ${B - F_} €`, { unit: '€' }), 'Soustraire le prix payé.')
+  ] };
+});
+ex('x_visites', 'Suivre la fréquentation d\'un site', '📱', ['seconde'], () => {
+  let a, t1, t2; do { a = pick([400, 500, 800, 1000, 2000]); t1 = pick([10, 20, 25, 30, 40]); t2 = pick([5, 10, 20, 25, 30]); } while (a * (100 + t1) * (100 - t2) % 10000 || (100 + t1) * (100 - t2) === 10000);
+  const b = a * (100 + t1) / 100, c = rnd(b * (100 - t2) / 100, 4), g = rnd((c - a) / a * 100, 4);
+  return { intro: `Un magasin compte les visites de son site.${tab([['Mois', 'janvier', 'février', 'mars'], ['Visites', nf(a), nf(b), nf(c)]])}`, parts: [
+    H(M('Calculer le taux d\'évolution entre janvier et février.', f => row(`${FR(`${nf(b)} − ${nf(a)}`, nf(a))} = ${f(t1 / 100)}`, `soit ${f(t1)} %`), `${FR(nf(b - a), nf(a))} = ${nf(t1 / 100)} = ${t1} %`), 'Diviser la variation par la valeur de départ.'),
+    H(num('Calculer le taux d\'évolution entre février et mars. Le résultat est négatif s\'il s\'agit d\'une baisse.', -t2, `${FR(`${nf(c)} − ${nf(b)}`, nf(b))} = −${nf(t2 / 100)} = −${t2} %`, { unit: '%' }), 'La valeur de départ est celle de février.'),
+    H(num('Calculer le taux d\'évolution entre janvier et mars. Le résultat est négatif s\'il s\'agit d\'une baisse.', g, `${FR(`${nf(c)} − ${nf(a)}`, nf(a))} = ${nf(g / 100)} = ${nf(g)} %`, { unit: '%' }), 'La valeur de départ est celle de janvier.'),
+    H(vf(`Vrai ou faux ? Le taux entre janvier et mars est égal à ${t1} − ${t2} = ${nf(t1 - t2)} %.`, false, `Le taux est ${nf(g)} %. On ne peut pas ajouter ni soustraire des pourcentages calculés sur des valeurs différentes.`), 'Comparer avec la réponse précédente.')
+  ] };
+});
+ex('x_sens', 'Analyser une courbe de température', '❄️', ['seconde'], () => {
+  const y = tempY(), m = Math.min(...y), T = Math.max(...y), z = y[2];
+  return { intro: `Un capteur enregistre la température d'un local. On note ${V('f')}(${X_}) la température, en °C, à l'heure ${X_}.`, fig: tempF(y), parts: [
+    H(M('Lire deux images.', f => row(`${V('f')}(0) = ${f(y[0])}`, `${V('f')}(12) = ${f(y[3])}`), `${V('f')}(0) = ${y[0]} et ${V('f')}(12) = ${y[3]}`), `Partir de la valeur de ${X_} sur l'axe horizontal.`),
+    H(M('Compléter les variations de la fonction.', f => row(`de 0 à 4, ${V('f')} est ${f.s('décroissante', ['croissante', 'décroissante'], 1)} ;`, `de 4 à 16, ${V('f')} est ${f.s('croissante', ['croissante', 'décroissante'], 1)} ;`, `de 16 à 24, ${V('f')} est ${f.s('décroissante', ['croissante', 'décroissante'], 1)}.`), 'La courbe descend, monte, puis descend.'), 'Une fonction est croissante quand sa courbe monte.'),
+    H(M('Donner le minimum et le maximum.', f => row(`minimum : ${f(m)} °C`, `maximum : ${f(T)} °C`), `Le point le plus bas est à ${m} °C et le point le plus haut à ${T} °C.`), 'Chercher le point le plus bas et le point le plus haut.'),
+    H(num(`Combien d'antécédents ${z} a-t-il ?`, y[6] <= z ? 2 : 1, `La droite horizontale à la hauteur ${z} coupe la courbe ${y[6] <= z ? 'deux fois' : 'une fois'}.`), `Tracer mentalement une droite horizontale à la hauteur ${z}.`)
+  ] };
+});
+ex('x_loyer', 'Retrouver une augmentation régulière', '🏘️', ['premiere'], () => {
+  const r = R(4, 15), k = R(6, 10), u1 = R(80, 140) * 5, m = pick([4, 5, 6]), n = R(m + 4, m + 9), A = u1 + (k - 1) * r;
+  return { intro: `Le loyer d'un local augmente chaque année du même montant. On note ${U('u', V('n'))} le loyer, en euros, de l'année ${V('n')}.${puces(`${U('u', 1)} = ${u1}`, `${U('u', k)} = ${A}`)}`, parts: [
+    H(qcm(`Quelle est la nature de la suite (${U('u', V('n'))}) ?`, 'arithmétique', ['géométrique', 'ni arithmétique ni géométrique'], 'On ajoute chaque année le même montant : la suite est arithmétique.'), 'Le montant ajouté est toujours le même.'),
+    H(M('Calculer la raison de la suite.', f => row(`${U('u', k)} = ${U('u', 1)} + ${f(k - 1)} × ${V('r')}`, `${k - 1}${V('r')} = ${f(A - u1)}`, `${V('r')} = ${f(r)}`), `${A} − ${u1} = ${A - u1}<br>${FR(A - u1, k - 1)} = ${r}`), `De ${U('u', 1)} à ${U('u', k)}, on ajoute la raison ${k - 1} fois.`),
+    H(num(`Calculer le loyer de l'année ${n}.`, u1 + (n - 1) * r, `${U('u', n)} = ${u1} + ${n - 1} × ${r} = ${nf(u1 + (n - 1) * r)} €`, { unit: '€' }), `Utiliser ${U('u', V('n'))} = ${U('u', 1)} + (${V('n')} − 1) × ${V('r')}.`),
+    H(num(`Pour quelle valeur de ${V('n')} le loyer est-il égal à ${nf(u1 + 20 * r)} € ?`, 21, `${nf(u1 + 20 * r)} − ${u1} = ${20 * r}<br>${FR(20 * r, r)} = 20, donc ${V('n')} − 1 = 20<br>${V('n')} = 21`), `Chercher combien de fois on ajoute la raison à partir de ${U('u', 1)}.`)
+  ] };
+});
+ex('x_club', 'Étudier les adhérents d\'un club', '🤸', ['premiere'], () => {
+  const i = R(2, 8) * 5, a = i + R(4, 12) * 5, b = i + R(3, 10) * 5, u = a + b - i, N = 200, A = V('A'), B = V('B');
+  return { intro: `Un club compte ${N} adhérents.${puces(`${a} adhérents pratiquent la musculation.`, `${b} adhérents pratiquent la natation.`, `${i} adhérents pratiquent les deux.`)}On choisit un adhérent au hasard. On note ${A} l'événement « musculation » et ${B} l'événement « natation ».`, parts: [
+    H(M('Calculer les probabilités.', f => row(`${V('P')}(${A}) = ${f(a / N)}`, `${V('P')}(${B}) = ${f(b / N)}`), `${FR(a, N)} = ${nf(a / N)}<br>${FR(b, N)} = ${nf(b / N)}`), `Diviser chaque effectif par ${N}.`),
+    H(num(`Calculer ${V('P')}(${A} ∩ ${B}).`, i / N, `${FR(i, N)} = ${nf(i / N)}`), `${A} ∩ ${B} signifie « musculation et natation ».`),
+    H(num(`Calculer ${V('P')}(${A} ∪ ${B}).`, u / N, `${V('P')}(${A}) + ${V('P')}(${B}) − ${V('P')}(${A} ∩ ${B})<br>= ${nf(a / N)} + ${nf(b / N)} − ${nf(i / N)}<br>= ${nf(u / N)}`), 'Ajouter les deux probabilités, puis soustraire celle de l\'intersection.'),
+    H(num('Calculer la probabilité que cet adhérent ne pratique aucune des deux activités.', rnd(1 - u / N, 4), `1 − ${nf(u / N)} = ${nf(1 - u / N)}`), `C'est l'événement contraire de ${A} ∪ ${B}.`)
+  ] };
+});
+ex('x_nuage', 'Résumer un nuage de points', '✳️', ['premiere'], () => {
+  const a = R(2, 5), b = R(6, 14), e = pick([[1, -1, 0, -1, 1], [-1, 1, 1, -1, 0], [0, 1, -2, 1, 0]]), xs = [2, 4, 6, 8, 10], ys = xs.map((x, i) => a * x + b + e[i]), S = sum(ys), yg = S / 5, xp = 12;
+  return { intro: `Une boutique relève son budget de publicité ${X_}, en centaines d'euros, et le nombre ${V('y')} de clients par heure.${tab([[X_, ...xs], [V('y'), ...ys]])}`, parts: [
+    H(num(`Calculer l'abscisse du point moyen G.`, 6, `${FR(xs.join(' + '), 5)} = ${FR(30, 5)} = 6`), `Calculer la moyenne des valeurs de ${X_}.`),
+    H(M('Calculer l\'ordonnée du point moyen G.', f => row(`somme : ${f(S)}`, `moyenne : ${f(yg)}`), `${ys.join(' + ')} = ${S}<br>${FR(S, 5)} = ${nf(yg)}`), `Calculer la moyenne des valeurs de ${V('y')}.`),
+    H(vf(`Vrai ou faux ? La droite d'équation ${V('y')} = ${a}${X_} + ${b} passe par G.`, true, `${a} × 6 + ${b} = ${a * 6 + b}, c'est l'ordonnée de G.`), `Remplacer ${X_} par l'abscisse de G.`),
+    H(num(`Cette droite sert d'ajustement. Estimer le nombre de clients par heure pour ${X_} = ${xp}.`, a * xp + b, `${a} × ${xp} + ${b} = ${a * xp + b}`, { unit: 'clients' }), `Remplacer ${X_} par ${xp} dans l'équation de la droite.`)
+  ] };
+});
+ex('x_drone', 'Programmer un drone', '🛸', ['premiere'], () => {
+  const [p, q, h] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13]]), xa = R(-4, 3), ya = R(-4, 3), s = pick([1, -1]), dx = p, dy = s * q, xb = xa + dx, yb = ya + dy, cx = -R(1, 5), cy = R(1, 6), AB = '<span class="vec">AB</span>', BC = '<span class="vec">BC</span>', AC = '<span class="vec">AC</span>';
+  return { intro: `Un drone vole au-dessus d'un terrain muni d'un repère orthonormé. L'unité est le mètre.${puces(`Départ : A(${nf(xa)} ; ${nf(ya)})`, `Étape : B(${nf(xb)} ; ${nf(yb)})`)}`, parts: [
+    H(M(`Calculer les coordonnées du vecteur ${AB}.`, f => row(`${AB} ( ${f(dx, { w: 3 })} ; ${f(dy, { w: 3 })} )`), `${nf(xb)} − ${P(xa)} = ${nf(dx)}<br>${nf(yb)} − ${P(ya)} = ${nf(dy)}`), 'Soustraire les coordonnées de A à celles de B.'),
+    H(num('Calculer la distance AB.', h, `AB = ${RAC(`${dx}<sup>2</sup> + ${P(dy)}<sup>2</sup>`)}<br>AB = ${RAC(h * h)} = ${h} m`, { unit: 'm' }), 'Utiliser les carrés des deux coordonnées du vecteur.'),
+    H(M(`Le drone suit ensuite le vecteur ${BC}(${nf(cx)} ; ${cy}). Calculer les coordonnées de C.`, f => row(`C ( ${f(xb + cx, { w: 3 })} ; ${f(yb + cy, { w: 3 })} )`), `${nf(xb)} + (${nf(cx)}) = ${nf(xb + cx)}<br>${nf(yb)} + ${cy} = ${nf(yb + cy)}`), 'Ajouter les coordonnées du vecteur à celles de B.'),
+    H(M(`Calculer les coordonnées du vecteur ${AC} = ${AB} + ${BC}.`, f => row(`${AC} ( ${f(dx + cx, { w: 3 })} ; ${f(dy + cy, { w: 3 })} )`), `${dx} + (${nf(cx)}) = ${nf(dx + cx)}<br>${nf(dy)} + ${cy} = ${nf(dy + cy)}`), 'Ajouter les coordonnées des deux vecteurs.')
+  ] };
+});
+ex('x_rebond', 'Étudier les rebonds d\'une balle', '🎾', ['terminale'], () => {
+  const [u1, q] = pick([[200, .5], [160, .5], [240, .5], [250, .6], [125, .8], [250, .8], [100, .7], [200, .7], [500, .6], [100, .9]]), t = [0, 1, 2, 3].map(i => rnd(u1 * q ** i, 4)), n = R(6, 9), v = u1 * q ** (n - 1);
+  return { intro: `On mesure la hauteur, en cm, des rebonds successifs d'une balle. On note ${U('u', V('n'))} la hauteur du rebond numéro ${V('n')}.${tab([['Rebond', 1, 2, 3], ['Hauteur (cm)', ...t.slice(0, 3).map(x => nf(x))]])}`, parts: [
+    H(M('Calculer les quotients de deux hauteurs successives.', f => row(`${FR(nf(t[1]), nf(t[0]))} = ${f(q)}`, `${FR(nf(t[2]), nf(t[1]))} = ${f(q)}`), `Les deux quotients sont égaux à ${nf(q)}.`), 'Diviser chaque hauteur par la précédente.'),
+    H(M('Compléter la phrase.', f => row(`Ces termes sont ceux d'une suite ${f.s('géométrique', ['arithmétique', 'géométrique'], 1)} de raison ${f(q)} environ.`.replace(' environ', '')), `On multiplie toujours par ${nf(q)} : la suite est géométrique de raison ${nf(q)}.`), 'On passe d\'un terme au suivant avec la même multiplication.'),
+    H(num('On admet que ce modèle reste valable. Calculer la hauteur du rebond suivant.', t[3], `${nf(t[2])} × ${nf(q)} = ${nf(t[3])} cm`, { unit: 'cm' }), 'Multiplier la dernière hauteur par la raison.'),
+    H(num(`Calculer la hauteur du rebond numéro ${n}. Arrondir au dixième.`, rnd(v, 1), `${U('u', n)} = ${u1} × ${nf(q)}<sup>${n - 1}</sup> ≈ ${nf(v, 1)} cm`, { unit: 'cm', round: 1 }), `Utiliser ${U('u', V('n'))} = ${U('u', 1)} × ${V('q')}<sup>${V('n')} − 1</sup>.`)
+  ] };
+});
+'x_releve x_compte x_carrelage x_lots x_motif x_boite x_ages x_enclos x_toit x_meteo x_sondage x_visites x_sens x_loyer x_club x_nuage x_drone x_rebond'.split(' ').forEach(id => { EX[id].dif = 2; });
+'x_ticket x_rues x_releve x_compte x_carrelage x_meteo'.split(' ').forEach(id => { EX[id].dif = 1; });
+
+/* Exercices utiles dans un autre niveau */
+Object.entries({ x_jardin: 'seconde', x_photos: 'seconde', x_recette: 'seconde', x_marge: 'premiere', x_devis: 'premiere' }).forEach(([id, c]) => { if (!EX[id].courses.includes(c)) EX[id].courses.push(c); });
+
+/* Problèmes de chaque notion : le premier exercice cité sert de référence */
+const PB = {
+  b_fracdec: 'x_jardin x_sondage', b_ecritures: 'x_sondage', b_compdec: 'x_releve', b_calcdec: 'x_compte x_facture', b_fraccomp: 'x_sondage', b_fraccalc: 'x_jardin', b_fracde: 'x_soldes x_jardin', b_scien: 'x_photos', b_carres: 'x_carrelage', b_divis: 'x_lots', b_droite: 'x_meteo',
+  b_vocab: 'x_ages', b_simpl: 'x_enclos', b_valeur: 'x_enclos x_tarifs', b_devfact: 'x_prog', b_equa: 'x_ages x_enclos', b_prog: 'x_prog x_tableur', b_instr: 'x_scratch',
+  b_repere: 'x_ville x_motif', b_codage: 'x_toit', b_angles: 'x_rues', b_somang: 'x_toit', b_solides: 'x_boite', b_transfo: 'x_motif', b_pyth: 'x_pyth x_ville x_echelle', b_thales: 'x_thales', b_cos: 'x_echelle',
+  b_conv: 'x_eau', b_convav: 'x_aqua x_piscine', b_durees: 'x_trajet x_sortie', b_perim: 'x_enclos x_terrain', b_aires: 'x_chambre x_terrain', b_volumes: 'x_aqua x_piscine',
+  b_proba: 'x_roue', b_freq: 'x_diag x_sondage', b_moy: 'x_stats x_sport', b_med: 'x_sport x_stats', b_graph: 'x_diag',
+  b_recprop: 'x_tarifs', b_prop: 'x_recette', b_evol: 'x_soldes x_facture', b_fgraph: 'x_trajet x_tarifs',
+  tables: 'x_carrelage x_lots', decimaux: 'x_releve x_facture', priorites: 'x_ticket', rel_add: 'x_compte x_meteo', rel_mul: 'x_compte', frac_simpl: 'x_sondage', frac_quant: 'x_jardin', frac_add: 'x_jardin', puissances: 'x_carrelage x_photos',
+  propor: 'x_recette', pourcent: 'x_soldes', vitesse: 'x_trajet x_sortie', conversions: 'x_eau x_cuve', substitution: 'x_enclos x_prog', reduire: 'x_enclos', developper: 'x_prog', equations: 'x_ages x_enclos x_taxi',
+  aires: 'x_chambre x_terrain x_tole', pythagore: 'x_pyth x_echelle', volumes: 'x_aqua x_piscine x_cuve', moyenne: 'x_stats x_sport', mediane: 'x_sport x_stats x_notes', probas: 'x_roue', fonctions: 'x_tarifs x_taxi',
+  coef_mult: 'x_evols x_devis x_marge', tva: 'x_facture x_marge x_devis', evolution: 'x_visites', affine_coef: 'x_taxi', fct_sens: 'x_sens', moy_pond: 'x_notes', frequence: 'x_diag',
+  suite_suiv: 'x_portail x_suite', suite_terme: 'x_portail x_loyer', suite_raison: 'x_loyer', suite_somme: 'x_suite', poly_image: 'x_benef', derivee2: 'x_gouttiere x_benef', extremum: 'x_benef x_gouttiere', evol_succ: 'x_evols', proba_union: 'x_club', point_moyen: 'x_nuage', trigo: 'x_rampe', vecteurs: 'x_drone',
+  geo_reco: 'x_rebond', geo_suiv: 'x_rebond', geo_terme: 'x_place x_rebond', expo: 'x_expo x_refroid', logdec: 'x_expo x_refroid', derivee3: 'x_deg3', arbre: 'x_arbre', interets: 'x_place', ajustement: 'x_ventes'
+};
+const pbOf = (id, c) => (PB[id] || '').split(' ').filter(x => EX[x] && EX[x].courses.includes(c)).sort((a, b) => EX[a].dif - EX[b].dif);
+/* Chapitre d'un exercice : celui de la première notion qui le cite */
+const exChap = (x, c) => COURSES[c].units.findIndex(u => u.s.some(([id]) => pbOf(id, c).includes(x)));
 
 /* ===== Formes supplémentaires pour les parcours lycée ===== */
 const fx = (n = 'f') => `${V(n)}(${V('x')})`, un = i => U('u', i);
@@ -2305,7 +2524,7 @@ const plain = s => String(s).replace(/<[^>]+>/g, '');
 // « 1x » s'écrit « x » ; un nombre reste collé à son unité et le signe « : » ou « ? » au mot qui précède
 const UNI = 'cm²|cm³|m²|m³|dm²|dm³|mm²|km²|cm|mm|dm|km\\/h|km|m|€|%|kg|g|cL|mL|L|h|min|s|°C|pas';
 const uns = s => s == null ? s : s.split(/(<[^>]+>)/).map(t => t[0] === '<' ? t : t.replace(/(^|[\s(])-(?=\d)/g, '$1−').replace(new RegExp(`(\\d) (?=(?:${UNI})(?![a-zà-ü]))`, 'g'), '$1\u00a0').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/ ([×=−+≈]) ?/g, (m, o, i, t) => '\u00a0' + o + (m.length > 2 ? '\u00a0' : ''))).join('').replace(/\u00a0([=≈+−])\u00a0/g, ' $1\u00a0').replace(/(^|[^\d,\u202f])1(<i class="v">)/g, '$1$2');
-const keyOf = q => q.q + '|' + (q.body || '') + '|' + JSON.stringify(q.pairs || q.fields || q.a);
+const keyOf = q => q.q + '|' + (q.body || '') + '|' + JSON.stringify(q.pairs || q.fields || q.a) + (q.fig || '');
 const decOf = x => { const s = String(rnd(x, 6)); return s.includes('.') ? s.split('.')[1].length : 0; };
 function leurres(a) { // réponses fausses mais crédibles
   const d = decOf(a), u = 10 ** -d, z = [rnd(a + u, d), rnd(a - u, d), rnd(a + 10 * u, d), rnd(a - 10 * u, d), rnd(a * 10, d), rnd(a / 10, d + 1), rnd(a * 2, d), -a, rnd(a + 2 * u, d)];
@@ -2478,7 +2697,7 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris',
 const dayShift = (d, k) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
 
 /* ---------- état ---------- */
-const DEF = { v: 1, profile: null, course: null, xp: 0, goal: 20, streak: 0, best: 0, lastDay: null, days: {}, skills: {}, badges: [], lessons: 0, perfect: 0, defiBest: 0, pending: [], sound: true, teacherKey: '', exos: {}, sujetBest: 0 };
+const DEF = { v: 1, profile: null, course: null, xp: 0, goal: 20, streak: 0, best: 0, lastDay: null, days: {}, skills: {}, badges: [], lessons: 0, perfect: 0, defiBest: 0, pending: [], sound: true, teacherKey: '', exos: {}, sujetBest: 0, rec: [] };
 let S = load();
 function load() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('mes_state') || '{}')); } catch (e) { return Object.assign({}, DEF); } }
 function save() { try { localStorage.setItem('mes_state', JSON.stringify(S)); } catch (e) { } }
@@ -2618,8 +2837,8 @@ function joinScreen() {
 }
 function chooseCourse(back) {
   app.className = 'app';
-  app.innerHTML = `<main>${back ? '<button class="link" id="back">← Retour</button>' : ''}<h1>Quel parcours ?</h1>${say('Tu pourras changer de parcours à tout moment, en haut de l\'écran.', 'happy')}
-  ${Object.entries(COURSES).sort((a, b) => (b[0] === 'brevet') - (a[0] === 'brevet')).map(([k, c]) => `<button class="btn sec" data-c="${k}" style="text-align:left;color:${c.color}">${c.units[0].ic} ${c.name}<span class="small muted" style="display:block;font-weight:700">${c.units.map(u => u.t).join(' · ')}</span></button>`).join('')}</main>`;
+  app.innerHTML = `<main>${back ? '<button class="link" id="back">← Retour</button>' : ''}<h1>Quel niveau ?</h1>${say('Tu pourras changer de niveau à tout moment, en haut de l\'écran.', 'happy')}
+  ${ORDER.map(k => [k, COURSES[k]]).map(([k, c]) => `<button class="btn sec" data-c="${k}" style="text-align:left;color:${c.color}">${c.units[0].ic} ${c.name}<span class="small muted" style="display:block;font-weight:700">${c.units.map(u => u.t).join(' · ')}</span></button>`).join('')}</main>`;
   if (back) $('#back').onclick = render;
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { S.course = b.dataset.c; save(); view = 'learn'; render(); });
 }
@@ -2636,57 +2855,80 @@ function home() {
   const body = view === 'learn' ? learnView() : view === 'board' ? '<div id="brd"><p class="muted">Chargement du classement…</p></div>' : profileView();
   app.innerHTML = topbar() + `<main>${body}</main>
   <nav class="nav"><button data-t="learn" class="${view === 'learn' ? 'on' : ''}"><span class="i">🧭</span>Apprendre</button><button data-t="board" class="${view === 'board' ? 'on' : ''}"><span class="i">🏆</span>Classement</button><button data-t="me" class="${view === 'me' ? 'on' : ''}"><span class="i">${S.profile.avatar}</span>Profil</button></nav>`;
-  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { view = b.dataset.t; home(); window.scrollTo(0, 0); });
-  $('#tCourse').onclick = () => chooseCourse(true);
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { view = b.dataset.t; nav = { ch: null, no: null }; home(); window.scrollTo(0, 0); });
+  $('#tCourse').onclick = () => { nav = { ch: null, no: null }; chooseCourse(true); };
   if (view === 'learn') bindLearn(); else if (view === 'board') loadBoard(); else bindProfile();
 }
 
-/* ----- parcours ----- */
-function learnView() {
-  const c = course(); let firstOpen = null;
-  const msg = todayXp() >= S.goal ? `Objectif du jour atteint : ${todayXp()} XP. Bravo !` : todayXp() ? `Encore ${S.goal - todayXp()} XP pour ton objectif du jour.` : curStreak() ? `Ta série est de ${curStreak()} jour${curStreak() > 1 ? 's' : ''}. Fais une leçon aujourd'hui pour la garder !` : `Salut ${esc(S.profile.pseudo)} ! Une leçon dure environ 3 minutes.`;
-  let h = say(msg, todayXp() >= S.goal ? 'wow' : 'happy');
-  const started = c.units.flatMap(u => u.s).filter(([id]) => sk(id).done > 0 || sk(id).stars > 0);
-  h += `<div class="quick"><button id="qDefi"><span class="e">⏱️</span><b>Défi 1 minute</b><span>Calcul mental, record : ${S.defiBest}</span></button><button id="qRev" ${started.length ? '' : 'disabled style="opacity:.5"'}><span class="e">🔁</span><b>Révision</b><span>${started.length ? 'Mélange de ce que tu as travaillé' : 'Fais d\'abord une leçon'}</span></button></div>`;
-  h += `<button class="exo big" id="qEx"><span class="e">📝</span><b>Exercices complets<small>${exList().length} exercices à compléter, avec indices et corrections</small></b><span class="sc">›</span></button>`;
-  if (S.course === 'brevet') h += `<button class="exo big" id="qSuj"><span class="e">🎓</span><b>Sujet d'automatismes<small>12 questions en 20 minutes, comme au brevet${S.sujetBest ? ` · record : ${nf(S.sujetBest / 2)} / 6` : ''}</small></b><span class="sc">›</span></button>`;
-  c.units.forEach((u, ui) => {
-    const tot = u.s.length * 3, got = u.s.reduce((t, [id]) => t + sk(id).stars, 0);
-    h += `<div class="unit"><span class="ic">${u.ic}</span><div><b>${u.t}</b><span>Chapitre ${ui + 1} · ${got} / ${tot} étoiles</span></div></div><div class="path">`;
-    u.s.forEach(([id, t], i) => {
-      const k = sk(id), off = [0, -60, 0, 60][i % 4];
-      const cur = !firstOpen && k.stars < 3; if (cur) firstOpen = id;
-      const cls = k.stars >= 3 ? 'max' : (k.stars === 0 && k.done === 0 ? 'new' : '');
-      h += `<div class="node ${cls} ${cur ? 'cur' : ''}" style="transform:translateX(${off}px)"><button class="bt" data-s="${id}" aria-label="${esc(t)}">${k.stars >= 3 ? '👑' : u.ic}</button><div class="stars">${'⭐'.repeat(k.stars)}${'<span style="opacity:.25">⭐</span>'.repeat(3 - k.stars)}</div><div class="lb">${t}</div></div>`;
-    });
-    h += '</div>';
-  });
-  return h;
+/* ----- parcours : niveau, chapitre, notion, étapes ----- */
+let nav = { ch: null, no: null };
+const ORDER = ['college', 'brevet', 'seconde', 'premiere', 'terminale'];
+const LEVELS_ = [1, 2, 3];
+const pbs = id => pbOf(id, S.course);
+const pbDone = id => pbs(id).filter(x => S.exos[x]).length;
+const notionDone = id => sk(id).stars >= 3 && pbDone(id) === pbs(id).length;
+const stepsOf = id => 4 + pbs(id).length, stepsDone = id => (sk(id).rap ? 1 : 0) + sk(id).stars + pbDone(id);
+function nextStep(id) { // étape suivante d'une notion : cours, niveaux 1 à 3, puis problèmes
+  const k = sk(id);
+  if (!k.rap) return { t: 'Le cours', go: () => startCours(id) };
+  if (k.stars < 3) { const lv = k.stars + 1; return { t: `Exercices, niveau ${lv}`, go: () => startLesson({ type: 'skill', id, lvl: lv }) }; }
+  const x = pbs(id).find(e => !S.exos[e]);
+  return x ? { t: `Problème : ${EX[x].t}`, go: () => runEx(x, render) } : null;
 }
+function openNotion(id) { nav = { ch: course().units.findIndex(u => u.s.some(([i]) => i === id)), no: id }; view = 'learn'; home(); window.scrollTo(0, 0); }
+const barHTML = p => `<div class="bar thin"><i style="width:${p * 100}%"></i></div>`;
+const chapStat = u => { const ids = u.s.map(([id]) => id), a = ids.reduce((t, id) => t + stepsDone(id), 0), b = ids.reduce((t, id) => t + stepsOf(id), 0); return { p: a / b, n: ids.filter(notionDone).length, tot: ids.length }; };
+
+function learnView() {
+  if (nav.no) return notionView(nav.no);
+  if (nav.ch !== null) return chapView(nav.ch);
+  const c = course(), all = c.units.flatMap(u => u.s.map(([id]) => id));
+  const msg = todayXp() >= S.goal ? `Objectif du jour atteint : ${todayXp()} XP. Bravo !` : todayXp() ? `Encore ${S.goal - todayXp()} XP pour ton objectif du jour.` : curStreak() ? `Ta série est de ${curStreak()} jour${curStreak() > 1 ? 's' : ''}. Fais une leçon aujourd'hui pour la garder !` : `Salut ${esc(S.profile.pseudo)} ! Une leçon dure environ 3 minutes.`;
+  const cur = all.find(id => !notionDone(id)), st = cur && nextStep(cur), started = all.some(id => sk(id).done > 0 || sk(id).stars > 0);
+  return `<div class="courseSel" aria-label="Niveau">${ORDER.map(k => `<button data-c="${k}" class="${k === S.course ? 'on' : ''}">${COURSES[k].short}</button>`).join('')}</div>
+  ${say(msg, todayXp() >= S.goal ? 'wow' : 'happy')}
+  ${cur ? `<button class="btn go2" id="qNext"><small>${skillTitle(cur)}</small>${st.t}</button>` : ''}
+  <h2 class="dif">Chapitres</h2>
+  ${c.units.map((u, i) => { const z = chapStat(u); return `<button class="exo chap" data-ch="${i}"><span class="e">${u.ic}</span><b><small>Chapitre ${i + 1}</small>${u.t}<small>${z.n} notion${z.n > 1 ? 's' : ''} terminée${z.n > 1 ? 's' : ''} sur ${z.tot}</small>${barHTML(z.p)}</b><span class="sc">${z.n === z.tot ? '👑' : '›'}</span></button>`; }).join('')}
+  <h2 class="dif">Pour réviser</h2>
+  <div class="quick"><button id="qDefi"><span class="e">⏱️</span><b>Défi 1 minute</b><span>Calcul mental, record : ${S.defiBest}</span></button><button id="qRev" ${started ? '' : 'disabled style="opacity:.5"'}><span class="e">🔁</span><b>Révision</b><span>${started ? 'Mélange de ce que tu as travaillé' : 'Fais d\'abord une leçon'}</span></button></div>
+  <button class="exo big" id="qEx"><span class="e">🧩</span><b>Tous les problèmes<small>${exList().length} problèmes, rangés par chapitre</small></b><span class="sc">›</span></button>
+  ${S.course === 'brevet' ? `<button class="exo big" id="qSuj"><span class="e">🎓</span><b>Sujet d'automatismes<small>12 questions en 20 minutes, comme au brevet${S.sujetBest ? ` · record : ${nf(S.sujetBest / 2)} / 6` : ''}</small></b><span class="sc">›</span></button>` : ''}`;
+}
+function chapView(i) {
+  const u = course().units[i];
+  return `<button class="link" id="up">← ${course().name}</button><div class="unit"><span class="ic">${u.ic}</span><div><b>${u.t}</b><span>${course().name} · chapitre ${i + 1}</span></div></div>
+  ${u.s.map(([id, t], n) => { const k = sk(id), np = pbs(id).length; return `<button class="exo" data-s="${id}"><span class="nb">${n + 1}</span><b>${t}<small>${k.rap ? '✅' : '📖'} cours · ${'⭐'.repeat(k.stars)}<span class="off">${'⭐'.repeat(3 - k.stars)}</span> · 🧩 ${pbDone(id)} / ${np}</small></b><span class="sc">${notionDone(id) ? '👑' : '›'}</span></button>`; }).join('')}`;
+}
+function notionView(id) {
+  const k = sk(id), u = course().units[nav.ch], st = nextStep(id), row = (attr, ic, t, sub, sc, on) => `<button class="exo ${on ? 'now' : ''}" ${attr}><span class="e">${ic}</span><b>${t}<small>${sub}</small></b><span class="sc">${sc}</span></button>`;
+  const firstPb = k.rap && k.stars >= 3 ? pbs(id).find(x => !S.exos[x]) : null;
+  return `<button class="link" id="up">← ${u.t}</button><h1>${skillTitle(id)}</h1>${barHTML(stepsDone(id) / stepsOf(id))}
+  ${st ? `<button class="btn go2" id="go"><small>Étape suivante</small>${st.t}</button>` : '<p class="card" style="font-weight:800">👑 Notion terminée. Chaque exercice peut être refait avec d\'autres nombres.</p>'}
+  <h2 class="dif">1. Le cours</h2>${row('id="cours"', '📖', 'Règle et exemple', 'À lire, puis à compléter', k.rap ? '✅' : 'À lire', !k.rap)}
+  <h2 class="dif">2. Exercices d'application</h2>${LEVELS_.map(n => row(`data-l="${n}"`, ['🟢', '🟠', '🔴'][n - 1], `Niveau ${n}`, LVN[n], k.stars >= n ? '⭐' : k.stars === n - 1 && k.done ? `${k.done} / ${LESSONS_PER_STAR} leçons` : '', !!k.rap && k.stars === n - 1)).join('')}
+  <h2 class="dif">3. Problème${pbs(id).length > 1 ? 's' : ''}</h2>${pbs(id).map(x => row(`data-x="${x}"`, EX[x].ic, EX[x].t, ['', 'facile', 'moyen', 'difficile'][EX[x].dif], exScore(x), x === firstPb)).join('')}`;
+}
+const exScore = x => { const r = S.exos[x]; return r ? (r.best >= 1 ? '👑' : Math.round(r.best * 100) + ' %') : 'Nouveau'; };
 function bindLearn() {
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => skillSheet(b.dataset.s));
-  $('#qDefi').onclick = () => startLesson({ type: 'defi' });
-  $('#qEx').onclick = exMenu; if ($('#qSuj')) $('#qSuj').onclick = startSujet;
-  const r = $('#qRev'); if (!r.disabled) r.onclick = () => startLesson({ type: 'rev' });
-  const cur = app.querySelector('.node.cur'); if (cur && !window._scrolled) { window._scrolled = true; setTimeout(() => cur.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150); }
+  const on = (q, f) => { const b = $(q); if (b && !b.disabled) b.onclick = f; }, top = () => { home(); window.scrollTo(0, 0); };
+  on('#up', () => { if (nav.no) nav.no = null; else nav.ch = null; top(); });
+  if (nav.no) {
+    const id = nav.no, k = sk(id), st = nextStep(id);
+    on('#go', () => st.go()); on('#cours', () => startCours(id));
+    app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => startLesson({ type: 'skill', id, lvl: +b.dataset.l, replay: +b.dataset.l !== k.stars + 1 }));
+    app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => runEx(b.dataset.x, render));
+    return;
+  }
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => openNotion(b.dataset.s));
+  app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { nav.ch = +b.dataset.ch; top(); });
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { S.course = b.dataset.c; save(); render(); });
+  const all = course().units.flatMap(u => u.s.map(([id]) => id)), cur = all.find(id => !notionDone(id));
+  on('#qNext', () => { nav = { ch: course().units.findIndex(u => u.s.some(([i]) => i === cur)), no: cur }; nextStep(cur).go(); });
+  on('#qDefi', () => startLesson({ type: 'defi' })); on('#qEx', exMenu); on('#qSuj', startSujet); on('#qRev', () => startLesson({ type: 'rev' }));
+  const sel = app.querySelector('.courseSel .on'); if (sel) sel.parentNode.scrollLeft = sel.offsetLeft - 60;
 }
 function skillTitle(id) { if (EX[id]) return EX[id].t; if (id === 'sujet') return 'Sujet d\'automatismes'; for (const c of Object.values(COURSES)) for (const u of c.units) for (const [i, t] of u.s) if (i === id) return t; return id; }
-function skillSheet(id) {
-  const k = sk(id), lv = Math.min(3, k.stars + 1), t = skillTitle(id);
-  const p = document.createElement('div'); p.className = 'pop';
-  p.innerHTML = `<div class="sheet"><h2>${t}</h2><p class="muted" style="margin-top:0">${k.stars >= 3 ? 'Compétence maîtrisée. Tu peux t\'entraîner encore au niveau 3 pour gagner des XP.' : `Niveau ${lv} sur 3 · leçon ${k.done + 1} sur ${LESSONS_PER_STAR} pour gagner l'étoile.`}</p>
-  <div class="bar" style="margin:10px 0 18px"><i style="width:${(k.stars * LESSONS_PER_STAR + (k.stars < 3 ? k.done : 0)) / (3 * LESSONS_PER_STAR) * 100}%"></i></div>
-  <button class="btn" id="go">${k.stars >= 3 ? 'S\'entraîner' : k.done || k.stars ? 'Continuer' : 'Commencer'} · +10 XP</button>
-  <p class="small muted" style="margin:16px 0 6px">Choisir un niveau :</p><div class="lvs">${[1, 2, 3].map(n => `<button data-l="${n}" class="${n === lv && k.stars < 3 ? 'on' : ''}"><b>Niveau ${n}</b><small>${LVN[n]}</small></button>`).join('')}</div>
-  <button class="btn sec" id="rp" style="margin-top:12px">📖 Rappel de cours</button>
-  <button class="link" id="cl" style="display:block;margin:16px auto 0">Fermer</button></div>`;
-  document.body.appendChild(p);
-  p.onclick = e => { if (e.target === p) p.remove(); };
-  p.querySelector('#cl').onclick = () => p.remove();
-  p.querySelector('#rp').onclick = () => rappelPop(id);
-  p.querySelector('#go').onclick = () => { p.remove(); startLesson({ type: 'skill', id, lvl: lv }); };
-  p.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { p.remove(); startLesson({ type: 'skill', id, lvl: +b.dataset.l, replay: k.stars >= 3 || +b.dataset.l !== lv }); });
-}
 
 /* ----- rappel de cours ----- */
 const ruleHTML = id => `<div class="retenir"><b class="rt">À retenir</b>${C[id].r.map(l => `<p>${l.replace(/\{\{(.+?)\}\}/g, '<b>$1</b>')}</p>`).join('')}</div>`;
@@ -2696,6 +2938,7 @@ function rappelPop(id) {
   p.innerHTML = `<div class="sheet"><h2>📖 ${skillTitle(id)}</h2>${ruleHTML(id)}${exHTML(id)}<button class="btn sec" id="cl" style="margin-top:14px">Fermer</button></div>`;
   document.body.appendChild(p); p.onclick = e => { if (e.target === p || e.target.id === 'cl') p.remove(); };
 }
+function startCours(id) { rappelScreen(id, () => { sk(id).rap = 1; save(); startLesson({ type: 'skill', id, lvl: Math.min(3, sk(id).stars + 1), replay: sk(id).stars >= 3 }); }); }
 function rappelScreen(id, next) { // règle et exemple, puis règle à compléter
   let n = 0; const st = C[id].ex.length - 1;
   const draw = () => {
@@ -2724,7 +2967,9 @@ function rappelScreen(id, next) { // règle et exemple, puis règle à compléte
 
 /* ----- leçon ----- */
 let L = null;
-const LVN = ['', 'application directe', 'entraînement', 'en situation'];
+const LVN = ['', 'application directe', 'entraînement', 'plus difficile'];
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h; };
+const remember = h => { S.rec.push(h); if (S.rec.length > 800) S.rec.splice(0, S.rec.length - 800); }; // questions déjà vues, à ne pas reposer tout de suite
 const lvOf = id => Math.max(1, Math.min(3, sk(id).stars + (sk(id).stars < 3 ? 1 : 0)));
 function startLesson(spec) {
   if (spec.type === 'rev') spec.pool = course().units.flatMap(u => u.s).filter(([id]) => sk(id).done > 0 || sk(id).stars > 0).map(([id]) => id);
@@ -2733,14 +2978,17 @@ function startLesson(spec) {
 }
 function makeQ(prev) { // prev : question ratée, reposée sous la même forme avec d'autres nombres
   const s = L.spec; if (s.type === 'defi') return G.defi();
-  let q, i = 0;
-  do {
-    if (prev) { q = build(prev.form, prev.lv); q.sid = prev.sid; q.lv = prev.lv; }
-    else if (s.type === 'rev') { if (!L.forms.length) L.forms = shuffle(s.pool); const id = L.forms.pop(), lv = lvOf(id); q = build(pick(formsOf(id, lv)), lv); q.sid = id; q.lv = lv; }
-    else { if (!L.forms.length) L.forms = shuffle(formsOf(s.id, s.lvl)); q = build(L.forms.pop(), s.lvl); q.sid = s.id; q.lv = s.lvl; }
-    i++;
-  } while (L.seen.has(keyOf(q)) && i < 12);
-  L.seen.add(keyOf(q)); return q;
+  const recent = new Set(S.rec); let q, h, form, id, lv;
+  for (let i = 0; i < 60; i++) {
+    if (prev) { form = prev.form; id = prev.sid; lv = prev.lv; }
+    else if (i % 6 === 0) { // au départ, ou quand cette forme n'a plus rien de nouveau à proposer
+      if (!L.forms.length) L.forms = shuffle(s.type === 'rev' ? s.pool : formsOf(s.id, s.lvl));
+      const f = L.forms.pop(); if (s.type === 'rev') { id = f; lv = lvOf(id); form = pick(formsOf(id, lv)); } else { id = s.id; lv = s.lvl; form = f; }
+    }
+    q = build(form, lv); q.sid = id; q.lv = lv; h = hash(keyOf(q));
+    if (!L.seen.has(h) && (!recent.has(h) || i > 45)) break;
+  }
+  L.seen.add(h); remember(h); return q;
 }
 function nextQ() {
   if (L.spec.type === 'defi' && Date.now() >= L.deadline) return endLesson();
@@ -2802,29 +3050,32 @@ function endLesson() {
   const defi = L.spec.type === 'defi', perfect = !defi && L.first === LESSON_LEN;
   const xp = defi ? Math.min(30, L.good + (L.good >= 10 ? 5 : 0)) : 10 + L.first + (perfect ? 5 : 0);
   let starMsg = '';
-  if (L.spec.type === 'skill') { const k = sk(L.spec.id); if (!L.spec.replay && k.stars < 3) { if (L.first >= 5) { k.done++; if (k.done >= LESSONS_PER_STAR) { k.stars++; k.done = 0; starMsg = k.stars >= 3 ? '👑 Compétence maîtrisée !' : `⭐ Nouvelle étoile : niveau ${k.stars + 1} débloqué !`; } } else starMsg = 'Il faut au moins 5 réponses justes du premier coup pour valider la leçon. Réessaie !'; } k.good += L.first; k.total += LESSON_LEN; }
+  if (L.spec.type === 'skill') { const k = sk(L.spec.id); if (!L.spec.replay && k.stars < 3) { if (L.first >= 5) { k.done++; if (k.done >= LESSONS_PER_STAR) { k.stars++; k.done = 0; starMsg = k.stars >= 3 ? '⭐ Niveau 3 réussi : place aux problèmes\u00a0!' : `⭐ Niveau ${k.stars} réussi\u00a0!`; } } else starMsg = 'Il faut au moins 5 réponses justes du premier coup pour valider la leçon. Réessaie !'; } k.good += L.first; k.total += LESSON_LEN; }
   if (defi && L.good > S.defiBest) { S.defiBest = L.good; starMsg = `Nouveau record : ${L.good} !`; }
   S.lessons++; if (perfect) S.perfect++;
   const aw = award(xp, defi ? 'defi' : L.spec.type === 'rev' ? 'revision' : L.spec.id, defi ? Math.min(30, L.good) : L.first, defi ? Math.max(1, Math.min(30, L.answered)) : LESSON_LEN);
   const mins = Math.max(1, Math.round((Date.now() - L.t0) / 60000)), acc = defi ? L.good : Math.round(L.first / LESSON_LEN * 100);
+  const nx = L.spec.type === 'skill' ? nextStep(L.spec.id) : null;
   window.scrollTo(0, 0); beep('end'); if (perfect || aw.goalHit || aw.nb.length) confetti();
   app.innerHTML = `<div class="res">${masc(acc >= 75 || defi ? 'wow' : 'happy', 'bob')}<h1>${defi ? 'Temps écoulé !' : perfect ? 'Leçon parfaite !' : 'Leçon terminée !'}</h1>
   ${starMsg ? `<p style="font-weight:800;font-size:18px">${starMsg}</p>` : ''}
   <div class="stats"><div class="stat" style="border-color:#FFC531"><span style="background:#FFC531">XP gagnés</span><b>+${xp}</b></div>
   <div class="stat" style="border-color:#12A150"><span style="background:#12A150">${defi ? 'Bonnes rép.' : 'Réussite'}</span><b>${defi ? L.good : acc + ' %'}</b></div>
   <div class="stat" style="border-color:#22B8CF"><span style="background:#22B8CF">${defi ? 'Meilleure suite' : 'Durée'}</span><b>${defi ? L.maxCombo : mins + ' min'}</b></div></div>
-  ${aw.html}<button class="btn" id="ok">Continuer</button><button class="btn sec" id="again">${defi ? 'Rejouer' : 'Refaire une leçon'}</button></div>`;
+  ${aw.html}${nx ? `<button class="btn go2" id="nxs"><small>Étape suivante</small>${nx.t}</button>` : ''}<button class="btn ${nx ? 'sec' : ''}" id="ok">${nx ? 'Retour à la notion' : 'Continuer'}</button><button class="btn sec" id="again">${defi ? 'Rejouer' : 'Refaire une leçon'}</button></div>`;
   const spec = L.spec; L = null;
-  $('#ok').onclick = () => { view = 'learn'; render(); };
+  $('#ok').onclick = () => { view = 'learn'; render(); }; if (nx) $('#nxs').onclick = nx.go;
   $('#again').onclick = () => { if (spec.type === 'skill' && !spec.replay) spec.lvl = Math.min(3, sk(spec.id).stars + 1); startLesson(spec); };
 }
 
 /* ----- exercices complets ----- */
 const exList = () => Object.entries(EX).filter(([, e]) => e.courses.includes(S.course));
 function exMenu() {
+  const row = ([id, e]) => `<button class="exo" data-x="${id}"><span class="e">${e.ic}</span><b>${e.t}<small>${['', 'facile', 'moyen', 'difficile'][e.dif]}</small></b><span class="sc">${exScore(id)}</span></button>`;
+  const l = exList().sort((a, b) => a[1].dif - b[1].dif), groups = [...course().units.map((u, i) => [`Chapitre ${i + 1} · ${u.t}`, l.filter(([id]) => exChap(id, S.course) === i)]), ['Autres problèmes', l.filter(([id]) => exChap(id, S.course) < 0)]];
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<main><button class="link" id="back">← Retour</button><h1>Exercices complets</h1>${say('Une situation et plusieurs questions qui s\'enchaînent. Tu as deux essais par question, avec un indice après le premier.', 'think')}
-  ${[1, 2, 3].map(n => { const l = exList().filter(([, e]) => e.dif === n); return l.length ? `<h2 class="dif">${['Pour commencer', 'Pour s\'entraîner', 'Pour aller plus loin'][n - 1]}</h2>` + l.map(([id, e]) => { const r = S.exos[id]; return `<button class="exo" data-x="${id}"><span class="e">${e.ic}</span><b>${e.t}</b><span class="sc">${r ? (r.best >= 1 ? '👑' : Math.round(r.best * 100) + ' %') : 'Nouveau'}</span></button>`; }).join('') : ''; }).join('')}</main>`;
+  app.innerHTML = `<main><button class="link" id="back">← Retour</button><h1>Tous les problèmes</h1>${say('Une situation et plusieurs questions qui s\'enchaînent. Tu as deux essais par question, avec un indice après le premier.', 'think')}
+  ${groups.filter(g => g[1].length).map(([t, g]) => `<h2 class="dif">${t}</h2>${g.map(row).join('')}`).join('')}</main>`;
   $('#back').onclick = render; app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => runEx(b.dataset.x));
 }
 function partHTML(q, i) { return `<section class="part" id="p${i}"><div class="pn">${i + 1}</div><div class="pb"><div class="q">${q.q}</div>${figOf(q)}<div class="ans zn"></div><div class="pf"></div></div></section>`; }
@@ -2832,12 +3083,15 @@ function padFoot() { // clavier affiché en bas de page dès qu'une case est act
   if (!TOUCH) return; const d = document.createElement('div'); d.className = 'padbar'; d.innerHTML = keypad(); app.appendChild(d);
   app.addEventListener('focusin', e => { if (e.target.classList.contains('cell')) { d.classList.add('on'); setTimeout(() => { const b = e.target.getBoundingClientRect(); if (b.bottom > innerHeight - d.offsetHeight - 20) scrollBy({ top: b.bottom - innerHeight + d.offsetHeight + 60, behavior: 'smooth' }); }, 30); } else if (e.target.tagName === 'SELECT') d.classList.remove('on'); });
 }
-function runEx(id) {
-  const E = EX[id], e = E.make(), n = e.parts.length, res = Array(n).fill(null); e.intro = uns(e.intro); e.parts.forEach(q => { q.q = uns(q.q); q.expl = uns(q.expl); q.hint = uns(q.hint); if (q.body) q.body = uns(q.body); });
+function runEx(id, back = exMenu) {
+  const E = EX[id], recent = new Set(S.rec); let e, h;
+  for (let i = 0; i < 25; i++) { e = E.make(); h = hash(e.intro + (e.fig || '') + e.parts.map(q => q.q + q.expl).join('')); if (!recent.has(h)) break; }
+  remember(h);
+  const n = e.parts.length, res = Array(n).fill(null); e.intro = uns(e.intro); e.parts.forEach(q => { q.q = uns(q.q); q.expl = uns(q.expl); q.hint = uns(q.hint); if (q.body) q.body = uns(q.body); });
   app.className = 'app'; window.scrollTo(0, 0);
   app.innerHTML = `<div class="lhead stick"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar" style="width:0"></i></div></div>
   <main class="exo-page"><h1>${E.ic} ${E.t}</h1><div class="card intro">${e.intro}${e.fig || ''}</div>${e.parts.map(partHTML).join('')}<div id="end"></div></main>`;
-  $('#quit').onclick = () => { if (res.every(x => x === null) || res.every(x => x !== null) || window.confirm('Quitter l\'exercice ? Les réponses seront perdues.')) exMenu(); };
+  $('#quit').onclick = () => { if (res.every(x => x === null) || res.every(x => x !== null) || window.confirm('Quitter l\'exercice ? Les réponses seront perdues.')) back(); };
   padFoot();
   e.parts.forEach((q, i) => {
     const P_ = $('#p' + i), pf = P_.querySelector('.pf'); let tries = 0;
@@ -2858,8 +3112,8 @@ function runEx(id) {
     const pts = res.reduce((a, b) => a + b, 0), p = pts / n, first = res.filter(x => x === 1).length, xp = 10 + Math.round(pts * 4), old = S.exos[id];
     S.exos[id] = { best: Math.max(p, old ? old.best : 0), n: (old ? old.n : 0) + 1 }; const aw = award(xp, id, first, n); if (p === 1 || aw.goalHit) confetti(); beep('end');
     const pb = app.querySelector('.padbar'); if (pb) pb.classList.remove('on');
-    $('#end').innerHTML = `<div class="card" style="text-align:center">${masc(p >= .7 ? 'wow' : 'happy', 'endm')}<h2>Exercice terminé</h2><p><b>${first}</b> question${first > 1 ? 's' : ''} juste${first > 1 ? 's' : ''} du premier coup sur ${n} · <b>+${xp} XP</b></p>${aw.html}<button class="btn" id="re">Refaire avec d'autres nombres</button><button class="btn sec" id="ls">Choisir un autre exercice</button></div>`;
-    $('#re').onclick = () => runEx(id); $('#ls').onclick = exMenu;
+    $('#end').innerHTML = `<div class="card" style="text-align:center">${masc(p >= .7 ? 'wow' : 'happy', 'endm')}<h2>Problème terminé</h2><p><b>${first}</b> question${first > 1 ? 's' : ''} juste${first > 1 ? 's' : ''} du premier coup sur ${n} · <b>+${xp} XP</b></p>${aw.html}<button class="btn" id="re">Refaire avec d'autres nombres</button><button class="btn sec" id="ls">${back === exMenu ? 'Choisir un autre problème' : 'Retour à la notion'}</button></div>`;
+    $('#re').onclick = () => runEx(id, back); $('#ls').onclick = back;
   }
 }
 
@@ -2881,7 +3135,7 @@ function startSujet() {
     const xp = good ? 10 + good + (good === 12 ? 5 : 0) : 2, aw = award(xp, 'sujet', good, 12); S.sujetBest = Math.max(S.sujetBest || 0, good); save(); if (good >= 10) confetti(); beep('end');
     const pb = app.querySelector('.padbar'); if (pb) pb.classList.remove('on'); $('#rend').remove(); const cl = $('#clock'); if (cl) cl.textContent = '';
     $('#top').innerHTML = `<div class="card" style="text-align:center">${masc(good >= 8 ? 'wow' : 'happy', 'endm')}<h2>Note : ${nf(good / 2)} / 6</h2><p>${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur 12 · <b>+${xp} XP</b></p>${aw.html}${rev.length ? `<p style="font-weight:800;margin-bottom:8px">À retravailler</p><div class="seg" style="justify-content:center">${rev.map(id => `<button data-v="${id}">${skillTitle(id)}</button>`).join('')}</div>` : ''}<button class="btn" id="re" style="margin-top:14px">Nouveau sujet</button><button class="btn sec" id="ls">Retour au parcours</button></div>`;
-    window.scrollTo(0, 0); $('#re').onclick = startSujet; $('#ls').onclick = render; app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => skillSheet(b.dataset.v));
+    window.scrollTo(0, 0); $('#re').onclick = startSujet; $('#ls').onclick = render; app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => openNotion(b.dataset.v));
   }
 }
 
