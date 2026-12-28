@@ -5,6 +5,18 @@
    Pour utiliser ton propre relais un jour : remplace les adresses de RELAIS. */
 (()=>{
 const RELAIS=self.RELAIS_TEST||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+// relais personnel sur Cloudflare (dossier relais/) ; les relais publics servent de secours
+const CLOUD=self.CLOUD_TEST||'wss://cinq-caches.cottindylan.workers.dev';
+function cloud(base,sec){ // même mode d'emploi qu'un client MQTT
+  const f={},w8={};let ws,n=0,t,bip,vu=0,fin=false,E=(e,...a)=>f[e]&&f[e](...a);
+  const c={connected:false,on(e,g){f[e]=g},end(){fin=true;clearTimeout(t);clearInterval(bip);ws&&ws.close()},reconnect(){clearTimeout(t);go()},
+    subscribe(_,o,cb){cb&&cb(null)},publish(top,m,o,cb){const id=++n;if(cb)w8[id]=cb;try{ws.send(JSON.stringify({k:top.split('/').pop(),m,id}))}catch(e){delete w8[id];cb&&cb(e)}}};
+  function go(){if(fin||ws&&ws.readyState<2)return;const s=ws=new WebSocket(base+'/t/'+sec.base.split('/')[1]);
+    s.onmessage=v=>{if(s!==ws)return;vu=Date.now();if(v.data==='pong')return;const x=JSON.parse(v.data);if(x.pret){c.connected=true;E('connect')}else if(x.ok){const g=w8[x.ok];delete w8[x.ok];g&&g(null)}else E('message',x.k,te.encode(x.m))};
+    s.onopen=()=>{vu=Date.now();clearInterval(bip);bip=setInterval(()=>{if(Date.now()-vu>32000){s.close();lost();return}try{s.send('ping')}catch(e){}},12000)};
+    const lost=()=>{if(s!==ws)return;ws=null;c.connected=false;clearInterval(bip);for(const k in w8){w8[k](new Error('coupure'));delete w8[k]}clearTimeout(t);if(!fin)t=setTimeout(go,1500)};
+    s.onclose=s.onerror=lost}
+  setTimeout(go);return c}
 const LS='cinq-caches-table-',te=new TextEncoder(),td=new TextDecoder(),pause=ms=>new Promise(r=>setTimeout(r,ms));
 const b64=u=>btoa(String.fromCharCode(...u)),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error(src));document.head.append(s)});
@@ -28,7 +40,7 @@ function room(code){
   R.wipe=()=>{for(const p of R.docs.keys())R.cl.forEach(x=>x.connected&&x.publish(topic(p),'',{retain:true,qos:0}));try{localStorage.removeItem(LS+code)}catch(e){}};
   R.end=async()=>{await pause(1500);if(rooms[code]===R)delete rooms[code];R.cl.forEach(x=>x.end())};
   R.up=(async()=>{R.sec=await secret(code);
-    R.cl=RELAIS.map(u=>{const x=mqtt.connect(u,{clean:true,keepalive:25,connectTimeout:8000,reconnectPeriod:2500,clientId:'cc'+Math.random().toString(36).slice(2,14)});
+    R.cl=[...(CLOUD?[CLOUD]:[]),...(self.mqtt?RELAIS:[])].map(u=>{const x=u===CLOUD?cloud(u,R.sec):mqtt.connect(u,{clean:true,keepalive:25,connectTimeout:8000,reconnectPeriod:2500,clientId:'cc'+Math.random().toString(36).slice(2,14)});
       x.on('connect',()=>x.subscribe(R.sec.base+'/#',{qos:1},er=>{if(er)return;R.last=Date.now();R.sub++;R.mine.forEach(p=>R.send(p,x).catch(()=>{}))}));
       x.on('error',()=>{});
       x.on('message',async(t,b)=>{R.last=Date.now();try{const[i,c]=td.decode(b).split('.');if(!c)return;const e=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(i)},R.sec.key,un64(c)))),o=R.docs.get(e.p);if(o&&o.v>=e.v)return;R.docs.set(e.p,{v:e.v,d:e.d===undefined?null:e.d});if(R.mine.has(e.p))R.keep();tell()}catch(z){}});
@@ -47,7 +59,7 @@ const db={
   collection(path){const[R,p]=cut(path),l=()=>[...R.docs].filter(([k,e])=>k.startsWith(p+'/')&&e.d);
     return{onSnapshot:cb=>watch(R,()=>{const a=l();return[a.map(([k,e])=>k+e.v).sort().join(),{docs:a.map(([k,e])=>snap(k,e))}]},cb)}}};
 self.ReseauWeb={
-  async start(){await load('lib/mqtt-5.10.4.min.js');return db},
+  async start(){try{await load('lib/mqtt-5.10.4.min.js')}catch(e){if(!CLOUD)throw e}return db},
   code(){const A='ABCDEFGHJKMNPQRSTUVWXYZ',r=crypto.getRandomValues(new Uint32Array(5));return[...r].map(x=>A[x%A.length]).join('')},
   async qr(el,url){if(!self.qrcode)await load('lib/qrcode-1.4.4.js');const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})},
   close(code){if(rooms[code])rooms[code].end()},
