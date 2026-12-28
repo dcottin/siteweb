@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>Cinq cachés</title>
+<title>Les 5 gagnants</title>
 <meta name="description" content="Jeu de déduction en 3D, seul contre l'ordinateur ou en réseau avec chacun son téléphone. Trouve tes 5 numéros cachés avant les autres.">
 <meta name="theme-color" content="#2a1433">
 <link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="Cinq cachés"><meta property="og:description" content="Trouve tes 5 numéros cachés avant les autres."><meta property="og:image" content="https://dcottin.github.io/siteweb/jeux/cinq-caches/apercu.png">
+<meta property="og:title" content="Les 5 gagnants"><meta property="og:description" content="Trouve tes 5 numéros cachés avant les autres."><meta property="og:image" content="https://dcottin.github.io/siteweb/jeux/cinq-caches/apercu.png?v=2">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@font-face{font-family:"Lilita One";src:url(lib/lilita-one.woff2) format("woff2");font-display:swap}@font-face{font-family:Nunito;font-weight:600;src:url(lib/nunito-600.woff2) format("woff2");font-display:swap}@font-face{font-family:Nunito;font-weight:800;src:url(lib/nunito-800.woff2) format("woff2");font-display:swap}@font-face{font-family:Nunito;font-weight:900;src:url(lib/nunito-900.woff2) format("woff2");font-display:swap}</style>
 <style>
@@ -40,7 +40,7 @@ body[data-v=play]{display:flex;flex-direction:column;overflow:hidden}body[data-v
 #top{position:absolute;inset:0 0 auto;padding:6px 10px;display:flex;gap:8px;justify-content:flex-end;align-items:center;pointer-events:none}#top button{pointer-events:auto;min-height:44px;font-size:15px}#top h2{flex:1;font-size:19px;text-shadow:0 2px 5px #000b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #top .alt{background:#2a1433d0;box-shadow:none;min-width:46px}
 .bar{background:var(--bg);box-shadow:0 -6px 18px #0006;position:relative}.bar>div{max-width:560px;margin:auto;padding:8px 12px;display:flex;gap:10px;align-items:center;min-height:72px}.bar p{flex:1;font-weight:800;font-size:15px;line-height:1.25}.bar .btn{flex:none;max-width:42%}
-.hero{text-align:center;display:grid;gap:8px}.hero h1{font-size:46px}
+.hero{text-align:center;display:grid;gap:8px}.hero h1{font-size:clamp(38px,12vw,46px)}
 .seat{display:grid;grid-template-columns:minmax(0,1fr) 150px 44px;gap:8px}.seat:not(:has(.x)){grid-template-columns:minmax(0,1fr) 150px}
 input:not([type=checkbox]),select{height:48px;width:100%;border-radius:12px;border:2px solid var(--line);background:var(--pan);padding:0 10px;font-size:16px;font-weight:800}.x{font-size:24px;font-weight:900}
 label.ck{display:flex;gap:12px;align-items:flex-start;min-height:44px}input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--main)}
@@ -53,7 +53,7 @@ label.ck{display:flex;gap:12px;align-items:flex-start;min-height:44px}input[type
 .lk{min-height:44px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
 </style>
 <div id="stage"><div id="lab"></div><div id="top"></div></div>
-<div id="app"><main><div class="hero"><h1>Cinq cachés</h1><p>La table s'installe.</p></div></main></div><dialog id="dlg" aria-label="Fenêtre du jeu"></dialog>
+<div id="app"><main><div class="hero"><h1>Les 5 gagnants</h1><p>La table s'installe.</p></div></main></div><dialog id="dlg" aria-label="Fenêtre du jeu"></dialog>
 <script src="lib/three-0.147.0.min.js"></script>
 <script src="reseau.js?v=2"></script>
 <script>
@@ -345,7 +345,7 @@ function draw(){save();if(G&&G.over&&!ended&&!endT){ann=false;hs=null;pickT=null
   html(topb,v!=='play'?'':`<h2>${multi()?esc(G.P[G.view].n)+', tour ':'Tour '}${G.round}</h2>`+(G.over||deal?'':ann?'<button class="btn alt" data-a="noann">Annuler</button>':`${G.help?'<button class="btn alt" data-a="aid" aria-label="Barrer les numéros impossibles">Aide</button>':''}<button class="btn" data-a="ask" ${G.P[G.view].out?'disabled':''}>J'ai mes&nbsp;5&nbsp;!</button><button class="btn alt" data-a="menu">Menu</button>`));
   if(html(app,v==='net'?netView():!G?home():v==='end'?fin():G.cur?curtain():play())&&fk)app.querySelector(fk)?.focus();
   if(v!=='cur')scene();else if(D)D.vw=-1;if(v==='net')drawQR();if(ch)scrollTo(0,0)}
-function home(){return `<main><div class="hero"><h1>Cinq cachés</h1><p>Tout le monde voit tes 5 numéros, sauf toi. Déduis-les en premier.</p>${D?'':'<p role="alert">La 3D ne se lance pas dans ce navigateur. Essaie avec Chrome ou Safari à jour.</p>'}</div>
+function home(){return `<main><div class="hero"><h1>Les 5 gagnants</h1><p>Tout le monde voit tes 5 numéros, sauf toi. Déduis-les en premier.</p>${D?'':'<p role="alert">La 3D ne se lance pas dans ce navigateur. Essaie avec Chrome ou Safari à jour.</p>'}</div>
 <button class="btn" data-a="start" ${D?'':'disabled'}>Lancer la partie</button><button class="btn alt" data-a="reseau" ${D?'':'disabled'}>Jouer en réseau, chacun son téléphone</button>
 <section class="pan"><h2>Qui joue sur ce téléphone ?</h2>${cfg.seats.map((s,i)=>`<div class="seat"><input id="nm${i}" data-n="${i}" maxlength="14" value="${esc(s.n)}" aria-label="Nom du joueur ${i+1}"><select id="kd${i}" data-k="${i}" aria-label="Type du joueur ${i+1}">${[['h','Humain'],['1','Ordi facile'],['2','Ordi moyen'],['3','Ordi expert']].map(([v,l])=>`<option value="${v}"${v===s.k?' selected':''}>${l}</option>`).join('')}</select>${cfg.seats.length>2?`<button class="x" data-a="del" data-v="${i}" aria-label="Retirer ${esc(s.n)}">×</button>`:''}</div>`).join('')}
 ${cfg.seats.length<4?'<button class="btn alt" data-a="add">Ajouter un joueur</button>':''}<p class="soft">Le premier de la liste commence : mettez-y le plus jeune. À plusieurs humains, on se passe le téléphone.</p></section>
@@ -460,7 +460,7 @@ const NA={
     if(!x||!fresh(x.t)){WEB.close(c);draw();pop(`<h2>Table introuvable</h2><p>Aucune table avec le code ${c}. Vérifie les lettres auprès de la personne qui l'a créée.</p>`+shut);return}
     if(x.etat==='jeu'&&!old){WEB.close(c);draw();pop('<h2>Partie déjà lancée</h2><p>Demande un nouveau code pour la prochaine partie.</p>'+shut);return}
     history.replaceState(null,'',location.pathname);if(x.etat==='attente')await put1(db.doc('salles/'+c+'/j/'+dev),{n:cfg.nom,t:Date.now()});if(net!==m)return;sit(c,x.hote===dev);if(x.hote===dev)net.room=plain(x);net.seats=x.seats;save();if(!G)draw()}catch(e){if(net===m){m.wait=false;draw()}netErr(e)}},
- async part(){const url=linkOf(net.id),t=`Rejoins ma partie de Cinq cachés, code ${net.id} :`;try{if(navigator.share){await navigator.share({title:'Cinq cachés',text:t,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ async part(){const url=linkOf(net.id),t=`Rejoins ma partie des 5 gagnants, code ${net.id} :`;try{if(navigator.share){await navigator.share({title:'Les 5 gagnants',text:t,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);pop('<h2>Lien copié</h2><p>Colle-le dans un message.</p>'+shut)}catch(e){pop(`<h2>Lien de la table</h2><p style="overflow-wrap:anywhere;user-select:text">${esc(url)}</p>${shut}`)}},
  plusbot(){const u=net.bots.map(b=>b.n),n=['Ordi Mia','Ordi Léo','Ordi Zoé'].find(n=>!u.includes(n));if(!n)return;net.bots.push({n,k:'2'});netRoom();draw()},
  moinsbot(v){net.bots.splice(v,1);netRoom();draw()},
