@@ -40,7 +40,7 @@ function dire(a){if(!peut())return;const x={...a,i:P.i};if(P.net){const k=P.grai
 /* affichage */
 function dessine(){sauve();const v=!P?(N?'net':'home'):P.fin===true?'fin':rideau?'cur':'play',ch=document.body.dataset.v!==v;document.body.dataset.v=v;
   const f=document.activeElement,fk=f&&app.contains(f)&&f.dataset.a?`[data-a="${f.dataset.a}"][data-v="${f.dataset.v}"]`:'';const ici=v==='play'&&peut();
-  html(topb,v==='play'?`<h2>${esc(jeu.titre(P.S))}</h2><button class="btn" data-a="menu">Menu</button>`:'');
+  html(topb,v==='play'?`<h2>${esc(jeu.titre(P.S,moi()))}</h2><button class="btn" data-a="menu">Menu</button>`:'');
   if(html(app,v==='net'?reseau():v==='home'?accueil():v==='fin'?fin():v==='cur'?`<main class="cur"><h1>Au tour de ${esc(P.sieges[P.vue].n)}</h1><p>Passe-lui le téléphone. Les autres ne regardent plus l'écran.</p><button class="btn" data-a="ouvre">Je suis ${esc(P.sieges[P.vue].n)}</button></main>`:`<div class="bar"><div>${jeu.barre(P.S,moi(),ici)}</div></div>`)&&fk)app.querySelector(fk)?.focus();
   if(D&&v!=='cur'){D.jeu=v==='play';D.brume(!D.jeu);if(ch){D.snap=true;D.coupe=true}if(v==='play')D.scene(d=>jeu.scene(d,P.S,moi(),ici));else D.scene(d=>{d.tapis(-2.6);d.lumiere(0);d.box=[[-3.05,0,.5],[3.05,0,.5],[-3.05,1.5,.3],[3.05,1.5,.3]];d.el=.3;jeu.vitrine(d,v==='fin'?P.S:null)})}
   if(v==='net'){const q=$('qr');if(q&&!q.firstChild)W.qr(q,lien(N.id)).catch(()=>q.remove())}if(ch)scrollTo(0,0)}
