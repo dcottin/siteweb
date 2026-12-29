@@ -293,9 +293,14 @@ main>.link{margin-bottom:6px}
 @media print{html,body,.app{background:#fff;max-width:none}.noprint,.toast{display:none!important}.fiche{padding:0;margin:0;max-width:none;font-size:11.5pt}.fiche .retenir,.fiche .exemple{font-size:11.5pt}.fiche .retenir,.fiche .exemple,.fiche h2,.fiche h3,.fiche tr{break-inside:avoid}.fiche h2,.fiche h3{break-after:avoid}.fiche .duo{break-inside:avoid}.fiche .saut{break-before:page}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .cle{color:#E03131}
 /* étapes guidées */
-@keyframes cli{0%,100%{background:#FFE9A8;box-shadow:0 0 0 0 rgba(245,183,0,.0)}50%{background:#FFC531;box-shadow:0 0 0 5px rgba(245,183,0,.3)}}
-.cli{background:#FFE9A8;border-radius:6px;padding:0 .18em;animation:cli 1.3s ease-in-out infinite}.fort .cli{outline:2.5px solid var(--fire);animation-duration:.9s}
-@media(prefers-reduced-motion:reduce){.cli{animation:none;outline:2px solid var(--gold)}}
+.tk{display:inline-block;border-radius:.3em;padding:0 .16em;line-height:1.3;white-space:nowrap}.c0{color:var(--ink)}.c1{color:#1864AB}.c2{color:#C2410C}.c3{color:#1E7A34}.c4{color:#B0184F}
+.tk.c1{background:#D0EBFF}.tk.c2{background:#FFE3CC}.tk.c3{background:#C9F2D1}.tk.c4{background:#FFDEEB}
+.vol{position:fixed;z-index:90;pointer-events:none;white-space:nowrap;border-radius:.3em}
+.film{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto}.fin0{max-width:560px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+.ftop{display:flex;align-items:center;gap:10px;font-size:16px}.ftop b{flex:1}.ftop span{display:flex;gap:4px}.ftop i{width:14px;height:7px;border-radius:4px;background:#DAD7EE}.ftop i.on{background:var(--pri)}
+.fcad{background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px 8px;margin:8px 0 12px}.fcad svg{display:block;width:100%;height:auto}
+#fcal{min-height:62px;display:block;text-align:center;font-size:24px;font-weight:800;line-height:1.7;padding-top:8px}#fleg{background:#fff;border-left:6px solid var(--pri);border-radius:14px;padding:12px 14px;font-size:18px;font-weight:700;line-height:1.5;min-height:78px;margin-bottom:12px}
+.fbas{margin-top:auto;display:grid;grid-template-columns:54px 1fr 1.4fr;gap:10px}.fbas .btn{margin:0;padding:13px 6px;font-size:16px}.fbas #fd{grid-column:1/-1}
 .genon{font-size:17.5px;font-weight:600;line-height:1.55;margin:8px 0 10px}.gl{font-size:18.5px;font-weight:700;line-height:1.7;padding:7px 12px;border-radius:12px;margin-bottom:6px}.gl.cours{background:#fff;border:2px solid var(--pri);font-size:20px}.gl.fait{background:#F0EEFF}
 .gs{display:inline-block;min-width:1.7em;text-align:center;border:2px dashed var(--pri);border-radius:7px;color:var(--pri);line-height:1.35;font-weight:900}.gr{color:#0B7A3B}.gq{margin-top:10px}
 .pts{line-height:1.25;letter-spacing:6px;color:var(--pri);margin-top:6px}.pts i{display:block;font-style:normal}
@@ -3766,6 +3771,7 @@ const notionDone = id => sk(id).dec && sk(id).pas && sk(id).cah && sk(id).stars 
 const stepsOf = id => 7 + pbs(id).length, stepsDone = id => (sk(id).dec ? 1 : 0) + (sk(id).pas ? 1 : 0) + (sk(id).rap ? 1 : 0) + (sk(id).cah ? 1 : 0) + sk(id).stars + pbDone(id);
 function nextStep(id) { // étape suivante d'une notion : cours, niveaux 1 à 3, puis problèmes
   const k = sk(id);
+  if (!k.film && !k.dec) return { t: 'Explication animée', go: () => voirFilm(id) };
   if (!k.dec) return { t: 'Découverte', go: () => guide(id, 'd') };
   if (!k.rap) return { t: 'Compléter le cours', go: () => startCours(id) };
   if (!k.cah) return { t: 'Compléter mon cours papier', go: () => papier(id) };
@@ -3808,7 +3814,7 @@ function notionView(id) {
   const firstPb = k.cah && k.stars >= 3 ? pbs(id).find(x => !S.exos[x]) : null;
   return `<button class="link" id="up">← ${u.t}</button><h1>${skillTitle(id)}</h1>${barHTML(stepsDone(id) / stepsOf(id))}
   ${st ? `<button class="btn go2" id="go"><small>Étape suivante</small>${st.t}</button>` : '<p class="card" style="font-weight:800">👑 Notion terminée. Chaque exercice peut être refait avec d\'autres nombres.</p>'}
-  <h2 class="dif">1. Découvrir</h2>${row('id="dec"', '🔍', NO[id].d()[0], 'Une situation guidée pour comprendre', k.dec ? '✅' : '+5 XP', !k.dec)}
+  <h2 class="dif">1. Découvrir</h2>${row('id="fil"', '🎬', 'L\'explication animée', 'La méthode en images et en couleurs', k.film ? '✅' : '+5 XP', !k.film && !k.dec)}${row('id="dec"', '🔍', NO[id].d()[0], 'Une situation guidée pour comprendre', k.dec ? '✅' : '+5 XP', !!k.film && !k.dec)}
   <h2 class="dif">2. Le cours</h2>${row('id="cours"', '📱', 'Dans l\'application', 'Lire la règle, puis la compléter', k.rap ? '✅' : '+10 XP', !!k.dec && !k.rap)}${row('id="pap"', '✍️', 'Dans mon cours', 'Compléter le cours papier, puis répondre à une question', k.cah ? '✅' : '+5 XP', !!k.rap && !k.cah)}
   <h2 class="dif">3. S'entraîner</h2>${row('id="pas"', '👣', 'Exemple pas à pas', 'Un exercice guidé, étape par étape', k.pas ? '✅' : '+5 XP', !!k.cah && !k.pas)}${LEVELS_.map(n => row(`data-l="${n}"`, ['🟢', '🟠', '🔴'][n - 1], `Niveau ${n}`, LVN[n], k.stars >= n ? '⭐' : k.stars === n - 1 && k.done ? `${k.done} / ${LESSONS_PER_STAR} leçons` : '', !!k.cah && !!k.pas && k.stars === n - 1)).join('')}
   <h2 class="dif">4. Problème${pbs(id).length > 1 ? 's' : ''}</h2>${pbs(id).map(x => row(`data-x="${x}"`, EX[x].ic, EX[x].t, ['', 'facile', 'moyen', 'difficile'][EX[x].dif], exScore(x), x === firstPb)).join('')}`;
@@ -3819,7 +3825,7 @@ function bindLearn() {
   on('#up', () => { if (nav.no) nav.no = null; else nav.ch = null; top(); });
   if (nav.no) {
     const id = nav.no, k = sk(id), st = nextStep(id);
-    on('#go', () => st.go()); on('#cours', () => startCours(id)); on('#dec', () => guide(id, 'd')); on('#pas', () => guide(id, 'p')); on('#pap', () => k.rap ? papier(id) : startCours(id));
+    on('#go', () => st.go()); on('#cours', () => startCours(id)); on('#dec', () => guide(id, 'd')); on('#fil', () => voirFilm(id)); on('#pas', () => guide(id, 'p')); on('#pap', () => k.rap ? papier(id) : startCours(id));
     app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => startLesson({ type: 'skill', id, lvl: +b.dataset.l, replay: +b.dataset.l !== k.stars + 1 }));
     app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => runEx(b.dataset.x, render));
     return;
@@ -3833,7 +3839,7 @@ function bindLearn() {
   on('#qDefi', () => startLesson({ type: 'defi' })); on('#qEx', exMenu); on('#qSuj', startSujet); on('#qRev', () => startLesson({ type: 'rev' }));
   const sel = app.querySelector('.courseSel .on'); if (sel) sel.parentNode.scrollLeft = sel.offsetLeft - 60;
 }
-const HORS = { decouverte: 'Découverte', pas: 'Exemple pas à pas', cours: 'Cours complété dans l\'application', cahier: 'Cours papier complété', jeu_croises: 'Mots croisés', jeu_meles: 'Mots mêlés', jeu_mystere: 'Mot mystère', jeu_paires: 'Paires' };
+const HORS = { film: 'Explication animée', decouverte: 'Découverte', pas: 'Exemple pas à pas', cours: 'Cours complété dans l\'application', cahier: 'Cours papier complété', jeu_croises: 'Mots croisés', jeu_meles: 'Mots mêlés', jeu_mystere: 'Mot mystère', jeu_paires: 'Paires' };
 function skillTitle(id) { if (HORS[id]) return HORS[id]; if (EX[id]) return EX[id].t; if (id === 'sujet') return 'Sujet d\'automatismes'; for (const c of Object.values(COURSES)) for (const u of c.units) for (const [i, t] of u.s) if (i === id) return t; return id; }
 
 /* ----- rappel de cours ----- */
@@ -4270,13 +4276,15 @@ function fiche(i, cor = false) {
 }
 
 /* ===== Étapes guidées : découverte et exemple pas à pas =====
-   L'élément à regarder clignote ; l'aide arrive après une erreur, la réponse après deux. */
-const allume = l => l.replace(/\[\[(.+?)\]\](?!\])/g, '<span class="cli">$1</span>'), eteint = l => l.replace(/\[\[(.+?)\]\](?!\])/g, '$1');
+   Une couleur par élément du calcul ; les éléments se déplacent vers la case du résultat.
+   L'aide arrive après une erreur, la réponse après deux. */
+const allume = l => { let n = 0; return l.replace(/\[\[(.+?)\]\](?!\])/g, (_, t) => `<span class="tk c${[1, 2, 4][n++ % 3]}">${t}</span>`); };
+function voirFilm(id) { film(id, () => { const k = sk(id), deja = k.film; k.film = 1; if (!deja) award(5, 'film', 1, 1); else save(); render(); }); }
 const repEt = e => Array.isArray(e.a) ? e.a[0] : nf(e.a);
 function guide(id, mode) { // mode : 'd' (découverte) ou 'p' (pas à pas)
   const dec = mode === 'd', D = NO[id][mode](), titre = dec ? D[0] : '', enonce = uns(dec ? D[1] : D[0]), et = (dec ? D[2] : D[1]).map(e => ({ ...e, l: uns(e.l), q: uns(e.q), h: uns(e.h), a: Array.isArray(e.a) ? e.a.map(uns) : e.a })), concl = dec ? uns(D[3]) : '';
   let n = 0, juste = 0;
-  const ligne = (e, etat) => { const l = etat === 'cours' ? allume(e.l) : eteint(e.l); return `<div class="gl ${etat}">${l.replace(/§/g, etat === 'cours' ? '<span class="gs">?</span>' : `<b class="gr">${repEt(e)}</b>`)}${etat === 'fait' && !e.l.includes('§') ? `<div class="gn">${e.q} <b class="gr">${repEt(e)}</b></div>` : ''}</div>`; };
+  const ligne = (e, etat) => { const l = allume(e.l); return `<div class="gl ${etat}">${l.replace(/§/g, etat === 'cours' ? '<span class="gs">?</span>' : `<b class="gr">${repEt(e)}</b>`)}${etat === 'fait' && !e.l.includes('§') ? `<div class="gn">${e.q} <b class="gr">${repEt(e)}</b></div>` : ''}</div>`; };
   const cadre = (corps, pied) => {
     app.className = 'app'; app.innerHTML = `<div class="lesson" data-guide="${mode}"><div class="lhead"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i style="width:${n / et.length * 100}%"></i></div></div>
     <div class="lbody"><div><span class="tag">${dec ? 'Découverte' : 'Pas à pas'} · ${skillTitle(id)}</span></div>${dec ? `<h2 style="margin:8px 0">${titre}</h2>` : ''}<div class="card genon">${enonce}</div>${et.slice(0, n).map(e => ligne(e, 'fait')).join('')}${corps}</div><div class="lfoot" id="foot">${pied}</div></div>`;
@@ -4285,16 +4293,17 @@ function guide(id, mode) { // mode : 'd' (découverte) ou 'p' (pas à pas)
   const etape = () => {
     if (n >= et.length) return fin();
     const e = et[n], qcm_ = Array.isArray(e.a), q = qcm_ ? { kind: 'qcm', a: e.a[0], choices: shuffle(e.a) } : { kind: 'num', a: e.a }; let essais = 0, c;
-    cadre(`<div id="cur">${ligne(e, 'cours')}</div><div class="q gq">${e.q}</div><div id="aide"></div><div class="ans" id="zone"></div>`, `${TOUCH && !qcm_ ? keypad() : ''}<div class="two"><button class="btn sec mini" id="hl">💡 Aide</button><button class="btn mini" id="chk" disabled>Vérifier</button></div>`);
+    cadre(`<div id="cur">${ligne(e, 'cours')}</div><div class="q gq">${e.q}</div><div id="aide"></div><div class="ans" id="zone"></div>`, `${TOUCH && !qcm_ ? keypad() : ''}<div class="two"><button class="btn sec mini" id="hl">💡 Aide</button><button class="btn sec mini" id="anim" aria-label="Explication animée">🎬</button><button class="btn mini" id="chk" disabled>Vérifier</button></div>`);
     const pose = () => { const z = $('#zone'); z.className = 'ans'; c = comp(q, z, r => { $('#chk').disabled = !r; }); $('#chk').disabled = true; if (c.inputs) c.inputs[0].focus({ preventScroll: true }); };
-    const aide = t => { $('#aide').innerHTML = `<div class="ind">${t || ''}💡 ${e.h}</div>`; $('#cur').classList.add('fort'); };
-    pose(); $('#zone').addEventListener('valider', () => { const b = $('#chk'); if (b && !b.disabled) b.click(); }); $('#hl').onclick = () => aide();
+    const aide = t => { $('#aide').innerHTML = `<div class="ind">${t || ''}💡 ${e.h}</div>`; voir(); const g = $('#cur .gs'); if (g) voler(g, [...app.querySelectorAll('#cur .tk')].filter(z => !z.contains(g)), () => pop(g), 1100); };
+    app.querySelectorAll('#cur .tk').forEach((z, k) => setTimeout(() => z.isConnected && !lent() && pop(z), 150 + k * 260)); pose(); $('#zone').addEventListener('valider', () => { const b = $('#chk'); if (b && !b.disabled) b.click(); }); $('#hl').onclick = () => aide(); $('#anim').onclick = () => film(id);
     const voir = () => { const r = $('#zone').getBoundingClientRect(), bas = $('#foot').getBoundingClientRect().top; if (r.bottom > bas) scrollBy(0, r.bottom - bas + 14); }; voir(); requestAnimationFrame(() => $('#cur') && voir());
     $('#chk').onclick = () => {
       const r = c.judge(); essais++;
       if (r.ok || essais >= 2) {
         c.lock(); beep(r.ok ? 'ok' : 'ko'); if (r.ok && essais === 1) juste++;
-        $('#cur').innerHTML = ligne(e, 'fait'); $('#cur').classList.remove('fort'); const f = $('#foot'); f.className = 'lfoot ' + (r.ok ? 'good' : 'bad');
+        const src = [...app.querySelectorAll('#cur .tk')].filter(z => !z.querySelector('.gs')).map(z => ({ r: z.getBoundingClientRect(), h: z.innerHTML, cl: z.className, fo: getComputedStyle(z).font }));
+        $('#cur').innerHTML = ligne(e, 'fait'); const rep = $('#cur .gr'); if (rep && src.length && !lent()) { rep.style.opacity = 0; voler(rep, src, () => { rep.style.opacity = ''; pop(rep); }); } const f = $('#foot'); f.className = 'lfoot ' + (r.ok ? 'good' : 'bad');
         f.innerHTML = `<h3 style="margin:0 0 8px">${r.ok ? pick(PRAISE) : `La bonne réponse est : ${repEt(e)}`}</h3>${r.ok ? '' : `<div class="ex">${e.h}</div>`}<button class="btn ${r.ok ? 'ok' : 'ko'}" id="nx">${n + 1 < et.length ? 'Étape suivante' : 'Terminer'}</button>`;
         $('#nx').onclick = () => { n++; etape(); }; $('#nx').focus({ preventScroll: true });
       } else { beep('ko'); const near = r.near ? `<b>${r.near}</b><br>` : ''; pose(); aide(near); voir(); }
@@ -4319,6 +4328,522 @@ const PRE = {
   terminale: ['puissances suite_suiv suite_terme coef_mult', 'puissances coef_mult fct_sens equations', 'derivee2 poly_image extremum puissances', 'probas coef_mult affine_coef equations']
 };
 const preDe = i => PRE[S.course][i].split(' ');
+
+/* ===== Explications animées =====
+   FI[id] = () => ({ h, d(p, i, t), s: [[calcul, légende], …] })
+   - calcul : [clé:texte:couleur←a,b] = élément suivi d'une étape à l'autre ; les éléments a et b volent vers lui.
+   - p(n, a, b) : avancement (0 à 1) de l'étape n, entre les instants a et b.
+   Couleurs : 1 bleu, 2 orange, 3 vert (résultat), 4 rose (attention). */
+const FI = {};
+const K = ['#2B2A6B', '#1C7ED6', '#E8590C', '#2B8A3E', '#C2255C', '#8E8BB0'], CL = ['#EEF0FF', '#D0EBFF', '#FFE3CC', '#D3F9D8', '#FFDEEB', '#EDECF5'];
+const lisse = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t;
+const joli = s => uns(s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/\^\{(.+?)\}/g, '<sup>$1</sup>')
+  .replace(/\[(\w+):([^\]]*?)(?::(\d))?(?:←([\w,]+))?\]/g, (_, k, t, c, f) => `<span class="tk c${c || 0}" data-k="${k}"${f ? ` data-f="${f}"` : ''}>${t}</span>`)
+  .replace(/<(\d):(.+?)>/g, '<b class="c$1">$2</b>')
+  .replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (_, a, b) => FR(a, b)).replace(/_([a-zA-Z])/g, (_, l) => V(l)));
+/* dessins */
+const rc = (x, y, w, h, f, o = 1, r = 5, s = '#fff') => w > .2 && h > .2 && o > .01 ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="2" opacity="${o.toFixed(2)}"/>` : '';
+const ci = (x, y, r, f, o = 1) => r > .1 && o > .01 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${f}" opacity="${o.toFixed(2)}"/>` : '';
+const tt = (x, y, s, c = K[0], z = 16, o = 1, a = 'middle') => o > .01 ? `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${z}" font-weight="800" fill="${c}" text-anchor="${a}" opacity="${o.toFixed(2)}">${String(s).replace(/_([a-zA-Z])/g, '<tspan font-family="STIX Two Text,Times New Roman,serif" font-style="italic" font-weight="600">$1</tspan>').replace(/\^(\d+)/g, '<tspan dy="-.4em" font-size=".7em">$1</tspan>')}</text>` : '';
+const op = (o, b) => o > .01 ? `<g opacity="${o.toFixed(2)}">${b}</g>` : '';
+const seg = (x1, y1, x2, y2, p, c = K[0], w = 3, d = '') => p > .01 ? ln(+x1.toFixed(1), +y1.toFixed(1), +mix(x1, x2, p).toFixed(1), +mix(y1, y2, p).toFixed(1), c, w, d) : '';
+const tete = (x, y, a, c) => `<path d="M0 0 l-11 -6 v12 z" fill="${c}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"/>`;
+const fle = (x1, y1, x2, y2, p, c = K[0], w = 3) => { if (p < .03) return ''; const X = mix(x1, x2, p), Y = mix(y1, y2, p), a = Math.atan2(y2 - y1, x2 - x1), r = 7; return seg(x1, y1, X - r * Math.cos(a), Y - r * Math.sin(a), 1, c, w) + tete(X, Y, a * 180 / Math.PI, c); };
+const arc = (x1, x2, y, h, p, c, lab = '', z = 15) => { // saut de x1 à x2
+  if (p < .01) return ''; const P = u => [mix(x1, x2, u), y - 4 * h * u * (1 - u)], l = []; for (let k = 0; k <= 20; k++) l.push(P(p * k / 20).map(v => v.toFixed(1)).join(','));
+  const [X, Y] = P(p), a = Math.atan2(-4 * h * (1 - 2 * p), x2 - x1) * 180 / Math.PI;
+  return `<polyline points="${l.join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>` + (p < 1 ? ci(X, Y, 6, c) : tete(X, Y, a, c)) + (lab ? tt((x1 + x2) / 2, y - h - 8, lab, c, z, lisse((p - .5) * 2)) : ''); };
+const poly_ = (pts, f, s = K[0], o = 1, w = 2.5) => o > .01 ? `<polygon points="${pts.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" opacity="${o.toFixed(2)}"/>` : '';
+const trace = (pts, p, c, w = 3.5) => { const n = Math.max(1, Math.round(p * (pts.length - 1))); return p > .01 ? `<polyline points="${pts.slice(0, n + 1).map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` : ''; };
+const sect = (x, y, r, a1, a2, f, o = 1, s = '#fff') => { if (Math.abs(a2 - a1) < .2) return ''; if (Math.abs(a2 - a1) > 359.9) return ci(x, y, r, f, o); const q = a => [(x + r * Math.cos(a * Math.PI / 180)).toFixed(1), (y - r * Math.sin(a * Math.PI / 180)).toFixed(1)]; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} L${q(a1)} A${r} ${r} 0 ${Math.abs(a2 - a1) > 180 ? 1 : 0} ${a2 > a1 ? 0 : 1} ${q(a2)} Z" fill="${f}" stroke="${s}" stroke-width="1.5" opacity="${o.toFixed(2)}"/>`; };
+/* droite graduée de a à b, étiquettes tous les s */
+const dro = (a, b, s, y, x0 = 24, x1 = 312, sous = 0) => { const X = v => x0 + (v - a) / (b - a) * (x1 - x0); let g = ln(x0 - 12, y, x1 + 12, y) + tete(x1 + 20, y, 0, INK); for (let v = a; v <= b + 1e-9; v = rnd(v + s, 6)) g += ln(X(v), y - 6, X(v), y + 6) + tt(X(v), y + 23, nf(v), K[0], 13); if (sous) for (let v = a; v <= b + 1e-9; v = rnd(v + sous, 6)) g += ln(X(v), y - 4, X(v), y + 4, INK, 1.4); return { X, g }; };
+/* repère : un carreau = u pixels */
+const rep_ = o => { const { x0, x1, y0, y1, u = 24, ux = u, uy = u, sx = 1, sy = 1, l = 34, h = 18, lx = 1, ly = 1, xn = '_x', yn = '_y' } = o, X = v => l + (v - x0) / sx * ux, Y = v => h + (y1 - v) / sy * uy; let g = ''; const nx = Math.round((x1 - x0) / sx), ny = Math.round((y1 - y0) / sy);
+  for (let k = 0; k <= nx; k++) g += ln(X(x0 + k * sx), Y(y1), X(x0 + k * sx), Y(y0), '#DEDCF2', 1); for (let k = 0; k <= ny; k++) g += ln(X(x0), Y(y0 + k * sy), X(x1), Y(y0 + k * sy), '#DEDCF2', 1);
+  const ax = Y(Math.max(0, y0)), ay = X(Math.max(0, x0)); g += ln(X(x0), ax, X(x1) + 8, ax, INK, 2) + tete(X(x1) + 15, ax, 0, INK) + ln(ay, Y(y0), ay, Y(y1) - 6, INK, 2) + tete(ay, Y(y1) - 13, -90, INK);
+  for (let k = 0; k <= nx; k += lx) { const v = rnd(x0 + k * sx, 4); if (v || x0 === 0) g += tt(X(v), ax + 15, nf(v), K[5], 11.5); } for (let k = 0; k <= ny; k += ly) { const v = rnd(y0 + k * sy, 4); if (v) g += tt(ay - 5, Y(v) + 4, nf(v), K[5], 11.5, 1, 'end'); }
+  return { X, Y, g: g + tt(X(x1) + 16, ax - 9, xn, K[0], 13) + tt(ay + 14, Y(y1) - 4, yn, K[0], 13) }; };
+/* lecteur */
+const lent = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function voler(cible, sources, fin, ms = 750) { // copies des sources qui se déplacent vers la cible
+  const c = cible.getBoundingClientRect(); if (lent() || !sources.length) { fin && fin(); return; } let reste = sources.length;
+  sources.forEach((s, k) => { const r = s.r || s.getBoundingClientRect(), g = document.createElement('span'); g.className = 'vol ' + (s.cl || s.className); g.innerHTML = s.h || s.innerHTML; g.style.cssText = `left:${r.left}px;top:${r.top}px;font:${s.fo || getComputedStyle(s).font}`; document.body.appendChild(g);
+    const dx = c.left + c.width / 2 - r.left - r.width / 2, dy = c.top + c.height / 2 - r.top - r.height / 2;
+    g.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px,${dy * .5 - 34}px) scale(1.25)` }, { transform: `translate(${dx}px,${dy}px) scale(.8)`, opacity: .5 }], { duration: ms, delay: k * 160, easing: 'ease-in-out', fill: 'both' }).onfinish = () => { g.remove(); if (!--reste && fin) fin(); }; }); }
+const pop = e => e.animate && e.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.35)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380, easing: 'ease-out' });
+function film(id, fini) {
+  const o = document.createElement('div'); o.className = 'film'; o.dataset.film = id; document.body.appendChild(o); document.body.style.overflow = 'hidden';
+  let F_ = FI[id](), i = 0, raf = 0, tour = 0; const dur = 2300;
+  const ferme = vu => { cancelAnimationFrame(raf); tour++; document.querySelectorAll('.vol').forEach(g => g.remove()); o.remove(); document.body.style.overflow = ''; if (vu && fini) fini(); };
+  const dessine = t => { const z = o.querySelector('#fsc'); if (z && F_.d) { const p = (n, a = 0, b = 1) => i > n ? 1 : i < n ? 0 : lisse((t - a) / (b - a)); z.innerHTML = F_.d(p, i, t); } };
+  const joue = () => { cancelAnimationFrame(raf); if (!F_.d) return; if (lent()) return dessine(1); const t0 = performance.now(), D = (F_.ms || dur), f = n => { const t = Math.min(1, (n - t0) / D); dessine(t); if (t < 1) raf = requestAnimationFrame(f); }; dessine(0); raf = requestAnimationFrame(f); };
+  const calcul = avant => { // déplacer les éléments communs, faire voler les autres
+    const z = o.querySelector('#fcal'), old = {}; z.innerHTML = avant >= 0 ? joli(F_.s[avant][0]) : ''; z.querySelectorAll('[data-k]').forEach(e => { old[e.dataset.k] = { r: e.getBoundingClientRect(), h: e.innerHTML, cl: e.className, fo: getComputedStyle(e).font }; });
+    z.innerHTML = joli(F_.s[i][0]); z.style.visibility = F_.s[i][0] ? '' : 'hidden'; if (lent()) return; const moi = ++tour;
+    z.querySelectorAll('[data-k]').forEach(e => { const a = old[e.dataset.k], src = (e.dataset.f || '').split(',').map(k => old[k]).filter(Boolean);
+      if (src.length) { e.style.opacity = 0; voler(e, src, () => { if (moi !== tour) return; e.style.opacity = ''; pop(e); }, 850); }
+      else if (a) { const r = e.getBoundingClientRect(); e.animate([{ transform: `translate(${a.r.left - r.left}px,${a.r.top - r.top}px)` }, { transform: 'none' }], { duration: 600, easing: 'ease-in-out' }); }
+      else pop(e); }); };
+  const etape = avant => {
+    const n = F_.s.length, der = i === n - 1; cancelAnimationFrame(raf);
+    if (!o.querySelector('#fcal')) { o.innerHTML = `<div class="fin0"><div class="ftop"><button class="x" id="fx" aria-label="Fermer">✕</button><b>${skillTitle(id)}</b><span id="fnum"></span></div><div class="fcad">${F_.d ? `<svg id="fsc" viewBox="0 0 340 ${F_.h}" role="img" aria-label="Animation"></svg>` : ''}<div id="fcal"></div></div><div id="fleg"></div><div class="fbas" id="fbas"></div></div>`; o.querySelector('#fx').onclick = () => ferme(false); }
+    o.querySelector('#fnum').innerHTML = F_.s.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
+    const l = o.querySelector('#fleg'); l.innerHTML = joli(F_.s[i][1]); l.animate && !lent() && l.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350 });
+    o.querySelector('#fbas').innerHTML = `<button class="btn sec" id="fp" ${i ? '' : 'disabled'} aria-label="Étape précédente">◀</button><button class="btn sec" id="fr" aria-label="Revoir cette étape">↺ Revoir</button><button class="btn" id="fs">${der ? 'J\'ai compris' : 'Suivant ▶'}</button>${der ? '<button class="btn sec" id="fd">🎬 Revoir depuis le début</button>' : ''}`;
+    o.querySelector('#fp').onclick = () => { i--; etape(i - 1); }; o.querySelector('#fr').onclick = () => etape(i - 1); o.querySelector('#fs').onclick = () => { if (der) ferme(true); else { i++; etape(i - 1); } };
+    if (der) o.querySelector('#fd').onclick = () => { F_ = FI[id](); i = 0; etape(-1); };
+    calcul(avant); joue();
+  };
+  etape(-1);
+}
+
+/* ===== Explications animées : collège ===== */
+const PTS = (n, f) => Array.from({ length: n }, (_, k) => f(k)).join('');
+Object.assign(FI, {
+tables: () => { const a = R(6, 9), b = pick([7, 8, 9]), r = b - 5; const Y = l => 18 + l * 17; return { h: 178, d: p => { const g = p(1) * 26; return PTS(a * b, k => { const l = Math.floor(k / b), c = k % b, dr = c >= 5; return ci(78 + c * 19 + (dr ? g : 0), Y(l), 7 * p(0, k / a / b * .8, k / a / b * .8 + .2), p(1) > .5 ? K[dr ? 2 : 1] : VIO); }) + tt(78 + 38, Y(a) + 8, a * 5, K[1], 17, p(2)) + tt(78 + 5 * 19 + g + (r - 1) * 9.5, Y(a) + 8, a * r, K[2], 17, p(3)); }, s: [
+  [`[a:${a}] × [b:${b}] = ?`, `On range des points en ${a} lignes de ${b}. Combien y en a-t-il ?`],
+  [`[a:${a}] × ([c:5:1←b] + [d:${r}:2←b])`, `On coupe chaque ligne : ${b}, c'est <1:5> et encore <2:${r}>.`],
+  [`[p:${a * 5}:1←a,c] + [a:${a}] × [d:${r}:2]`, `La partie bleue est facile : ${a} × 5 = <1:${a * 5}>.`],
+  [`[p:${a * 5}:1] + [q:${a * r}:2←a,d]`, `La partie orange : ${a} × ${r} = <2:${a * r}>.`],
+  [`${a} × ${b} = [z:${a * b}:3←p,q]`, `On réunit les deux parties : <3:${a * b}> points.`]] }; },
+decimaux: () => { const cx = [110, 175, 230], T_ = (r, c, v, col, o, dy = 0) => tt(cx[c], 62 + r * 38 + dy, v, col, 27, o); return { h: 178, d: p => ['unités', 'dixièmes', 'centièmes'].map((n, c) => rc(cx[c] - 28 + (c ? 0 : 0), 8, 56, 150, CL[[1, 2, 4][c]], .75, 8) + tt(cx[c], 24, n, K[[1, 2, 4][c]], 11.5)).join('') + T_(0, 0, 3, K[1], p(0), -30 * (1 - p(0))) + T_(0, 1, 6, K[2], p(0, .2), -30 * (1 - p(0, .2))) + T_(1, 0, 1, K[1], p(1), -30 * (1 - p(1))) + T_(1, 1, 7, K[2], p(1, .2), -30 * (1 - p(1, .2))) + T_(1, 2, 5, K[4], p(1, .4), -30 * (1 - p(1, .4))) + tt(143, 62, ',', K[0], 30, p(0)) + tt(143, 100, ',', K[0], 30, p(1)) + T_(0, 2, 0, K[4], p(2)) + tt(70, 100, '+', K[0], 24, p(1)) + seg(78, 112, 262, 112, p(3)) + T_(2, 2, 5, K[3], p(3, .4), -20 * (1 - p(3, .4))) + T_(2, 1, 3, K[3], p(4, .1, .5)) + tt(mix(cx[1], cx[0], p(4, .5)), mix(130, 40, p(4, .5)), '1', K[4], 15, p(4, .3, .6)) + T_(2, 0, 5, K[3], p(5)) + tt(143, 138, ',', K[3], 30, p(5)), s: [
+  ['[a:3,6:1] + [b:1,75:2]', 'Chaque chiffre a sa colonne. On place d\'abord 3,6.'],
+  ['[a:3,6:1] + [b:1,75:2]', 'On place 1,75 dessous. Les virgules sont l\'une sous l\'autre.'],
+  ['[a:3,6][o:0:4] + [b:1,75]', '3,6 n\'a pas de centièmes : on écrit <4:0>. Le nombre ne change pas.'],
+  ['[a:3,60] + [b:1,75]', 'Centièmes : 0 + 5 = <3:5>.'],
+  ['[a:3,60] + [b:1,75]', 'Dixièmes : 6 + 7 = 13. On écrit <3:3> et on avance <4:1> vers les unités.'],
+  ['[a:3,60] + [b:1,75] = [z:5,35:3←a,b]', 'Unités : 1 + 3 + 1 = <3:5>. Le résultat est 5,35.']] }; },
+priorites: () => { const a = R(3, 6), b = R(2, 3), c = R(4, 6); return { h: 150, d: p => PTS(a, k => ci(mix(40, 28, p(3)) + (k % 2) * 20, 40 + Math.floor(k / 2) * 20, 8 * p(0, k * .08, k * .08 + .3), K[1])) + PTS(b * c, k => ci(120 + (k % c) * 24 , 40 + Math.floor(k / c) * 26, 8 * p(0, .3 + k * .03, .6 + k * .03), K[2])) + (p(1) > 0 ? `<rect x="104" y="22" width="${c * 24 + 8}" height="${b * 26 + 8}" rx="12" fill="none" stroke="${K[2]}" stroke-width="3" stroke-dasharray="${900 * p(1)} 900"/>` : '') + tt(108 + c * 12, 50 + b * 26, b * c, K[2], 20, p(2)) + tt(50, 130, a, K[1], 20, p(3)), s: [
+  [`[a:${a}:1] + [b:${b}:2] × [c:${c}:2]`, `Il y a <1:${a}> points seuls, puis <2:${b} rangées de ${c}>.`],
+  [`[a:${a}:1] + [b:${b}:2] [m:×:4] [c:${c}:2]`, `La multiplication forme un bloc. On calcule ce bloc en premier.`],
+  [`[a:${a}:1] + [p:${b * c}:2←b,c]`, `Le bloc orange vaut ${b} × ${c} = <2:${b * c}>.`],
+  [`[z:${a + b * c}:3←a,p]`, `On ajoute les ${a} points bleus : ${a} + ${b * c} = <3:${a + b * c}>.`],
+  [`[u:(${a} + ${b}):4] × ${c} = [w:${(a + b) * c}:4]`, `Attention : commencer par l'addition donnerait <4:${(a + b) * c}>. Ce ne serait pas le bon nombre de points.`]] }; },
+rel_add: () => { const s = -R(2, 5), a = R(3, 7), m = s + a, b = R(2, 4), e = m - b, D = dro(-6, 6, 1, 110); return { h: 145, d: p => D.g + ci(D.X(s), 110, 7 * p(0), K[1]) + op(1 - .8 * p(3, 0, .3), arc(D.X(s), D.X(m), 104, 38, p(1), K[3], `+ ${a}`)) + arc(D.X(m), D.X(e), 104, 26, p(3), K[4], `− ${b}`) + ci(D.X(p(3) > .9 ? e : m), 110, 7 * Math.max(p(1, .8), 0), K[2]) + tt(170, 20, p(2) > .5 && p(3) < .1 ? 'ajouter un négatif = reculer' : '', K[4], 14, p(2)), s: [
+  [`[s:${nf(s)}:1] + ${a}`, `On se place sur <1:${nf(s)}>.`],
+  [`[s:${nf(s)}:1] + [a:${a}:3] = [m:${nf(m)}:2←s,a]`, `Ajouter un nombre positif, c'est avancer vers la droite de <3:${a}>.`],
+  [`[m:${nf(m)}:2] + [b:(−${b}):4]`, `Et maintenant, comment ajouter <4:−${b}> ?`],
+  [`[m:${nf(m)}:2] [b:− ${b}:4] = [e:${nf(e)}:3←m,b]`, `Ajouter un nombre négatif, c'est reculer. On arrive sur <3:${nf(e)}>.`]] }; },
+rel_mul: () => { const a = R(2, 3), b = R(2, 4), P = a * b, D = dro(-12, 12, 3, 105, 20, 314, 1); return { h: 145, d: p => D.g + op(1 - .75 * p(1, 0, .3), PTS(a, k => arc(D.X(-b * k), D.X(-b * (k + 1)), 100, 24, p(0, k / a, (k + 1) / a), K[4], p(1) ? '' : '− ' + b, 13))) + fle(170, 60, D.X(-P), 60, p(1), K[4], 5) + (p(2) > 0 ? `<g transform="rotate(${-180 * p(2)} ${D.X(0)} 60)">${fle(D.X(0), 60, D.X(-P), 60, 1, K[3], 5)}</g>` : '') + tt(D.X(-P), 48, '−' + P, K[4], 17, p(1, .5)) + tt(D.X(P), 48, '+' + P, K[3], 17, p(2, .7)), s: [
+  [`[a:${a}:1] × [b:(−${b}):4]`, `${a} fois −${b} : on recule ${a} fois de <4:${b}>.`],
+  [`[a:${a}:1] × [b:(−${b}):4] = [z:−${P}:4←a,b]`, `On arrive sur <4:−${P}>. Signes contraires : le produit est négatif.`],
+  [`[a:(−${a}):4] × [b:(−${b}):4] = [z:+${P}:3←a,b]`, `Le second signe − fait faire demi-tour à la flèche : <3:+${P}>.`],
+  ['(+) × (−) = [n:−:4]<br>(−) × (−) = [q:+:3]', 'Signes contraires : <4:négatif>. Même signe : <3:positif>.']] }; },
+frac_simpl: () => { const [a, b, k] = pick([[3, 4, 2], [2, 3, 3], [2, 5, 2], [3, 5, 2]]), n = b * k, w = 300 / n; return { h: 120, d: p => PTS(n, q => rc(20 + q * w, 30, w, 50, q < a * k * p(0) ? K[1] : CL[5], 1, 0)) + PTS(n - 1, q => (q + 1) % k ? seg(20 + (q + 1) * w, 30, 20 + (q + 1) * w, 80, 1, q + 1 < a * k ? K[1] : CL[5], 3 * p(2)) : '') + PTS(b, q => p(1) > 0 ? `<path d="M${22 + q * w * k} 90 q${w * k / 2 - 2} 14 ${w * k - 4} 0" fill="none" stroke="${K[2]}" stroke-width="3" opacity="${p(1)}"/>` : ''), s: [
+  [`{[a:${a * k}:1]|[b:${n}]}`, `La bande est coupée en ${n} parts égales. On en colorie <1:${a * k}>.`],
+  [`{[a:${a * k}:1]|[b:${n}]}`, `On regroupe les parts par <2:${k}>. ${a * k} et ${n} sont dans la table de ${k}.`],
+  [`{[a:${a * k}:1]|[b:${n}]} = {[a2:${a}:1←a]|[b2:${b}:2←b]}`, `Il reste <1:${a}> grandes parts coloriées sur <2:${b}>.`],
+  [`{${a * k}|${n}} = {[a2:${a}:3]|[b2:${b}:3]}`, 'La partie coloriée n\'a pas changé : les deux fractions sont égales.']] }; },
+frac_quant: () => { const [a, b] = pick([[2, 5], [3, 4], [2, 3], [3, 5]]), q = R(3, 4), N = b * q, gx = 300 / b; return { h: 130, d: p => PTS(b, g => rc(20 + g * gx, 14, gx - 6, 76, g < a && p(2) > g / a ? CL[1] : CL[5], p(1), 10, g < a && p(2) > g / a ? K[1] : '#fff')) + PTS(N, k => { const g = Math.floor(k / q), r = k % q; return ci(mix(28 + k * (290 / N), 20 + g * gx + gx / 2 - 3 + (r % 2 ? 12 : -12), p(1)), mix(50, 36 + Math.floor(r / 2) * 30, p(1)), 7.5 * p(0, k / N * .7, k / N * .7 + .3), g < a && p(2) > g / a ? K[1] : VIO); }) + PTS(b, g => tt(17 + g * gx + gx / 2, 112, q, g < a && p(2) > .5 ? K[1] : K[2], 17, p(1, .6))), s: [
+  [`{[a:${a}:1]|[b:${b}:2]} de [n:${N}]`, `Voici ${N} jetons. On veut en prendre les ${FR(a, b)}.`],
+  [`{[n:${N}]|[b:${b}:2]} = [q:${q}:2←n,b]`, `Le dénominateur <2:${b}> partage les jetons en ${b} groupes égaux de <2:${q}>.`],
+  [`[a:${a}:1] × [q:${q}:2]`, `Le numérateur <1:${a}> dit combien de groupes on prend.`],
+  [`[a:${a}:1] × [q:${q}:2] = [z:${a * q}:3←a,q]`, `On a pris <3:${a * q}> jetons.`]] }; },
+frac_add: () => { const c = pick([1, 3]), w = 36; return { h: 150, d: p => PTS(4, k => rc(26 + k * 72, 12, 72, 38, k ? CL[5] : K[1], p(0), 0)) + PTS(8, k => rc(26 + k * w, 62, w, 38, k < c ? K[2] : CL[5], p(0, .4), 0)) + PTS(4, k => seg(26 + k * 72 + 36, 12, 26 + k * 72 + 36, 50, p(1), '#fff', 3)) + PTS(8, k => rc(26 + k * w, 112, w, 34, CL[5], p(2), 0)) + PTS(2, k => rc(26 + k * w, mix(12, 112, p(2)), w, mix(38, 34, p(2)), K[1], p(2) > 0 ? 1 : 0, 0)) + PTS(c, k => rc(26 + (k + 2 * p(2)) * w, mix(62, 112, p(2)), w, mix(38, 34, p(2)), K[2], p(2) > 0 ? 1 : 0, 0)), s: [
+  [`{[a:1:1]|[b:4]} + {[c:${c}:2]|[d:8]}`, 'Les parts n\'ont pas la même taille : on ne peut pas encore les compter ensemble.'],
+  [`{[a:2:1]|[b:8:4]} + {[c:${c}:2]|[d:8]}`, 'On coupe chaque quart en 2 : <1:un quart, c\'est deux huitièmes>.'],
+  [`{[z:${2 + c}:3←a,c]|[y:8←b,d]}`, `Les parts ont la même taille. On les met bout à bout : 2 + ${c} = <3:${2 + c}> huitièmes.`],
+  [`{1|4} + {${c}|8} = {[z:${2 + c}:3]|8}`, 'Le dénominateur donne la taille des parts : il ne change pas.']] }; },
+puissances: () => { const X = (n, k) => 170 + (k - (2 ** n - 1) / 2) * 300 / 2 ** n, Y = n => 20 + n * 40, C_ = [0, 1, 2, 3]; return { h: 162, d: p => [0, 1, 2].map(n => PTS(2 ** (n + 1), k => seg(X(n, k >> 1), Y(n), X(n + 1, k), Y(n + 1), p(n), '#C9C6EA', 2.5))).join('') + [0, 1, 2, 3].map(n => PTS(2 ** n, k => ci(X(n, k), Y(n), 10 * (n ? p(n - 1, .6) : 1), K[C_[n]]))).join(''), s: [
+  ['[a:2:1]', 'Une branche se partage en <1:2>.'],
+  ['[a:2:1] × [b:2:2] = [r:4←a,b]', 'Chacune se partage encore en 2 : 2 × 2 = <2:4>.'],
+  ['[a:2:1] × [b:2:2] × [c:2:3] = [r:8←a,b,c]', 'Encore une fois : 2 × 2 × 2 = <3:8>.'],
+  ['[z:2]^{[e:3:4←a,b,c]} = [r:8]', 'On écrit 2 une seule fois. L\'exposant <4:3> compte les facteurs.'],
+  ['2^{3} = 8, et non [w:6:4]', 'Attention : 2^{3} n\'est pas 2 × 3.']] }; },
+propor: () => { const a = R(3, 5), u = R(2, 4), b = a + R(2, 4), cx = [70, 170, 270]; return { h: 170, d: p => tt(14, 66, 'kg', K[1], 15) + tt(14, 116, '€', K[2], 15) + [a, 1, b].map((v, k) => { const o = k === 1 ? p(1) : k === 2 ? p(2) : p(0); return rc(cx[k] - 34, 42, 78, 36, CL[1], o, 8) + rc(cx[k] - 34, 92, 78, 36, CL[2], o, 8) + tt(cx[k] + 5, 67, v, K[1], 20, o) + tt(cx[k] + 5, 117, k === 0 ? a * u : k === 1 ? u : b * u, k === 2 ? K[3] : K[2], 20, k === 0 ? o : k === 1 ? p(1, .6) : p(3, .6)); }).join('') + arc(75, 175, 38, 16, p(1), K[4], ':  ' + a) + arc(175, 275, 38, 16, p(2), VIO, '× ' + b) + arc(75, 175, 134, -16, p(1, .2), K[4]) + arc(175, 275, 134, -16, p(3), VIO, ''), s: [
+  [`[a:${a}:1] kg coûtent [p:${a * u}:2] €`, `${a} kg de fruits coûtent <2:${a * u} €>. On cherche le prix de ${b} kg.`],
+  [`{[p:${a * u}:2]|[a:${a}:1]} = [u:${u}:2←p,a]`, `On passe par 1 kg : on divise les deux lignes par <4:${a}>. 1 kg coûte <2:${u} €>.`],
+  [`[u:${u}:2] × [b:${b}:1]`, `De 1 kg à ${b} kg, on multiplie par ${b}.`],
+  [`[u:${u}:2] × [b:${b}:1] = [z:${b * u}:3←u,b]`, `On fait la même chose sur la ligne des prix : <3:${b * u} €>.`]] }; },
+pourcent: () => { const P = pick([200, 80, 150, 60]), r = pick([2, 3, 4]), w = 30; return { h: 120, d: p => PTS(10, k => rc(20 + k * w + (k >= 10 - r ? p(2) * 0 : 0), 30 + (k >= 10 - r ? p(3) * 46 : 0), w, 40, k >= 10 - r && p(2) > .3 ? K[4] : K[1], (k >= 10 - r ? 1 - .45 * p(3) : 1), 0)) + op(1 - p(1), rc(20, 30, 300, 40, K[1], 1, 0) + tt(170, 56, P + ' €', '#fff', 18)) + PTS(10, k => tt(35 + k * w, 55 + (k >= 10 - r ? p(3) * 46 : 0), nf(P / 10), '#fff', 13, p(1, .5))) + tt(170, 20, '100 %', K[0], 14, 1 - p(3)) + tt(20 + (10 - r) * w / 2, 20, (10 - r) * 10 + ' %', K[1], 15, p(3)), s: [
+  [`[p:${P}:1] €`, `La bande entière représente le prix : <1:${P} €>, c'est 100 %.`],
+  [`10 % de [p:${P}:1] = [d:${nf(P / 10)}:1←p]`, `On la coupe en 10 parts. Une part, c'est 10 %, soit <1:${nf(P / 10)} €>.`],
+  [`[r:${r}:4] × [d:${nf(P / 10)}:1] = [e:${nf(P * r / 10)}:4←r,d]`, `Une réduction de ${r * 10} %, c'est <4:${r} parts> : <4:${nf(P * r / 10)} €>.`],
+  [`[p:${P}:1] − [e:${nf(P * r / 10)}:4] = [z:${nf(P - P * r / 10)}:3←p,e]`, `On enlève ces parts. Il reste ${100 - r * 10} % du prix : <3:${nf(P - P * r / 10)} €>.`],
+  [`[p:${P}:1] × [c:${nf(1 - r / 10)}:2] = [z:${nf(P - P * r / 10)}:3]`, `Plus rapide : garder ${100 - r * 10} %, c'est multiplier par <2:${nf(1 - r / 10)}>.`]] }; },
+vitesse: () => { const v = pick([60, 80, 100]), X = h => 24 + h * 110; return { h: 140, d: p => { const h = p(0) + p(1) + .5 * p(2); return rc(10, 84, 324, 26, '#5C5A78', 1, 6) + PTS(8, k => rc(20 + k * 40, 95, 20, 4, '#fff', .8, 2)) + [0, 1, 2].map(k => ln(X(k), 112, X(k), 122) + tt(X(k), 137, k + ' h', K[0], 13)).join('') + arc(X(0), X(1), 74, 24, p(0), K[1], v + ' km') + arc(X(1), X(2), 74, 24, p(1), K[1], v + ' km') + arc(X(2), X(2.5), 74, 18, p(2), K[2], v / 2 + ' km', 14) + `<g transform="translate(${X(h)} 84)"><rect x="-17" y="-9" width="34" height="15" rx="5" fill="${K[4]}"/><rect x="-9" y="-17" width="18" height="10" rx="4" fill="${K[4]}"/><circle cx="-9" cy="7" r="5" fill="#222"/><circle cx="9" cy="7" r="5" fill="#222"/></g>`; }, s: [
+  [`[v:${v}:1] km en 1 h`, `À ${v} km/h, la voiture parcourt <1:${v} km> en 1 heure.`],
+  [`2 × [v:${v}:1] = [d:${2 * v}:1←v]`, `Une heure de plus, encore ${v} km : <1:${2 * v} km> en 2 h.`],
+  [`[d:${2 * v}:1] + [m:${v / 2}:2] = [z:${2.5 * v}:3←d,m]`, `30 min, c'est une demi-heure : la moitié de ${v}, soit <2:${v / 2} km>.`],
+  [`[v:${v}:1] × [t:2,5:2] = [z:${2.5 * v}:3←v,t]`, `En une seule fois : vitesse × durée. 2 h 30 min s'écrit <2:2,5 h>.`]] }; },
+conversions: () => { const [n, dec] = pick([[3, 5], [4, 2], [7, 8]]), u = ['km', 'hm', 'dam', 'm'], X = k => 62 + k * 72; return { h: 130, d: p => u.map((q, k) => rc(X(k) - 34, 12, 68, 100, k === 0 && p(0) > 0 || k === 3 && p(2) > .5 ? CL[k ? 3 : 1] : CL[5], 1, 6) + tt(X(k), 32, q, k === 3 && p(2) > .5 ? K[3] : k === 0 ? K[1] : K[0], 15)).join('') + tt(X(0), 84, n, K[1], 32, p(0), 'middle') + tt(X(1), 84, dec, K[1], 32, p(0, .3)) + tt(X(2), 84, 0, K[2], 32, p(1)) + tt(X(3), 84, 0, K[2], 32, p(1, .4)) + tt(mix(X(0), X(3), p(2)) + (p(2) >= 1 ? 27 : 32), 88 - 26 * Math.sin(Math.PI * 3 * p(2)) ** 2, ',', K[4], 38, p(0) * (1 - p(3))), s: [
+  [`[a:${n},${dec}:1] km`, `On place <1:${n},${dec} km> : le chiffre des unités va dans la colonne km.`],
+  [`[a:${n},${dec}:1] km`, 'On complète les colonnes vides par des <2:0>, jusqu\'aux mètres.'],
+  [`[a:${n},${dec}:1] km = … m`, 'La <4:virgule> avance de 3 colonnes, de km jusqu\'à m.'],
+  [`[a:${n},${dec}:1] km = [z:${n} ${dec}00:3←a] m`, `On lit <3:${n} ${dec}00 m>. C'est ${n},${dec} × 1 000.`]] }; },
+substitution: () => { const a = R(2, 5), b = R(1, 9), v = R(2, 6); return { h: 110, d: p => PTS(a, k => { const x = 24 + k * 44; return rc(x, 40, 38, 38, CL[1], 1, 7, K[1]) + tt(x + 19, 65, '_x', K[1], 20, 1 - p(1)) + tt(x + 19, 65 - 40 * (1 - p(1, k * .1, .5 + k * .1)), v, K[1], 20, p(1, k * .1, .5 + k * .1)); }) + rc(34 + a * 44, 40, 38, 38, CL[2], 1, 7, K[2]) + tt(53 + a * 44, 65, b, K[2], 20) + tt(24 + a * 22, 100, a * v, K[1], 18, p(2)), s: [
+  [`[a:${a}] [m:×:4] [x:_x:1] + [b:${b}:2]`, `${a}_x, c'est ${a} boîtes <1:_x>. Le signe × est caché entre ${a} et _x.`],
+  [`[a:${a}] × [v:${v}:1←x] + [b:${b}:2]`, `On sait que _x = ${v}. Chaque boîte _x reçoit le nombre <1:${v}>.`],
+  [`[p:${a * v}:1←a,v] + [b:${b}:2]`, `On calcule la multiplication d'abord : ${a} × ${v} = <1:${a * v}>.`],
+  [`[z:${a * v + b}:3←p,b]`, `On ajoute <2:${b}> : le résultat est <3:${a * v + b}>.`]] }; },
+reduire: () => { const a = R(2, 3), b = R(1, 3), c = R(1, 2), d = R(1, 3); return { h: 130, d: p => { const g = p(1), P = (x, y, x2, y2, u) => u ? rc(mix(x, x2, g), mix(y, y2, g), 46, 26, K[1], 1, 6) + tt(mix(x, x2, g) + 23, mix(y, y2, g) + 19, '_x', '#fff', 17) : rc(mix(x, x2, g), mix(y, y2, g), 24, 26, K[2], 1, 6) + tt(mix(x, x2, g) + 12, mix(y, y2, g) + 18, 1, '#fff', 14); let s = '', x = 14; const G = [[a, 1, 0], [b, 0, 0], [c, 1, a], [d, 0, b]]; G.forEach(([n, u, st], r) => { const y = r < 2 ? 14 : 60; if (r === 2) x = 14; for (let k = 0; k < n; k++) { s += P(x, y, u ? 20 + (st + k) * 50 : 20 + (st + k) * 28, u ? 20 : 66, u); x += u ? 50 : 28; } x += 16; }); return s + tt(20 + (a + c) * 50 + 14, 40, `${a + c}_x`, K[1], 19, p(2), 'start') + tt(20 + (b + d) * 28 + 14, 86, b + d, K[2], 19, p(3), 'start'); }, s: [
+  [`[a:${a}_x:1] + [b:${b}:2] + [c:${c > 1 ? c : ''}_x:1] + [d:${d}:2]`, 'Deux sortes de pièces : les <1:_x> et les <2:nombres>.'],
+  [`[a:${a}_x:1] + [c:${c > 1 ? c : ''}_x:1] + [b:${b}:2] + [d:${d}:2]`, 'On range les pièces par sorte.'],
+  [`[p:${a + c}_x:1←a,c] + [b:${b}:2] + [d:${d}:2]`, `On compte les <1:_x> : ${a} + ${c} = <1:${a + c}>.`],
+  [`[p:${a + c}_x:1] + [q:${b + d}:2←b,d]`, `On compte les <2:nombres> : ${b} + ${d} = <2:${b + d}>.`],
+  [`[p:${a + c}_x:3] + [q:${b + d}:3]`, 'On s\'arrête là : une pièce bleue et une pièce orange ne se mélangent pas.']] }; },
+developper: () => { const k = R(3, 5), b = R(2, 4), W = 150, w = b * 24, h = k * 20; return { h: 166, d: p => { const g = 22 * p(1); return rc(50, 24, W, h, K[1], p(0), 3) + rc(50 + W + g, 24, w, h, K[2], p(0), 3) + tt(36, 28 + h / 2, k, K[4], 20) + tt(50 + W / 2, 18, '_x', K[1], 18) + tt(50 + W + g + w / 2, 18, b, K[2], 18) + tt(50 + W / 2, 31 + h / 2, `${k}_x`, '#fff', 22, p(2, .4)) + tt(50 + W + g + w / 2, 31 + h / 2, k * b, '#fff', 22, p(3, .4)) + arc(40, 50 + W / 2, 24 + h + 12, -10, p(2, 0, .5), K[4]) + arc(40, 50 + W + g + w / 2, 24 + h + 12, -16, p(3, 0, .5), K[4]); }, s: [
+  [`[k:${k}:4]([x:_x:1] + [b:${b}:2])`, `C'est l'aire d'un rectangle de largeur <4:${k}> et de longueur <1:_x> + <2:${b}>.`],
+  [`[k:${k}:4]([x:_x:1] + [b:${b}:2])`, 'On sépare le rectangle en deux morceaux.'],
+  [`[p:${k}_x:1←k,x] + [k:${k}:4] × [b:${b}:2]`, `<4:${k}> multiplie d'abord <1:_x> : aire bleue <1:${k}_x>.`],
+  [`[p:${k}_x:1] + [q:${k * b}:2←k,b]`, `<4:${k}> multiplie aussi <2:${b}> : aire orange <2:${k * b}>.`],
+  [`${k}(_x + ${b}) = [p:${k}_x:3] + [q:${k * b}:3]`, 'Les deux aires ensemble donnent la forme développée.']] }; },
+equations: () => { const a = R(2, 3), v = R(2, 5), b = R(1, 4), r = a * v + b; return { h: 172, d: (p, i, t) => { const tr = i === 1 ? Math.sin(Math.min(1, t * 1.0) * Math.PI) * 5 : 0, B = (cx, c) => { let y = 118 + (cx < 170 ? -tr : tr); return `<g transform="translate(0 ${(y - 118).toFixed(1)})">${ln(cx, 118, cx, 118)}<path d="M${cx - 62} 118 q62 26 124 0 z" fill="#C9C6EA" stroke="${INK}" stroke-width="2"/>${c}</g>`; }; let L = '', D_ = '';
+    for (let k = 0; k < a; k++) L += rc(34 + k * 34 - (p(2) * 0), 84, 30, 30, CL[1], k ? 1 - .75 * p(3) : 1, 6, K[1]) + tt(49 + k * 34, 105, '_x', K[1], 18, k ? 1 - .75 * p(3) : 1);
+    for (let k = 0; k < b; k++) L += ci(46 + a * 34 + (k % 2) * 17, 106 - Math.floor(k / 2) * 17 - 60 * p(1), 7.5, K[2], 1 - p(1, .5));
+    for (let k = 0; k < r; k++) { const e = k >= a * v, g = Math.floor(k / v), q = k % v, c = k % 6, l = Math.floor(k / 6); const x0 = 200 + c * 17, y0 = 107 - l * 17; D_ += ci(e ? x0 : mix(x0, 192 + g * 38 + (q % 2) * 16, p(2)), e ? y0 - 60 * p(1) : mix(y0, 107 - Math.floor(q / 2) * 17, p(2)), 7.5, e ? K[2] : p(2) > .5 && g === 0 ? K[3] : VIO, e ? 1 - p(1, .5) : g ? 1 - .75 * p(3) : 1); }
+    return ln(170, 140, 170, 165, INK, 5) + ln(140, 167, 200, 167, INK, 5) + `<line x1="84" y1="${134 - tr}" x2="256" y2="${134 + tr}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` + B(84, L) + B(246, D_); }, s: [
+  [`[a:${a}_x:1] [b:+ ${b}:2] = [r:${r}]`, `À gauche : ${a} boîtes <1:_x> et <2:${b} bille${b > 1 ? 's' : ''}>. À droite : ${r} billes. La balance est en équilibre.`],
+  [`[a:${a}_x:1] = [r2:${r - b}←r,b]`, `On enlève <2:${b} bille${b > 1 ? 's' : ''}> de chaque côté : l'équilibre est conservé.`],
+  [`[a:${a}_x:1] = [r2:${a * v}]`, `On partage les ${a * v} billes en ${a} groupes égaux, un par boîte.`],
+  [`[x:_x:1←a] = {[r2:${a * v}]|${a}} = [z:${v}:3←r2]`, `Une boîte contient <3:${v}> billes : _x = ${v}.`]] }; },
+aires: () => { const b = 160, h = 100, x = 90, y = 16; return { h: 150, d: p => { const a = 180 * p(1); return poly_([[x, y + h], [x + b, y + h], [x, y]], CL[2], K[2], p(0)) + (p(1) > 0 ? `<g transform="rotate(${a} ${x + b / 2} ${y + h / 2})">${poly_([[x, y + h], [x + b, y + h], [x, y]], CL[1], K[1], .85)}</g>` : '') + (p(1) > .05 ? poly_([[x, y + h], [x + b, y + h], [x, y]], CL[2], K[2]) : '') + tt(x + b / 2, y + h + 21, '8 cm', K[1], 16) + tt(x - 8, y + h / 2 + 5, '5 cm', K[4], 16, 1, 'end') + (p(3) > 0 ? op(p(3), poly_([[x, y + h], [x + b, y + h], [x, y]], K[3], K[3]) + tt(x + 48, y + 76, '20 cm²', '#fff', 17)) : ''); }, s: [
+  ['aire = ?', 'On cherche l\'aire du <2:triangle orange>.'],
+  ['aire = ?', 'On fabrique une <1:copie> et on la tourne d\'un demi-tour. Les deux forment un rectangle.'],
+  ['[b:8:1] × [h:5:4] = [r:40←b,h]', 'Aire du rectangle : <1:base> × <4:hauteur> = 40 cm².'],
+  ['{[b:8:1] × [h:5:4]|2} = [z:20:3←b,h]', 'Le triangle est la moitié du rectangle : <3:20 cm²>.']] }; },
+pythagore: () => { const u = 17, bx = 150, by = 118, cs = []; for (let k = 0; k < 25; k++) cs.push(k); const nx = 4 / 5, ny = 3 / 5; return { h: 236, ms: 3000, d: p => { const Ax = bx, Ay = by - 3 * u, Cx = bx + 4 * u, Cy = by; // triangle rectangle en (bx,by)
+    const ex = [(Cx - Ax) / 5, (Cy - Ay) / 5], ey = [ex[1], -ex[0]], ang = Math.atan2(Cy - Ay, Cx - Ax) * 180 / Math.PI; let s = '';
+    for (let k = 0; k < 25; k++) { const bl = k < 9, r = bl ? k : k - 9, sx = bl ? bx - 3 * u + (r % 3) * u : bx + (r % 4) * u, sy = bl ? by - 3 * u + Math.floor(r / 3) * u : by + Math.floor(r / 4) * u, i = k % 5, j = Math.floor(k / 5), tx_ = Ax + ex[0] * i + ey[0] * (j + 1), ty = Ay + ex[1] * i + ey[1] * (j + 1), q = p(3, k * .024, .4 + k * .024), o = bl ? p(1, r * .06, r * .06 + .3) : p(2, r * .04, r * .04 + .3);
+      if (o > .01) s += `<rect width="${u - 1}" height="${u - 1}" fill="${K[bl ? 1 : 2]}" opacity="${o.toFixed(2)}" stroke="#fff" transform="translate(${mix(sx, tx_, q).toFixed(1)} ${mix(sy, ty, q).toFixed(1)}) rotate(${(ang * q).toFixed(1)})"/>`; }
+    const f = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="none" stroke="#B9B6CF" stroke-dasharray="4 4"/>`; return op(p(1), f(bx - 3 * u, by - 3 * u, 3 * u)) + op(p(2), f(bx, by, 4 * u)) + s + poly_([[Ax, Ay], [bx, by], [Cx, Cy]], '#fff', INK, 1, 3) + `<path d="M${bx} ${by - 9} h9 v9" fill="none" stroke="${INK}" stroke-width="2"/>` + tt(bx + 25, by - 14, '', K[0]) + tt(bx - 3 * u - 16, by - 20, '9', K[1], 20, p(1, .6)) + tt(bx + 4 * u + 20, by + 42, '16', K[2], 20, p(2, .6)) + tt(Cx + 62, Ay - 28, '25', K[3], 22, p(3, .8)); }, s: [
+  ['côtés : [a:3:1], [b:4:2] et [c:?:3]', 'Un triangle rectangle. Les côtés de l\'angle droit mesurent <1:3> et <2:4>.'],
+  ['[a:3:1]^{2} = [p:9:1←a]', 'On construit un carré sur le côté de 3 : <1:9 petits carrés>.'],
+  ['[p:9:1] et [b:4:2]^{2} = [q:16:2←b]', 'On construit un carré sur le côté de 4 : <2:16 petits carrés>.'],
+  ['[p:9:1] + [q:16:2] = [r:25:3←p,q]', 'Les 25 petits carrés remplissent exactement le carré du <3:grand côté>.'],
+  ['[c:_c:3]^{2} = 25, donc _c = √25 = [z:5:3←c]', 'Le grand côté mesure <3:5>, car 5 × 5 = 25.']] }; },
+volumes: () => { const a = 4, b = 3, H = 3, u = 26, P = (x, y, z) => [100 + x * u + y * 13, 150 - z * u - y * 11], cube = (x, y, z, c, o) => { const A = (i, j, k) => P(x + i, y + j, z + k); return poly_([A(0, 0, 0), A(1, 0, 0), A(1, 0, 1), A(0, 0, 1)], CL[c], K[c], o, 1.6) + poly_([A(0, 0, 1), A(1, 0, 1), A(1, 1, 1), A(0, 1, 1)], '#fff', K[c], o, 1.6) + poly_([A(1, 0, 0), A(1, 1, 0), A(1, 1, 1), A(1, 0, 1)], K[c], K[c], o, 1.6); }; return { h: 178, d: p => { let s = ''; for (let z = 0; z < H; z++) for (let y = b - 1; y >= 0; y--) for (let x = 0; x < a; x++) { const n = (b - 1 - y) * a + x, o = z === 0 ? (y === 0 ? p(0, x * .2, x * .2 + .3) : p(1, (y - 1) * .3 + x * .08, (y - 1) * .3 + x * .08 + .3)) : p(2, (z - 1) * .4 + n * .02, (z - 1) * .4 + n * .02 + .3); if (o > .01) s += cube(x, y, z + (1 - o) * .8, z === 0 ? 1 : z === 1 ? 2 : 4, o); } return s + tt(60, 146, '1re', K[1], 14, p(1)) + tt(60, 120, '2e', K[2], 14, p(2, .3)) + tt(60, 94, '3e', K[4], 14, p(2, .8)); }, s: [
+  ['[a:4:1] cubes', 'Une rangée : <1:4 cubes> de 1 cm de côté.'],
+  ['[a:4:1] × [b:3:1] = [c:12:1←a,b]', '3 rangées couvrent le fond : <1:12 cubes>. C\'est l\'aire de la base.'],
+  ['[c:12:1] × [h:3:4]', 'On empile <4:3 couches> identiques : c\'est la hauteur.'],
+  ['[c:12:1] × [h:3:4] = [z:36:3←c,h] cm³', 'Volume = aire de la base × hauteur = <3:36 cm³>.']] }; },
+moyenne: () => { const V_ = pick([[2, 5, 8], [3, 4, 8], [1, 6, 8]]), m = (V_[0] + V_[1] + V_[2]) / 3, u = 14; return { h: 150, d: p => { let s = ln(50, 132, 290, 132); const all = []; V_.forEach((v, c) => { for (let k = 0; k < v; k++) all.push([c, k]); }); const lib = []; V_.forEach((v, c) => { for (let k = v; k < m; k++) lib.push([c, k]); }); let q = 0; all.forEach(([c, k]) => { let C2 = c, K2 = k; if (k >= m) [C2, K2] = lib[q++]; const g = p(2, .1, 1); s += rc(mix(80 + c * 75, 80 + C2 * 75, g), mix(118 - k * u, 118 - K2 * u, g) - (k >= m ? 40 * Math.sin(Math.PI * g) : 0), 44, u, K[[1, 2, 4][c]], p(0, c * .2 + k * .03, c * .2 + k * .03 + .3), 3); }); return s + V_.map((v, c) => tt(102 + c * 75, 148, p(2) > .9 ? m : v, p(2) > .9 ? K[3] : K[[1, 2, 4][c]], 15)).join('') + seg(56, 132 - m * u, 286, 132 - m * u, p(3), K[3], 3, '7 6'); }, s: [
+  [`[a:${V_[0]}:1] ; [b:${V_[1]}:2] ; [c:${V_[2]}:4]`, 'Trois personnes n\'ont pas la même quantité.'],
+  [`[a:${V_[0]}:1] + [b:${V_[1]}:2] + [c:${V_[2]}:4] = [s:${3 * m}←a,b,c]`, `On met tout en commun : <0:${3 * m}>.`],
+  [`{[s:${3 * m}]|3} = [z:${m}:3←s]`, 'On partage en parts égales : les blocs en trop comblent les trous.'],
+  [`moyenne = [z:${m}:3]`, `La moyenne est le niveau obtenu quand tout le monde a la même part : <3:${m}>.`]] }; },
+mediane: () => { let v; do v = Array.from({ length: 7 }, () => R(3, 19)); while (new Set(v).size < 7); const o = v.slice().sort((a, b) => a - b), X = k => 14 + k * 45; return { h: 110, d: p => v.map((q, k) => { const r = o.indexOf(q), g = p(1), dy = -30 * Math.sin(Math.PI * g) * (r > k ? 1 : r < k ? -1 : 0), e = Math.min(r, 6 - r), f = e < 3 ? p(2, e * .3, e * .3 + .3) : 0, m = r === 3; const x = mix(X(k), X(r), g), y = 36 + dy; return rc(x, y, 40, 44, m && p(3) > .2 ? K[3] : f > .5 ? (r < 3 ? K[1] : K[2]) : CL[5], p(0, k * .1, k * .1 + .3) * (1 - .55 * f), 9, INK) + tt(x + 20, y + 29, q, m && p(3) > .2 || f > .5 ? '#fff' : K[0], 18, p(0, k * .1, k * .1 + .3)); }).join('') + tt(81, 102, '3 valeurs', K[1], 14, p(3)) + tt(261, 102, '3 valeurs', K[2], 14, p(3)), s: [
+  ['', 'Une série de 7 valeurs dans le désordre.'],
+  ['', 'D\'abord, on range les valeurs de la plus petite à la plus grande.'],
+  ['', 'On écarte une valeur de chaque côté, puis on recommence.'],
+  [`médiane = [z:${o[3]}:3]`, `Il reste la valeur du milieu : <3:${o[3]}>. Il y a autant de valeurs <1:avant> que <2:après>.`]] }; },
+probas: () => { const a = R(2, 3), b = R(3, 5), n = a + b, B = Array.from({ length: n }, (_, k) => k), P0 = shuffle(B); return { h: 170, d: p => op(1 - p(1, 0, .5), `<path d="M100 40 q70 -22 140 0 l16 92 q-86 36 -172 0 z" fill="#F0EEFF" stroke="${INK}" stroke-width="3"/>`) + seg(170 - n * 14, 92, 170 + n * 14, 92, p(2), INK, 3.5) + B.map(k => { const r = k < a, q = P0[k], sx = 122 + (q % 4) * 32, sy = 76 + Math.floor(q / 4) * 36, g = p(1), lx = 170 + (k - (n - 1) / 2) * 27; return ci(mix(sx, lx, g), mix(sy, 122, g), 12, K[r ? 2 : 1]) + (r ? ci(mix(lx, 170 + (k - (a - 1) / 2) * 27, p(2)), mix(122, 66, p(2)), 12, K[2], p(2, 0, .1)) : ''); }).join(''), s: [
+  ['', `Un sac contient <2:${a} boules orange> et <1:${b} boules bleues>. On en tire une au hasard.`],
+  [`{?|[n:${n}]}`, `On compte toutes les boules : ${n} cas possibles. Ce nombre va en bas.`],
+  [`{[a:${a}:2]|[n:${n}]}`, `On compte les boules <2:orange> : ${a} cas favorables. Ce nombre va en haut.`],
+  [`P(orange) = {[a:${a}:3]|[n:${n}:3]}`, `On a <3:${a} chances sur ${n}> d'obtenir une boule orange.`]] }; },
+fonctions: () => { const a = R(2, 5), b = R(1, 6), v = R(2, 6), r = a * v + b; return { h: 118, d: p => { const x = mix(20, 320, 0); return rc(74, 34, 82, 54, CL[1], 1, 12, K[1]) + rc(186, 34, 82, 54, CL[2], 1, 12, K[2]) + tt(115, 68, '× ' + a, K[1], 21) + tt(227, 68, '+ ' + b, K[2], 21) + fle(4, 61, 72, 61, 1, '#C9C6EA') + fle(158, 61, 184, 61, 1, '#C9C6EA') + fle(270, 61, 334, 61, 1, '#C9C6EA') + [[p(1), 0, 34, v, K[4]], [p(2), 34, 171, a * v, K[1]], [p(3), 171, 304, r, K[3]]].map(([q, s, e, t, c], k, T) => { const o = q > 0 && !(T[k + 1] && T[k + 1][0] > .5) ? 1 : 0; return op(o, ci(mix(s, e, q), 61 - 0, 17, c) + tt(mix(s, e, q), 67, q > .5 || !k ? t : T[k - 1][3], '#fff', 16)); }).join(''); }, s: [
+  [`_f([x:_x:4]) = [a:${a}:1][y:_x:4] + [b:${b}:2]`, `La fonction _f est une machine : elle multiplie par <1:${a}>, puis elle ajoute <2:${b}>.`],
+  [`_f([x:${v}:4←x]) = [a:${a}:1] × [y:${v}:4←x,y] + [b:${b}:2]`, `On cherche l'image de <4:${v}>. On met <4:${v}> à la place de chaque _x.`],
+  [`_f(${v}) = [p:${a * v}:1←a,y] + [b:${b}:2]`, `D'abord la multiplication : ${a} × ${v} = <1:${a * v}>.`],
+  [`_f(${v}) = [z:${r}:3←p,b]`, `Puis l'addition : ${a * v} + ${b} = <3:${r}>.`],
+  [`_f([x:${v}:4]) = [z:${r}:3]`, `<3:${r}> est l'image de <4:${v}>. <4:${v}> est un antécédent de <3:${r}>.`]] }; }
+});
+
+/* ===== Explications animées : lycée ===== */
+(() => {
+const un = '_u<sub>_n</sub>', U1 = '_u<sub>1</sub>', Uk = k => `_u<sub>${k}</sub>`, eu = v => nf(rnd(v, 2)) + ' €';
+/* barre de valeur : une bande de longueur proportionnelle */
+const bande = (y, v, max, c, o, lab, x = 20, W = 290, h = 34) => rc(x, y, v / max * W, h, K[c], o, 5) + tt(x + v / max * W / 2, y + h / 2 + 6, lab, '#fff', 16, o);
+const nuage = [[1, 2], [3, 5], [5, 5], [7, 8]];
+/* tangente qui glisse sur une courbe */
+const tang = (r, f, df, x, c, L = 1.1) => { const m = df(x), k = L / Math.sqrt(1 + m * m * .3); return ln(r.X(x - k), r.Y(f(x) - m * k), r.X(x + k), r.Y(f(x) + m * k), c, 4) + ci(r.X(x), r.Y(f(x)), 6, c); };
+const courbe = (r, f, a, b, n = 60) => Array.from({ length: n + 1 }, (_, k) => { const x = a + (b - a) * k / n; return [r.X(x), r.Y(f(x))]; });
+Object.assign(FI, {
+coef_mult: () => { const P = pick([100, 200, 300]), t = pick([10, 20, 30, 40]), e = P * t / 100; return { h: 120, d: p => bande(34, P, P * 1.5, 1, p(0), P + ' €') + rc(20 + 193.3 + 0 * p(1), 34, 193.3 * t / 100 * p(1), 34, K[2]) + tt(20 + 193.3 + 193.3 * t / 200, 24, `+ ${t} %`, K[2], 15, p(1, .5)) + tt(20 + 96, 24, '100 %', K[1], 15, p(0)) + seg(20, 84, 20 + 193.3 * (1 + t / 100), 84, p(2), K[3], 4) + tt(20 + 97 * (1 + t / 100), 106, `${100 + t} %`, K[3], 17, p(2, .5)), s: [
+  [`[P:${P}:1]`, `Le prix de départ, <1:${P} €>, représente 100 %.`],
+  [`[P:${P}:1] + [e:${e}:2]`, `La hausse de <2:${t} %> s'ajoute au bout de la bande.`],
+  [`[a:1:1] + [b:${nf(t / 100)}:2] = [c:${nf(1 + t / 100)}:3←a,b]`, `En tout : <1:100 %> + <2:${t} %> = <3:${100 + t} %>, c'est-à-dire <3:${nf(1 + t / 100)}>.`],
+  [`[P:${P}:1] × [c:${nf(1 + t / 100)}:3] = [z:${P + e}:3←P,c]`, `Un seul calcul suffit : on multiplie par <3:${nf(1 + t / 100)}>. Pour une baisse, on ferait <1:1> − <4:${nf(t / 100)}>.`]] }; },
+tva: () => { const H = pick([100, 200, 50, 150]), T = H * .2; return { h: 130, d: p => rc(18, 40, 104, 46, K[1], p(0), 10) + tt(70, 60, 'HT', '#fff', 13, p(0)) + tt(70, 79, H + ' €', '#fff', 17, p(0)) + rc(218, 40, 104, 46, K[3], p(1), 10) + tt(270, 60, 'TTC', '#fff', 13, p(1)) + tt(270, 79, H + T + ' €', '#fff', 17, p(1)) + arc(80, 260, 36, 12, p(1), K[2], '× 1,2') + arc(260, 80, 92, -12, p(3), K[4]) + tt(170, 124, ': 1,2', K[4], 16, p(3, .5)) + tt(170, 68, `+ ${T} €`, K[2], 15, p(2)), s: [
+  [`HT = [h:${H}:1]`, `Le prix hors taxes est <1:${H} €>. La TVA est de 20 %.`],
+  [`[h:${H}:1] × [c:1,2:2] = [t:${H + T}:3←h,c]`, `On ajoute 20 % : on multiplie par <2:1,2>. Le prix TTC est <3:${H + T} €>.`],
+  [`TVA = [t:${H + T}:3] − [h:${H}:1] = [v:${T}:2←t,h]`, `L'écart entre les deux prix est la TVA : <2:${T} €>.`],
+  [`{[t:${H + T}:3]|[c:1,2:4]} = [h:${H}:1←t]`, 'Pour revenir au prix HT, on fait l\'opération contraire : on <4:divise par 1,2>.'],
+  ['TTC − 20 % : [w:non:4]', 'Attention : enlever 20 % au prix TTC ne redonne pas le prix HT.']] }; },
+evolution: () => { const [d, a] = pick([[50, 60], [80, 100], [200, 230], [40, 50]]), e = a - d, t = e / d, w = 230; return { h: 140, d: p => rc(20, 16, w, 32, K[1], p(0), 5) + tt(20 + w / 2, 38, `départ : ${d} €`, '#fff', 15, p(0)) + rc(20, 60, w, 32, K[1], .35 * p(0, .3), 5) + tt(20 + w / 2, 82, `arrivée : ${a} €`, K[0], 15, p(0, .3)) + rc(20 + w, 60, w * t, 32, K[2], p(1), 5) + tt(20 + w + w * t / 2, 54, '+ ' + e, K[2], 15, p(1)) + (p(2) ? op(p(2), PTS(Math.floor(1 / t + .01), k => p(2) > k * t * .8 ? rc(20 + k * w * t, 104, w * t, 24, K[2], .75, 0) : '')) : ''), s: [
+  [`[d:${d}:1] → [a:${a}]`, `Le prix passe de <1:${d} €> à ${a} €.`],
+  [`[a:${a}] − [d:${d}:1] = [e:${e}:2←a,d]`, `L'écart est de <2:${e} €>.`],
+  [`{[e:${e}:2]|[d:${d}:1]}`, `On compare l'écart au <1:prix de départ>${Number.isInteger(1 / t) ? ` : il y rentre ${1 / t} fois` : ''}.`],
+  [`{[e:${e}:2]|[d:${d}:1]} = [t:${nf(t)}:3←e,d]`, 'On divise toujours par la valeur de départ.'],
+  [`[t:${nf(t)}:3] × 100 = [z:${nf(rnd(t * 100))} %:3←t]`, `Le taux d'évolution est <3:+ ${nf(rnd(t * 100))} %>.`]] }; },
+affine_coef: () => { const a = R(1, 2), b = R(1, 2), r = rep_({ x0: 0, x1: 4, y0: 0, y1: 9, ux: 58, uy: 18, l: 40, h: 22 }), f = x => a * x + b, xm = Math.min(4, (9 - b) / a); return { h: 214, d: p => r.g + trace([[r.X(0), r.Y(b)], [r.X(xm), r.Y(f(xm))]].flatMap((q, k, A) => k ? Array.from({ length: 20 }, (_, j) => [mix(A[0][0], q[0], (j + 1) / 20), mix(A[0][1], q[1], (j + 1) / 20)]) : [q]), p(0), VIO) + ci(r.X(0), r.Y(b), 8 * p(1), K[2]) + tt(r.X(0) - 24, r.Y(b) + 6, b, K[2], 20, p(1)) + [0, 1, 2].map(k => { const q = p(2, k * .3, k * .3 + .4); return fle(r.X(k), r.Y(f(k)), r.X(k + 1), r.Y(f(k)), lisse(q * 2), K[1]) + fle(r.X(k + 1), r.Y(f(k)), r.X(k + 1), r.Y(f(k + 1)), lisse(q * 2 - 1), K[4]) + tt(r.X(k + 1) + 6, r.Y(f(k) + a / 2) + 5, '+ ' + a, K[4], 14, lisse(q * 2 - 1), 'start') + tt(r.X(k + .55), r.Y(f(k)) + 15, k ? '' : '+ 1', K[1], 13, lisse(q * 2)); }).join(''), s: [
+  ['_f(_x) = [a:?:4]_x + [b:?:2]', 'On lit deux nombres sur la droite.'],
+  [`_f(_x) = [a:?:4]_x + [b:${b}:2]`, `La droite coupe l'axe vertical en <2:${b}> : c'est l'ordonnée à l'origine.`],
+  [`_f(_x) = [a:${a}:4]_x + [b:${b}:2]`, `Quand on avance de <1:1>, on monte de <4:${a}>, à chaque fois : c'est le coefficient directeur.`],
+  [`_f(_x) = [a:${a > 1 ? a : ''}_x:4] + [b:${b}:2]`, `La fonction s'écrit _f(_x) = ${a > 1 ? a : ''}_x + ${b}.`]] }; },
+fct_sens: () => { const A = rep_({ x0: 0, x1: 4, y0: 0, y1: 5, u: 28, l: 28, h: 24 }), B = rep_({ x0: 0, x1: 4, y0: 0, y1: 5, u: 28, l: 196, h: 24 }), f = x => x + .8, g = x => -x + 4.5, bon = (r, h, q, c) => ci(r.X(4 * q), r.Y(h(4 * q)) - 9, 8, c); return { h: 200, d: p => A.g + op(p(1, 0, .1), B.g) + seg(A.X(0), A.Y(f(0)), A.X(4), A.Y(f(4)), 1, K[3], 4) + bon(A, f, p(0), K[3]) + op(p(1, 0, .1), seg(B.X(0), B.Y(g(0)), B.X(4), B.Y(g(4)), 1, K[4], 4) + bon(B, g, p(1), K[4])), s: [
+  ['_f(_x) = [a:+ 1:3]_x + 0,8', 'On suit la droite de gauche à droite : la bille <3:monte>. La fonction est croissante.'],
+  ['_g(_x) = [a:− 1:4]_x + 4,5', 'Ici, la bille <4:descend>. La fonction est décroissante.'],
+  ['[a:+:3] ↗ &nbsp; [b:−:4] ↘', 'On regarde seulement le signe devant _x : <3:positif>, elle monte ; <4:négatif>, elle descend.']] }; },
+moy_pond: () => { const v = [8, 12, 15], n = [R(2, 3), R(3, 4), R(1, 2)], c = [1, 2, 4], N = n[0] + n[1] + n[2], P = v.map((x, k) => x * n[k]), T = P[0] + P[1] + P[2]; return { h: 170, d: p => v.map((x, k) => { const X = 60 + k * 105; return PTS(n[k], j => rc(X - 22, 104 - j * 28, 44, 25, K[c[k]], p(0, k * .2 + j * .05, k * .2 + j * .05 + .3), 6) + tt(X, 122 - j * 28, x, '#fff', 16, p(0, k * .2 + j * .05, k * .2 + j * .05 + .3))) + tt(X, 154, `${n[k]} × ${x} = ${P[k]}`, K[c[k]], 15, p(1, k * .3, k * .3 + .3)); }).join(''), s: [
+  ['', `<1:${n[0]} notes de 8>, <2:${n[1]} notes de 12> et <4:${n[2]} note${n[2] > 1 ? 's' : ''} de 15>. Chaque jeton est une note.`],
+  [`[a:${P[0]}:1] ; [b:${P[1]}:2] ; [c:${P[2]}:4]`, 'Au lieu d\'ajouter les jetons un par un, on multiplie : effectif × valeur.'],
+  [`[a:${P[0]}:1] + [b:${P[1]}:2] + [c:${P[2]}:4] = [t:${T}←a,b,c]`, `Le total des points est ${T}.`],
+  [`${n.join(' + ')} = [n:${N}]`, `Il y a ${N} notes en tout, et non 3.`],
+  [`{[t:${T}]|[n:${N}]} ${Math.abs(T / N * 10 - Math.round(T / N * 10)) < 1e-9 ? '=' : '≈'} [z:${nf(rnd(T / N, 1))}:3←t,n]`, 'On divise le total des points par le nombre de notes.']] }; },
+frequence: () => { const N = 20, a = pick([5, 8, 12, 15]), o = shuffle(Array.from({ length: N }, (_, k) => k)); return { h: 150, d: p => { let s = ''; o.forEach((q, k) => { const on = q < a, g = p(1); s += ci(mix(50 + (k % 10) * 26, 50 + (q % 10) * 26, g), mix(30 + Math.floor(k / 10) * 28, 30 + Math.floor(q / 10) * 28, g), 10 * p(0, k * .03, k * .03 + .3), K[on ? 2 : 5], on ? 1 : .5); }); return s + rc(38, 92, 258, 26, CL[5], p(2), 5) + rc(38, 92, 258 * a / N * p(2, .2), 26, K[2]) + tt(38 + 129 * a / N, 111, a * 5 + ' %', '#fff', 15, p(3)) + tt(38, 136, '0 %', K[5], 12, p(2)) + tt(296, 136, '100 %', K[5], 12, p(2)); }, s: [
+  [`[n:${N}] personnes`, `Un groupe de ${N} personnes. Certaines viennent <2:en bus>.`],
+  [`[a:${a}:2] sur [n:${N}]`, `On les regroupe : <2:${a}> personnes viennent en bus. C'est l'effectif.`],
+  [`{[a:${a}:2]|[n:${N}]} = [f:${nf(a / N)}:3←a,n]`, `On compare au groupe entier : <2:effectif> divisé par effectif total.`],
+  [`[f:${nf(a / N)}:3] × 100 = [z:${a * 5} %:3←f]`, `La fréquence est <3:${nf(a / N)}>, soit <3:${a * 5} %>.`]] }; },
+suite_suiv: () => { const a = R(3, 6), r = R(2, 4), u = [0, 1, 2, 3].map(k => a + k * r), s_ = 118 / u[3]; return { h: 175, d: p => u.map((v, k) => { const q = k < 2 ? 1 : k === 2 ? 1 : p(3), X = 44 + k * 72, o = k === 3 ? p(3) : p(0, k * .25, k * .25 + .4); return rc(X, 148 - a * s_, 44, a * s_, K[1], o, 3) + PTS(k, j => rc(X, 148 - (a + (j + 1) * r) * s_, 44, r * s_, K[2], o * (p(1) > 0 || k === 3 ? 1 : .55), 3)) + tt(X + 22, 166, v, k === 3 ? K[3] : K[0], 16, o) + (k ? arc(X - 40, X + 14, 148 - v * s_ - 4, 8, k === 3 ? p(3) : p(1, (k - 1) * .4, (k - 1) * .4 + .5), K[4], '+ ' + r, 14) : ''); }).join('') + ln(30, 149, 316, 149), s: [
+  [`[a:${u[0]}] ; [b:${u[1]}] ; [c:${u[2]}] ; …`, 'Chaque colonne est un terme de la suite.'],
+  [`[a:${u[0]}] ; [b:${u[1]}] ; [c:${u[2]}] ; …`, `D'une colonne à la suivante, on ajoute toujours <4:${r}>.`],
+  [`_r = [b:${u[1]}] − [a:${u[0]}] = [r:${r}:4←a,b]`, `Ce nombre s'appelle la <4:raison> : _r = ${r}. La suite est arithmétique.`],
+  [`[c:${u[2]}] + [r:${r}:4] = [z:${u[3]}:3←c,r]`, `Pour le terme suivant, on ajoute encore la raison : <3:${u[3]}>.`]] }; },
+suite_terme: () => { const a = R(3, 9), r = R(2, 6), N = 5, X = k => 34 + k * 68, z = a + (N - 1) * r; return { h: 130, d: p => ln(20, 82, 326, 82) + PTS(N, k => ci(X(k), 82, k ? 8 : 10, k === N - 1 ? K[3] : k ? VIO : K[1], k ? p(1, (k - 1) * .23, (k - 1) * .23 + .3) : 1) + `<text x="${X(k)}" y="108" font-size="15" font-weight="800" text-anchor="middle" fill="${k === N - 1 ? K[3] : k ? K[0] : K[1]}"><tspan font-family="STIX Two Text,serif" font-style="italic">u</tspan><tspan dy="4" font-size="10">${k + 1}</tspan></text>`) + PTS(N - 1, k => arc(X(k), X(k + 1), 72, 24, p(1, k * .23, k * .23 + .3), K[2], '+ ' + r)) + tt(X(0), 127, a, K[1], 15) + tt(X(N - 1), 127, z, K[3], 15, p(3)), s: [
+  [`${U1} = [a:${a}:1] ; _r = [r:${r}:2]`, `On part de ${U1} = <1:${a}>. On veut ${Uk(N)}.`],
+  [`de ${U1} à ${Uk(N)} : [n:${N - 1}:4] sauts`, `On compte les sauts : <4:${N - 1}>, un de moins que le rang ${N}.`],
+  [`${Uk(N)} = [a:${a}:1] + [n:${N - 1}:4] × [r:${r}:2]`, `On ajoute <4:${N - 1}> fois <2:${r}> d'un seul coup.`],
+  [`${Uk(N)} = [a:${a}:1] + [m:${(N - 1) * r}:2←n,r] = [z:${z}:3←a]`, `${Uk(N)} = <3:${z}>.`],
+  [`${un} = [a:${U1}:1] + [n:(_n − 1):4] × [r:_r:2]`, 'La même idée marche pour tous les rangs.']] }; },
+suite_raison: () => { const a = R(2, 9), r = R(2, 6), N = 5, z = a + 4 * r, Y = v => 140 - (v - a) / (z - a) * 100, X = k => 44 + k * 60; return { h: 168, d: p => ln(24, 140, 320, 140, '#C9C6EA') + [0, 4].map(k => ci(X(k), Y(a + k * r), 9 * p(0, k * .1), K[k ? 3 : 1]) + tt(X(k), 162, `_u^`, '#fff', 1) + tt(X(k), 162, 'rang ' + (k + 1), K[k ? 3 : 1], 13) + tt(X(k) + (k ? 0 : 0), Y(a + k * r) - 15, a + k * r, K[k ? 3 : 1], 17, p(0))).join('') + fle(X(4) + 18, 140, X(4) + 18, Y(z), p(1), K[4]) + tt(X(4) + 24, 96, '+ ' + (z - a), K[4], 14, p(1, .5), 'start') + PTS(4, k => { const q = p(2, k * .2, k * .2 + .4); return seg(X(k), Y(a + k * r), X(k + 1), Y(a + k * r), lisse(q * 2), K[5], 2.5) + seg(X(k + 1), Y(a + k * r), X(k + 1), Y(a + (k + 1) * r), lisse(q * 2 - 1), K[2], 5) + tt(X(k + 1) - 12, Y(a + (k + .5) * r) + 5, r, K[2], 15, p(3)); }), s: [
+  [`${U1} = [a:${a}:1] ; ${Uk(5)} = [z:${z}:3]`, 'On connaît deux termes et on cherche la raison.'],
+  [`[z:${z}:3] − [a:${a}:1] = [e:${z - a}:4←z,a]`, `L'écart total est <4:${z - a}>.`],
+  [`5 − 1 = [n:4:2]`, 'Du rang 1 au rang 5, il y a <2:4 marches>.'],
+  [`_r = {[e:${z - a}:4]|[n:4:2]} = [r:${r}:2←e,n]`, `Les marches sont égales : chacune vaut <2:${r}>. C'est la raison.`]] }; },
+suite_somme: () => { const n = 10, X = k => 22 + (k - 1) * 33, col = [1, 2, 3, 4, 0]; return { h: 170, d: p => PTS(n, k => tt(X(k + 1), 158, k + 1, p(1) > 0 ? K[col[Math.min(k, 9 - k)]] : K[0], 18, p(0, k * .06, k * .06 + .3))) + PTS(5, k => { const q = p(1, k * .17, k * .17 + .3); return arc(X(k + 1), X(10 - k), 138, 114 - k * 24, q, K[col[k]]) + tt(170.5, 138 - (114 - k * 24) - 4, 11, K[col[k]], 14, lisse(q * 2 - 1)); }), s: [
+  ['1 + 2 + 3 + … + 10', 'On veut ajouter ces 10 nombres sans tout calculer.'],
+  ['[a:1:1] + [b:10:1] = [p:11:1←a,b]', 'On relie le premier et le dernier, puis les suivants : chaque paire vaut 11.'],
+  ['{10|2} = [n:5:4]', '10 nombres font <4:5 paires>.'],
+  ['[n:5:4] × [p:11:1] = [z:55:3←n,p]', 'La somme vaut 5 × 11 = <3:55>.'],
+  [`_S = nombre de termes × {[a:premier:1] + [b:dernier:1]|2}`, 'La formule reprend exactement la méthode des paires.']] }; },
+poly_image: () => { const a = R(2, 3), b = R(2, 5), c = R(1, 9), v = -R(2, 3), z = a * v * v + b * v + c; return { h: 74, d: p => [['x²', p(1) ? nf(v * v) : '', 1], ['x', nf(v), 2], ['', c, 4]].map((_, k) => { const cx = 62 + k * 108, L = [`${a} × ${v * v} = ${a * v * v}`, `${b} × (${nf(v)}) = ${nf(b * v)}`, c + ''][k]; return rc(cx - 52, 16, 104, 42, CL[[1, 2, 4][k]], 1, 10, K[[1, 2, 4][k]]) + tt(cx, 43, [`${a}_x^2`, `${b}_x`, c][k], K[[1, 2, 4][k]], 18, k < 2 ? 1 - p(k + 2, 0, .4) : 1) + (k < 2 ? tt(cx, 43, L, K[[1, 2][k]], 15, p(k + 2, .4)) : ''); }).join(''), s: [
+  [`_f(_x) = ${a}[x:_x:4]^{2} + ${b}[y:_x:4] + ${c}`, `On calcule l'image de <4:${nf(v)}>. Il y a trois morceaux à calculer.`],
+  [`_f(${nf(v)}) = ${a} × [x:(${nf(v)}):4]^{2} + ${b} × [y:(${nf(v)}):4] + ${c}`, `On remplace chaque _x par <4:(${nf(v)})>, avec des parenthèses.`],
+  [`_f(${nf(v)}) = [p:${a * v * v}:1←x] + ${b} × [y:(${nf(v)}):4] + ${c}`, `Le carré d'abord : (${nf(v)}) × (${nf(v)}) = <1:${v * v}>, puis ${a} × ${v * v} = <1:${a * v * v}>.`],
+  [`_f(${nf(v)}) = [p:${a * v * v}:1] [q:− ${-b * v}:2←y] + [c:${c}:4]`, `Deuxième morceau : ${b} × (${nf(v)}) = <2:${nf(b * v)}>.`],
+  [`_f(${nf(v)}) = [z:${nf(z)}:3←p,q,c]`, `On réunit les trois morceaux : <3:${nf(z)}>.`]] }; },
+derivee2: () => { const r = rep_({ x0: -2, x1: 3, y0: 0, y1: 9, ux: 50, uy: 18, l: 46, h: 22 }), f = x => x * x, pt = [1, 2, -1]; return { h: 214, d: (p, i) => { const x = i < 1 ? -2 + 4.5 * p(0) : i === 1 ? mix(2.5, 1, p(1)) : i === 2 ? mix(1, 2, p(2)) : i === 3 ? mix(2, -1, p(3)) : -1, m = 2 * x, c = K[m > .05 ? 3 : m < -.05 ? 4 : 0]; return r.g + trace(courbe(r, f, -2, 3), 1, VIO, 3) + tang(r, f, z => 2 * z, x, c) + rc(28, 24, 108, 30, '#fff', 1, 8, c) + tt(82, 44, `pente : ${nf(rnd(m, 1))}`, c, 15); }, s: [
+  ['_f(_x) = _x^{2}', 'La droite qui touche la courbe s\'appelle la tangente. Sa pente change quand le point avance.'],
+  ['_x = [x:1:1] → pente [m:2:3]', 'Au point d\'abscisse 1, la pente est <3:2>.'],
+  ['_x = [x:2:1] → pente [m:4:3]', 'Au point d\'abscisse 2, la pente est <3:4>.'],
+  ['_x = [x:−1:1] → pente [m:−2:4]', 'Au point d\'abscisse −1, la courbe descend : la pente est <4:−2>.'],
+  ['_f′(_x) = [d:2:2] × [x:_x:1]', 'La pente est toujours le <2:double> de _x. La dérivée de _x^{2} est 2_x.']] }; },
+extremum: () => { const r = rep_({ x0: 0, x1: 6, y0: 0, y1: 9, ux: 44, uy: 17, l: 34, h: 22 }), f = x => -x * x + 6 * x; return { h: 206, d: (p, i) => { const x = i === 0 ? .3 + 2.2 * p(0) : i === 1 ? mix(2.5, 3, p(1)) : i === 2 ? mix(3, 5.6, p(2)) : 3, m = 6 - 2 * x, c = K[m > .05 ? 3 : m < -.05 ? 4 : 2]; return r.g + trace(courbe(r, f, 0, 3), 1, p(0) ? K[3] : VIO, 4) + trace(courbe(r, f, 3, 6), 1, p(2) > .3 ? K[4] : VIO, 4) + tang(r, f, z => 6 - 2 * z, x, c, .9) + tt(80, 92, '+', K[3], 34, p(0, .5)) + tt(268, 92, '−', K[4], 34, p(2, .5)) + tt(r.X(3) + 14, r.Y(9) + 26, '0', K[2], 22, p(1, .6)) + (p(3) ? `<g>${seg(r.X(3), r.Y(9), r.X(3), r.Y(0), p(3), K[2], 3, '6 5')}</g>` : ''); }, s: [
+  ['_f′(_x) > 0', 'La courbe monte : la pente est <3:positive>.'],
+  ['_f′(_x) = [z:0:2]', 'Au sommet, la tangente est horizontale : la pente vaut <2:0>.'],
+  ['_f′(_x) < 0', 'Ensuite la courbe descend : la pente est <4:négative>.'],
+  ['_f′(_x) = −2_x + 6 = [z:0:2] → _x = [x:3:3←z]', 'Pour trouver le sommet par le calcul, on cherche où la dérivée est nulle.'],
+  ['_f([x:3:3]) = −9 + 18 = [y:9:3←x]', 'Le maximum est <3:9>, atteint pour _x = <3:3>.']] }; },
+evol_succ: () => { const h = v => v * .95; return { h: 170, d: p => ln(20, 146, 320, 146) + rc(40, 146 - h(100), 54, h(100), K[1], p(0), 4) + tt(67, 164, '100 €', K[1], 15, p(0)) + rc(142, 146 - h(100), 54, h(100), K[1], .4 * p(1), 4) + rc(142, 146 - h(110), 54, h(10), K[3], p(1, .3), 2) + tt(169, 164, '110 €', K[0], 15, p(1)) + rc(244, 146 - h(110), 54, h(11), K[4], .5 * p(2, .3), 2) + rc(244, 146 - h(99), 54, h(99), K[1], .7 * p(2), 4) + tt(271, 164, '99 €', K[2], 15, p(2, .4)) + arc(72, 164, 34, 10, p(1), K[3], '× 1,1', 14) + arc(174, 266, 34, 10, p(2), K[4], '× 0,9', 14) + seg(30, 146 - h(100), 310, 146 - h(100), p(3), K[2], 2, '6 5'), s: [
+  ['[a:100:1] €', 'Un prix de 100 € augmente de 10 %, puis baisse de 10 %.'],
+  ['[a:100:1] × [h:1,1:3] = [b:110←a,h]', 'La hausse de <3:10 %> se calcule sur 100 € : <3:+ 10 €>.'],
+  ['[b:110] × [k:0,9:4] = [c:99:2←b,k]', 'La baisse de <4:10 %> se calcule sur 110 € : <4:− 11 €>.'],
+  ['[c:99:2] < 100', 'On ne revient pas au prix de départ.'],
+  ['[h:1,1:3] × [k:0,9:4] = [z:0,99:2←h,k]', 'On multiplie les coefficients : 0,99 = 1 − 0,01, soit une baisse de <2:1 %>.']] }; },
+proba_union: () => ({ h: 160, d: p => ci(130, 80, 62, K[1], .55 * p(0)) + ci(210, 80, 62, K[2], .55 * p(1)) + (p(2) ? `<path d="M170 32.6 A62 62 0 0 1 170 127.4 A62 62 0 0 1 170 32.6" fill="${p(3) > .5 ? 'none' : K[4]}" opacity="${p(2)}" stroke="${K[4]}" stroke-width="3"/>` : '') + tt(102, 86, '8', '#fff', 22, p(0)) + tt(170, 86, '4', p(2) && p(3) < .5 ? '#fff' : K[4], 22, p(0)) + tt(238, 86, '6', '#fff', 22, p(1)) + tt(66, 30, 'A', K[1], 20, p(0)) + tt(276, 30, 'B', K[2], 20, p(1)) + (p(3) ? `<path d="M170 32.6 A62 62 0 1 0 170 127.4 A62 62 0 1 0 170 32.6" fill="none" stroke="${K[3]}" stroke-width="5" stroke-dasharray="${620 * p(3)} 620"/>` : ''), s: [
+  ['A : 8 + 4 = [a:12:1]', 'Dans un groupe de 30 personnes, <1:12> font du foot.'],
+  ['[a:12:1] + [b:10:2]', '<2:10> personnes font du basket.'],
+  ['[a:12:1] + [b:10:2] − [c:4:4]', 'Les <4:4> personnes qui font les deux ont été comptées deux fois. On les enlève une fois.'],
+  ['[a:12:1] + [b:10:2] − [c:4:4] = [z:18:3←a,b,c]', '<3:18> personnes font au moins un des deux sports.'],
+  ['P(A ∪ B) = [a:P(A):1] + [b:P(B):2] − [c:P(A ∩ B):4]', 'La formule des probabilités suit la même idée.']] }),
+point_moyen: () => { const r = rep_({ x0: 0, x1: 8, y0: 0, y1: 9, ux: 34, uy: 18, l: 34, h: 22 }); return { h: 214, d: p => r.g + nuage.map(([x, y], k) => ci(r.X(x), r.Y(y), 7 * p(0, k * .15, k * .15 + .3), VIO) + ci(r.X(x), mix(r.Y(y), r.Y(0), p(1, 0, .5)), 5, K[1], p(1, 0, .1)) + (p(1) > .5 ? ci(mix(r.X(x), r.X(4), p(1, .6)), r.Y(0), 5, K[1]) : '') + ci(mix(r.X(x), r.X(0), p(2, 0, .5)), mix(r.Y(y), r.Y(5), p(2, .6)), 5, K[2], p(2, 0, .1))).join('') + seg(r.X(4), r.Y(0), r.X(4), r.Y(5), p(3), K[1], 3, '6 5') + seg(r.X(0), r.Y(5), r.X(4), r.Y(5), p(3), K[2], 3, '6 5') + ci(r.X(4), r.Y(5), 10 * p(3, .6), K[3]) + tt(r.X(4) + 18, r.Y(5) + 20, 'G', K[3], 20, p(3, .6)), s: [
+  ['', 'Un nuage de 4 points. On cherche son centre.'],
+  ['{1 + 3 + 5 + 7|4} = [x:4:1]', 'On fait descendre les points sur l\'axe horizontal, puis on calcule la moyenne des <1:abscisses>.'],
+  ['{2 + 5 + 5 + 8|4} = [y:5:2]', 'On envoie les points sur l\'axe vertical : moyenne des <2:ordonnées>.'],
+  ['G([x:4:1] ; [y:5:2])', 'Les deux moyennes donnent le <3:point moyen G>.']] }; },
+trigo: () => { const A = [70, 26], B = [70, 146], C = [262, 146]; return { h: 180, d: p => poly_([A, B, C], '#F7F6FF', INK) + `<path d="M70 132 h14 v14" fill="none" stroke="${INK}" stroke-width="2.5"/>` + `<path d="M226 146 A36 36 0 0 1 ${262 - 36 * Math.cos(.559)} ${146 - 36 * Math.sin(.559)}" fill="none" stroke="${VIO}" stroke-width="4"/>` + tt(212, 138, 'α', VIO, 18) + seg(...A, ...C, p(0), K[4], 7) + seg(...B, ...C, p(1), K[1], 7) + seg(...B, ...A, p(2), K[2], 7) + tt(190, 72, 'hypoténuse', K[4], 15, p(0, .5)) + tt(166, 168, 'adjacent', K[1], 15, p(1, .5)) + tt(62, 90, 'opposé', K[2], 15, p(2, .5), 'end') + tt(58, 20, 'A', K[0], 15) + tt(56, 160, 'B', K[0], 15) + tt(278, 152, 'C', K[0], 15), s: [
+  ['', 'Le côté en face de l\'angle droit est l\'<4:hypoténuse> : c\'est le plus long.'],
+  ['', 'On se place à l\'angle α. Le côté qui le touche est le côté <1:adjacent>.'],
+  ['', 'Le côté en face de α est le côté <2:opposé>.'],
+  ['cos α = {[a:adj:1]|[h:hyp:4]}', 'Le cosinus relie le bleu et le rose.'],
+  ['sin α = {[o:opp:2]|[h:hyp:4]}', 'Le sinus relie l\'orange et le rose.'],
+  ['tan α = {[o:opp:2]|[a:adj:1]}', 'La tangente relie l\'orange et le bleu. On choisit la formule selon les deux côtés utiles.']] }; },
+vecteurs: () => { const xa = R(1, 2), ya = R(1, 2), dx = R(3, 5), dy = R(2, 4), r = rep_({ x0: 0, x1: 8, y0: 0, y1: 7, u: 24, ux: 34, l: 34, h: 22 }), P = (x, y) => [r.X(x), r.Y(y)], xb = xa + dx, yb = ya + dy; return { h: 214, d: p => r.g + ci(...P(xa, ya), 7, VIO) + ci(...P(xb, yb), 7, VIO) + tt(r.X(xa) - 12, r.Y(ya) - 6, 'A', VIO, 17) + tt(r.X(xb) + 13, r.Y(yb) - 6, 'B', VIO, 17) + fle(...P(xa, ya), ...P(xb, ya), p(1), K[1], 5) + fle(...P(xb, ya), ...P(xb, yb), p(2), K[2], 5) + tt(r.X(xa + dx / 2), r.Y(ya) + 19, '+ ' + dx, K[1], 16, p(1, .5)) + tt(r.X(xb) + 8, r.Y(ya + dy / 2) + 5, '+ ' + dy, K[2], 16, p(2, .5), 'start') + fle(...P(xa, ya), ...P(xb, yb), p(3), K[3], 5), s: [
+  [`A(${xa} ; ${ya}) et B(${xb} ; ${yb})`, 'Un vecteur décrit le déplacement de A vers B.'],
+  [`${xb} − ${xa} = [x:${dx}:1]`, `Horizontalement, on avance de <1:${dx}>.`],
+  [`${yb} − ${ya} = [y:${dy}:2]`, `Verticalement, on monte de <2:${dy}>.`],
+  [`<span class="vec">AB</span> ([x:${dx}:1] ; [y:${dy}:2])`, 'Les deux déplacements donnent les coordonnées : toujours <3:arrivée − départ>.']] }; },
+geo_reco: () => { const u = [2, 4, 6, 8], v = [2, 4, 8, 16], X = k => 40 + k * 84; return { h: 150, d: p => u.map((n, k) => tt(X(k), 52, n, K[1], 24, p(0, k * .15, k * .15 + .3)) + tt(X(k), 126, v[k], K[2], 24, p(0, .2 + k * .15, .5 + k * .15)) + (k ? arc(X(k - 1) + 8, X(k) - 8, 30, 8, p(1, (k - 1) * .25, (k - 1) * .25 + .4), K[1], '+ 2', 15) + arc(X(k - 1) + 8, X(k) - 8, 103, 8, p(2, (k - 1) * .25, (k - 1) * .25 + .4), K[2], '× 2', 15) : '')).join(''), s: [
+  ['', 'Deux suites commencent de la même façon. Sont-elles de même nature ?'],
+  ['4 − 2 = [r:2:1] ; 6 − 4 = [s:2:1]', 'Première suite : on ajoute toujours <1:2>. Elle est <1:arithmétique>.'],
+  ['{4|2} = [q:2:2] ; {8|4} = [t:2:2]', 'Deuxième suite : on multiplie toujours par <2:2>. Elle est <2:géométrique>.'],
+  ['écarts → [r:+:1] &nbsp; quotients → [q:×:2]', 'On teste les écarts, puis les quotients : ceux qui sont égaux donnent la nature.']] }; },
+geo_suiv: () => { const T = [1, 2, 4, 8, 16], X = k => 26 + k * 72; return { h: 160, d: p => T.map((n, k) => { const o = k < 3 ? p(0, k * .25, k * .25 + .4) : k === 3 ? p(2) : p(3), c = Math.ceil(Math.sqrt(n)), g = k >= 3 ? (k === 3 ? p(2) : p(3)) : 1; return PTS(n, j => ci(X(k) + ((j % c) - (c - 1) / 2) * 13, 88 + (Math.floor(j / c) - (Math.ceil(n / c) - 1) / 2) * 13, 5.6 * (j < n / 2 ? 1 : lisse(g * 2 - 1)), j < n / 2 || k < 1 ? K[1] : K[2], o)) + tt(X(k), 142, n, k > 2 ? K[3] : K[0], 17, o) + (k ? arc(X(k - 1), X(k), 48, 12, k < 3 ? p(1, (k - 1) * .4, (k - 1) * .4 + .5) : o, K[4], '× 2', 14) : ''); }).join(''), s: [
+  ['1 ; 2 ; 4 ; …', 'Chaque groupe est un terme de la suite.'],
+  ['{2|1} = [q:2:4] ; {4|2} = [r:2:4]', 'On divise un terme par le précédent : le quotient est toujours <4:2>. C\'est la raison _q.'],
+  ['4 × [q:2:4] = [z:8:3←q]', 'Le terme suivant est le double : <3:8>.'],
+  ['8 × [q:2:4] = [z:16:3←q]', 'On multiplie encore par la raison : <3:16>.']] }; },
+geo_terme: () => { const a = R(2, 5), q = 2, X = k => 34 + k * 68, z = a * 16; return { h: 130, d: p => ln(20, 82, 326, 82) + PTS(5, k => ci(X(k), 82, k ? 8 : 10, k === 4 ? K[3] : k ? VIO : K[1], k ? p(1, (k - 1) * .23, (k - 1) * .23 + .3) : 1) + tt(X(k), 110, 'rang ' + (k + 1), k === 4 ? K[3] : K[0], 12)) + PTS(4, k => arc(X(k), X(k + 1), 72, 24, p(1, k * .23, k * .23 + .3), K[2], '× ' + q)) + tt(X(0), 127, a, K[1], 15) + tt(X(4), 127, z, K[3], 15, p(3)), s: [
+  [`${U1} = [a:${a}:1] ; _q = [q:2:2]`, `On part de <1:${a}>. On veut le 5e terme.`],
+  ['[n:4:4] multiplications', 'Du rang 1 au rang 5, on multiplie <4:4 fois>, un de moins que le rang.'],
+  [`${Uk(5)} = [a:${a}:1] × [q:2:2]^{[n:4:4]}`, 'Multiplier 4 fois par 2, c\'est multiplier par 2^{4}.'],
+  [`${Uk(5)} = [a:${a}:1] × [m:16:2←q,n] = [z:${z}:3←a]`, `2^{4} = 16, puis ${a} × 16 = <3:${z}>.`],
+  [`${un} = [a:${U1}:1] × [q:_q:2]^{[n:_n − 1:4]}`, 'La même idée marche pour tous les rangs.']] }; },
+expo: () => { const r = rep_({ x0: -2, x1: 3, y0: 0, y1: 8, ux: 50, uy: 20, l: 46, h: 22 }), f = x => 2 ** x, g = x => .5 ** x, pts = (h, q, c, L) => L.map((x, k) => ci(r.X(x), r.Y(h(x)), 6.5 * lisse(q * L.length - k), c)).join(''); return { h: 214, d: p => r.g + pts(f, p(0), K[3], [0, 1, 2, 3]) + trace(courbe(r, f, -2, 3), p(1), K[3]) + pts(g, p(2, 0, .5), K[4], [-2, -1, 0, 1, 2, 3]) + trace(courbe(r, g, -2, 3), p(2, .3), K[4]) + ci(r.X(0), r.Y(1), 9 * p(3), K[2]) + tt(r.X(2) - 8, r.Y(5), '2^x', '#fff', 1), s: [
+  ['[a:2:3]^{_x} : 1 ; 2 ; 4 ; 8', 'On calcule 2^{0}, 2^{1}, 2^{2} et 2^{3} : on <3:double> à chaque pas.'],
+  ['base [a:2:3] > 1', 'La base est plus grande que 1 : la courbe <3:monte>, de plus en plus vite.'],
+  ['base [b:0,5:4] < 1', 'Avec 0,5, on prend la <4:moitié> à chaque pas : la courbe <4:descend>.'],
+  ['[a:2:3]^{0} = [z:1:2] et [b:0,5:4]^{0} = [w:1:2]', 'Les deux courbes passent par le même point : l\'image de 0 est toujours <2:1>.']] }; },
+logdec: () => { const X = k => 40 + k * 86, T = ['1', '10', '100', '1 000']; return { h: 122, d: p => T.map((t, k) => rc(X(k) - 34, 14, 68, 34, CL[1], p(0, k * .2, k * .2 + .3), 8, K[1]) + tt(X(k), 37, t, K[1], 16, p(0, k * .2, k * .2 + .3)) + fle(X(k), 52, X(k), 78, p(1, k * .2, k * .2 + .3), K[4]) + ci(X(k), 96, 16 * p(1, k * .2, k * .2 + .3), K[2]) + tt(X(k), 102, k, '#fff', 17, p(1, k * .2 + .2, k * .2 + .4)) + (k ? arc(X(k - 1) + 10, X(k) - 10, 10, 1, 0, K[0]) : '')).join('') + tt(4, 70, '', K[0]), s: [
+  ['10^{[n:3:2]} = [a:1 000:1]', 'Voici des puissances de 10.'],
+  ['log([a:1 000:1]) = [n:3:2]', 'Le logarithme donne l\'<2:exposant> : combien de fois multiplie-t-on par 10 ?'],
+  ['5^{[x:_x:4]} = 200', 'Pour résoudre cette équation, l\'inconnue est coincée en exposant.'],
+  ['log(5^{[x:_x:4]}) = log(200)', 'On prend le logarithme des deux côtés.'],
+  ['[x:_x:4] × log(5) = log(200)', 'L\'exposant <4:_x> descend devant le logarithme.'],
+  ['[x:_x:4] = {log(200)|log(5)} ≈ [z:3,29:3]', 'On divise par log(5) : _x ≈ <3:3,29>.']] }; },
+derivee3: () => { const r = rep_({ x0: -2, x1: 2, y0: -8, y1: 8, sy: 2, ux: 56, uy: 20, l: 56, h: 22 }), f = x => x ** 3; return { h: 206, d: (p, i, t) => { const x = i < 1 ? -1.8 + 3.6 * p(0) : 1.8 - 3.2 * p(3) * (i === 3 ? 1 : i > 3 ? 1 : 0), m = 3 * x * x; return r.g + trace(courbe(r, f, -2, 2), 1, VIO, 3) + tang(r, f, z => 3 * z * z, x, K[m > .1 ? 3 : 2], .7); }, s: [
+  ['_f(_x) = _x^{3}', 'La tangente suit la courbe : sa pente change à chaque instant.'],
+  ['([x:_x:1]^{[n:3:2]})′ = ?', 'Pour calculer la dérivée, on regarde l\'<2:exposant>.'],
+  ['([x:_x:1]^{3})′ = [n:3:2][x:_x:1]^{[m:2:4←n]}', 'L\'exposant <2:3> passe devant, et il reste un exposant de moins : <4:2>.'],
+  ['[k:4:3]_x^{3} → [k2:4:3←k] × 3_x^{2} = [z:12_x^{2}:3]', 'Un nombre placé devant reste en facteur.'],
+  ['(_x^{3} + 5_x + 7)′ = [a:3_x^{2}:1] + [b:5:2] + [c:0:4]', 'On dérive chaque terme : 5_x donne <2:5> et 7 donne <4:0>.']] }; },
+arbre: () => { const L = (x1, y1, x2, y2, q, c, lab, dy) => seg(x1, y1, x2, y2, q, c, 4) + (q > .5 ? rc((x1 + x2) / 2 - 17, (y1 + y2) / 2 - 11 + dy, 34, 21, '#fff', 1, 5) + tt((x1 + x2) / 2, (y1 + y2) / 2 + 5 + dy, lab, c, 14) : ''), N = (x, y, t, c, o) => ci(x, y, 15, c, o) + tt(x, y + 5, t, '#fff', 15, o); return { h: 196, d: p => { const c1 = p(2) ? K[1] : INK, c2 = p(3) ? K[2] : INK; return L(24, 98, 132, 48, p(0), c1, '0,4', 0) + L(24, 98, 132, 148, p(0), c2, '0,6', 0) + L(146, 48, 252, 22, p(1), c1, '0,5', 0) + L(146, 48, 252, 72, p(1), '#B9B6CF', '0,5', 0) + L(146, 148, 252, 122, p(1), c2, '0,2', 0) + L(146, 148, 252, 172, p(1), '#B9B6CF', '0,8', 0) + N(140, 48, 'A', c1, p(0, .6)) + ci(140, 148, 15, c2, p(0, .6)) + tt(140, 153, 'A', '#fff', 15, p(0, .6)) + op(p(0, .6), ln(134, 139, 146, 139, '#fff', 1.8)) + N(262, 22, 'B', c1, p(1, .6)) + N(262, 122, 'B', c2, p(1, .6)) + ci(262, 72, 11, '#B9B6CF', p(1, .6)) + ci(262, 172, 11, '#B9B6CF', p(1, .6)) + tt(284, 28, '0,20', K[1], 16, p(2, .6), 'start') + tt(284, 128, '0,12', K[2], 16, p(3, .6), 'start'); }, s: [
+  ['0,4 + 0,6 = 1', 'Les branches qui partent du même point ont pour somme 1.'],
+  ['', 'De chaque point partent de nouvelles branches, avec leurs probabilités.'],
+  ['[a:0,4:1] × [b:0,5:1] = [p:0,20:1←a,b]', 'Le long du chemin <1:bleu>, on multiplie.'],
+  ['[c:0,6:2] × [d:0,2:2] = [q:0,12:2←c,d]', 'Un second chemin mène à B, en <2:orange>. On multiplie aussi.'],
+  ['P(B) = [p:0,20:1] + [q:0,12:2] = [z:0,32:3←p,q]', 'On ajoute les chemins qui mènent à B : P(B) = <3:0,32>.']] }; },
+interets: () => { const C_ = [1000, 1100, 1210, 1331], h = v => 88 + (v - 1000) * .12; return { h: 180, d: p => ln(16, 152, 326, 152) + C_.map((c, k) => { const X = 28 + k * 76, q = k ? p(k === 3 ? 2 : k - 1 ? 1 : 0, k === 3 ? 0 : 0) : 1, o = k === 0 ? 1 : k === 1 ? p(0) : k === 2 ? p(1) : p(2); return rc(X, 152 - h(k ? C_[k - 1] : c), 50, h(k ? C_[k - 1] : c), K[1], o, 3) + (k ? rc(X, 152 - h(c), 50, h(c) - h(C_[k - 1]), K[2], lisse(o * 2 - 1), 2) + tt(X + 25, 152 - h(c) - 7, '+ ' + (c - C_[k - 1]), K[2], 14, lisse(o * 2 - 1)) : '') + tt(X + 25, 170, nf(c), K[0], 14, o); }).join(''), s: [
+  ['[a:1 000:1] × 10 % = [i:100:2]', '1 000 € à 10 % par an. La première année rapporte <2:100 €>, ajoutés au capital.'],
+  ['[a:1 100:1] × 10 % = [i:110:2]', 'La deuxième année, on calcule sur 1 100 € : <2:110 €>.'],
+  ['[a:1 210:1] × 10 % = [i:121:2]', 'Les intérêts grandissent chaque année : <2:121 €>.'],
+  ['1 000 × [q:1,1:4] × [r:1,1:4] × [s:1,1:4]', 'Chaque année, le capital est multiplié par <4:1,1>.'],
+  ['1 000 × [q:1,1:4]^{[n:3:2]} = [z:1 331:3←q,n]', 'Après <2:3 ans> : <3:1 331 €>. C\'est une suite géométrique.']] }; },
+ajustement: () => { const r = rep_({ x0: 0, x1: 7, y0: 0, y1: 80, sy: 10, ux: 38, uy: 20, l: 38, h: 22 }), P = [[1, 22], [2, 28], [3, 41], [4, 49], [5, 61]], D = (a, m) => ln(r.X(0), r.Y(m - 3 * a), r.X(6.8), r.Y(m + 3.8 * a), K[3], 4); return { h: 212, d: (p, i, t) => r.g + P.map(([x, y], k) => ci(r.X(x), r.Y(y), 6.5 * p(0, k * .15, k * .15 + .3), VIO)).join('') + (p(1) ? D(10 + (i === 1 ? 9 * Math.cos(t * 9) * (1 - t) : 0), 40) : '') + seg(r.X(6), r.Y(0), r.X(6), r.Y(70), p(2, 0, .5), K[2], 3.5, '7 5') + seg(r.X(6), r.Y(70), r.X(0), r.Y(70), p(2, .5), K[4], 3.5, '7 5') + ci(r.X(6), r.Y(70), 7 * p(2, .4), K[2]), s: [
+  ['', 'Les points sont presque alignés.'],
+  ['_y = 10_x + 10', 'On cherche la droite qui passe au plus près de tous les points.'],
+  ['_x = [x:6:2] → _y ≈ [y:70:4]', 'Pour prévoir, on part de <2:6>, on monte jusqu\'à la droite et on lit <4:70>.'],
+  ['_y = 10 × [x:6:2] + 10 = [y:70:4←x]', 'Le calcul avec l\'équation donne la même estimation.']] }; }
+});
+})();
+
+/* ===== Explications animées : automatismes du brevet ===== */
+(() => {
+const PAIR = { b_calcdec: 'decimaux', b_fraccomp: 'frac_simpl', b_fraccalc: 'frac_add', b_fracde: 'frac_quant', b_simpl: 'reduire', b_valeur: 'substitution', b_devfact: 'developper', b_equa: 'equations', b_pyth: 'pythagore', b_conv: 'conversions', b_aires: 'aires', b_volumes: 'volumes', b_proba: 'probas', b_freq: 'frequence', b_moy: 'moyenne', b_med: 'mediane', b_prop: 'propor', b_evol: 'pourcent' };
+for (const k in PAIR) FI[k] = FI[PAIR[k]];
+const rad = Math.PI / 180, pol = (x, y, r, a) => [x + r * Math.cos(a * rad), y - r * Math.sin(a * rad)];
+Object.assign(FI, {
+b_fracdec: () => { const b = pick([4, 5]), a = b === 4 ? 3 : R(2, 4), u = 1 / b; return { h: 120, d: p => rc(20, 30, 300, 42, K[1], 1 - p(1, 0, .4), 4) + tt(170, 57, '1', '#fff', 20, 1 - p(1, 0, .4)) + PTS(b, k => rc(20 + k * 300 / b, 30, 300 / b, 42, k < a && p(2) > k / a ? K[2] : K[1], p(1), 4) + tt(20 + (k + .5) * 300 / b, 57, nf(u), '#fff', 15, p(1, .5))) + PTS(b + 1, k => ln(20 + k * 300 / b, 78, 20 + k * 300 / b, 86, INK, 2) + tt(20 + k * 300 / b, 103, nf(rnd(k * u, 2)), k === a && p(2) > .8 ? K[2] : K[0], 14, p(1, .5))), s: [
+  [`{[a:${a}:2]|[b:${b}:1]}`, `La bande entière vaut 1. On veut en prendre les ${FR(a, b)}.`],
+  [`{1|[b:${b}:1]} = [u:${nf(u)}:1←b]`, `On partage 1 en ${b} : chaque part vaut <1:${nf(u)}>.`],
+  [`[a:${a}:2] × [u:${nf(u)}:1] = [z:${nf(a * u)}:3←a,u]`, `On prend <2:${a} parts>.`],
+  [`{${a}|${b}} = [z:${nf(a * u)}:3]`, 'La fraction et le nombre décimal désignent le même endroit sur la bande.']] }; },
+b_ecritures: () => { const [a, b] = pick([[3, 5], [1, 4], [7, 10], [2, 5]]), n = a * 100 / b; return { h: 176, d: p => { const S = 14.6; let s = ''; for (let k = 0; k < 100; k++) { const c = Math.floor(k / 10), l = k % 10, r = b === 4 ? (c * 10 + l) < n : k < n; s += rc(97 + c * S, 14 + l * S, S, S, r && p(0) > k / 110 ? K[2] : CL[1], 1, 0, p(1) > .3 ? '#fff' : (r && p(0) > k / 110 ? K[2] : CL[1])); } return s; }, s: [
+  [`{[a:${a}:2]|[b:${b}]}`, `On colorie les ${FR(a, b)} d'un grand carré.`],
+  [`{[a:${a}:2]|[b:${b}]} = {[n:${n}:2←a]|[c:100←b]}`, `On coupe le carré en 100 petites cases : <2:${n}> sont coloriées.`],
+  [`{[n:${n}:2]|[c:100]} = [z:${n} %:3←n,c]`, `« Pour cent » veut dire « sur 100 » : <3:${n} %>.`],
+  [`[z:${n} %:3] = [d:${nf(n / 100)}:1←z]`, `${n} centièmes s'écrivent aussi <1:${nf(n / 100)}>.`]] }; },
+b_compdec: () => { const D = dro(3, 4, 1, 60, 26, 312), G = p => { const X = v => 26 + (v - 3) * 286; let s = ''; for (let k = 1; k < 10; k++) s += seg(X(3 + k / 10), 52, X(3 + k / 10), 68, p(1), INK, 2) + tt(X(3 + k / 10), 84, nf(rnd(3 + k / 10, 1)), K[0], 11, p(1)); return s + ci(X(3.7), 60, 7 * p(2), K[1]) + tt(X(3.7) + 4, 40, '3,7', K[1], 17, p(2)) + ci(X(3.65), 60, 7 * p(3), K[2]) + tt(X(3.65) - 14, 112, '3,65', K[2], 17, p(3)); }; return { h: 124, d: p => D.g + G(p), s: [
+  ['[a:3,7:1] et [b:3,65:2]', 'Lequel est le plus grand ? Les deux commencent par 3.'],
+  ['[a:3,7:1] et [b:3,65:2]', 'On coupe l\'intervalle de 3 à 4 en dixièmes.'],
+  ['[a:3,7:1][o:0:4] et [b:3,65:2]', '<1:3,7>, c\'est 3 et 7 dixièmes : 3,7<4:0>.'],
+  ['3,[c:70:1] > 3,[d:65:2]', '<2:3,65> tombe entre 3,6 et 3,7. On compare <1:70> et <2:65> centièmes.'],
+  ['3,7 > 3,65 mais −3,7 < −3,65', 'Avec des nombres négatifs, l\'ordre s\'inverse.']] }; },
+b_scien: () => { const [a, b] = [R(2, 9), R(1, 9)], n = 4, X = k => 70 + k * 44; return { h: 120, d: p => [a, b, 0, 0, 0].map((c, k) => rc(X(k) - 19, 44, 38, 44, k ? CL[5] : CL[1], 1, 6) + tt(X(k), 75, c, k < 2 ? K[1] : K[0], 27)).join('') + PTS(n, k => arc(X(n - k) + 22, X(n - k - 1) + 22, 40, 16, p(1, k / n, (k + 1) / n), K[2], String(k + 1), 14)) + tt(mix(X(4), X(0), p(1)) + 22, 88, ',', K[4], 38), s: [
+  [`[N:${a}${b} 000:1]`, 'La <4:virgule> est cachée à la fin du nombre entier.'],
+  [`[N:${a},${b}:1] × …`, 'On la déplace jusqu\'à garder un seul chiffre non nul devant elle. On compte les <2:rangs>.'],
+  [`[N:${a},${b}:1] × 10^{[e:4:2]}`, `Elle a avancé de <2:4 rangs> : l'exposant est <2:4>.`],
+  [`0,000${a}${b} = ${a},${b} × 10^{[e:−4:4]}`, 'Pour un nombre plus petit que 1, on compte dans l\'autre sens : l\'exposant est <4:négatif>.']] }; },
+b_carres: () => { const n = R(5, 8), u = 17; return { h: 166, d: p => { let s = ''; for (let l = 0; l < n; l++) for (let c = 0; c < n; c++) { const m = Math.max(l, c); s += rc(170 - n * u / 2 + c * u, 14 + l * u, u, u, K[m % 2 ? 2 : 1], p(0, m / n * .8, m / n * .8 + .2), 1); } return s + tt(170, 14 + n * u + 14 > 164 ? 164 : 14 + n * u + 14, n, K[1], 14, p(1)) + tt(170 - n * u / 2 - 14, 18 + n * u / 2, n, K[1], 16, p(1)); }, s: [
+  ['1 ; 4 ; 9 ; 16 ; 25…', 'On agrandit un carré, rangée après rangée.'],
+  [`[a:${n}:1] × [b:${n}:1]`, `Ce carré a <1:${n}> rangées de <1:${n}> cases.`],
+  [`[a:${n}:1]^{2} = [z:${n * n}:3←a,b]`, `${n} au carré vaut <3:${n * n}>.`],
+  [`${n}^{2} n'est pas [w:${n} × 2:4]`, `Attention : ${n} × 2 = ${n * 2}, ce serait seulement deux rangées.`]] }; },
+b_divis: () => { const a = pick([234, 135, 471, 528, 315]), c = String(a).split('').map(Number), S_ = c[0] + c[1] + c[2], u = c[2]; return { h: 116, d: (p) => c.map((v, k) => { const X = 110 + k * 60; return rc(X - 24, 14, 48, 50, k === 2 && p(1) ? CL[2] : CL[5], 1, 8, k === 2 && p(1) ? K[2] : '#fff') + tt(X, 49, v, k === 2 && p(1) ? K[2] : K[0], 30) + (p(2) ? ci(mix(X, 170, p(2)), mix(39, 92, p(2)), 15, K[1], p(2) < 1 ? 1 : 0) + tt(mix(X, 170, p(2)), mix(45, 98, p(2)), v, '#fff', 16, p(2) < 1 ? 1 : 0) : ''); }).join('') + ci(170, 92, 18 * (p(2) >= 1 ? 1 : 0), K[1]) + tt(170, 98, S_, '#fff', 17, p(2) >= 1 ? 1 : 0), s: [
+  [`[n:${a}]`, `Par quels nombres peut-on diviser ${a} sans reste ?`],
+  [`${String(a).slice(0, 2)}[u:${u}:2]`, `Pour 2 et 5, on regarde le <2:dernier chiffre>. ${u % 2 ? `${u} est impair : ${a} n'est pas divisible par 2` : `${u} est pair : ${a} est divisible par 2`}${u % 5 ? '.' : ', mais il est divisible par 5.'}`],
+  [`${c.join(' + ')} = [s:${S_}:1]`, `Pour 3 et 9, on ajoute tous les chiffres : <1:${S_}>.`],
+  [`[s:${S_}:1] = 3 × [q:${S_ / 3}:3←s]`, `${S_} est dans la table de 3 : ${a} est divisible par 3. ${S_ % 9 ? `${S_} n'est pas dans la table de 9 : ${a} n'est pas divisible par 9.` : `${S_} est aussi dans la table de 9 : ${a} est divisible par 9.`}`]] }; },
+b_droite: () => { const a = R(1, 6), n = pick([4, 5]), i = n - 1, X = k => 40 + k * 260 / n, st = 1 / n; return { h: 124, d: p => ln(20, 70, 320, 70) + tete(328, 70, 0, INK) + PTS(n + 1, k => ln(X(k), k % n ? 63 : 58, X(k), k % n ? 77 : 82, INK, k % n ? 2 : 3)) + tt(X(0), 100, a, K[0], 16) + tt(X(n), 100, a + 1, K[0], 16) + ci(X(i), 70, 8, K[3]) + tt(X(i), 118, 'M', K[3], 18) + PTS(n, k => arc(X(k), X(k + 1), 54, 16, p(1, k / n * .8, k / n * .8 + .3) * (1 - p(2, 0, .1)), K[2], String(k + 1), 14)) + PTS(i, k => arc(X(k), X(k + 1), 54, 16, p(3, k / i * .8, k / i * .8 + .3), K[1], '+ ' + nf(st), 13)), s: [
+  ['M = ?', `M est entre ${a} et ${a + 1}.`],
+  [`[n:${n}:2] intervalles`, `On compte les <2:intervalles> entre ${a} et ${a + 1}, pas les traits : il y en a <2:${n}>.`],
+  [`{1|[n:${n}:2]} = [u:${nf(st)}:1←n]`, `Chaque intervalle vaut <1:${nf(st)}>.`],
+  [`${a} + ${i} × [u:${nf(st)}:1] = [z:${nf(rnd(a + i * st, 2))}:3←u]`, `On part de ${a} et on avance de ${i} intervalles : <3:${nf(rnd(a + i * st, 2))}>.`]] }; },
+b_vocab: () => { const k = R(2, 9); return { h: 100, d: p => rc(20, 34, 52, 40, CL[1], 1, 8, K[1]) + tt(46, 60, '_n', K[1], 22) + rc(20 + 60 * p(1), 34, 52, 40, CL[1], p(1), 8, K[1]) + tt(46 + 60 * p(1), 60, '_n', K[1], 22, p(1)) + PTS(k, j => ci(160 + (j % 5) * 22, 44 + Math.floor(j / 5) * 22, 9 * p(2, j / k * .7, j / k * .7 + .3), K[2])), s: [
+  ['« un nombre » → [n:_n:1]', 'On traduit chaque mot. Un nombre inconnu s\'écrit <1:_n>.'],
+  ['« le double de _n » → [n:2_n:1]', 'Le <1:double>, c\'est deux fois le nombre : 2_n.'],
+  [`« augmenté de ${k} » → [n:2_n:1] [k:+ ${k}:2]`, `<2:Augmenté> de ${k} : on ajoute ${k}.`],
+  [`« le double de la somme » → [d:2:1]([s:_n + ${k}:2])`, 'Attention à l\'ordre : ici on fait la <2:somme> d\'abord. Il faut des parenthèses.']] }; },
+b_prog: () => { const a = R(2, 5), b = R(2, 9), v = R(2, 6), r = a * v + b; return { h: 150, d: p => { const bx = (x, t, c, o) => rc(x, 50, 66, 44, CL[c], o, 10, K[c]) + tt(x + 33, 78, t, K[c], 19, o), B = (x, t, c, o) => ci(x, 72, 19, c, o) + tt(x, 78, t, '#fff', 16, o); return bx(68, '× ' + a, 1, 1) + bx(206, '+ ' + b, 2, 1) + B(28, p(3, .6) ? v : '?', K[3], 1) + B(170, a * v, VIO, p(2, .6)) + B(312, r, K[4], 1) + arc(34, 164, 44, 18, p(0, 0, .5), '#B9B6CF') + arc(176, 306, 44, 18, p(0, .5), '#B9B6CF') + arc(306, 176, 100, -18, p(2), K[2]) + tt(241, 138, '− ' + b, K[2], 16, p(2, .3)) + arc(164, 34, 100, -18, p(3), K[1]) + tt(100, 138, ': ' + a, K[1], 16, p(3, .3)); }, s: [
+  [`? [a:× ${a}:1] [b:+ ${b}:2] = [r:${r}:4]`, `Un nombre passe dans deux machines. On trouve <4:${r}>. Quel était le nombre ?`],
+  [`[a:× ${a}:1] ↔ [c:diviser par ${a}:1←a]<br>[b:+ ${b}:2] ↔ [d:enlever ${b}:2←b]`, 'Pour remonter, on utilise les opérations contraires.'],
+  [`[r:${r}:4] − [b:${b}:2] = [m:${a * v}←r,b]`, `On commence par la dernière étape : on enlève <2:${b}>.`],
+  [`{[m:${a * v}]|[a:${a}:1]} = [z:${v}:3←m,a]`, `Puis on divise par <1:${a}> : le nombre de départ est <3:${v}>.`]] }; },
+b_instr: () => { const n = pick([3, 4, 5, 6]), A = 360 / n, L = n === 3 ? 110 : n === 4 ? 100 : n === 5 ? 78 : 64; const P = [[0, 0]]; let x = 0, y = 0; for (let k = 0; k < n; k++) { x += L * Math.cos(k * A * rad); y -= L * Math.sin(k * A * rad); P.push([x, y]); } const mx = (Math.min(...P.map(q => q[0])) + Math.max(...P.map(q => q[0]))) / 2, my = (Math.min(...P.map(q => q[1])) + Math.max(...P.map(q => q[1]))) / 2; P.forEach(q => { q[0] += 170 - mx; q[1] += 82 - my; }); return { h: 164, ms: 3200, d: p => { const tot = p(0) / n + p(1) / n * 0 + p(2) * (n - 1) / n, pos = tot * n, k = Math.min(n - 1, Math.floor(pos + 1e-9)), f = pos - k; let s = ''; for (let j = 0; j < k; j++) s += ln(...P[j], ...P[j + 1], K[1], 5); const u = Math.min(1, f / .7), X = mix(P[k][0], P[k + 1][0], u), Y = mix(P[k][1], P[k + 1][1], u); s += ln(...P[k], X, Y, K[1], 5); const t = p(0) >= 1 && !p(2) ? p(1) : f > .7 ? (f - .7) / .3 : 0, base = p(0) >= 1 && !p(2) ? 0 : k * A, an = p(0) >= 1 && !p(1) ? 0 : base + A * t; if (p(1) && !p(2)) s += sect(...P[1], 32, 0, A * p(1), K[2], .5) + tt(P[1][0] + 40, P[1][1] - 18, nf(A) + '°', K[2], 17, p(1, .5), 'start') + ln(P[1][0], P[1][1], P[1][0] + 44, P[1][1], '#B9B6CF', 2, '5 5'); const q = p(0) >= 1 && !p(2) ? P[1] : [X, Y]; return s + `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(-an).toFixed(1)})"><path d="M14 0 L-9 -10 L-9 10 Z" fill="${K[4]}" stroke="#fff" stroke-width="2"/></g>`; }, s: [
+  ['avancer de [c:50:1]', 'Le lutin <1:avance> : il trace un premier côté.'],
+  [`avancer de [c:50:1] ; tourner de [t:${nf(A)}°:2]`, `Puis il <2:tourne> sur place, de ${nf(A)}°.`],
+  [`répéter [n:${n}:4] fois : avancer de [c:50:1], tourner de [t:${nf(A)}°:2]`, `La boucle répète ces deux instructions <4:${n} fois>.`],
+  [`{360|[n:${n}:4]} = [t:${nf(A)}°:2←n]`, `Un tour complet fait 360° : on le partage entre les ${n} coins.`]] }; },
+b_repere: () => { const a = R(2, 4), b = R(1, 3), sg = pick([1, -1]), r = rep_({ x0: -5, x1: 5, y0: -3, y1: 4, u: 26, l: 30, h: 22 }), xa = a * sg; return { h: 222, d: p => r.g + ci(r.X(xa), r.Y(b), 7, VIO) + tt(r.X(xa) + 14, r.Y(b) - 7, 'M', VIO, 18) + fle(r.X(0), r.Y(0), r.X(xa), r.Y(0), p(1), K[1], 5) + fle(r.X(xa), r.Y(0), r.X(xa), r.Y(b), p(2), K[2], 5) + ci(r.X(xa), r.Y(b), 9 * p(3), K[3]), s: [
+  ['M(? ; ?)', 'On part toujours de l\'origine, le croisement des axes.'],
+  [`M([x:${nf(xa)}:1] ; ?)`, `On se déplace d'abord <1:horizontalement> : ${a} carreaux vers la ${sg > 0 ? 'droite' : 'gauche'}, donc <1:${nf(xa)}>.`],
+  [`M([x:${nf(xa)}:1] ; [y:${b}:2])`, `Puis <2:verticalement> : on monte de <2:${b}>.`],
+  [`M([x:${nf(xa)}:1] ; [y:${b}:2])`, '<1:Abscisse> en premier, <2:ordonnée> en second.']] }; },
+b_codage: () => { const A = [170, 20], B = [90, 146], C = [250, 146], M = [170, 146]; const tr = (x, y, a, o) => op(o, `<g transform="translate(${x} ${y}) rotate(${a})">${ln(0, -8, 0, 8, K[2], 4)}</g>`); return { h: 170, d: (p, i, t) => { const q = i === 2 ? Math.sin(Math.PI * t) : 0, cx = mix(C[0], B[0], q); return poly_([A, B, M], CL[1], K[0]) + poly_([A, [cx, C[1]], M], CL[1], K[0], q ? .85 : 1) + tr(130, 83, 32, p(0)) + tr((A[0] + cx) / 2, 83, q > .5 ? 32 : -32, p(0)) + (p(1) ? op(p(1), `<path d="M170 132 h14 v14" fill="none" stroke="${K[4]}" stroke-width="3.5"/>`) : '') + seg(...A, ...M, p(1), K[4], 3, '6 5') + tt(170, 14, 'A', K[0], 15) + tt(76, 156, 'B', K[0], 15) + tt(cx + 13, 156, 'C', K[0], 15); }, s: [
+  ['AB = AC', 'Les deux côtés portent <2:le même trait> : ils ont la même longueur.'],
+  ['', 'Le <4:petit carré> indique un angle droit.'],
+  ['', 'On plie le triangle le long du trait rose : les deux moitiés se superposent.'],
+  ['[z:triangle isocèle:3]', 'Les codes suffisent pour conclure : le triangle est <3:isocèle>. On ne se fie pas à l\'œil.']] }; },
+b_angles: () => { const O = [170, 128]; return { h: 176, d: (p, i) => { const a = i === 0 ? 50 * p(0) : i === 1 ? mix(50, 90, p(1)) : i === 2 ? mix(90, 180, p(2)) : 50, c = a < 89.5 ? 1 : a < 90.5 ? 3 : a < 179.5 ? 2 : 4; let s = ''; if (i < 3) s = sect(...O, 52, 0, a, K[c], .5) + ln(...O, 290, 128, INK, 4) + ln(...O, ...pol(...O, 118, a), INK, 4) + tt(...pol(O[0], O[1] - 2, 80, a / 2), Math.round(a) + '°', K[c], 18); else { const C = [170, 92], d1 = pol(...C, 130, 40), d2 = pol(...C, 130, 220), e1 = pol(...C, 130, 0), e2 = pol(...C, 130, 180); s = sect(...C, 46, 0, 40, K[1], .6) + sect(...C, 46, 180, 180 + 40 * p(3), K[1], .6) + sect(...C, 30, 40, 40 + 140 * p(4), K[2], .5) + ln(...d1, ...d2, INK, 4) + ln(...e1, ...e2, INK, 4) + tt(236, 80, '40°', K[1], 17) + tt(104, 116, '40°', K[1], 17, p(3, .6)) + tt(152, 48, '140°', K[2], 17, p(4, .6)); } return s; }, s: [
+  ['0° < angle < 90°', 'L\'angle s\'ouvre. Plus petit que 90°, il est <1:aigu>.'],
+  ['angle = 90°', 'À 90°, l\'angle est <3:droit>.'],
+  ['90° < angle < 180°', 'Entre 90° et 180°, il est <2:obtus>. À 180°, il est <4:plat>.'],
+  ['[a:40°:1] = [b:40°:1←a]', 'Quand deux droites se croisent, les angles <1:opposés> sont égaux.'],
+  ['180° − [a:40°:1] = [z:140°:2←a]', 'L\'angle <2:voisin> complète l\'angle plat.']] }; },
+b_somang: () => { const A = [60, 116], B = [280, 116], C = [130, 20]; const ang = (P, Q, R_) => { let a = Math.atan2(P[1] - Q[1], Q[0] - P[0]) / rad, b = Math.atan2(P[1] - R_[1], R_[0] - P[0]) / rad; if (a < 0) a += 360; if (b < 0) b += 360; return [Math.min(a, b), Math.max(a, b)]; }; const a = ang(A, B, C), b = ang(B, C, A).map(v => v), c0 = ang(C, A, B), wA = 54, wB = 33, O = [170, 186]; const wa = Math.atan2(96, 70) / rad, wb = Math.atan2(96, 150) / rad, wc = 180 - wa - wb; return { h: 206, d: p => { const g = p(1), S_ = (P, s0, w, t0, c) => sect(mix(P[0], O[0], g), mix(P[1], O[1], g), 36, s0 + (t0 - s0) * g, s0 + (t0 - s0) * g + w, K[c], .85); return poly_([A, B, C], '#F7F6FF', INK) + S_(A, 0, wa, 0, 1) + S_(B, 180 - wb, wb, 180 - wb, 2) + S_(C, 180 + wa, wc, wa, 4) + seg(110, 186, 230, 186, p(1, .5), INK, 3) + tt(240, 184, '180°', K[3], 18, p(2), 'start') + tt(44, 130, Math.round(wa) + '°', K[1], 15, p(0)) + tt(298, 130, Math.round(wb) + '°', K[2], 15, p(0)) + tt(126, 14, Math.round(wc) + '°', K[4], 15, p(0)); }, s: [
+  ['[a:54°:1] ; [b:33°:2] ; [c:93°:4]', 'Un triangle a trois angles.'],
+  ['', 'On découpe les trois coins et on les pose côte à côte.'],
+  ['[a:54°:1] + [b:33°:2] + [c:93°:4] = [z:180°:3←a,b,c]', 'Ils forment toujours un angle plat : <3:180°>.'],
+  ['180° − ([a:54°:1] + [b:33°:2]) = [c:93°:4←a,b]', 'Quand on connaît deux angles, on trouve le <4:troisième>.']] }; },
+b_solides: () => { const P = (x, y, z) => [92 + x * 120 + y * 50, 142 - z * 80 - y * 38], F_ = (L, c, o) => poly_(L.map(q => P(...q)), CL[c], K[c], o); return { h: 176, d: p => { const V8 = [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1], [0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]], E12 = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]], cach = e => e.includes(4); return op(1 - .7 * p(1, 0, .2), F_([[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], 1, p(0)) + F_([[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], 2, p(0, .3)) + F_([[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]], 4, p(0, .6))) + E12.map((e, k) => { const a = P(...V8[e[0]]), b = P(...V8[e[1]]); return p(0) ? seg(...a, ...b, p(1, k * .07, k * .07 + .2), K[2], 4, cach(e) ? '6 6' : '') : ''; }).join('') + V8.map((v, k) => { const q = P(...v), o = p(2, k * .1, k * .1 + .25); return ci(...q, 9 * o, K[3]) + tt(q[0], q[1] + 4, k + 1, '#fff', 11, o); }).join(''); }, s: [
+  ['[f:6:1] faces', 'On voit trois faces : devant, dessus, à droite. Chacune a une face opposée : <1:6 faces>.'],
+  ['[a:12:2] arêtes', 'Les <2:arêtes> sont les traits. Celles qui sont cachées sont en pointillés : il y en a <2:12>.'],
+  ['[s:8:3] sommets', 'Les <3:sommets> sont les coins : il y en a <3:8>.'],
+  ['[z:pavé droit:3]', 'Toutes les faces sont des rectangles : c\'est un <3:pavé droit>.']] }; },
+b_transfo: () => { const F0 = 'M0 0 V-62 H34 L22 -47 L34 -32 H4 V0 Z', D = (tr, c, o = 1) => `<g transform="${tr}" opacity="${o}"><path d="${F0}" fill="${K[c]}" stroke="${INK}" stroke-width="2"/></g>`; return { h: 160, d: (p, i) => { if (i === 0) return D('translate(50 130)', 1) + D(`translate(${50 + 190 * p(0)} ${130 - 30 * p(0)})`, 2, .85) + fle(50, 144, 240, 114, p(0), K[4]); if (i === 1) return D('translate(90 120)', 1) + D(`translate(${170 + 80 * -Math.cos(Math.PI * p(1))} 120) scale(${Math.cos(Math.PI * p(1)) || .01} 1)`, 2, .85) + ln(170, 14, 170, 150, K[4], 3.5, '8 6'); const g = i === 2 ? p(2) : 1; return D('translate(100 74)', 1) + D(`rotate(${180 * g} 170 82) translate(100 74)`, 2, .85) + ci(170, 82, 6, K[4]) + tt(170, 106, 'O', K[4], 15); }, s: [
+  ['[z:translation:3]', 'La figure <2:glisse> le long de la flèche, sans tourner.'],
+  ['[z:symétrie axiale:3]', 'On <2:plie> la feuille le long de la droite rose : la figure se retourne.'],
+  ['[z:symétrie centrale:3]', 'La figure fait un <2:demi-tour> autour du point O.'],
+  ['longueurs et angles [z:conservés:3]', 'Dans les trois cas, la figure garde la même taille et la même forme.']] }; },
+b_thales: () => { const k = pick([2, 3]), am = R(2, 3), an = R(3, 4), mn = R(2, 4), A = [170, 14], B = [60, 156], C = [262, 156], M = [mix(A[0], B[0], 1 / k), mix(A[1], B[1], 1 / k)], N = [mix(A[0], C[0], 1 / k), mix(A[1], C[1], 1 / k)]; return { h: 184, d: p => { const g = p(1), z = 1 / k + (1 - 1 / k) * g, m = [mix(A[0], B[0], z), mix(A[1], B[1], z)], n = [mix(A[0], C[0], z), mix(A[1], C[1], z)]; return poly_([A, B, C], CL[1], K[1]) + poly_([A, m, n], CL[2], K[2], g < 1 ? .85 : .0) + (g < 1 ? '' : poly_([A, M, N], CL[2], K[2], .9)) + tt(A[0] + 14, 16, 'A', K[0], 15) + tt(M[0] - 14, M[1] + 2, 'M', K[2], 15) + tt(N[0] + 14, N[1] + 2, 'N', K[2], 15) + tt(46, 164, 'B', K[1], 15) + tt(277, 164, 'C', K[1], 15) + tt((M[0] + N[0]) / 2, M[1] - 7, mn, K[2], 16) + tt(160, 176, p(3) > .5 ? mn * k : '?', p(3) > .5 ? K[3] : K[1], 18) + tt((A[0] + M[0]) / 2 - 12, (A[1] + M[1]) / 2 + 2, am, K[2], 16); }, s: [
+  ['(MN) // (BC)', 'Le <2:petit triangle> et le <1:grand triangle> ont la même forme, car les droites sont parallèles.'],
+  [`AM = [a:${am}:2] ; AB = [b:${am * k}:1]`, 'On agrandit le petit triangle jusqu\'à recouvrir le grand.'],
+  [`{[b:${am * k}:1]|[a:${am}:2]} = [k:${k}:4←a,b]`, `Toutes les longueurs sont multipliées par le même nombre : <4:${k}>.`],
+  [`BC = [m:${mn}:2] × [k:${k}:4] = [z:${mn * k}:3←m,k]`, `MN = <2:${mn}>, donc BC = <3:${mn * k}>.`],
+  ['{[a:AM:2]|[b:AB:1]} = {[c:AN:2]|[d:AC:1]} = {[e:MN:2]|[f:BC:1]}', 'En haut le <2:petit triangle>, en bas le <1:grand>, toujours dans le même ordre.']] }; },
+b_cos: () => { const C = [290, 150], al = 53.13, T_ = (L, o) => { const B = [C[0] - L * .6, C[1]], A = [B[0], C[1] - L * .8]; return poly_([A, B, C], CL[5], INK, o) + seg(...A, ...C, 1, K[4], 6) + seg(...B, ...C, 1, K[1], 6); }; return { h: 178, d: (p, i) => { const L = i < 2 ? 150 : i === 2 ? 150 - 80 * Math.sin(Math.PI * p(2)) : 150, B = [C[0] - L * .6, C[1]], A = [B[0], C[1] - L * .8]; return poly_([A, B, C], '#F7F6FF', INK) + `<path d="M${B[0]} ${C[1] - 12} h12 v12" fill="none" stroke="${INK}" stroke-width="2"/>` + sect(...C, 32, 180 - al, 180, VIO, .5) + seg(...A, ...C, p(0), K[4], 6) + seg(...B, ...C, p(1), K[1], 6) + tt((A[0] + C[0]) / 2 + 14, (A[1] + C[1]) / 2 - 4, 'hypoténuse', K[4], 14, p(0, .5), 'start').replace('>hypoténuse', '>hyp.') + tt((B[0] + C[0]) / 2, C[1] + 20, 'adjacent', K[1], 14, p(1, .5)) + (i >= 2 ? rc(24, 50, 130, 58, '#fff', 1, 10, K[3]) + tt(89, 74, `adj. : ${nf(rnd(L * .04, 1))} cm`, K[1], 14) + tt(89, 96, `hyp. : ${nf(rnd(L / 15, 1))} cm`, K[4], 14) : ''); }, s: [
+  ['', 'En face de l\'angle droit : l\'<4:hypoténuse>.'],
+  ['', 'Le côté qui touche l\'angle violet : le côté <1:adjacent>.'],
+  ['{[a:adjacent:1]|[h:hypoténuse:4]}', 'On change la taille du triangle sans changer l\'angle : le rapport reste le même.'],
+  ['cos α = {[a:6:1]|[h:10:4]} = [z:0,6:3←a,h]', 'Ce rapport est le <3:cosinus> de l\'angle.'],
+  ['adjacent = [h:hypoténuse:4] × [z:cos α:3]', 'Il permet de calculer une longueur.']] }; },
+b_convav: () => ({ h: 176, d: p => { let s = ''; for (let l = 0; l < 10; l++) for (let c = 0; c < 10; c++) s += rc(30 + c * 13.6, 24 + l * 13.6, 13.6, 13.6, l === 0 ? K[2] : K[1], l === 0 ? p(0, c * .08, c * .08 + .2) : p(1, l * .08, l * .08 + .2), 0); const cu = (o, c) => { const X = 200, Y = 150, S = 74, d = 30; return poly_([[X, Y], [X + S, Y], [X + S, Y - S], [X, Y - S]], CL[c], K[c], o) + poly_([[X, Y - S], [X + S, Y - S], [X + S + d, Y - S - d * .7], [X + d, Y - S - d * .7]], '#fff', K[c], o) + poly_([[X + S, Y], [X + S + d, Y - d * .7], [X + S + d, Y - S - d * .7], [X + S, Y - S]], K[c], K[c], o); }; return s + `<rect x="30" y="24" width="136" height="136" fill="none" stroke="${INK}" stroke-width="3"/>` + tt(98, 17, '1 dm = 10 cm', K[0], 13) + cu(p(2), 4) + tt(237, 118, '1 dm³', K[4], 16, p(2)) + tt(250, 170, '= 1 L', K[3], 17, p(3)); }, s: [
+  ['1 dm = [a:10:2] cm', 'Un carré de 1 dm de côté. Une rangée contient <2:10 carreaux> de 1 cm².'],
+  ['1 dm² = [a:10:2] × [b:10:1] = [z:100:3←a,b] cm²', 'Il y a 10 rangées : <3:100 carreaux>. Pour une aire, on multiplie <1:deux fois> par 10.'],
+  ['1 dm³ = 10 × 10 × 10 = [z:1 000:3] cm³', 'Pour un volume, on multiplie <4:trois fois> par 10.'],
+  ['1 dm³ = [z:1 L:3]', 'Un cube de 1 dm de côté contient exactement <3:1 litre>.']] }),
+b_durees: () => { const X = m => 26 + (m - 40) * 2.55; return { h: 134, d: p => ln(16, 88, 328, 88) + [[40, '14 h 40'], [60, '15 h'], [120, '16 h']].map(([m, t]) => ln(X(m), 80, X(m), 96, INK, 3) + tt(X(m), 114, t, K[0], 13)).join('') + arc(X(40), X(60), 76, 18, p(0), K[1], '20 min', 13) + arc(X(60), X(120), 76, 34, p(1), K[2], '1 h', 15) + arc(X(120), X(145), 76, 18, p(2), K[4], '25 min', 13) + ci(X(145), 88, 7 * p(2, .8), K[3]) + tt(X(145), 130, '16 h 25', K[3], 14, p(2, .8)), s: [
+  ['14 h 40 [a:+ 20 min:1] = 15 h', 'Un film commence à 14 h 40. On va d\'abord jusqu\'à l\'heure entière : <1:20 min>.'],
+  ['15 h [b:+ 1 h:2] = 16 h', 'On avance d\'une heure entière.'],
+  ['16 h [c:+ 25 min:4] = [z:16 h 25:3]', 'On ajoute les 25 minutes qui restent.'],
+  ['[a:20 min:1] + [b:1 h:2] + [c:25 min:4] = [d:1 h 45 min:3←a,b,c]', 'La durée totale est <3:1 h 45 min>.'],
+  ['0,25 h = 0,25 × 60 = [z:15:3] min', 'Attention : 0,25 h n\'est pas 25 min. On multiplie par 60.']] }; },
+b_perim: () => { const r = 30, D = 60, x0 = 40; return { h: 160, ms: 3000, d: p => { const g = p(1), cx = x0 + g * Math.PI * D, cy = 100 - r; return ln(20, 100, 330, 100, '#C9C6EA', 2) + seg(x0, 100, x0 + Math.PI * D, 100, g, K[1], 6) + ci(cx, cy, r, CL[1]) + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${K[1]}" stroke-width="5"/>` + `<g transform="rotate(${(g * 360).toFixed(1)} ${cx} ${cy})">${ln(cx, cy - r, cx, cy + r, K[2], 4)}</g>` + PTS(3, k => rc(x0 + k * D, 112, D, 16, K[2], p(2, k * .25, k * .25 + .3), 3) + tt(x0 + (k + .5) * D, 125, 'd', '#fff', 13, p(2, k * .25, k * .25 + .3))) + rc(x0 + 3 * D, 112, .14159 * D, 16, K[4], p(2, .8), 1) + tt(x0 + 3 * D + 5, 146, '0,14…', K[4], 13, p(2, .8)); }, s: [
+  ['diamètre [d:_d:2]', 'Un cercle et son <2:diamètre>. Quelle est la longueur du tour ?'],
+  ['', 'On fait rouler le cercle : il déroule son <1:tour complet>.'],
+  ['tour = [a:3,14…:4] × [d:_d:2]', 'Le diamètre y rentre <2:3 fois>, et il reste un <4:petit morceau>.'],
+  ['périmètre = [p:π:4] × [d:_d:2]', 'Ce nombre, toujours le même, s\'appelle <4:π>.']] }; },
+b_graph: () => { const v = [8, 3, 6, 5], n = ['Bus', 'Vélo', 'Pied', 'Auto'], c = [1, 2, 4, 0], u = 13; return { h: 172, d: (p, i) => { const X = k => 62 + k * 66; let s = ''; for (let k = 0; k <= 9; k++) s += ln(40, 142 - k * u, 310, 142 - k * u, '#DEDCF2', 1) + (k % 2 ? '' : tt(34, 146 - k * u, k, K[5], 11.5, 1, 'end')); v.forEach((a, k) => { const g = p(0, k * .15, k * .15 + .5); s += rc(X(k), 142 - a * u * g, 38, a * u * g, K[c[k]], 1, 3) + tt(X(k) + 19, 160, n[k], K[0], 13) + tt(X(k) + 19, 136 - a * u, a, K[c[k]], 16, p(2, k * .2, k * .2 + .3)); }); return s + seg(X(0), 142 - 8 * u, 40, 142 - 8 * u, p(1), K[1], 3.5, '6 5') + tt(24, 146 - 8 * u, '8', K[1], 18, 0); }, s: [
+  ['', 'Chaque barre représente une réponse. Sa hauteur donne l\'effectif.'],
+  ['Bus : [a:8:1]', 'Du haut de la barre, on va jusqu\'à l\'axe vertical et on lit <1:8>.'],
+  ['[a:8:1] + [b:3:2] + [c:6:4] + [d:5] = [z:22:3←a,b,c,d]', 'En ajoutant toutes les hauteurs, on trouve l\'effectif total : <3:22>.'],
+  ['{[a:8:1]|[z:22:3]}', 'On peut alors comparer une barre au total.']] }; },
+b_recprop: () => { const r = rep_({ x0: 0, x1: 5, y0: 0, y1: 11, ux: 50, uy: 15, l: 36, h: 22, ly: 2 }), a = [[1, 2], [2, 4], [3, 6], [5, 10]], b = [[1, 4], [2, 5], [3, 6], [5, 8]]; const dr = (p, A, B, c) => seg(r.X(A[0]), r.Y(A[1]), r.X(B[0]), r.Y(B[1]), p, c, 4); return { h: 214, d: p => r.g + a.map((q, k) => ci(r.X(q[0]), r.Y(q[1]), 7 * p(0, k * .15, k * .15 + .3), K[3])).join('') + dr(p(1), [0, 0], [5, 10], K[3]) + ci(r.X(0), r.Y(0), 9 * p(1, .6), K[3]) + op(p(2, 0, .1), b.map((q, k) => ci(r.X(q[0]), r.Y(q[1]), 7 * p(2, k * .1, k * .1 + .3), K[4])).join('') + dr(p(2, .5), [0, 3], [5, 8], K[4]) + ci(r.X(0), r.Y(3), 9 * p(2, .8), K[4])), s: [
+  ['{2|1} = {4|2} = {6|3} = {10|5} = [k:2:3]', 'Dans le premier tableau, tous les quotients valent <3:2>.'],
+  ['_y = [k:2:3] × _x', 'Les points sont alignés avec <3:l\'origine> : il y a proportionnalité.'],
+  ['_y = _x + [b:3:4]', 'Ici, la droite part de <4:3>, pas de l\'origine : il n\'y a pas proportionnalité.'],
+  ['droite + [o:origine:3]', 'Il faut les deux : une droite, et le passage par l\'origine.']] }; },
+b_fgraph: () => { const r = rep_({ x0: 0, x1: 6, y0: 0, y1: 6, ux: 44, uy: 26, l: 34, h: 22 }), P = [[0, 1], [2, 3], [4, 5], [6, 2]], L = P.map(q => [r.X(q[0]), r.Y(q[1])]); return { h: 208, d: p => r.g + `<polyline points="${L.map(q => q.join(',')).join(' ')}" fill="none" stroke="${VIO}" stroke-width="3.5" stroke-linejoin="round"/>` + op(1 - p(2, 0, .2), ci(r.X(2), r.Y(0), 7 * p(0), K[1]) + fle(r.X(2), r.Y(0), r.X(2), r.Y(3), p(0, .2), K[1], 4) + fle(r.X(2), r.Y(3), r.X(0), r.Y(3), p(1), K[3], 4)) + ci(r.X(0), r.Y(5), 7 * p(2), K[2]) + fle(r.X(0), r.Y(5), r.X(4), r.Y(5), p(2, .2), K[2], 4) + fle(r.X(4), r.Y(5), r.X(4), r.Y(0), p(3), K[4], 4), s: [
+  ['image de [a:2:1]', 'On part de <1:2> sur l\'axe horizontal et on monte jusqu\'à la courbe.'],
+  ['_f([a:2:1]) = [b:3:3]', 'On va ensuite jusqu\'à l\'axe vertical : l\'image de 2 est <3:3>.'],
+  ['antécédent de [c:5:2]', 'Pour un antécédent, on part de l\'axe <2:vertical>.'],
+  ['_f([d:4:4]) = [c:5:2]', 'On rejoint la courbe, puis on descend : <4:4> est un antécédent de 5.']] }; }
+});
+})();
 
 /* ----- classement ----- */
 let boardTab = 'week';
