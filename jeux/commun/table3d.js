@@ -23,10 +23,10 @@ self.Table3D=function(stage){
   const mat=new T.Group();sc.add(mat);const felt=mesh(ex(rr(8.76,34,.8),.05,.03,2),std({color:C('#6a3590'),map:noise,roughness:1,envMapIntensity:.25}));felt.rotation.x=-PI/2;felt.position.y=-.09;mat.add(felt);
   const sm=std({color:C('#ffcf4a'),roughness:.7});let st=null,mk='';
   // tapis : bord du fond et rectangles cousus [x0,z0,x1,z1]
-  const tapis=(zt,L=[],col='#6a3590')=>{const k=zt.toFixed(2)+JSON.stringify(L)+col;if(k===mk)return;mk=k;felt.position.z=zt+17;felt.material.color=C(col);if(st){mat.remove(st);st.geometry.dispose()}const pts=[];
+  const tapis=(zt,L=[],col='#6a3590',cousu=true)=>{const k=zt.toFixed(2)+JSON.stringify(L)+col+cousu;if(k===mk)return;mk=k;felt.position.z=zt+17;felt.material.color=C(col);if(st){mat.remove(st);st.geometry.dispose()}const pts=[];
     [[-4.17,zt+.2,4.17,zt+31,.62],...L.map(l=>[...l,.25])].forEach(([x0,z0,x1,z1,q])=>{const g=(a,b,c,d,w)=>{const n=Math.max(1,Math.round(Math.hypot(c-a,d-b)/.27));for(let i=0;i<n;i++)pts.push([a+(c-a)*(i+.5)/n,b+(d-b)*(i+.5)/n,w])},c=(X,Z,a)=>{for(let i=0;i<4;i++){const t=a+(i+.5)*PI/8;pts.push([X+Math.cos(t)*q,Z+Math.sin(t)*q,PI/2-t])}};
       g(x0+q,z0,x1-q,z0,0);g(x0,z0+q,x0,z1-q,PI/2);g(x1,z0+q,x1,z1-q,PI/2);g(x0+q,z1,x1-q,z1,0);c(x0+q,z0+q,PI);c(x1-q,z0+q,1.5*PI);c(x1-q,z1-q,0);c(x0+q,z1-q,PI/2)});
-    st=new T.InstancedMesh(new T.BoxGeometry(.15,.02,.032),sm,pts.length);const o=new T.Object3D();pts.forEach((p,i)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2];o.updateMatrix();st.setMatrixAt(i,o.matrix)});st.receiveShadow=true;mat.add(st)};
+    st=new T.InstancedMesh(new T.BoxGeometry(.15,.02,.032),sm,pts.length);const o=new T.Object3D();pts.forEach((p,i)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2];o.updateMatrix();st.setMatrixAt(i,o.matrix)});st.receiveShadow=true;st.visible=cousu;mat.add(st)};
   // objets animés
   const O={},V=(x,y,z)=>new T.Vector3(x,y,z),Q=(x,y,z,o='XYZ')=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,o));
   const FACE=Q(-PI/2,0,0),DOS=Q(PI/2,0,PI);
@@ -38,6 +38,9 @@ self.Table3D=function(stage){
   D.objet=(id,g)=>{g.visible=false;sc.add(g);return O[id]=g};
   D.put=(id,x,y,z,q,s=1,haut)=>{const m=O[id],p=V(x,y,z);m.vu=D.tour;if(!m.visible||D.snap||calme){m.position.copy(p);m.quaternion.copy(q);m.scale.setScalar(s);m.tw=null;m.visible=true;m.to=p;m.ts=s;m.tq=q;return}
     if(m.to&&m.to.distanceTo(p)<.001&&Math.abs(m.ts-s)<.001&&m.tq.angleTo(q)<.001)return;const d=m.position.distanceTo(p);m.to=p;m.ts=s;m.tq=q;m.tw={p0:m.position.clone(),q0:m.quaternion.clone(),s0:m.scale.x,p1:p,q1:q,s1:s,far:d,haut,t:performance.now(),d:D.duree||Math.min(850,300+d*80)}};
+  // fusionne des formes [géométrie, couleur] en une seule, colorée
+  D.fusion=(l,lisse)=>{const P=[],N=[],K=[];for(let[g,c]of l){if(g.index)g=g.toNonIndexed();if(!lisse)g.computeVertexNormals();const p=g.attributes.position,k=C(c);for(const v of p.array)P.push(v);for(const v of g.attributes.normal.array)N.push(v);for(let i=0;i<p.count;i++)K.push(k.r,k.g,k.b)}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.setAttribute('color',new T.Float32BufferAttribute(K,3));return o};
+  D.mv=std({vertexColors:true,roughness:.8,envMapIntensity:.45});D.mb=std({vertexColors:true,roughness:.35,metalness:.55,envMapIntensity:1.1});
   // scène : f place tout ; ce qui n'est pas placé disparaît
   D.tour=0;D.scene=(f)=>{D.tour++;D.items=[];f(D);for(const k in O)if(O[k].vu!==D.tour){O[k].visible=false;O[k].to=null;O[k].tw=null}D.snap=false;
     const h=D.items.map(o=>o.a?`<button data-a="${o.a}" data-v="${o.v}" aria-label="${o.l}"></button>`:`<span class="${o.c||''}">${o.t}</span>`).join('');if(h!==lab.lastH)lab.innerHTML=lab.lastH=h;cadre();vise(D.view);place();kick()};
@@ -56,6 +59,7 @@ self.Table3D=function(stage){
   D.confettis=()=>{if(!calme){D.fete=performance.now();kick()}};
   function tick(now){run=0;let go=false;
     for(const k in O){const m=O[k],t=m.tw;if(t){const k=Math.min(1,Math.max(0,(now-t.t)/t.d)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;m.position.lerpVectors(t.p0,t.p1,e);if(t.far>.8||t.haut)m.position.y+=Math.sin(PI*e)*(t.haut||Math.min(1.8,.6+t.far*.2));m.quaternion.copy(t.q0).slerp(t.q1,e);m.scale.setScalar(t.s0+(t.s1-t.s0)*e);if(k<1)go=true;else{m.tw=null;if(t.far>.8)D.pose&&D.pose(t.s1)}}
+      if(m.saut){const k=(now-m.saut)/900;if(k<1){if(m.to&&!m.tw)m.position.y=m.to.y+Math.abs(Math.sin(k*PI*3))*.3*(1-k*.6);go=true}else{m.saut=0;if(m.to)m.position.y=m.to.y}}
       if(m.choc){const k=(now-m.choc)/500;if(k<1&&m.to&&!m.tw){m.position.x=m.to.x+Math.sin(k*40)*.09*(1-k);go=true}else if(k>=1){m.choc=0;if(m.to)m.position.x=m.to.x}else go=true}}
     if(D.view&&but){for(const i of[0,1,2]){const d=but[i]-D.view[i];if(Math.abs(d)>(i===2?.002:.01)){D.view[i]+=d*.14;go=true}else D.view[i]=but[i]}if(!hold){if(Math.abs(yaw)+Math.abs(pit)>.003){yaw*=.88;pit*=.88;go=true}else yaw=pit=0}
       let y=yaw;if(!D.jeu&&!calme){y+=Math.sin(now/2600)*.16;for(const k in O){const m=O[k];if(m.visible&&m.to&&!m.tw)m.position.y=m.to.y+Math.max(0,Math.sin(now/430-m.to.x*1.1))*.16}go=true}vise(D.view,y,pit)}
