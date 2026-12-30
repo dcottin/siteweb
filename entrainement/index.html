@@ -209,6 +209,7 @@ label.f{display:block;font-weight:800;margin:14px 0 6px}
 @media(max-width:480px){.tw .qt{font-size:15px}.tw .qt th,.tw .qt td{padding:6px 2px}}
 .q .tw .qt,.ex .tw .qt{display:table;margin:0}
 .qt .cell{padding:4px 2px;margin:0}
+.qt.serre th,.qt.serre td{padding:6px 2px}.qt.serre .cell{width:38px!important;font-size:15px}.qt.serre .cell.wide{width:54px!important}
 .cit{background:#F1EFFF;border-left:5px solid var(--pri);border-radius:8px;padding:10px 12px;margin:12px 0;font-weight:800}
 .sub{font-size:16px;color:var(--soft);margin-top:6px}
 .prog{background:#fff;border:2px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:8px 14px;margin:12px 0;font-size:17px;line-height:1.9}
@@ -495,7 +496,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="d491d52db3";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="5166e1ee04";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -1220,6 +1221,23 @@ const vf = (q, vrai, expl, extra = {}) => ({ q, kind: 'qcm', a: vrai ? 'Vrai' : 
 const some = (a, n) => shuffle(a).slice(0, n);
 const lines = (...a) => a.filter(Boolean).join('<br>');
 const row = (...a) => a.map(x => `<div class="lg">${x}</div>`).join('');
+/* ===== tableaux : la première colonne suit son intitulé, toutes les autres ont la même largeur ===== */
+const egalise = t => {
+  if (t.dataset.eg || !t.offsetWidth || t.querySelector('[colspan]')) return; t.dataset.eg = 1;
+  const L = [...t.rows], n = L[0] && L[0].cells.length; if (!n || n < 3 || L.some(r => r.cells.length !== n)) return;
+  const col = k => L.map(r => r.cells[k]), larg = k => L[0].cells[k].getBoundingClientRect().width, C = Array.from({ length: n - 1 }, (_, k) => k + 1);
+  const pose = w => C.forEach(k => col(k).forEach(c => { c.style.boxSizing = 'border-box'; c.style.width = c.style.minWidth = w; }));
+  const m = Math.max(...C.map(larg)), reste = t.parentElement.clientWidth - larg(0) - 4;
+  if (m * (n - 1) <= reste) pose(Math.ceil(Math.max(m, Math.min(44, reste / (n - 1) - 1))) + 'px');
+  else { // écran étroit : on resserre les cases avant de laisser défiler
+    t.classList.add('serre'); const m2 = Math.max(...C.map(larg)), r2 = t.parentElement.clientWidth - larg(0) - 4;
+    if (m2 * (n - 1) <= r2 || t.querySelector('input,.blk')) pose(Math.ceil(m2) + 'px');
+  }
+};
+new MutationObserver(() => document.querySelectorAll('table.qt:not([data-eg])').forEach(egalise)).observe(document.documentElement, { childList: true, subtree: true });
+{ const refait = () => document.querySelectorAll('table.qt[data-eg]').forEach(t => { delete t.dataset.eg; t.classList.remove('serre'); t.querySelectorAll('th,td').forEach(c => { c.style.width = c.style.minWidth = ''; }); egalise(t); });
+  if (document.fonts) document.fonts.addEventListener('loadingdone', refait);
+  let l = innerWidth; addEventListener('resize', () => { if (innerWidth !== l) { l = innerWidth; refait(); } }); }
 
 /* ===== Parcours Brevet : 42 automatismes de la liste officielle (octobre 2025) =====
    F[id] = liste de formes de questions ; chaque forme reçoit le niveau (1 à 3). */
