@@ -361,7 +361,7 @@ sup .frc{font-size:.86em}
 /* =====================================================================
    Affichage selon l'écran. Téléphone : une colonne (style.css).
    Tablette (640 px et plus) : deux colonnes de cartes.
-   Ordinateur (960 px et plus) : menu à gauche, contenu en largeur.
+   Ordinateur (960 px et plus) : menu à gauche, contenu en largeur, plan du cours en haut.
    ===================================================================== */
 .marque,.cote{display:none}
 
@@ -467,29 +467,22 @@ sup .frc{font-size:.86em}
   .fbas{margin-top:4px;grid-template-columns:70px 1fr 1.4fr;max-width:620px;margin-left:auto;width:100%}
 }
 
-@media screen and (min-width:1100px){
-  .exo-page.flot{display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:28px}
-  .flot>.cote{grid-column:1;grid-row:1}.flot>.fil{grid-column:2;grid-row:1}
-  .cote{display:block}.cote-in{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto}
-  .ct{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:8px}
-  #plan button{display:block;width:100%;text-align:left;font-weight:800;font-size:15.5px;line-height:1.3;padding:9px 12px;border-left:4px solid var(--line);color:var(--soft)}
-  #plan button.ok{border-color:#8CE0A8;color:var(--ink)}#plan button.on{border-color:var(--c);color:var(--c);background:#fff;border-radius:0 12px 12px 0}
-  #plan button:not(:disabled):hover{background:#fff}
-  #enon{margin-top:18px}#enon .act-b,#enon .exo-b{font-size:16px;padding:11px 13px}#enon .don{font-size:16px}
-}
 @media screen and (min-width:1400px){.app:not(.wide):not(:has(>.nav)){max-width:1240px}}
 
 /* téléphone tenu à l'horizontale : rien ne reste fixé, pour garder la place du contenu */
 @media screen and (max-height:480px){.top,.nav,.lfoot,.lhead.stick{position:static}.lesson{min-height:0}.lbody{min-height:0}}
 
-/* écran moyen : le plan passe en haut, sous la barre de progression */
-@media screen and (min-width:960px) and (max-width:1099px){
-  .exo-page.flot{display:flex;flex-direction:column;padding-top:0}
+/* ordinateur : le plan est en haut, au-dessus de l'activité, et reste visible */
+@media screen and (min-width:960px){
+  .exo-page.flot{display:flex;flex-direction:column;padding-top:0;max-width:1080px;margin:0 auto}
   .flot>.cote{display:block;order:-1;position:sticky;top:66px;z-index:5;background:var(--bg);padding:12px 0 10px;margin-bottom:12px}
-  .ct,#enon{display:none}
-  #plan{display:flex;gap:8px}
-  #plan button{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.25;padding:8px 10px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;color:var(--soft)}
-  #plan button.ok{border-color:#8CE0A8;color:var(--ink)}#plan button.on{border-color:var(--c);color:var(--c)}
+  .cote-in{display:flex;gap:8px;position:relative}.ct{display:none}
+  #plan{display:flex;gap:8px;flex:1;min-width:0}
+  #plan button{flex:1;min-width:0;font-weight:800;font-size:14.5px;line-height:1.25;padding:9px 11px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;color:var(--soft)}
+  #plan button.ok{border-color:#8CE0A8;color:var(--ink)}#plan button.on{border-color:var(--c);background:var(--c);color:#fff}
+  #plan button:not(:disabled):not(.on):hover{border-color:var(--pri)}
+  #enon:empty{display:none}#enon summary{list-style:none;cursor:pointer;height:100%;display:flex;align-items:center;font-weight:800;font-size:14.5px;color:var(--pri);background:#EEEBFF;border-radius:12px;padding:9px 13px}#enon summary::-webkit-details-marker{display:none}
+  #enon details{height:100%}#enon .act-b,#enon .exo-b{position:absolute;right:0;top:calc(100% + 8px);width:min(520px,100%);max-height:70vh;overflow:auto;box-shadow:0 10px 30px rgba(34,32,74,.25)}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
@@ -8373,13 +8366,13 @@ function flot(o) { // { tag, titre, blocs, b : indice de départ, note(b, juste,
   app.innerHTML = `<div class="lhead stick"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar"></i></div></div><main class="exo-page flot"><div class="fil"><div><span class="tag">${o.tag}</span></div><h1>${o.titre}</h1>${o.intro || ''}<div id="fl"></div><div id="end"></div></div><aside class="cote"><div class="cote-in"><b class="ct">Le plan</b><div id="plan"></div><div id="enon"></div></div></aside></main>`;
   $('#quit').onclick = o.quitter; padFoot();
   const fl = $('#fl'), avance = () => { $('#pbar').style.width = i / B.length * 100 + '%'; plan(); };
-  /* colonne de droite, sur ordinateur : le plan de la partie, et l'énoncé quand il n'est plus à l'écran */
-  const TI = B.map((b, k) => b.h !== undefined ? k : -1).filter(k => k >= 0), large = matchMedia('(min-width:1100px)'), haut = () => fl.children.length - 1; let vuE = -1;
+  /* bandeau du haut, sur ordinateur : le plan de la partie, et l'énoncé quand il n'est plus à l'écran */
+  const TI = B.map((b, k) => b.h !== undefined ? k : -1).filter(k => k >= 0), large = matchMedia('(min-width:960px)'), haut = () => fl.children.length - 1; let vuE = -1;
   const plan = () => { const p = $('#plan'); if (!p) return; const n = haut(), c = TI.filter(k => k <= Math.max(n, 0)).pop(); p.innerHTML = TI.map((k, z) => `<button type="button" class="${k === c && i < B.length ? 'on' : k <= n ? 'ok' : ''}" data-h="${k}" ${k <= n ? '' : 'disabled'}>${B[k].h}</button>`).join(''); p.querySelectorAll('[data-h]').forEach(z => { z.onclick = () => fl.children[z.dataset.h].scrollIntoView({ behavior: lent() ? 'auto' : 'smooth' }); }); enonce(); };
-  const enonce = () => { const z = $('#enon'); if (!z || !large.matches) return; let k = Math.min(haut(), i); while (k >= 0 && B[k].h === undefined && B[k].s === undefined && B[k].act === undefined && B[k].ex === undefined) k--; const cache = k >= 0 && B[k].h === undefined && fl.children[k] && fl.children[k].getBoundingClientRect().bottom < 110 ? k : -1; if (cache === vuE) return; vuE = cache; z.innerHTML = cache < 0 ? '' : fixeHTML(B[cache]); };
+  const enonce = () => { const z = $('#enon'); if (!z || !large.matches) return; let k = Math.min(haut(), i); while (k >= 0 && B[k].h === undefined && B[k].s === undefined && B[k].act === undefined && B[k].ex === undefined) k--; const cache = k >= 0 && B[k].h === undefined && fl.children[k] && fl.children[k].getBoundingClientRect().bottom < 170 ? k : -1; if (cache === vuE) return; vuE = cache; z.innerHTML = cache < 0 ? '' : `<details><summary>📌 Énoncé</summary>${fixeHTML(B[cache])}</details>`; };
   const surDefil = () => { if (!fl.isConnected) return removeEventListener('scroll', surDefil); enonce(); }; addEventListener('scroll', surDefil, { passive: true });
   const ajoute = h => { const d = document.createElement('div'); d.className = 'blc'; d.innerHTML = h; fl.appendChild(d); d.querySelectorAll('[data-film]').forEach(z => { z.onclick = () => film(z.dataset.film); }); return d; };
-  const vers = (d, haut) => { const y = d.getBoundingClientRect().top + scrollY - (haut ? (matchMedia('(min-width:960px) and (max-width:1099px)').matches ? 156 : 74) : innerHeight * .42); scrollTo({ top: Math.max(scrollY, y), behavior: lent() ? 'auto' : 'smooth' }); };
+  const vers = (d, haut) => { const y = d.getBoundingClientRect().top + scrollY - (haut ? (matchMedia('(min-width:960px)').matches ? 156 : 74) : innerHeight * .42); scrollTo({ top: Math.max(scrollY, y), behavior: lent() ? 'auto' : 'smooth' }); };
   const valide = (b, juste, premier) => { i++; o.note(i, b, juste, premier); avance(); if (i >= B.length || B[i].h !== undefined) o.section(i); };
   const suite = saute => {
     avance(); let d, premier; const mont = z => { premier = premier || z; };
