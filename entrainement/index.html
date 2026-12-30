@@ -310,7 +310,7 @@ main>.link{margin-bottom:6px}
 /* activité d'introduction */
 .phs{display:flex;gap:6px;margin:4px 0 10px}.phs span{flex:1;text-align:center;font-size:14px;font-weight:800;padding:5px 4px;border-radius:99px;background:#EDECF5;color:#6B68A0}.phs .on{background:var(--pri);color:#fff}.phs .ok{background:#D3F9D8;color:#2B8A3E}
 .figa{padding:8px 10px;margin:8px 0}.figa svg{display:block;width:100%;max-width:460px;margin:0 auto;height:auto}.lect{text-align:center;font-size:18px;font-weight:800;line-height:1.6;margin-top:4px;min-height:1.6em}
-.reg{margin:10px 0}.reg label{display:flex;justify-content:space-between;font-weight:800;font-size:16.5px}.reg label b{color:var(--pri)}.reg>div{display:flex;align-items:center;gap:10px;margin-top:4px}.reg input{flex:1;min-width:0;height:44px;accent-color:var(--pri)}
+.reg{margin:10px 0}.reg label{display:flex;gap:.3em;font-weight:800;font-size:16.5px}.reg label b{color:var(--pri);margin-left:auto}.reg>div{display:flex;align-items:center;gap:10px;margin-top:4px}.reg input{flex:1;min-width:0;height:44px;accent-color:var(--pri)}
 .pm{flex:none;width:46px;height:46px;border-radius:14px;border:2px solid #D9D7E8;background:#fff;font-size:24px;font-weight:900;color:var(--pri)}
 .avi{margin:0;font-weight:700;font-size:16px;line-height:1.45}details.genon{padding:9px 14px;font-size:16px}details.genon summary{font-weight:800;color:var(--pri);cursor:pointer}
 .genon{overflow-wrap:break-word}.genon svg{max-width:100%;height:auto}
@@ -357,6 +357,129 @@ sup .frc{font-size:.86em}
 .fs .mbody svg{max-height:76mm;max-width:78mm;width:auto}.fs .fq{overflow:hidden}.fs .fq>svg,.fs .fq>.figc{float:right;margin:0 0 6px 16px}
 .fbar{flex-wrap:wrap}.fsel{width:auto;font-size:14px;padding:8px 10px;margin:0;text-align:left}
 .cle-b+.cle-b{margin-top:14px}h3+.cle-b,.cle-b+h3{margin-top:12px}
+
+/* =====================================================================
+   Affichage selon l'écran. Téléphone : une colonne (style.css).
+   Tablette (640 px et plus) : deux colonnes de cartes.
+   Ordinateur (960 px et plus) : menu à gauche, contenu en largeur.
+   ===================================================================== */
+.marque,.cote{display:none}
+
+@media screen and (min-width:640px){
+  .app:not(.wide){max-width:760px}
+  .padbar{max-width:760px}
+  .app:has(>.nav)>main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:14px;align-content:start}
+  .app:has(>.nav)>main>*{grid-column:1/-1}
+  .app:has(>.nav)>main>.exo{grid-column:span 3;margin-bottom:14px}
+  .app:has(>.nav)>main>:not(.exo)+.exo:not(:has(+.exo)){grid-column:1/-1}
+  .app:has(>.nav)>main>.link{justify-self:start}
+  .app:has(>.nav)>main>.exo[data-l]{grid-column:span 2}
+  .app:has(>.nav)>main>.exo#pas,.app:has(>.nav)>main>.exo[data-q="memo"]{grid-column:1/-1}
+  .quick{grid-template-columns:repeat(2,1fr);gap:14px}.quick:has(>:nth-child(4)){grid-template-columns:repeat(4,1fr)}
+  .badges{grid-template-columns:repeat(6,1fr)}.kv{grid-template-columns:repeat(4,1fr)}
+  .pop{align-items:center;padding:24px}.pop .sheet{border-radius:24px;max-width:640px;max-height:90vh;overflow:auto}
+  .plc .fig{max-width:min(440px,max(calc(340px*var(--r,1)),calc(60vh*var(--r,1))))!important}
+  .fin0{max-width:760px}
+}
+
+@media screen and (min-width:960px){
+  body{font-size:17px}
+  h1{font-size:30px}h2{font-size:22px}
+
+  /* menu à gauche */
+  .app:has(>.nav){max-width:1360px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+  .app>.nav{grid-column:1;grid-row:1/3;top:0;bottom:auto;height:100vh;flex-direction:column;gap:6px;padding:20px 14px;border-top:0;border-right:2px solid var(--line)}
+  .app>.nav button{flex:none;flex-direction:row;gap:12px;padding:11px 14px;font-size:17px;border-radius:14px;text-align:left}
+  .app>.nav button:hover{background:#F3F1FF}
+  .marque{display:flex;align-items:center;gap:10px;padding:0 6px 18px;color:var(--pri);font-size:19px;line-height:1.15}.marque b{font-weight:900}.marque .masc{width:52px;height:52px;flex:none}
+  .app:has(>.nav)>.top{grid-column:2;grid-row:1;padding:14px 32px}
+  .app:has(>.nav)>main{grid-column:2;grid-row:2;padding:22px 32px 48px}
+  .btn.go2{max-width:560px;justify-self:start}
+  .app:has(>.nav)>main>.exo[data-q^="p"],.app:has(>.nav)>main>.ser{grid-column:span 2;margin-bottom:14px}
+  .app:has(>.nav)>main>.exo[data-ch]{grid-column:span 2}
+  .app:has(>.nav)>main>.kv,.app:has(>.nav)>main>.seg{max-width:820px}
+  .avs{grid-template-columns:repeat(12,1fr)}
+  #brd{max-width:820px}
+  .exo,.quick button,.choices button,.btn.sec,.tile{transition:border-color .12s,transform .06s}
+  .exo:not(.lock):hover,.quick button:hover,.choices button:not(.on):not(:disabled):hover,.lvs button:hover{border-color:var(--pri)}
+
+  /* pages sans menu : choix du niveau, profil, liste des problèmes */
+  .app:not(.wide):not(:has(>.nav)){max-width:1160px}
+  .app:not(:has(>.nav)):not(.wide)>main:not(.exo-page):not(.flot){max-width:860px;width:100%;margin:0 auto}
+  .app>main:has(>.hero){max-width:460px!important;padding-top:8vh}
+  .res{max-width:720px;width:100%;margin:0 auto}
+  .lhead{padding:18px 24px}
+
+  /* une question à la fois : carte centrée, bouton juste en dessous */
+  .lesson{width:100%;max-width:880px;margin:0 auto;min-height:0;padding-bottom:40px}
+  .lbody{flex:none;background:#fff;border:2px solid var(--line);border-radius:24px;padding:24px 32px 30px;min-height:330px}
+  .lesson .q{font-size:23px}
+  .lfoot{margin-top:16px;border:2px solid var(--line);border-radius:20px;padding:14px 20px 18px}
+  .lfoot>.btn{max-width:340px;margin-left:auto}.lfoot>.two{max-width:560px;margin-left:auto}
+  .choices:has(>:nth-child(4)):not(:has(>:nth-child(5))),.choices:has(>:nth-child(2)):not(:has(>:nth-child(3))){grid-template-columns:1fr 1fr}
+  .ans>.in,.ans .ansrow{max-width:420px;margin-left:auto;margin-right:auto}
+  .fig{max-width:360px}
+  .lbody:has(>.fig){display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:28px;grid-template-rows:auto auto 1fr;align-content:start}
+  .lbody:has(>.fig)>*{grid-column:1/-1}.lbody:has(>.fig)>.fig{grid-column:2;grid-row:3;align-self:start}.lbody:has(>.fig)>.ans{grid-column:1;grid-row:3}
+
+  /* exercices à plusieurs questions : l'énoncé reste visible à gauche */
+  .exo-page{padding:22px 24px 48px;width:100%}
+  .exo-page:not(.flot):not(:has(>.intro)){max-width:880px;margin:0 auto}
+  .exo-page:has(>.intro){display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:28px;align-content:start}
+  .exo-page:has(>.intro)>*{grid-column:2}.exo-page:has(>.intro)>h1{grid-column:1/-1}
+  .exo-page:has(>.intro)>.intro{grid-column:1;grid-row:2/span 30;align-self:start;position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto}
+  .pb:has(>.fig){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);column-gap:24px;grid-template-rows:auto auto auto 1fr}
+  .pb:has(>.fig)>*{grid-column:1}.pb:has(>.fig)>.q{grid-column:1/-1}.pb:has(>.fig)>.fig{grid-column:2;grid-row:2/5;align-self:start;margin-top:4px}
+  .part .btn.mini{max-width:260px}
+
+  /* cours-activité : texte et figure côte à côte */
+  .flot{padding:22px 24px 60px}
+  .flot>.link{margin-bottom:6px}
+  main.flot:not(.exo-page){max-width:920px;margin:0 auto;width:100%}
+  .flot .cle-b:has(>.cle-f){display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:24px;align-items:center}
+  .flot .cle-b:has(>.cle-f)>*{grid-column:1/-1}.flot .cle-b:has(>.cle-f)>.cle-c{grid-column:1}.flot .cle-b:has(>.cle-f)>.cle-f{grid-column:2}
+  .flot .cle-b .btn.mini{max-width:320px}.flot .cle-p .btn{max-width:320px}
+  .flot .fil .act-b:has(>div+*),.flot .fil .exo-b:has(>div+*){display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:24px;align-items:center}
+  .flot .fil .act-b:has(>div+*)>b,.flot .fil .exo-b:has(>div+*)>b{grid-column:1/-1}
+
+  .flot .fil .act-b>.legf{grid-column:1/-1}
+
+  /* activités et pas à pas : figure à gauche, questions à droite */
+  .lesson[data-guide]{max-width:1080px}
+  [data-guide] .phs span{min-width:0;flex:1}
+  [data-guide] .lbody:has(>.figa){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-content:start}
+  [data-guide] .lbody:has(>.figa)>*{grid-column:1/-1}
+  [data-guide] .lbody:has(>.figa)>.figa{grid-column:1;grid-row-end:span 12;align-self:start}
+  [data-guide] .lbody:has(>.figa)>.figa~*{grid-column:2}
+
+  /* jeux */
+  .lesson[data-jeu="croises"],.lesson[data-jeu="meles"]{max-width:1120px}
+  [data-jeu="croises"] .lbody,[data-jeu="meles"] .lbody{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:32px;align-content:start}
+  [data-jeu="croises"] .lbody>*,[data-jeu="meles"] .lbody>*{grid-column:1/-1}
+  [data-jeu] .lbody>.cg,[data-jeu] .lbody>.mm{grid-column:1;align-self:start;width:100%}[data-jeu] .lbody>.defs{grid-column:2}
+  [data-jeu="croises"] .lfoot:not(:has(.az)){display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:center;padding:12px 20px 14px}[data-jeu="croises"] .lfoot:not(:has(.az))>.clue{margin:0}[data-jeu="croises"] .lfoot:not(:has(.az))>.two{width:100%;margin:0}
+  .defs>h3:first-child{margin-top:0!important}
+
+  /* explication animée */
+  .fin0{max-width:900px;min-height:0;padding:18px 20px 24px}
+  .fcad{padding:18px 20px}.fcad svg{max-height:46vh}
+  #fcal{font-size:28px}#fleg{font-size:20px;min-height:0}
+  .fbas{margin-top:4px;grid-template-columns:70px 1fr 1.4fr;max-width:620px;margin-left:auto;width:100%}
+}
+
+@media screen and (min-width:1100px){
+  .exo-page.flot{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:28px}
+  .cote{display:block}.cote-in{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto}
+  .ct{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:8px}
+  #plan button{display:block;width:100%;text-align:left;font-weight:800;font-size:15.5px;line-height:1.3;padding:9px 12px;border-left:4px solid var(--line);color:var(--soft)}
+  #plan button.ok{border-color:#8CE0A8;color:var(--ink)}#plan button.on{border-color:var(--c);color:var(--c);background:#fff;border-radius:0 12px 12px 0}
+  #plan button:not(:disabled):hover{background:#fff}
+  #enon{margin-top:18px}#enon .act-b,#enon .exo-b{font-size:16px;padding:11px 13px}#enon .don{font-size:16px}
+}
+@media screen and (min-width:1400px){.app:not(.wide):not(:has(>.nav)){max-width:1240px}}
+
+/* téléphone tenu à l'horizontale : rien ne reste fixé, pour garder la place du contenu */
+@media screen and (max-height:480px){.top,.nav,.lfoot,.lhead.stick{position:static}.lesson{min-height:0}.lbody{min-height:0}}
 </style></head>
 <body><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
@@ -6306,6 +6429,7 @@ for (const id in C) if (!C[id].ok) { C[id].r = C[id].r.map(uns); C[id].ex = C[id
    comp(q, el, onChange) affiche la zone de réponse dans el et renvoie
    { ready(), judge() → {ok, near?}, lock(), inputs } */
 const TOUCH = matchMedia('(pointer:coarse)').matches;
+const CLIC = TOUCH ? 'Touche' : 'Clique sur', CLIQUER = TOUCH ? 'toucher' : 'cliquer sur', CLIQUER_ = TOUCH ? 'Toucher' : 'Cliquer sur';
 let KF = null; // case active pour le clavier à l'écran
 function parseNum(s) {
   s = String(s).replace(/\s|\u202f|\u00a0/g, '').replace(/[−–]/g, '-').replace(/,/g, '.').replace(/[a-zA-Zé€%°²³]+$/g, '');
@@ -6377,18 +6501,18 @@ function comp(q, el, onChange) {
     api_.judge = () => { let ko = 0; el.querySelectorAll('.vfl').forEach((d, i) => { const g = rep[i] === q.items[i].ok; d.classList.add(g ? 'ok' : 'ko'); if (!g) ko++; }); return { ok: !ko, near: ko && ko < q.items.length ? `${q.items.length - ko} réponse${q.items.length - ko > 1 ? 's' : ''} juste${q.items.length - ko > 1 ? 's' : ''} sur ${q.items.length}.` : undefined }; };
   } else if (q.kind === 'order') {
     let seq = [];
-    const draw = () => { el.innerHTML = `<div class="slots">${q.choices.map((_, i) => seq[i] !== undefined ? `<button type="button" class="tile" data-r="${i}">${q.choices[seq[i]]}</button>` : `<span class="slot">${i + 1}</span>`).join('')}</div><div class="hintl">Touche les étiquettes dans le bon ordre.</div><div class="pool">${q.choices.map((c, i) => seq.includes(i) ? `<span class="tile ghost">${c}</span>` : `<button type="button" class="tile" data-p="${i}">${c}</button>`).join('')}</div>`; el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { if (locked) return; seq.push(+b.dataset.p); draw(); chg(); }); el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (locked) return; seq.splice(+b.dataset.r, 1); draw(); chg(); }); };
+    const draw = () => { el.innerHTML = `<div class="slots">${q.choices.map((_, i) => seq[i] !== undefined ? `<button type="button" class="tile" data-r="${i}">${q.choices[seq[i]]}</button>` : `<span class="slot">${i + 1}</span>`).join('')}</div><div class="hintl">${CLIC} les étiquettes dans le bon ordre.</div><div class="pool">${q.choices.map((c, i) => seq.includes(i) ? `<span class="tile ghost">${c}</span>` : `<button type="button" class="tile" data-p="${i}">${c}</button>`).join('')}</div>`; el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { if (locked) return; seq.push(+b.dataset.p); draw(); chg(); }); el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (locked) return; seq.splice(+b.dataset.r, 1); draw(); chg(); }); };
     draw(); api_.ready = () => seq.length === q.choices.length;
     api_.judge = () => { let ko = 0; el.querySelectorAll('.slots .tile').forEach((b, i) => { const g = q.choices[seq[i]] === q.a[i]; b.classList.add(g ? 'ok' : 'ko'); if (!g) ko++; }); return { ok: !ko }; };
   } else if (q.kind === 'match') {
     let left = null; const link = {};
-    const draw = () => { const col = i => 'k' + i; el.innerHTML = `<div class="hintl">Touche un élément à gauche, puis sa réponse à droite.</div><div class="mt"><div>${q.pairs.map((p, i) => `<button type="button" class="${link[i] !== undefined ? col(i) : ''} ${left === i ? 'on' : ''}" data-l="${i}">${p[0]}</button>`).join('')}</div><div>${q.right.map((r, j) => { const i = Object.keys(link).find(k => link[k] === j); return `<button type="button" class="${i !== undefined ? col(i) : ''}" data-r="${j}">${r}</button>`; }).join('')}</div></div>`;
+    const draw = () => { const col = i => 'k' + i; el.innerHTML = `<div class="hintl">${CLIC} un élément à gauche, puis sa réponse à droite.</div><div class="mt"><div>${q.pairs.map((p, i) => `<button type="button" class="${link[i] !== undefined ? col(i) : ''} ${left === i ? 'on' : ''}" data-l="${i}">${p[0]}</button>`).join('')}</div><div>${q.right.map((r, j) => { const i = Object.keys(link).find(k => link[k] === j); return `<button type="button" class="${i !== undefined ? col(i) : ''}" data-r="${j}">${r}</button>`; }).join('')}</div></div>`;
       el.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { if (locked) return; const i = +b.dataset.l; delete link[i]; left = left === i ? null : i; draw(); chg(); });
       el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (locked) return; const j = +b.dataset.r, o = Object.keys(link).find(k => link[k] === j); if (left === null) { if (o !== undefined) { delete link[o]; draw(); chg(); } return; } if (o !== undefined) delete link[o]; link[left] = j; left = null; const nx = q.pairs.findIndex((_, i) => link[i] === undefined); if (nx >= 0) left = nx; draw(); chg(); }); };
     left = 0; draw(); api_.ready = () => Object.keys(link).length === q.pairs.length;
     api_.judge = () => { let ko = 0; q.pairs.forEach((p, i) => { const g = q.right[link[i]] === p[1]; [el.querySelector(`[data-l="${i}"]`), el.querySelector(`[data-r="${link[i]}"]`)].forEach(b => b && b.classList.add(g ? 'ok' : 'ko')); if (!g) ko++; }); return { ok: !ko, near: ko && ko < q.pairs.length ? `${q.pairs.length - ko} association${q.pairs.length - ko > 1 ? 's' : ''} juste${q.pairs.length - ko > 1 ? 's' : ''} sur ${q.pairs.length}.` : undefined }; };
   } else if (q.kind === 'place') {
-    el.innerHTML = `<div class="hintl">Touche ${q.geo.line ? 'la droite' : 'le repère'} pour placer le point.</div><div class="plc">${q.fig}</div>`;
+    el.innerHTML = `<div class="hintl">${CLIC} ${q.geo.line ? 'la droite' : 'le repère'} pour placer le point.</div><div class="plc">${q.fig}</div>`; { const v = el.querySelector('.plc svg').viewBox.baseVal; el.querySelector('.plc').style.setProperty('--r', v.width / v.height); }
     const sv = el.querySelector('svg'), g = q.geo; let p = null; sv.classList.add('tap');
     const mark = (P_, c) => { const x = g.ml + (P_[0] - g.x0) / g.sx * g.u, y = g.line ? g.mt : g.mt + (g.y1 - P_[1]) / g.sy * g.u; return `<circle cx="${x}" cy="${y}" r="7" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`; };
     sv.onclick = e => { if (locked) return; const b = sv.getBoundingClientRect(), k = sv.viewBox.baseVal.width / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k, i = Math.max(0, Math.min(g.nx, Math.round((x - g.ml) / g.u))), j = g.line ? 0 : Math.max(0, Math.min(g.ny, Math.round((y - g.mt) / g.u))); p = [g.x0 + i * g.sx, g.line ? 0 : g.y1 - j * g.sy]; sv.querySelector('.mark').innerHTML = mark(p, VIO); chg(); };
@@ -7549,7 +7673,7 @@ function home() {
   app.className = 'app';
   const body = view === 'learn' ? learnView() : view === 'board' ? '<div id="brd"><p class="muted">Chargement du classement…</p></div>' : profileView();
   app.innerHTML = topbar() + `<main>${body}</main>
-  <nav class="nav"><button data-t="learn" class="${view === 'learn' && !brevet() ? 'on' : ''}"><span class="i">🧭</span>Ma classe</button><button data-t="brevet" class="${view === 'learn' && brevet() ? 'on' : ''}"><span class="i">🎓</span>Brevet</button><button data-t="board" class="${view === 'board' ? 'on' : ''}"><span class="i">🏆</span>Classement</button><button data-t="me" class="${view === 'me' ? 'on' : ''}"><span class="i">${S.profile.avatar}</span>Profil</button></nav>`;
+  <nav class="nav"><div class="marque">${masc('happy')}<b>Maths en série</b></div><button data-t="learn" class="${view === 'learn' && !brevet() ? 'on' : ''}"><span class="i">🧭</span>Ma classe</button><button data-t="brevet" class="${view === 'learn' && brevet() ? 'on' : ''}"><span class="i">🎓</span>Brevet</button><button data-t="board" class="${view === 'board' ? 'on' : ''}"><span class="i">🏆</span>Classement</button><button data-t="me" class="${view === 'me' ? 'on' : ''}"><span class="i">${S.profile.avatar}</span>Profil</button></nav>`;
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const t = b.dataset.t; view = t === 'brevet' ? 'learn' : t; if (t === 'brevet') S.course = 'brevet'; else if (t === 'learn' && brevet()) S.course = S.classe; if (!S.course) return chooseCourse(); save(); nav = { ch: null, no: null }; home(); window.scrollTo(0, 0); });
   $('#tCourse').onclick = () => { nav = { ch: null, no: null }; chooseCourse(true); };
   if (view === 'learn') bindLearn(); else if (view === 'board') loadBoard(); else bindProfile();
@@ -7972,9 +8096,9 @@ function jeu(j, i) { ({ croises: jCroises, meles: jMeles, mystere: jMystere, pai
 
 function jCroises(i, lex) {
   const o = croises(lex), val = {}, aide = new Set(); let cur = o.pl[0], pos = 0, clos = false;
-  jeuCadre('croises', i, `<p class="muted small" style="margin:4px 0 10px">Écrire les mots sans accent. Toucher une case pour choisir un mot.</p>
+  jeuCadre('croises', i, `<p class="muted small" style="margin:4px 0 10px">Écrire les mots sans accent. ${CLIQUER_} une case pour choisir un mot.</p>
   <div class="cg" style="grid-template-columns:repeat(${o.w},1fr);max-width:${o.w * 40}px">${Array.from({ length: o.w * o.h }, (_, z) => { const c = (z % o.w) + ',' + Math.floor(z / o.w); return o.let[c] ? `<button type="button" data-c="${c}">${o.num.has(c) ? `<i>${o.num.get(c)}</i>` : ''}<b></b></button>` : '<span></span>'; }).join('')}</div>
-  ${[0, 1].map(v => `<h3 style="margin-top:14px">${v ? 'Verticalement' : 'Horizontalement'}</h3>${o.pl.filter(p => +p.v === v).map(p => `<button type="button" class="df" data-p="${o.pl.indexOf(p)}"><b>${p.n}.</b> ${p.d} <span class="muted">(${p.k.length} lettres)</span></button>`).join('')}`).join('')}`,
+  <div class="defs">${[0, 1].map(v => `<h3 style="margin-top:14px">${v ? 'Verticalement' : 'Horizontalement'}</h3>${o.pl.filter(p => +p.v === v).map(p => `<button type="button" class="df" data-p="${o.pl.indexOf(p)}"><b>${p.n}.</b> ${p.d} <span class="muted">(${p.k.length} lettres)</span></button>`).join('')}`).join('')}</div>`,
   `<div class="clue"><button type="button" id="pv" aria-label="Mot précédent">‹</button><div id="cl"></div><button type="button" id="nv" aria-label="Mot suivant">›</button></div>${TOUCH ? clavier() : ''}<div class="two"><button class="btn sec mini" id="hl">💡 Une lettre</button><button class="btn mini" id="vf">Vérifier</button></div>`);
   const cell = c => app.querySelector(`[data-c="${c}"]`);
   const draw = () => {
@@ -8005,9 +8129,9 @@ function jCroises(i, lex) {
 
 function jMeles(i, lex) {
   const o = meles(lex), ok = new Set(); let a = null, aides = 0, drag = false;
-  jeuCadre('meles', i, `<p class="muted small" style="margin:4px 0 10px">Glisser le doigt sur le mot, ou toucher sa première puis sa dernière lettre. Les mots se lisent vers la droite, vers le bas ou en diagonale.</p>
+  jeuCadre('meles', i, `<p class="muted small" style="margin:4px 0 10px">Glisser ${TOUCH ? 'le doigt' : 'la souris'} sur le mot, ou ${CLIQUER} sa première puis sa dernière lettre. Les mots se lisent vers la droite, vers le bas ou en diagonale.</p>
   <div class="mm">${o.g.flatMap((r, y) => r.map((c, x) => `<span data-m="${x},${y}">${c}</span>`)).join('')}</div>
-  <h3 style="margin-top:14px">Mots à trouver</h3>${o.pl.map((p, n) => `<div class="df" data-d="${n}"><span>${p.d} <span class="muted">(${p.k.length} lettres)</span></span></div>`).join('')}<button class="btn sec mini" id="hl">💡 Montrer une première lettre</button>`);
+  <div class="defs"><h3 style="margin-top:14px">Mots à trouver</h3>${o.pl.map((p, n) => `<div class="df" data-d="${n}"><span>${p.d} <span class="muted">(${p.k.length} lettres)</span></span></div>`).join('')}<button class="btn sec mini" id="hl">💡 Montrer une première lettre</button></div>`);
   const G_ = app.querySelector('.mm'), el = (x, y) => G_.querySelector(`[data-m="${x},${y}"]`), xy = e => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.dataset && t.dataset.m ? t.dataset.m.split(',').map(Number) : null; };
   const ligne = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], n = Math.max(Math.abs(dx), Math.abs(dy)); return dx && dy && Math.abs(dx) !== Math.abs(dy) ? null : Array.from({ length: n + 1 }, (_, k) => [p[0] + Math.sign(dx) * k, p[1] + Math.sign(dy) * k]); };
   const marque = l => { G_.querySelectorAll('.se').forEach(s => s.classList.remove('se')); (l || []).forEach(([x, y]) => el(x, y).classList.add('se')); };
@@ -8045,7 +8169,7 @@ function jPaires(i, lex) {
   const L_ = motsDe(lex, 10), R_ = [L_.slice(0, 5), L_.slice(5)].filter(r => r.length > 1); let n = 0, err = 0;
   const tour = () => {
     const r = R_[n]; let a = null, faits = 0;
-    jeuCadre('paires', i, `<p class="muted small" style="margin:4px 0 10px">Toucher un mot, puis sa définition.</p><div class="pr"><div>${shuffle(r).map(m => `<button type="button" data-w="${m.k}">${m.w}</button>`).join('')}</div><div>${shuffle(r).map(m => `<button type="button" data-f="${m.k}">${m.d}</button>`).join('')}</div></div>`); $('#sc').textContent = (n + 1) + ' / ' + R_.length;
+    jeuCadre('paires', i, `<p class="muted small" style="margin:4px 0 10px">${CLIQUER_} un mot, puis sa définition.</p><div class="pr"><div>${shuffle(r).map(m => `<button type="button" data-w="${m.k}">${m.w}</button>`).join('')}</div><div>${shuffle(r).map(m => `<button type="button" data-f="${m.k}">${m.d}</button>`).join('')}</div></div>`); $('#sc').textContent = (n + 1) + ' / ' + R_.length;
     let b1 = null; const tous = app.querySelectorAll('.pr button');
     tous.forEach(b => b.onclick = () => {
       const mot = 'w' in b.dataset; if (b1 && ('w' in b1.dataset) !== mot) {
@@ -8123,14 +8247,14 @@ function guide(id, mode) { // mode : 'd' (activité d'introduction) ou 'p' (pas 
     const garde = pos, [l1, l2, col, f] = P.o, X = col.map(e => Array.isArray(e) ? e : [e, [e]]), V = X.map(e => rnd(f(e[0]), 4)); let c, essais = 0;
     cadre(`<div class="q gq">Compléter le tableau en observant la figure.</div><div class="card figa" id="figa"></div><div class="ans" id="zone"></div><div id="aide"></div>`, `${TOUCH ? keypad() : ''}<button class="btn" id="chk" disabled>Vérifier</button>`);
     const va = k => { pos = X[k][1]; $('#figa').innerHTML = figA(); app.querySelectorAll('[data-col]').forEach(z => z.classList.toggle('ici', +z.dataset.col === k)); const b = $('.obs').getBoundingClientRect().bottom + 10 - $('#foot').getBoundingClientRect().top; if (b > 0) scrollBy(0, b); };
-    const q = { kind: 'multi', body: `<div class="tw"><table class="qt obs"><tr><th>${joli(l1)}</th>${X.map((e, k) => `<td data-col="${k}">${nf(e[0])}</td>`).join('')}</tr><tr><th>${joli(l2)}</th>${V.map((v, k) => `<td data-col="${k}">${k ? `<span data-f="${k - 1}"></span>` : nf(v)}</td>`).join('')}</tr></table></div><div class="hintl">Touche une colonne pour régler la figure. La première est un exemple.</div>`, fields: V.slice(1).map(v => ({ a: v, w: Math.max(3, nf(v).length) })) };
+    const q = { kind: 'multi', body: `<div class="tw"><table class="qt obs"><tr><th>${joli(l1)}</th>${X.map((e, k) => `<td data-col="${k}">${nf(e[0])}</td>`).join('')}</tr><tr><th>${joli(l2)}</th>${V.map((v, k) => `<td data-col="${k}">${k ? `<span data-f="${k - 1}"></span>` : nf(v)}</td>`).join('')}</tr></table></div><div class="hintl">${CLIC} une colonne pour régler la figure. La première est un exemple.</div>`, fields: V.slice(1).map(v => ({ a: v, w: Math.max(3, nf(v).length) })) };
     c = comp(q, $('#zone'), r => { $('#chk').disabled = !r; }); va(0);
     app.querySelectorAll('[data-col]').forEach(z => { z.onclick = () => va(+z.dataset.col); const i = z.querySelector('input'); if (i) i.addEventListener('focus', () => va(+z.dataset.col)); }); if (c.inputs[0]) c.inputs[0].focus({ preventScroll: true });
     $('#zone').addEventListener('valider', () => { const b = $('#chk'); if (b && !b.disabled) b.click(); });
     $('#chk').onclick = () => {
       const r = c.judge(); essais++;
       if (r.ok || essais > 2) { c.lock(); if (!r.ok) c.inputs.forEach((i, k) => { i.value = nf(V[k + 1]); }); return suite(`<div class="ex">${r.ok ? 'Le tableau est juste.' : 'Voici le tableau corrigé.'} Que remarque-t-on ?</div>`, r.ok, 'Voir la question', () => remarque(q, V, garde)); }
-      beep('ko'); $('#aide').innerHTML = `<div class="ind">💡 ${r.near ? r.near + ' ' : ''}Toucher la colonne en rouge et regarder de nouveau la figure.</div>`;
+      beep('ko'); $('#aide').innerHTML = `<div class="ind">💡 ${r.near ? r.near + ' ' : ''}${CLIQUER_} la colonne en rouge et regarder de nouveau la figure.</div>`;
     };
   };
   const remarque = (q, V, garde) => {
@@ -8214,7 +8338,7 @@ const pbSeq = i => { const der = new Map(); seqDe(i).parties.forEach((p, k) => p
 const sansTitre = s => s.replace(/^Rappel · /, '');
 
 /* ----- affichage des blocs ----- */
-const encadre = (b, corps, n) => `<div class="cle-b ${b.d}"><div class="cle-t"><span>${LAB[b.d]}</span>${sansTitre(b.t)}</div>${b.p ? `<p>${b.p}</p>` : ''}${corps}${b.t2 ? `<div class="modele"><b>Exemple rédigé</b>${b.t2.split('<br>').map(l => `<p>${l}</p>`).join('')}</div>` : ''}${b.f ? `<div class="cle-f">${htmlDe(b.f())}${b.lg ? `<div class="legc">${b.lg}</div>` : ''}</div>` : b.lg ? `<div class="legc">${b.lg}</div>` : ''}${b.film && !n ? `<button class="btn sec mini" data-film="${b.film}">🎬 Voir l'explication animée</button>` : ''}</div>`;
+const encadre = (b, corps, n) => `<div class="cle-b ${b.d}"><div class="cle-t"><span>${LAB[b.d]}</span>${sansTitre(b.t)}</div><div class="cle-c">${b.p ? `<p>${b.p}</p>` : ''}${corps}${b.t2 ? `<div class="modele"><b>Exemple rédigé</b>${b.t2.split('<br>').map(l => `<p>${l}</p>`).join('')}</div>` : ''}</div>${b.f ? `<div class="cle-f">${htmlDe(b.f())}${b.lg ? `<div class="legc">${b.lg}</div>` : ''}</div>` : b.lg ? `<div class="legc">${b.lg}</div>` : ''}${b.film && !n ? `<button class="btn sec mini" data-film="${b.film}">🎬 Voir l'explication animée</button>` : ''}</div>`;
 const htmlDe = f => f && f.html ? f.html : f || '';
 const lignesDe = (b, w) => b.d === 'meth' ? `<ol>${b.l.map(l => `<li>${w(l)}</li>`).join('')}</ol>` : b.l.map(l => `<p>${w(l)}</p>`).join('');
 const cleHTML = (b, n) => encadre(b, lignesDe(b, l => l.replace(/\{\{(.+?)\}\}/g, '<b class="cle">$1</b>')), n);
@@ -8234,9 +8358,14 @@ const faitHTML = b => b.q ? `<section class="part done"><div class="pn">${b.n}</
 function flot(o) { // { tag, titre, blocs, b : indice de départ, note(b, juste, premier), section(), fin(html), quitter }
   const B = numerote(o.blocs, o.e0), app_ = app; let i = 0;
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<div class="lhead stick"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar"></i></div></div><main class="exo-page flot"><div><span class="tag">${o.tag}</span></div><h1>${o.titre}</h1>${o.intro || ''}<div id="fl"></div><div id="end"></div></main>`;
+  app.innerHTML = `<div class="lhead stick"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar"></i></div></div><main class="exo-page flot"><div class="fil"><div><span class="tag">${o.tag}</span></div><h1>${o.titre}</h1>${o.intro || ''}<div id="fl"></div><div id="end"></div></div><aside class="cote"><div class="cote-in"><b class="ct">Le plan</b><div id="plan"></div><div id="enon"></div></div></aside></main>`;
   $('#quit').onclick = o.quitter; padFoot();
-  const fl = $('#fl'), avance = () => { $('#pbar').style.width = i / B.length * 100 + '%'; };
+  const fl = $('#fl'), avance = () => { $('#pbar').style.width = i / B.length * 100 + '%'; plan(); };
+  /* colonne de droite, sur ordinateur : le plan de la partie, et l'énoncé quand il n'est plus à l'écran */
+  const TI = B.map((b, k) => b.h !== undefined ? k : -1).filter(k => k >= 0), large = matchMedia('(min-width:1100px)'), haut = () => fl.children.length - 1; let vuE = -1;
+  const plan = () => { const p = $('#plan'); if (!p) return; const n = haut(), c = TI.filter(k => k <= Math.max(n, 0)).pop(); p.innerHTML = TI.map((k, z) => `<button type="button" class="${k === c && i < B.length ? 'on' : k <= n ? 'ok' : ''}" data-h="${k}" ${k <= n ? '' : 'disabled'}>${B[k].h}</button>`).join(''); p.querySelectorAll('[data-h]').forEach(z => { z.onclick = () => fl.children[z.dataset.h].scrollIntoView({ behavior: lent() ? 'auto' : 'smooth' }); }); enonce(); };
+  const enonce = () => { const z = $('#enon'); if (!z || !large.matches) return; let k = Math.min(haut(), i); while (k >= 0 && B[k].h === undefined && B[k].s === undefined && B[k].act === undefined && B[k].ex === undefined) k--; const cache = k >= 0 && B[k].h === undefined && fl.children[k] && fl.children[k].getBoundingClientRect().bottom < 110 ? k : -1; if (cache === vuE) return; vuE = cache; z.innerHTML = cache < 0 ? '' : fixeHTML(B[cache]); };
+  const surDefil = () => { if (!fl.isConnected) return removeEventListener('scroll', surDefil); enonce(); }; addEventListener('scroll', surDefil, { passive: true });
   const ajoute = h => { const d = document.createElement('div'); d.className = 'blc'; d.innerHTML = h; fl.appendChild(d); d.querySelectorAll('[data-film]').forEach(z => { z.onclick = () => film(z.dataset.film); }); return d; };
   const vers = (d, haut) => { const y = d.getBoundingClientRect().top + scrollY - (haut ? 74 : innerHeight * .42); scrollTo({ top: Math.max(scrollY, y), behavior: lent() ? 'auto' : 'smooth' }); };
   const valide = (b, juste, premier) => { i++; o.note(i, b, juste, premier); avance(); if (i >= B.length || B[i].h !== undefined) o.section(i); };
@@ -8244,7 +8373,7 @@ function flot(o) { // { tag, titre, blocs, b : indice de départ, note(b, juste,
     avance(); let d, premier; const mont = z => { premier = premier || z; };
     while (i < B.length && !actif(B[i])) { d = ajoute(fixeHTML(B[i])); mont(d); i++; }
     if (i >= B.length) { o.fin($('#end')); $('#end').querySelectorAll('.btn')[0] && vers($('#end')); return; }
-    const b = B[i]; d = b.q ? question(b) : cours(b); mont(d); if (saute) vers(premier, premier !== d);
+    const b = B[i]; d = b.q ? question(b) : cours(b); mont(d); plan(); if (saute) vers(premier, premier !== d);
   };
   const question = b => {
     const q = b.q, d = ajoute(`<section class="part"><div class="pn">${b.n}</div><div class="pb"><div class="q">${q.q}</div>${figOf(q)}<div class="ans zn"></div><div class="ai"></div><div class="pf"><div class="two">${b.a.length ? '<button class="btn sec mini hl">💡 Aide</button>' : ''}<button class="btn mini ck" disabled>Vérifier</button></div></div></div></section>`), P_ = d.firstChild, ck = P_.querySelector('.ck'), hl = P_.querySelector('.hl'), ai = P_.querySelector('.ai');
@@ -8271,7 +8400,7 @@ function flot(o) { // { tag, titre, blocs, b : indice de départ, note(b, juste,
     let n = 0; const pool = o.graine ? graine(o.graine + b.t, () => shuffle(mots)) : shuffle(mots);
     d.innerHTML = encadre({ ...b, f: 0, lg: 0, film: 0 }, '<div class="hintl">Compléter avec les étiquettes.</div><div class="zn"></div>'); film_(); const p = pied('<button class="btn mini" disabled>Vérifier</button>'), ck = p.querySelector('.btn');
     const c = comp({ kind: 'tiles', html: b.l, words: mots, pool }, d.querySelector('.zn'), r => { ck.disabled = !r; }); if (b.d === 'meth') d.querySelector('.zn').classList.add('num');
-    ck.onclick = () => { const r = c.judge(); n++; if (r.ok || n >= 2) { beep(r.ok ? 'ok' : 'ko'); toast(r.ok ? 'Le cours est complété.' : 'Voici le cours corrigé. Relis-le avant de continuer.'); fini(r.ok, r.ok && n === 1); } else { beep('ko'); ck.disabled = true; toast('Touche les étiquettes rouges pour les retirer, puis replace-les.'); } };
+    ck.onclick = () => { const r = c.judge(); n++; if (r.ok || n >= 2) { beep(r.ok ? 'ok' : 'ko'); toast(r.ok ? 'Le cours est complété.' : 'Voici le cours corrigé. Relis-le avant de continuer.'); fini(r.ok, r.ok && n === 1); } else { beep('ko'); ck.disabled = true; toast(CLIC + ' les étiquettes rouges pour les retirer, puis replace-les.'); } };
     return d;
   };
   const dep = Math.min(o.b || 0, B.length); while (i < dep) { ajoute(b_(B[i])); i++; }
