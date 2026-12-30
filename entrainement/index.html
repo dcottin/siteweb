@@ -500,7 +500,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="5c243a2e00";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="db992f3a05";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -7879,9 +7879,11 @@ const s1 = () => {
 const s2 = () => {
   const B = [];
   B.push(H('1. Des résultats qui changent'),
-    SIT('Avec la roue du quiz, la probabilité d\'obtenir le thème « musique » est 0,2. Une joueuse vient de répondre à 20 questions : une seule portait sur la musique. Elle pense que l\'application est truquée.', { t: 'L\'application est-elle truquée ?' }),
-    X('Calculer le nombre de questions de musique auquel la joueuse pouvait s\'attendre.', f => [`0,2 × ${f(20)} = ${f(4)}`], '20 % des 20 questions : 0,2 × 20 = 4 questions', ['Multiplier la probabilité par le nombre de questions.']),
-    ACT_('Comparer avec d\'autres parties', 'La joueuse a obtenu 1 question de musique au lieu de 4. Avant d\'accuser l\'application, elle observe quatre autres parties de 20 questions. La partie A est la sienne.'),
+    SIT('Avec la roue du quiz, la probabilité d\'obtenir le thème « musique » est 0,2. Une joueuse vient de répondre à 20 questions. Une seule question portait sur la musique. Elle trouve que c\'est peu et pense que l\'application est truquée. A‑t‑elle raison ?', { t: 'L\'application est-elle truquée ?' }),
+    C('Que signifie une probabilité de 0,2 pour le thème « musique » ?', 'En moyenne, 2 questions sur 10 portent sur la musique', ['Il y a toujours exactement 2 questions de musique sur 10', 'En moyenne, 2 questions sur 100 portent sur la musique'], '0,2 = {2|10}. C\'est une moyenne sur un grand nombre de questions : le hasard peut donner un peu plus ou un peu moins.', ['Écrire 0,2 sous la forme d\'une fraction de dénominateur 10.', 'Le résultat de chaque question dépend du hasard.']),
+    X('En moyenne, combien de questions portent sur la musique ?', f => [`Sur 10 questions : 0,2 × 10 = ${f(2)}`, `Sur 20 questions : 0,2 × ${f(20)} = ${f(4)}`], br('Sur 10 questions : 0,2 × 10 = 2', 'Sur 20 questions, il y en a deux fois plus : 0,2 × 20 = 4'), ['Multiplier la probabilité par le nombre de questions.']),
+    D('rem', 'Prévoir un nombre de résultats', ['Pour prévoir combien de fois un événement se produit, on multiplie {{sa probabilité}} par {{le nombre d\'essais}}.', 'Le nombre obtenu est {{une moyenne}} : le résultat réel peut être différent.'], { lg: 'Pour 20 questions : 0,2 × 20 = 4 questions de musique en moyenne.' }),
+    ACT_('Comparer avec d\'autres parties', 'La joueuse pouvait donc s\'attendre à environ 4 questions de musique, mais elle n\'en a eu qu\'une. Est-ce le hasard ? Avant d\'accuser l\'application, elle observe quatre autres parties de 20 questions. La partie A est la sienne.'),
     X('Compter les questions de musique de chaque partie. Calculer ensuite les fréquences.', f => [croise(['A', 'B', 'C', 'D', 'E'], [['Musique', 1, f(4), 6, f(3), f(5)], ['Fréquence', '0,05', f(.2), f(.3), f(.15), f(.25)]], 'Partie')], br('B : {4|20} = 0,2', 'C : {6|20} = 0,3', 'D : {3|20} = 0,15', 'E : {5|20} = 0,25'), ['Compter les carrés verts de chaque ligne.', 'Diviser chaque nombre par 20, le nombre de questions de la partie.'], { fig: parties() + legP }),
     C('La roue est la même dans les cinq parties. Que remarque-t-on ?', 'La fréquence change d\'une partie à l\'autre', ['La fréquence est toujours égale à 0,2', 'La fréquence augmente à chaque partie'], 'Les fréquences vont de 0,05 à 0,3. Seule la partie B donne exactement 0,2.', ['Comparer les cinq fréquences du tableau.']),
     ACT_('Bilan de l\'activité', 'Chaque partie est une liste de 20 résultats obtenus dans les mêmes conditions : c\'est un *échantillon*. D\'un échantillon à l\'autre, la fréquence varie. Ce phénomène porte un nom : la *fluctuation*.'),
