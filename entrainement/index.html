@@ -102,7 +102,7 @@ label.f{display:block;font-weight:800;margin:14px 0 6px}
 .x{font-size:26px;color:#A9A7BF;font-weight:900;width:32px}
 .bar{flex:1;height:16px;background:#E5E4EE;border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,#7CDA5B,#22B455);border-radius:99px;transition:width .35s}
-.combo{font-weight:900;color:var(--fire);min-width:44px;text-align:right}
+.cpt{font-weight:900;font-size:16px;white-space:nowrap}.qn{margin-left:10px;font-size:14px;font-weight:800;color:var(--muted,#6B6990);white-space:nowrap}.combo:empty{display:none}.combo{font-weight:900;color:var(--fire);min-width:44px;text-align:right}
 .lbody{flex:1;padding:6px 18px 18px;display:flex;flex-direction:column}
 .tag{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--c);background:#EEEBFF;border-radius:8px;padding:3px 8px;margin-bottom:8px}
 .q{font-size:20px;font-weight:700;line-height:1.5}
@@ -500,7 +500,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="b77ec9ab4e";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="1184a6b064";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -8980,15 +8980,17 @@ function nextQ() {
   if (L.n >= L.total) { if (!L.retry.length) return endLesson(); q = L.retry.shift(); retry = true; } else q = makeQ();
   L.q = q; L.isRetry = retry; drawQ();
 }
+const cptHTML = (g, n) => `<b class="cpt" id="cpt" aria-label="Score : ${nf(g)} sur ${n}"><span aria-hidden="true">✅</span> ${nf(g)} / ${n}</b>`; // réponses justes sur le nombre de questions
+const majCpt = (g, n) => { const c = $('#cpt'); if (c) c.outerHTML = cptHTML(g, n); };
 function lessonHead() {
   const prog = L.spec.type === 'defi' ? Math.max(0, (L.deadline - Date.now()) / 60000) : L.k / (L.total + L._rt);
-  return `<div class="lhead"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar" style="width:${prog * 100}%"></i></div>${L.spec.type !== 'defi' && C[L.q.sid] || SEQX[L.q.sid] ? '<button class="rapb" id="rap">📖 Rappel</button>' : ''}<div class="combo">${L.spec.type === 'defi' ? `<span id="clock">${Math.ceil((L.deadline - Date.now()) / 1000)} s</span>` : L.combo >= 3 ? '🔥' + L.combo : ''}</div></div>`;
+  return `<div class="lhead"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar" style="width:${prog * 100}%"></i></div>${L.spec.type === 'defi' ? '' : cptHTML(L.first, L.total)}${L.spec.type !== 'defi' && C[L.q.sid] || SEQX[L.q.sid] ? '<button class="rapb" id="rap">📖 Rappel</button>' : ''}<div class="combo">${L.spec.type === 'defi' ? `<span id="clock">${Math.ceil((L.deadline - Date.now()) / 1000)} s</span>` : L.combo >= 3 ? '🔥' + L.combo : ''}</div></div>`;
 }
 function drawQ() {
   const q = L.q, defi = L.spec.type === 'defi';
-  const tag = defi ? `Défi 1 minute · ${L.good} bonne${L.good > 1 ? 's' : ''} réponse${L.good > 1 ? 's' : ''}` : L.isRetry ? 'Nouvel essai' : L.spec.serie ? `Exercices · niveau ${L.spec.lvl}` : L.spec.type === 'rev' ? (L.spec.pre !== undefined ? 'Prérequis · ' : L.spec.bilan === undefined ? 'Révision · ' : 'Bilan · ') + skillTitle(q.sid) : skillTitle(L.spec.id) + ' · niveau ' + L.spec.lvl;
+  const tag = defi ? `Défi 1 minute · ${L.good} bonne${L.good > 1 ? 's' : ''} réponse${L.good > 1 ? 's' : ''}` : L.isRetry ? `Nouvel essai ${L.k - L.total + 1} sur ${L._rt}` : L.spec.serie ? `Exercices · niveau ${L.spec.lvl}` : L.spec.type === 'rev' ? (L.spec.pre !== undefined ? 'Prérequis · ' : L.spec.bilan === undefined ? 'Révision · ' : 'Bilan · ') + skillTitle(q.sid) : skillTitle(L.spec.id) + ' · niveau ' + L.spec.lvl;
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<div class="lesson">${lessonHead()}<div class="lbody"><div><span class="tag">${tag}</span></div><div class="q">${q.q}</div>${figOf(q)}<div class="ans" id="zone"></div></div>
+  app.innerHTML = `<div class="lesson">${lessonHead()}<div class="lbody"><div><span class="tag">${tag}</span>${defi || L.isRetry ? '' : `<span class="qn">Question ${L.n + 1} sur ${L.total}</span>`}</div><div class="q">${q.q}</div>${figOf(q)}<div class="ans" id="zone"></div></div>
   <div class="lfoot" id="foot">${TOUCH && hasInputs(q) ? keypad() : ''}<button class="btn" id="chk" disabled>Vérifier</button></div></div>`;
   $('#quit').onclick = () => { if (defi || confirmQuit()) { clearInterval(L.timer); L = null; render(); } };
   if ($('#rap')) $('#rap').onclick = () => rappelPop(q.sid);
@@ -9015,7 +9017,7 @@ function verify() {
   f.className = 'lfoot ' + (r.ok ? 'good' : 'bad');
   f.innerHTML = `<div class="fb">${masc(r.ok ? (L.combo >= 3 ? 'wow' : 'happy') : 'sad')}<div style="flex:1;min-width:0"><h3>${r.ok ? pick(PRAISE) + (L.combo >= 3 ? ` ${L.combo} d'affilée !` : '') : r.near || pick(CHEER)}</h3>${r.ok || !sol ? '' : `<div><b>Bonne réponse : ${sol}</b></div>`}<div class="ex">${q.expl}</div></div></div><button class="btn ${r.ok ? 'ok' : 'ko'}" id="nx">Continuer</button>`;
   if (!r.ok) app.querySelector('.lbody').classList.add('shake');
-  L.k++; const b = $('#pbar'); if (b) b.style.width = L.k / (L.total + L._rt) * 100 + '%';
+  L.k++; majCpt(L.first, L.total); const b = $('#pbar'); if (b) b.style.width = L.k / (L.total + L._rt) * 100 + '%';
   $('#nx').onclick = nextQ; $('#nx').focus({ preventScroll: true });
 }
 // XP, série de jours, badges et envoi au classement : commun aux leçons, exercices et sujets
@@ -9078,7 +9080,7 @@ function runEx(id, back = exMenu) {
   remember(h);
   const n = e.parts.length, res = Array(n).fill(null); e.intro = uns(e.intro); e.parts.forEach(q => { q.q = uns(q.q); q.expl = uns(q.expl); q.hint = uns(q.hint); if (q.body) q.body = uns(q.body); });
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<div class="lhead stick"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar" style="width:0"></i></div></div>
+  app.innerHTML = `<div class="lhead stick"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar" style="width:0"></i></div>${cptHTML(0, n)}</div>
   <main class="exo-page"><h1>${E.ic} ${E.t}</h1><div class="card intro">${e.intro}${e.fig || ''}</div>${e.parts.map(partHTML).join('')}<div id="end"></div></main>`;
   $('#quit').onclick = () => { if (res.every(x => x === null) || res.every(x => x !== null) || window.confirm('Quitter l\'exercice ? Les réponses seront perdues.')) back(); };
   padFoot();
@@ -9092,7 +9094,7 @@ function runEx(id, back = exMenu) {
       if (r.ok || tries >= 2) {
         c.lock(); if (c.show) c.show(); res[i] = r.ok ? (tries === 1 ? 1 : .5) : 0; beep(r.ok ? 'ok' : 'ko'); P_.classList.add(r.ok ? 'done' : 'miss'); const sol = solOf(q);
         pf.innerHTML = `<div class="corr ${r.ok ? 'good' : 'bad'}"><b>${r.ok ? (tries === 1 ? 'Juste du premier coup !' : 'Juste !') : sol ? 'Bonne réponse : ' + sol : 'Correction'}</b><div class="ex">${q.expl}</div></div>`;
-        $('#pbar').style.width = res.filter(x => x !== null).length / n * 100 + '%';
+        $('#pbar').style.width = res.filter(x => x !== null).length / n * 100 + '%'; majCpt(res.reduce((t, x) => t + (x || 0), 0), n);
         if (res.every(x => x !== null)) finish();
       } else { beep('ko'); b.disabled = true; let h = pf.querySelector('.ind'); if (!h) { h = document.createElement('div'); h.className = 'ind'; pf.insertBefore(h, b); } h.innerHTML = `${r.near ? `<b>${r.near}</b><br>` : ''}💡 ${q.hint}`; b.textContent = 'Vérifier à nouveau'; }
     };
