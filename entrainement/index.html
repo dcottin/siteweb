@@ -1869,6 +1869,7 @@ add('b_scien', 3,
   () => { const [t, v, m, n] = pick([['Un cheveu a une épaisseur d\'environ 0,00008 m.', 8e-5, 8, 5], ['Une bactérie mesure environ 0,000002 m.', 2e-6, 2, 6], ['Une feuille de papier a une épaisseur d\'environ 0,0001 m.', 1e-4, 1, 4], ['Un globule rouge mesure environ 0,000007 m.', 7e-6, 7, 6]]); return M(`${t} Écrire cette longueur en notation scientifique.`, f => row(`${f(m)} × 10<sup>${f(-n, { w: 3 })}</sup> m`), `La virgule se déplace de ${n} rangs vers la droite, l'exposant est −${n} : ${m} × ${sup(10, '−' + n)}`); });
 
 niv('b_carres', '1112223');
+add('b_carres', 2, () => { const a = pick([2, 3, 4, 5, 10]); return num(`Calculer ${sup(a, 3)}, le cube de ${a}.`, a ** 3, `${sup(a, 3)} = ${a} × ${a} × ${a} = ${nf(a ** 3)}`); });
 add('b_carres', 3,
   () => { const a = R(3, 12); return num(`Un carrelage carré est formé de ${a * a} carreaux identiques. Combien de carreaux y a-t-il sur un côté ?`, a, `${a} × ${a} = ${a * a}`, { unit: 'carreaux' }); },
   () => { let n; do n = R(20, 140); while (Number.isInteger(Math.sqrt(n))); const k = Math.floor(Math.sqrt(n)); return M(`Encadrer ${n} par deux carrés de nombres entiers qui se suivent.`, f => row(`${f(k, { w: 3 })}<sup>2</sup> &lt; ${n} &lt; ${f(k + 1, { w: 3 })}<sup>2</sup>`), `${sup(k, 2)} = ${k * k}<br>${sup(k + 1, 2)} = ${(k + 1) ** 2}`); },
@@ -3619,7 +3620,7 @@ D_('b_divis', { l: '12 = 3 × 4 : 12 est un multiple de 3, et 3 est un diviseur 
   p: ['Un nombre est divisible par 9 quand la somme de ses chiffres {{est divisible par 9}}, et par 10 quand il se termine par 0.'],
   m: ['Pour 2, 5 et 10 : regarder le dernier chiffre.', 'Pour 3 et 9 : calculer la somme des chiffres.'] });
 D_('b_carres', { l: '4^{2} = 4 × 4 = 16 : un carré de 4 cases de côté.',
-  d: ['Le *carré* d\'un nombre est le produit de ce nombre {{par lui-même}}. Le carré de 7 s\'écrit 7^{2} et se lit « 7 au carré ».', 'Un *carré parfait* est {{le carré d\'un entier}} : 1, 4, 9, 16, 25, 36…', 'L\'*aire* d\'une figure est la mesure de {{sa surface intérieure}}.'],
+  d: ['Le *carré* d\'un nombre est le produit de ce nombre {{par lui-même}}. Le carré de 7 s\'écrit 7^{2} et se lit « 7 au carré ».', 'Le *cube* d\'un nombre est le produit de {{trois facteurs égaux}} à ce nombre : 2^{3} = 2 × 2 × 2 = 8.', 'Un *carré parfait* est {{le carré d\'un entier}} : 1, 4, 9, 16, 25, 36…', 'L\'*aire* d\'une figure est la mesure de {{sa surface intérieure}}.'],
   r: ['7^{2} = {{7 × 7}} = 49.', 'Le carré d\'un nombre n\'est pas {{son double}} : le double de 7 est 14.', 'L\'aire d\'un carré de côté 7 cm est {{7^{2} = 49 cm²}}.'] });
 D_('rel_add', { l: '−3 et 3 sont opposés : ils sont à la même distance de zéro.',
   d: ['Un *nombre relatif* est un nombre {{positif ou négatif}}. Il a un signe et une *distance à zéro*.', 'La distance à zéro de −7 est {{égale à 7}}.', 'Deux nombres sont *opposés* quand ils ont la même distance à zéro et {{des signes contraires}} : −3 et 3.'],
@@ -5942,6 +5943,45 @@ pbk('x_voilier', 'Suivre un voilier', '⛵', c3, () => { const a = pick([9, 18, 
 Object.assign(PB, { c_racine: 'x_terrain4', c_egaux: 'x_ponton', c_compo: 'x_piscine4', c_contr: 'x_kermesse4', c_pave: 'x_entrepot4', c_irred: 'x_fleuriste', c_pneg: 'x_microbe', c_ident: 'x_carrepel', c_threc: 'x_escabeau', c_sembl: 'x_ombre3', c_homo: 'x_logo3', c_boule: 'x_glaces', c_sphere: 'x_voilier' });
 })();
 
+/* ===== V11 : relier deux grandeurs (5e et 4e), sans la notation des fonctions ===== */
+(() => {
+const N = Nq, Q = Qq, W = Vq, MM = Mq, s = s_, v_ = t => cz('_' + t), z2 = v => rnd(v, 2);
+const SIT = () => { const z = pick([
+  ['Le prix _P d\'un trajet en taxi, en euros, dépend de la distance _d, en km.', 'P', 'd', R(3, 6), R(2, 3), '€', 'prix (€)', 'distance (km)'],
+  ['Le prix _P de la location d\'un vélo, en euros, dépend de la durée _t, en heures.', 'P', 't', R(4, 9), R(2, 4), '€', 'prix (€)', 'durée (h)'],
+  ['Le volume d\'eau _V dans une cuve, en litres, dépend de la durée _t, en minutes.', 'V', 't', R(5, 12), R(2, 5), 'L', 'volume (L)', 'durée (min)'],
+  ['La hauteur _H d\'une plante, en centimètres, dépend de la durée _t, en semaines.', 'H', 't', R(4, 12), R(2, 4), 'cm', 'hauteur (cm)', 'durée (semaines)']]); return { i: z[0], P: z[1], d: z[2], b: z[3], a: z[4], u: z[5], yn: z[6], xn: z[7] }; };
+const fo = z => `_${z.P} = ${z.b} + ${z.a} × _${z.d}`, gra = (z, o = {}) => { const m = z.b + 5 * z.a, sy = m > 20 ? 5 : 2; return repere({ x0: 0, x1: 6, y0: 0, y1: Math.ceil((m + 1) / sy) * sy, sy, u: 27, xn: z.xn, yn: z.yn, mr: 70, lines: [{ p: [[0, z.b], [5, m]] }], ...o }).html; };
+const LG = () => { const sy = 2, a = 2, b = 2 * R(1, 3); return { ...SIT(), a, b }; };
+NF_('c_depend', '1111222333', [
+  () => { const z = SIT(), k = R(2, 9); return N(`${z.i} On a la formule ${fo(z)}. Calculer _${z.P} pour _${z.d} = ${k}.`, z.b + z.a * k, `_${z.P} = ${z.b} + ${z.a} × ${k} = ${z.b} + ${z.a * k} = ${z.b + z.a * k}`, { unit: z.u }); },
+  () => { const z = SIT(), X = [1, 2, 4, 5], i = R(0, 3); return N(`${z.i} Lire dans le tableau la valeur de _${z.P} pour _${z.d} = ${X[i]}.${tab([[v_(z.d), ...X], [v_(z.P), ...X.map(k => z.b + z.a * k)]])}`, z.b + z.a * X[i], `Sous ${X[i]}, on lit ${z.b + z.a * X[i]}.`, { unit: z.u }); },
+  () => { const z = LG(), k = R(1, 5); return N(`${z.i} Lire sur le graphique la valeur de _${z.P} pour _${z.d} = ${k}.`, z.b + z.a * k, `On part de ${k} sur l'axe horizontal, on monte jusqu'à la droite, puis on lit ${z.b + z.a * k} sur l'axe vertical.`, { unit: z.u, fig: gra(z) }); },
+  () => { const t = pick([['On note _c la longueur du côté d\'un carré. Quelle expression donne son périmètre ?', '4 × _c', ['_c + 4', '_c × _c']], ['On note _c la longueur du côté d\'un carré. Quelle expression donne son aire ?', '_c × _c', ['2 × _c', '4 × _c']], ['Un cahier coûte 3 €. On achète _n cahiers. Quelle expression donne le prix, en euros ?', '3 × _n', ['3 + _n', '_n × _n']], ['Une personne a _a ans. Quelle expression donne son âge dans 5 ans ?', '_a + 5', ['5 × _a', '_a − 5']], ['On note _c la longueur du côté d\'un triangle équilatéral. Quelle expression donne son périmètre ?', '3 × _c', ['_c + 3', '_c × _c × _c']], ['On paie _s euros avec un billet de 20 €. Quelle expression donne la monnaie rendue, en euros ?', '20 − _s', ['20 + _s', '20 × _s']], ['Un garage contient _n vélos. Quelle expression donne le nombre de roues ?', '2 × _n', ['2 + _n', '_n × _n']], ['On partage _p bonbons entre 4 personnes. Quelle expression donne la part de chaque personne ?', '{_p|4}', ['4 × _p', '_p − 4']]]); return Q(t[0], t[1], t[2], 'Essayer avec un nombre simple, par exemple 8.'); },
+  () => { const z = SIT(), X = [0, 2, 3, 5]; return MM(`Compléter le tableau de valeurs avec la formule ${fo(z)}.`, f => tab([[v_(z.d), ...X], [v_(z.P), ...X.map((k, i) => i === 1 ? z.b + 2 * z.a : f(z.b + z.a * k, { w: 3 }))]]), `Pour ${v_(z.d)} = 3 : ${z.b} + ${z.a} × 3 = ${z.b + 3 * z.a}`); },
+  () => { const z = LG(), k = R(1, 5); return N(`${z.i} D'après le graphique, pour quelle valeur de _${z.d} a-t-on _${z.P} = ${z.b + z.a * k} ?`, k, `On part de ${z.b + z.a * k} sur l'axe vertical, on rejoint la droite, puis on lit ${k} sur l'axe horizontal.`, { fig: gra(z) }); },
+  () => { const z = SIT(); return Q(`${z.i}${tab([[v_(z.d), 0, 1, 2, 3], [v_(z.P), ...[0, 1, 2, 3].map(k => z.b + z.a * k)]])}Quelle formule lui correspond ?`, fo(z), [`_${z.P} = ${z.a} + ${z.b} × _${z.d}`, `_${z.P} = ${z.a} × _${z.d}`].filter(t => t !== fo(z)), `Pour 0, on lit ${z.b}. Ensuite, on ajoute ${z.a} à chaque fois.`); },
+  () => { const h = pick([18, 20, 24, 30]), v = pick([2, 3]), t = R(2, 5); return MM(`Une bougie de ${h} cm perd ${v} cm par heure. On note _t la durée, en heures, et _H la hauteur, en centimètres. Compléter.`, f => row(`${v_('H')} = ${f(h)} − ${f(v)} × ${v_('t')}`, `hauteur après ${t} h : ${f(h - v * t)} cm`), `${h} − ${v} × ${t} = ${h - v * t}`); },
+  () => { const z = SIT(), k = R(6, 15); return N(`${z.i} On a la formule ${fo(z)}. Pour quelle valeur de _${z.d} obtient-on _${z.P} = ${z.b + z.a * k} ?`, k, `${z.b + z.a * k} − ${z.b} = ${z.a * k}<br>{${z.a * k}|${z.a}} = ${k}`); },
+  () => { const z = SIT(), p = pr(), k = R(2, 5); return Q(`Avec la formule ${fo(z)}, ${p} calcule pour _${z.d} = ${k} : ${z.b + z.a} × ${k} = ${(z.b + z.a) * k}. Quelle est l'erreur ?`, `Il faut d'abord multiplier ${z.a} par ${k}.`, [`Il faut multiplier ${z.b} par ${k}.`, 'Il n\'y a pas d\'erreur.'], `La multiplication est prioritaire : ${z.b} + ${z.a * k} = ${z.b + z.a * k}`); }
+]);
+NN('c_depend', { p: () => { const b = R(3, 9), a = R(2, 5), k = R(3, 8); return [`Un manège demande ${b} € à l'entrée, puis ${a} € par tour. Exprimer le prix _P en fonction du nombre de tours _n, puis calculer _P pour ${k} tours.`, [s(`Prix fixe : § €`, 'Quelle somme paie-t-on une seule fois ?', b, 'Le prix de l\'entrée'), s(`Prix des tours : § × _n`, 'Par quel nombre faut-il multiplier _n ?', a, 'Le prix d\'un tour'), s(`_P = [[${b}]] § [[${a}]] × _n`, 'Quelle opération relie les deux parties ?', ['+', '−'], 'On paie l\'entrée et les tours.'), s(`Pour ${k} tours : [[${b}]] + [[${a}]] × [[${k}]] = §`, 'Combien paie-t-on ?', b + a * k, 'La multiplication est prioritaire.')]]; },
+  v: ['Une formule permet de calculer une grandeur à partir d\'une autre.', 'Le périmètre d\'un carré est donné par 4 × _c.', 'Sur un graphique, chaque point donne deux valeurs.'],
+  f: [['Le prix 5 + 2 × _n est proportionnel à _n.', 'Il y a un montant fixe de 5 €.'], ['Sur un graphique, on lit d\'abord la valeur sur l\'axe vertical pour calculer un prix à partir d\'une durée.', 'On part de la durée, sur l\'axe horizontal.'], ['Un tableau de valeurs donne toutes les valeurs possibles.', 'Il donne seulement quelques valeurs.']],
+  r: [['formule', '_P = 5 + 2 × _n'], ['tableau de valeurs', 'deux lignes de nombres'], ['graphique', 'points dans un repère'], ['montant fixe', 'valeur pour _n = 0']], o: ['Repérer les deux grandeurs', 'Écrire la formule', 'Calculer un tableau de valeurs', 'Placer les points sur le graphique'] });
+D_('c_depend', { l: 'Une même situation : une formule, un tableau de valeurs, un graphique.',
+  d: ['Exprimer une grandeur *en fonction* d\'une autre, c\'est dire comment {{la calculer à partir}} de cette autre grandeur.', 'Une *formule* est une égalité qui permet de {{calculer une grandeur}}.', 'Un *tableau de valeurs* donne plusieurs valeurs {{des deux grandeurs}}.'],
+  r: ['Pour utiliser une formule, on {{remplace la lettre}} par le nombre donné.', 'Sur un graphique, on lit la première grandeur sur {{l\'axe horizontal}} et la seconde sur {{l\'axe vertical}}.', 'Si les points du graphique sont alignés avec l\'origine, les deux grandeurs sont {{proportionnelles}}.'],
+  m: ['Choisir une lettre pour chaque grandeur.', 'Chercher la partie fixe et la partie qui change.', 'Écrire la formule, puis la tester avec un nombre simple.'],
+  ex: ['Un parking coûte 2 €, puis 3 € par heure. Donner le prix _P en fonction de la durée _t, puis calculer _P pour 4 heures.', '_P = 2 + 3 × _t', 'Pour _t = 4 : _P = 2 + 3 × 4 = 14', 'On paie 14 € pour 4 heures.'] });
+ex('x_cuve5', 'Remplir une citerne', '🚰', ['cinquieme', 'quatrieme'], () => { const b = R(2, 6) * 50, a = pick([20, 25, 40, 50]), n = R(8, 15), T = b + a * n, k = R(3, 6); return { intro: cz(`Une citerne contient déjà ${b} L d'eau. On ouvre un robinet qui verse ${a} L par minute. On note _t la durée, en minutes, et _V le volume d'eau, en litres.`), parts: [
+  H(MM('Compléter le tableau de valeurs.', f => tab([[v_('t'), 0, 1, 2, k], [v_('V'), f(b, { w: 4 }), f(b + a, { w: 4 }), f(b + 2 * a, { w: 4 }), f(b + k * a, { w: 4 })]]), `Pour ${v_('t')} = ${k} : ${b} + ${a} × ${k} = ${nf(b + k * a)}`), `On ajoute ${a} L à chaque minute.`),
+  H(Q('Quelle formule donne le volume en fonction de la durée ?', `_V = ${b} + ${a} × _t`, [`_V = ${a} + ${b} × _t`, `_V = ${b + a} × _t`], 'Le volume de départ est fixe. Le volume versé dépend de la durée.'), 'Tester chaque formule avec une valeur du tableau.'),
+  H(Q('Le volume est-il proportionnel à la durée ?', 'Non, car la citerne n\'est pas vide au départ.', ['Oui, car le robinet coule régulièrement.', 'Oui, car le volume augmente.'], `Pour une durée de 0 minute, le volume est ${b} L.`), 'Regarder le volume pour une durée de 0 minute.'),
+  H(N(`La citerne est pleine quand elle contient ${nf(T)} L. Combien de minutes faut-il pour la remplir ?`, n, `${nf(T)} − ${b} = ${nf(a * n)}<br>{${nf(a * n)}|${a}} = ${n}`, { unit: 'min' }), 'Calculer d\'abord le volume à verser.')] }; });
+EX.x_cuve5.dif = 2; PB.c_depend = 'x_cuve5';
+})();
+
 /* ===== V11 : parcours complets du lycée professionnel. k = numéro stable du chapitre : les bilans et les jeux déjà faits restent attachés au bon chapitre ===== */
 {
   const T = {}; for (const c in COURSES) COURSES[c].units.forEach(u => u.s.forEach(([id, t]) => { T[id] = T[id] || t; }));
@@ -5950,7 +5990,8 @@ Object.assign(PB, { c_racine: 'x_terrain4', c_egaux: 'x_ponton', c_compo: 'x_pis
     l_qsomme: 'Variation et somme d\'une suite', l_expineq: 'Équations et inéquations avec exposant', l_degre3: 'Variations d\'un polynôme de degré 3', l_indep: 'Probabilités totales et indépendance', l_emprunt: 'Emprunts et remboursement', l_taux: 'Taux équivalents et taux moyen', l_modele: 'Ajustements non affines', l_espace: 'Vecteurs dans l\'espace', l_eqtrig: 'Équations trigonométriques', b_fgraph: T.b_fgraph || 'Lire une courbe' });
   const U_ = (k, t, ic, s) => ({ k, t, ic, s: s.split(' ').map(z => { const [id, n] = z.split('='); return [id, n ? n.replace(/_/g, ' ') : T[id]]; }) });
   Object.assign(T, { c_arrond: 'Encadrer, arrondir, comparer', c_dixieme: 'Multiplier par 0,1 ; 0,01 ; 0,001', c_quot: 'La fraction, résultat d\'une division', c_frac6: 'Calculer avec des fractions', c_aire6: 'Aires : carré, rectangle, triangle rectangle', c_cubes: 'Volumes et cubes', c_media: 'Médiatrice et bissectrice', c_tri6: 'Triangles particuliers', c_motif: 'Suites de motifs',
-    c_divdec: 'Diviser par un nombre décimal', c_eq5: 'Premières équations', c_ineg: 'Inégalité triangulaire', c_quadpart: 'Rectangle, losange, carré', c_symc: 'Symétrie centrale', c_circ: 'Diagramme circulaire', c_echelle: 'Échelles', c_patron: 'Prisme, cylindre et patrons',
+    c_divdec: 'Diviser par un nombre décimal', c_eq5: 'Premières équations', c_ineg: 'Droites remarquables et inégalité triangulaire', c_quadpart: 'Rectangle, losange, carré', c_symc: 'Symétrie centrale', c_circ: 'Diagramme circulaire', c_echelle: 'Échelles', c_patron: 'Prisme, cylindre et patrons',
+    c_depend: 'Une grandeur en fonction d\'une autre',
     c_racine: 'Racine carrée', c_egaux: 'Triangles égaux', c_compo: 'Grandeurs composées', c_contr: 'Événement contraire', c_pave: 'Se repérer dans un pavé droit',
     c_irred: 'Fractions irréductibles', c_pneg: 'Puissances d\'exposant négatif', c_ident: 'Factoriser et identité remarquable', c_threc: 'Réciproque de Thalès', c_sembl: 'Triangles semblables', c_homo: 'Rotation et homothétie', c_boule: 'Boule et sphère', c_sphere: 'Se repérer sur la Terre' });
   COURSES.sixieme.units = [
@@ -5960,18 +6001,18 @@ Object.assign(PB, { c_racine: 'x_terrain4', c_egaux: 'x_ponton', c_compo: 'x_pis
     U_(3, 'Longueurs, aires et durées', '📏', 'conversions n_cercle b_perim c_aire6 b_durees'),
     U_(4, 'Droites, angles et triangles', '📐', 'b_codage b_angles c_media n_symaxe c_tri6'),
     U_(6, 'Solides et volumes', '🧊', 'b_solides c_cubes'),
-    U_(5, 'Proportionnalité, données et hasard', '📊', 'propor b_fracde=Pourcentages_simples b_graph n_hasard'),
+    U_(5, 'Proportionnalité, données et hasard', '📊', 'propor c_echelle b_fracde=Pourcentages_simples b_graph n_hasard'),
     U_(7, 'Motifs et programmes', '💻', 'c_motif b_instr')
   ];
   COURSES.cinquieme.units = [
     U_(0, 'Enchaîner des opérations', '🧮', 'priorites b_divis b_carres c_divdec'),
     U_(1, 'Nombres relatifs et repérage', '🌡️', 'b_compdec rel_add b_repere'),
     U_(2, 'Fractions', '🍕', 'frac_simpl frac_add b_ecritures'),
-    U_(3, 'Calcul littéral et équations', '🔤', 'substitution b_devfact c_eq5'),
+    U_(3, 'Calcul littéral et équations', '🔤', 'substitution reduire b_devfact c_eq5'),
     U_(4, 'Angles et triangles', '📐', 'n_parall b_somang c_ineg'),
     U_(8, 'Parallélogrammes et symétrie centrale', '🔷', 'n_parallelo c_quadpart c_symc b_transfo'),
     U_(5, 'Aires et volumes', '📦', 'aires c_patron volumes b_convav'),
-    U_(6, 'Proportionnalité', '⚖️', 'b_recprop pourcent c_echelle'),
+    U_(6, 'Proportionnalité et formules', '⚖️', 'b_recprop pourcent c_echelle c_depend'),
     U_(7, 'Statistiques et probabilités', '📊', 'moyenne frequence c_circ probas'),
     U_(9, 'Programmes', '💻', 'b_prog b_instr')
   ];
@@ -5980,8 +6021,8 @@ Object.assign(PB, { c_racine: 'x_terrain4', c_egaux: 'x_ponton', c_compo: 'x_pis
     U_(1, 'Puissances', '🚀', 'puissances b_scien'),
     U_(2, 'Calcul littéral et équations', '🔤', 'reduire developper b_devfact b_prop equations'),
     U_(3, 'Triangle rectangle', '📐', 'c_racine pythagore l_pythrec b_cos'),
-    U_(6, 'Triangles égaux et Thalès', '🔺', 'c_egaux b_thales n_agr'),
-    U_(4, 'Vitesses, ratios et grandeurs', '🚴', 'vitesse c_compo n_ratio b_fgraph'),
+    U_(6, 'Triangles égaux, Thalès et translation', '🔺', 'c_egaux b_thales n_agr b_transfo'),
+    U_(4, 'Vitesses, ratios et grandeurs', '🚴', 'vitesse c_compo n_ratio c_depend'),
     U_(7, 'Espace', '🧊', 'n_pyram c_pave'),
     U_(5, 'Statistiques et probabilités', '📊', 'mediane moy_pond c_contr')
   ];
@@ -6032,6 +6073,7 @@ Object.assign(PB, { c_racine: 'x_terrain4', c_egaux: 'x_ponton', c_compo: 'x_pis
 /* problèmes déjà écrits, ouverts aux classes où leur notion est reprise */
 Object.entries({ x_sondage: 'seconde', x_prog: 'seconde', x_loterie: 'seconde', x_boite: 'seconde', x_maquette: 'seconde', x_ventes: 'premiere', x_aqua: 'premiere', x_cuve: 'premiere', x_nuage: 'terminale', x_grue: 'terminale', x_drone: 'terminale', x_grande_roue: 'terminale' }).forEach(([k, c]) => { if (!EX[k].courses.includes(c)) EX[k].courses.push(c); });
 EX.x_bouquets.courses.push('quatrieme'); EX.x_maquette.courses.push('quatrieme'); EX.x_attente.courses.push('troisieme');
+EX.x_randocarte.courses.push('sixieme');
 
 /* ===== Variété : une même compétence sous plusieurs formes ===== */
 const plain = s => String(s).replace(/<[^>]+>/g, '');
@@ -6771,6 +6813,11 @@ période|Durée d'un motif qui se répète
 amplitude|Valeur maximale d'une tension sinusoïdale
 phase|Celle à l'origine est l'angle au temps zéro
 tour|Il mesure 360°`,
+  depend5: `formule|Égalité qui permet de calculer une grandeur
+graphique|Dessin qui montre des valeurs dans un repère
+tableau|Il présente des valeurs en lignes et en colonnes
+horizontal|Se dit de l'axe des abscisses
+vertical|Se dit de l'axe des ordonnées`,
   media6: `médiatrice|Droite perpendiculaire à un segment en son milieu
 bissectrice|Demi-droite qui partage un angle en deux angles égaux
 compas|Instrument qui sert à reporter une longueur
@@ -6872,8 +6919,8 @@ premier|Se dit d'un nombre qui a exactement deux diviseurs`,
 });
 const LXCH = {
   sixieme: ['calcul', 'partage', 'fracs', 'cercle unites6 aire6', 'media6 figures', 'solidesL solides6', 'propor hasard', 'motifs6 programme'],
-  cinquieme: ['calcul arithm', 'relatifs', 'fracs arithm', 'litteral programme', 'triang5', 'quadri', 'patron5 mesures', 'propor proba5', 'stats probas serie secteur5', 'programme algo3'],
-  quatrieme: ['relatifs arithm fracs', 'puiss', 'litteral', 'racine4 rect', 'egaux4', 'grandeur4 unites', 'espace repere3', 'stats serie contraire4'],
+  cinquieme: ['calcul arithm', 'relatifs', 'fracs arithm', 'litteral programme', 'triang5', 'quadri', 'patron5 mesures', 'propor proba5 depend5', 'stats probas serie secteur5', 'programme algo3'],
+  quatrieme: ['relatifs arithm fracs', 'puiss', 'litteral', 'racine4 rect', 'egaux4', 'grandeur4 unites depend5', 'espace repere3', 'stats serie contraire4'],
   troisieme: ['puiss3 arithm commerce', 'litteral', 'fonctions affines', 'thales', 'sembl3', 'terre3 coupe', 'classe3 stats', 'probas deux simul', 'programme algo3'],
   brevet: ['calcul fractions', 'litteral programme', 'figuresB', 'mesuresB unites', 'stats probas', 'propor fonctions'],
   seconde: ['calcul fractions unites', 'propor commerce', 'commerce placement', 'litteral inegal', 'fonctions affines sensvar', 'statsq stats', 'probas simul', 'mesuresB solidesL', 'algo'],
@@ -9681,6 +9728,21 @@ VIS('c_sphere', {
     m: { c: 'Le message complet arrive : 30° Nord et 30° Ouest. Placer le voilier. Une longitude Ouest est notée avec un signe moins.', s: [['Latitude', -60, 60, 15, 0, '°'], ['Longitude', -60, 60, 15, 15, '°']], h: 188, d: (a, b) => ter([[a || .01, b || .01, 'V']], { tr: 1 }), b: (a, b) => `Latitude <1:${LA(a)}>, longitude <4:${LO(b)}>. Distance à l'équateur ≈ <3:${nf(111 * Math.abs(a))} km>`.replace('≈ <3:0 km>', '= <3:0 km>'), ok: (a, b) => a === 30 && b === -30, non: 'Le voilier n\'est pas à la position annoncée.', oui: 'Avec la latitude et la longitude, il ne reste qu\'un seul point possible.' },
     e: [st('Sur l\'équateur, la latitude est de § degrés', 'Quelle est la latitude d\'un point de l\'équateur ?', 0, 'C\'est la ligne de départ.', [0, 0]), st('Le nombre 30° Nord indique la §', 'Comment s\'appelle ce nombre ?', ['latitude', 'longitude'], 'On se déplace vers le nord.', [30, 0]), st('Le nombre 30° Ouest indique la §', 'Comment s\'appelle ce nombre ?', ['longitude', 'latitude'], 'On tourne autour du globe.', [30, -30]), st('Un degré de latitude représente environ 111 km. [[30]] × [[111]] = § km', 'À quelle distance de l\'équateur le voilier se trouve-t-il ?', 3330, '30 × 111', [30, -30])], c: 'Un point du globe est repéré par deux angles : la latitude, à partir de l\'équateur, et la longitude, à partir du méridien de Greenwich.' },
   ap: { o: ['Latitude Nord (degrés)', 'Distance à l\'équateur (km), en comptant 111 km par degré', [[15, [15, -30]], [30, [30, -30]], [45, [45, -30]], [60, [60, -30]]], v => 111 * v, 'Le voilier reste sur le même parallèle. Que devient sa latitude ?', ['Elle ne change pas', 'Elle augmente', 'Elle devient nulle']], k: 'La latitude se mesure {{à partir de l\'équateur}}. La longitude se mesure {{à partir du méridien}} de Greenwich.', t: ['Combien de degrés de latitude séparent l\'équateur du pôle Nord ?', 90, 'C\'est un angle droit.'] } });
+})();
+
+/* ===== V11 : relier deux grandeurs ===== */
+(() => {
+const st = st_, bx = bx_, rG = (o = {}) => rep_({ x0: 0, x1: 5, y0: 0, y1: 14, sy: 2, ux: 40, uy: 20, l: 60, h: 22, xn: '_t', yn: '_P', ...o });
+const bou = t => { const h = 20 - 2 * t, r = rep_({ x0: 0, x1: 10, y0: 0, y1: 20, sx: 2, sy: 4, ux: 17, uy: 20, l: 132, h: 20, xn: '_t', yn: '_H' }); return rc(26, 150, 64, 8, K[5], 1, 3) + rc(46, 150 - h * 6, 24, h * 6, CL[2], 1, 3, K[2]) + (h ? `<path d="M58 ${150 - h * 6 - 22} q9 12 0 20 q-9 -8 0 -20 Z" fill="${K[4]}"/>` : '') + r.g + PTSn(t + 1, k => ci(r.X(k), r.Y(20 - 2 * k), k === t ? 6 : 4, k === t ? K[2] : K[1])).join(''); };
+VIS('c_depend', {
+  sc: () => { const r = rep_({ x0: 0, x1: 4, y0: 0, y1: 14, sy: 4, ux: 24, uy: 24, l: 218, h: 16, xn: '_t', yn: '_P' }); return [130, bx(8, 46, 84, 34, '_P = 2 + 3_t', 1, 14) + fle(96, 63, 112, 63, 1, K[5]) + PTSn(4, k => rc(116 + k * 19, 42, 19, 22, CL[0], 1, 0, K[5]) + rc(116 + k * 19, 64, 19, 22, CL[2], 1, 0, K[2]) + tt(125.5 + k * 19, 58, k, K[0], 12) + tt(125.5 + k * 19, 80, 2 + 3 * k, K[2], 12)).join('') + r.g + PTSn(4, k => ci(r.X(k), r.Y(2 + 3 * k), 4.5, K[3])).join('') + tt(50, 104, 'formule', K[1], 12) + tt(154, 104, 'tableau', K[2], 12)]; },
+  fi: () => { const b = pick([1, 2, 3, 4]), a = 2, k = R(2, 4), r = rG(); return { h: 186, d: p => r.g + (p(1) ? ln(r.X(k), r.Y(0), r.X(k), r.Y((b + a * k) * p(1)), K[4], 3, '5 4') : '') + (p(2) ? PTSn(6, i => ci(r.X(i), r.Y(b + a * i), 6 * p(2, i / 7, (i + 1) / 7), K[1])).join('') : '') + (p(1) ? ci(r.X(k), r.Y(b + a * k), 7 * p(1), K[3]) : '') + (p(3) ? seg(r.X(0), r.Y(b), r.X(5), r.Y(b + 5 * a), p(3), K[1], 3) : ''), s: [
+    [`_P = [b:${b}:2] + [a:${a}:1] × _t`, `Un parking coûte <2:${b} €>, puis <1:${a} €> par heure. La formule donne le prix en fonction de la durée.`], [`_P = [b:${b}:2] + [a:${a}:1] × [t:${k}:4] = [r:${b + a * k}:3]`, `Pour <4:${k} heures>, on remplace _t par ${k}. On place le point de hauteur <3:${b + a * k}>.`], [`_t : 0 ; 1 ; 2 ; 3 ; 4 ; 5`, 'On calcule d\'autres valeurs pour remplir un tableau, puis on place les <1:points>.'], ['', 'Les points sont alignés. La droite ne passe pas par l\'origine : le prix n\'est pas proportionnel à la durée.']] }; },
+  im: [104, () => rc(60, 90, 64, 8, K[5], 1, 3) + rc(80, 22, 24, 68, CL[2], 1, 3, K[2]) + `<path d="M92 2 q9 11 0 18 q-9 -7 0 -18 Z" fill="${K[4]}"/>` + tt(222, 46, '20 cm au départ', K[2], 14) + tt(222, 70, '2 cm de moins par heure', K[0], 14)],
+  act: { t: 'Combien de temps dure la bougie ?', s: 'Une bougie mesure 20 cm. Une fois allumée, elle perd 2 cm par heure. On l\'allume au début d\'une panne d\'électricité et on veut prévoir sa hauteur.', q: 'Que peut-on calculer si l\'on connaît la durée d\'allumage ?', av: ['La hauteur exacte de la bougie', 'Seulement une hauteur approximative', 'Rien du tout'],
+    m: { c: 'Avancer le temps jusqu\'à ce que la bougie mesure 8 cm.', s: [['Durée', 0, 10, 1, 1, 'h']], h: 168, d: bou, b: v => `Après <1:${v} h>, la hauteur est de <2:${20 - 2 * v} cm>`, ok: v => v === 6, non: 'La bougie ne mesure pas 8 cm.', oui: 'Après 6 h, la bougie a perdu 12 cm. Il reste 8 cm.' },
+    e: [st('En 6 h, la bougie perd [[2]] × [[6]] = § cm', 'Combien de centimètres la bougie perd-elle en 6 heures ?', 12, '2 cm par heure', 6), st('Hauteur après 4 h : [[20]] − [[2]] × [[4]] = § cm', 'Quelle est la hauteur après 4 heures ?', 12, 'La multiplication est prioritaire.', 4), st('_H = 20 − § × _t', 'On note _t la durée et _H la hauteur. Quel nombre multiplie _t ?', 2, 'La bougie perd 2 cm par heure.', 4), st('La bougie est entièrement brûlée après § h', 'Après combien d\'heures la hauteur est-elle nulle ?', 10, 'Observer le graphique ou résoudre 2 × ? = 20.', 9)], c: 'La hauteur dépend de la durée. La formule _H = 20 − 2 × _t permet de la calculer pour n\'importe quelle durée, jusqu\'à 10 heures.' },
+  ap: { o: ['Durée (h)', 'Hauteur de la bougie (cm)', [1, 3, 5, 8], v => 20 - 2 * v, 'Quand la durée augmente de 1 heure, que devient la hauteur ?', ['Elle diminue de 2 cm', 'Elle est divisée par 2', 'Elle ne change pas']], k: 'Exprimer une grandeur en fonction d\'une autre, c\'est donner {{un moyen de la calculer}}. On peut utiliser une formule, un tableau de valeurs ou {{un graphique}}.', t: ['Un bassin contient 50 L et se vide de 4 L par minute. Quel volume reste-t-il après 10 minutes, en L ?', 10, '50 − 4 × 10'] } });
 })();
 
 /* ----- classement ----- */
