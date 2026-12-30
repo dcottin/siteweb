@@ -500,7 +500,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="72aee6d4a4";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="5c243a2e00";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -10799,7 +10799,7 @@ q_proba: ['Compter pour calculer', () => { const X = k => 27 + k * 32, ord = [3,
   ['P(M) = {[f:2:3]|[n:10:1]} = [r:0,2:3]', 'On place cette probabilité entre 0 (impossible) et 1 (certain).']] }; }],
 
 q_contraire: ['Un événement et son contraire', () => { const L = [1, 4, 6, 9, 2, 3, 5, 7, 8, 10], X = k => 26 + k * 32; return { h: 150, d: p => L.map((n, k) => pastille(X(k), 24, n, K[THQ[n - 1]], k < 4 ? 1 : mix(1, .3, p(0) * (1 - p(1))))).join('') + rc(11, 54, 128 * p(0), 40, K[2], 1, 3) + tt(75, 80, '0,4', '#fff', 18, p(0, .5)) + rc(139, 54, 192 * p(1), 40, K[1], 1, 3) + tt(235, 80, '0,6', '#fff', 18, p(1, .5)) + tt(75, 114, 'S : sport', K[2], 14, p(0, .5)) + tt(235, 114, barF('S') + ' : pas sport', K[1], 14, p(1, .5)) + op(p(2), acc(11, 331, 122, K[3], 'ensemble : 1')), s: [
-  ['P(S) = {4|10} = [a:0,4:2]', 'Quatre secteurs sur dix donnent le thème <2:sport>.'],
+  ['P(S) = {4|10} = [a:0,4:2]', 'Une roue a dix secteurs. Quatre secteurs donnent le thème <2:sport>.'],
   ['P(¬S) = {6|10} = [b:0,6:1]', 'Tous les autres secteurs forment <1:l\'événement contraire>.'],
   ['P(¬S) = 1 − [a:0,4:2] = [b:0,6:1]', 'Ensemble, les deux événements contiennent toutes les issues : le total est <3:1>.']] }; }],
 
@@ -10833,7 +10833,7 @@ r_loi: ['Additionner les probabilités', () => { const L = [[.15, 1, '− 12 ans
   ['P(J) = [a:0,15:1] + [b:0,25:2] = 0,4', 'On met les deux parts bout à bout : on additionne leurs probabilités.']] }; }],
 
 r_venn: ['Placer chaque visiteur une seule fois', () => ({ h: 176, d: p => { const g = p(1), a = mix(92, 131, g), b = mix(248, 209, g), f = p(2); return op(p(2, .4), rc(14, 4, 312, 168, 'none', 1, 12, K[5])) + ci(a, 88, 60 * p(0, 0, .5), K[1], .28) + ci(b, 88, 60 * p(0, .4, .9), K[2], .28) + (g > .97 ? `<path d="M170 42 A60 60 0 0 1 170 134 A60 60 0 0 1 170 42" fill="${CL[3]}" stroke="${K[3]}" stroke-width="2.5"/>` : '') + tt(a - 36 * 1, 22, 'grand huit', K[1], 13, p(0, 0, .5)) + tt(b + 36, 22, 'rivière', K[2], 13, p(0, .4, .9)) + tt(a, 95, '120', K[1], 22, p(0, .2, .5) * (1 - g)) + tt(b, 95, '90', K[2], 22, p(0, .6, .9) * (1 - g)) + tt(170, 95, '40', K[3], 20, p(1, .7)) + tt(106, 95, '80', K[1], 20, f) + tt(234, 95, '50', K[2], 20, f) + tt(300, 160, '30', K[0], 18, p(2, .6)); }, s: [
-  ['[a:120:1] et [b:90:2]', '<1:120 visiteurs> ont fait le grand huit et <2:90 visiteurs> ont fait la rivière.', 2600],
+  ['[a:120:1] et [b:90:2]', 'Dans un parc, <1:120 visiteurs> ont fait le grand huit et <2:90 visiteurs> ont fait la rivière.', 2600],
   ['[c:40:3] visiteurs dans les deux cercles', 'Les cercles se recouvrent : <3:40 visiteurs> ont fait les deux attractions.', 2800],
   ['80 + 40 + 50 = 170', 'On enlève 40 à chaque groupe. Il reste <1:80> d\'un côté et <2:50> de l\'autre. En dehors des cercles, il y a 200 − 170 = 30 visiteurs.']] })],
 
@@ -10843,7 +10843,7 @@ r_union: ['Ne pas compter deux fois la partie commune', () => { const X = v => 1
   ['0,6 + 0,45 − [i:0,2:3] = [u:0,85:4]', 'La partie commune est comptée une seule fois. On obtient P(G ∪ R).']] }; }],
 
 r_groupe: ['Comparer deux groupes de tailles différentes', () => { const bl = (y, n, k, c, w, a, q) => N_(n, i => rc(76 + i * w, y, w - 2, 34, i < k ? K[c] : CL[5], im(q, a, i, n), 3, '#fff')); return { h: 150, d: p => { const g = p(1), w1 = mix(19, 240 / 8, g), w2 = mix(19, 240 / 12, g); return tt(8, 38, 'Jeunes', K[1], 14, 1, 'start') + tt(8, 106, 'Adultes', K[2], 14, 1, 'start') + bl(16, 8, 6, 1, w1, 0, p) + bl(84, 12, 6, 2, w2, 0, p) + op(p(2), ln(76, 60, 76 + 180, 60, K[1], 3) + tt(166, 73, '0,75', K[1], 14) + ln(76, 126, 76 + 120, 126, K[2], 3) + tt(136, 142, '0,5', K[2], 14)); }, s: [
-  ['60 jeunes et 60 adultes', 'Chaque carré représente 10 visiteurs. Les carrés <1:bleus> et <2:orange> ont fait le grand huit : il y en a autant.', 3000],
+  ['60 jeunes et 60 adultes', 'Un carré représente 10 visiteurs d\'un parc. Les carrés <1:bleus> et <2:orange> ont fait le grand huit : il y en a autant.', 3000],
   ['80 jeunes, mais 120 adultes', 'Pour comparer les groupes, on leur donne la même longueur.', 2600],
   ['{60|80} = [a:0,75:1] ; {60|120} = [b:0,5:2]', 'La part des <1:jeunes> est plus grande que celle des <2:adultes>.']] }; }],
 
