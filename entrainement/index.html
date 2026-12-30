@@ -468,7 +468,8 @@ sup .frc{font-size:.86em}
 }
 
 @media screen and (min-width:1100px){
-  .exo-page.flot{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:28px}
+  .exo-page.flot{display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:28px}
+  .flot>.cote{grid-column:1;grid-row:1}.flot>.fil{grid-column:2;grid-row:1}
   .cote{display:block}.cote-in{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto}
   .ct{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:8px}
   #plan button{display:block;width:100%;text-align:left;font-weight:800;font-size:15.5px;line-height:1.3;padding:9px 12px;border-left:4px solid var(--line);color:var(--soft)}
@@ -480,6 +481,17 @@ sup .frc{font-size:.86em}
 
 /* téléphone tenu à l'horizontale : rien ne reste fixé, pour garder la place du contenu */
 @media screen and (max-height:480px){.top,.nav,.lfoot,.lhead.stick{position:static}.lesson{min-height:0}.lbody{min-height:0}}
+
+/* écran moyen : le plan passe en haut, sous la barre de progression */
+@media screen and (min-width:960px) and (max-width:1099px){
+  .exo-page.flot{display:flex;flex-direction:column;padding-top:0}
+  .flot>.cote{display:block;order:-1;position:sticky;top:66px;z-index:5;background:var(--bg);padding:12px 0 10px;margin-bottom:12px}
+  .ct,#enon{display:none}
+  #plan{display:flex;gap:8px}
+  #plan button{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.25;padding:8px 10px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;color:var(--soft)}
+  #plan button.ok{border-color:#8CE0A8;color:var(--ink)}#plan button.on{border-color:var(--c);color:var(--c)}
+  .flot .blc{scroll-margin-top:160px}
+}
 </style></head>
 <body><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
@@ -8367,7 +8379,7 @@ function flot(o) { // { tag, titre, blocs, b : indice de départ, note(b, juste,
   const enonce = () => { const z = $('#enon'); if (!z || !large.matches) return; let k = Math.min(haut(), i); while (k >= 0 && B[k].h === undefined && B[k].s === undefined && B[k].act === undefined && B[k].ex === undefined) k--; const cache = k >= 0 && B[k].h === undefined && fl.children[k] && fl.children[k].getBoundingClientRect().bottom < 110 ? k : -1; if (cache === vuE) return; vuE = cache; z.innerHTML = cache < 0 ? '' : fixeHTML(B[cache]); };
   const surDefil = () => { if (!fl.isConnected) return removeEventListener('scroll', surDefil); enonce(); }; addEventListener('scroll', surDefil, { passive: true });
   const ajoute = h => { const d = document.createElement('div'); d.className = 'blc'; d.innerHTML = h; fl.appendChild(d); d.querySelectorAll('[data-film]').forEach(z => { z.onclick = () => film(z.dataset.film); }); return d; };
-  const vers = (d, haut) => { const y = d.getBoundingClientRect().top + scrollY - (haut ? 74 : innerHeight * .42); scrollTo({ top: Math.max(scrollY, y), behavior: lent() ? 'auto' : 'smooth' }); };
+  const vers = (d, haut) => { const y = d.getBoundingClientRect().top + scrollY - (haut ? (matchMedia('(min-width:960px) and (max-width:1099px)').matches ? 156 : 74) : innerHeight * .42); scrollTo({ top: Math.max(scrollY, y), behavior: lent() ? 'auto' : 'smooth' }); };
   const valide = (b, juste, premier) => { i++; o.note(i, b, juste, premier); avance(); if (i >= B.length || B[i].h !== undefined) o.section(i); };
   const suite = saute => {
     avance(); let d, premier; const mont = z => { premier = premier || z; };
