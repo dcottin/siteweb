@@ -495,7 +495,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="15dd9445d5";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="19c1a976ce";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -7206,7 +7206,7 @@ function lexOf(c, i) { // vocabulaire d'un chapitre, sans doublon (la première 
    Contenu seulement ; le moteur est dans sequence.js.
    Blocs : { h } titre, { act } temps de recherche, { s } situation, { q, a } question et aides, { d } encadré du cours, { ex } exemple à faire.
    Écriture : _x variable, u~n ou u~[_n + 1] indice, {a|b} fraction, ^{n} exposant, *mot défini*, {{à compléter}}. */
-const SEQ = {};
+const SEQ = {}, SEQ1 = {}; // SEQ1 : ancienne version longue
 (() => {
 const T = s => uns(cz(String(s).replace(/([uvw])~\[(.+?)\]/g, (_, u, i) => `${V(u)}<sub>${i}</sub>`).replace(/w~(\d+|_?n)/g, (_, i) => `${V('w')}<sub>${i === 'n' ? '_n' : i}</sub>`)).replace(/⩾/g, '≥').replace(/⩽/g, '≤')).replace(/ ([≥≤]) /g, '\u00a0$1\u00a0').replace(/\(([^()<>;]{1,6}) ; ([^()<>;]{1,6})\)/g, '($1\u00a0;\u00a0$2)').replace(/\((<i class="v">[nx]<\/i>)[\s\u00a0]−[\s\u00a0]1\)/g, '<span class="nw">($1 − 1)</span>');
 const Q_ = (q, a) => ({ q, a: [].concat(a || []).map(T) });
@@ -7521,6 +7521,157 @@ SEQ['premiere:0'] = { rappels, controle, seuil: 15,
     { t: 'Les suites arithmétiques', ic: '🪜', b: partie2, ids: ['suite_suiv', 'suite_terme', 'suite_raison', 'l_seuil'], e0: 4 },
     { t: 'La somme des termes', ic: '➕', b: partie3, ids: ['suite_somme'], e0: 11 }
   ] };
+/* =================== VERSION 2 : plus courte, situation générale (un programme de sport suivi avec une application) =================== */
+const etape_ = (u1, r, n) => f => [`u~${n} = ${nf(u1)} + (${n} − 1) × ${sg(r)}`, `u~${n} = ${nf(u1)} + ${f(n - 1)} × ${sg(r)}`, `u~${n} = ${f(u1 + (n - 1) * r)}`];
+const corr_ = (u1, r, n) => pas(`u~${n}`, `${nf(u1)} + (${n} − 1) × ${sg(r)}`, `${nf(u1)} + ${n - 1} × ${sg(r)}`, `${nf(u1)} ${pm((n - 1) * r)}`, nf(u1 + (n - 1) * r));
+const PTS2 = [10, 40, 90, 160], DU = [15, 19, 23, 27];
+const niveaux = () => fg(96, PTS2.map((v, k) => { const x = 45 + k * 83; return rc(x - 36, 6, 72, 82, '#fff', 1, 10, K[2]) + tt(x, 27, 'Niveau ' + (k + 1), K[2], 14) + tt(x, 57, v, K[1], 23) + tt(x, 77, 'points', K[1], 13); }).join(''), 'Niveau 1 : 10 points ; niveau 2 : 40 points ; niveau 3 : 90 points ; niveau 4 : 160 points');
+const nuage2 = () => nuage({ x0: 0, x1: 5, y0: 0, y1: 180, sy: 20, u: 24, ml: 40, pts: PTS2.map((v, k) => [k + 1, v, '']), lines: [{ p: [[4, 0], [4, 160], [0, 160]], c: '#0B8F6B' }] }).html;
+const courbe2 = () => nuage({ x0: 0, x1: 5, y0: 0, y1: 180, sy: 20, u: 24, ml: 40, xn: xI, yn: yI, pts: PTS2.map((v, k) => [k + 1, v, '']), lines: [{ p: Array.from({ length: 33 }, (_, k) => [1 + k * .1, 10 * (1 + k * .1) ** 2]).filter(p => p[1] <= 180), c: VIO }] }).html;
+const seances = () => fg(150, ln(16, 124, 326, 124, INK, 2) + DU.map((v, k) => { const x = 36 + k * 74, h = v * 3.6; return rc(x, 124 - h, 48, h, k ? CL[1] : K[1], 1, 3, K[1]) + (k ? tt(x + 24, 124 - h / 2 + 6, '?', K[1], 18) : tt(x + 24, 124 - h / 2 + 6, '15 min', '#fff', 13)) + tt(x + 24, 143, 'séance ' + (k + 1), K[0], 13); }).join(''), 'Durée des quatre premières séances : 15 minutes, puis 4 minutes de plus à chaque séance');
+const paires2 = () => fg(164, Array.from({ length: 5 }, (_, k) => { const a = 15 + 4 * k, b = 51 - 4 * k, y = 8 + k * 30, c = K[[1, 2, 3, 4, 0][k]], s = 3.8; return rc(34, y, b * s, 23, c, 1, 2) + rc(34 + b * s, y, a * s, 23, c, .72, 2) + tt(34 + b * s / 2, y + 17, b, '#fff', 15) + tt(34 + (b + a / 2) * s, y + 17, a, '#fff', 15) + tt(292, y + 17, 66, c, 16, 1, 'start'); }).join(''), 'Cinq paires de séances : chaque paire dure 66 minutes');
+
+/* ----- 1. Découvrir les suites ----- */
+const p1v2 = () => {
+  const B = [];
+  B.push(H('1. Une liste dans l\'ordre'),
+    SIT('Une application aide à reprendre le sport. Chaque séance rapporte des points. Il faut un certain nombre de points pour réussir chaque niveau.', { t: 'Reprendre le sport', f: niveaux }),
+    X('Lire le tableau des niveaux.', f => [`Le niveau 3 demande ${f(90)} points.`, `Il faut 160 points pour réussir le niveau ${f(4)}.`], br('Au niveau 3, on lit 90 points.', 'Le nombre 160 est écrit au niveau 4.'), ['Chaque carte donne le numéro du niveau, puis le nombre de points.']),
+    D('def', 'Suite numérique', ['Une *suite numérique* est une liste de nombres {{rangés dans un ordre précis}}.', 'Chaque nombre de la liste est un *terme*. Son *rang* est {{son numéro}} dans la liste : 1, 2, 3, etc.', 'Le terme de rang _n se note {{u~n}}. On lit « _u indice _n ». Le premier terme est u~1.'], { lg: 'Pour les niveaux : u~1 = 10, u~2 = 40, u~3 = 90 et u~4 = 160. La suite entière se note (u~n).' }),
+    AN('v_rang'), AN('v_indice'),
+    D('att', 'Deux écritures à ne pas confondre', ['u~[_n + 1] est {{le terme qui suit}} u~n.', 'u~n + 1 est la valeur de u~n, {{augmentée de 1}}.']));
+  { const c = pick([
+      { l: 'Un téléphone affiche le nombre de notifications reçues chaque jour. On note u~1 le nombre du jour 1, u~2 celui du jour 2, et ainsi de suite.', s: (v, k) => `Le téléphone a reçu ${v} notifications le jour ${k}`, t: (v, k) => `Le téléphone a reçu ${v} notifications en ${k} jours` },
+      { l: 'Une personne note le nombre de pages lues chaque jour. On note u~1 le nombre de pages du jour 1, u~2 celui du jour 2, et ainsi de suite.', s: (v, k) => `Elle a lu ${v} pages le jour ${k}`, t: (v, k) => `Elle a lu ${v} pages en ${k} jours` },
+      { l: 'Une association compte les bénévoles présents chaque samedi. On note u~1 leur nombre le samedi 1, u~2 leur nombre le samedi 2, et ainsi de suite.', s: (v, k) => `L'association compte ${v} bénévoles le samedi ${k}`, t: (v, k) => `L'association compte ${v} bénévoles sur les ${k} premiers samedis` }]), u = [];
+    while (u.length < 5) { const v = R(12, 60); if (!u.some(z => Math.abs(z - v) < 2)) u.push(v); }
+    B.push(EXO('Lire les termes d\'une suite', c.l + `<div class="don">${u.map((v, k) => `<span class="nw">u~${k + 1} = ${v}</span>`).join(' ; ')}</div>`),
+      C(`Que signifie l'égalité u~3 = ${u[2]} ?`, c.s(u[2], 3), [c.s(3, u[2]), c.t(u[2], 3)], `Le rang est 3 et le terme est ${u[2]}.`, ['Le rang est le numéro. Le terme est la quantité.']),
+      X('Calculer.', f => [`u~[4 + 1] = ${f(u[4])}`, `u~4 + 1 = ${f(u[3] + 1)}`], br(`u~[4 + 1] = u~5 = ${u[4]}`, `u~4 + 1 = ${u[3]} + 1 = ${u[3] + 1}`), ['Quand le calcul est dans l\'indice, calculer d\'abord le rang.'])); }
+
+  B.push(H('2. Calculer avec une formule'),
+    ACT_('Suite de l\'activité', 'L\'application annonce un niveau 8, mais elle n\'affiche pas le nombre de points nécessaires.'),
+    X('Trouver la règle, puis l\'utiliser pour le niveau 8.', f => ['Niveau 1 : 10 × 1^{2} = 10', 'Niveau 2 : 10 × 2^{2} = 40', `Niveau 3 : 10 × ${f(3)}^{2} = 90`, `Niveau 8 : 10 × ${f(8)}^{2} = ${f(640)}`], br('Niveau 3 : 10 × 3^{2} = 10 × 9 = 90', 'Niveau 8 : 10 × 8^{2} = 10 × 64 = 640'), ['Comparer le numéro du niveau et le nombre au carré.', 'Le carré de 8 est 8 × 8.']),
+    C('Quelle formule donne le nombre de points u~n du niveau _n ?', 'u~n = 10_n^{2}', ['u~n = 10_n', 'u~n = (10_n)^{2}', 'u~n = _n^{2} + 10'], 'Au rang 3 : 10 × 3^{2} = 10 × 9 = 90. La formule donne bien le nombre de points du niveau 3.', ['Tester chaque formule avec le niveau 3.', 'Seul le numéro du niveau est au carré.']),
+    AN('v_formule'),
+    D('def', 'Formule explicite', ['Une *formule explicite* donne u~n {{en fonction de _n}} : u~n = _f(_n).', 'Pour calculer un terme, on remplace _n par {{son rang}}.'], { t2: br(`u~${'6'} = 10 × ${tk(1, '6')}^{2}`, 'u~6 = 10 × 36', `u~6 = ${tk(3, '360')}`, 'Le niveau 6 demande 360 points.') }));
+
+  B.push(H('3. Sens de variation et représentation'),
+    X('Comparer les nombres de points avec le signe &lt; ou &gt;.', f => [`10 ${signe(f, '<')} 40`, `40 ${signe(f, '<')} 90`, `90 ${signe(f, '<')} 160`, `Les termes ${f.s('augmentent', ['augmentent', 'diminuent'], 1)}.`], 'Chaque terme est plus petit que le suivant : les termes augmentent.', ['Le signe &lt; se lit « est inférieur à ».']),
+    AN('v_sens'),
+    D('def', 'Sens de variation', ['Une suite est *croissante* quand chaque terme est {{supérieur ou égal}} au terme précédent.', 'Une suite est *décroissante* quand chaque terme est {{inférieur ou égal}} au terme précédent.', 'Une suite est *constante* quand tous ses termes sont {{égaux}}.']),
+    AN('v_nuage'),
+    Z('Placer le point du niveau 3.', nuage({ x0: 0, x1: 5, y0: 0, y1: 100, sy: 10, u: 26, ml: 38, ly: 2, pts: [[1, 10, ''], [2, 40, '']] }), [3, 90], 'Le niveau 3 demande 90 points : le point a pour coordonnées (3 ; 90).', ['L\'abscisse est le numéro du niveau. L\'ordonnée est le nombre de points.', 'Sur l\'axe vertical, 1 carreau représente 10 points.']),
+    D('def', 'Représentation graphique', ['Une suite est représentée par {{un nuage de points}} de coordonnées (_n ; u~n).', 'On ne relie pas les points, car le rang est {{un nombre entier}}.'], { film: 'v_nuage', f: nuage2, lg: 'Le niveau 4 demande 160 points : on place le point (4 ; 160).' }),
+    D('prop', 'Suite et fonction', ['On considère une suite définie par u~n = _f(_n). Si la fonction _f est croissante pour _x ⩾ 1, la suite est {{croissante}}. Si la fonction _f est décroissante pour _x ⩾ 1, la suite est {{décroissante}}.'], { f: courbe2, lg: 'Les points de la suite sont sur la courbe de _f. Ils montent quand la courbe monte.' }));
+  { const c = pick([
+      { l: 'Une vidéo est mise en ligne. Le nombre total de vues à la fin du jour _n est modélisé par la suite (u~n) définie par :', A: () => R(3, 9) * 10, b: () => R(2, 5), s: (v, n) => `La vidéo a ${nf(v)} vues à la fin du jour ${n}`, x: (v, n) => `La vidéo a ${n} vues à la fin du jour ${nf(v)}` },
+      { l: 'Une personne vide une piscine gonflable. Le volume d\'eau restant, en litres, après _n minutes est modélisé par la suite (u~n) définie par :', A: () => R(5, 8) * 100, b: () => -R(3, 6), s: (v, n) => `Il reste ${nf(v)} litres après ${n} minutes`, x: (v, n) => `Il reste ${n} litres après ${nf(v)} minutes` },
+      { l: 'La charge d\'un casque audio, en %, après _n heures d\'écoute est modélisée par la suite (u~n) définie par :', A: () => 100, b: () => -pick([2, 3]), s: (v, n) => `La charge est de ${nf(v)} % après ${n} heures`, x: (v, n) => `La charge est de ${n} % après ${nf(v)} heures` }]), A = c.A(), b = c.b(), w = n => A + b * n * n, m = Math.abs(b), g = b < 0 ? '−' : '+', se = b < 0 ? 'décroissante' : 'croissante';
+    B.push(EXO('Utiliser une formule', c.l + `<div class="don">u~n = ${A} ${g} ${m}_n^{2}</div>`, { an_: 'v_formule' }),
+      X('Calculer u~5 étape par étape.', f => [`u~5 = ${A} ${g} ${m} × ${f(5)}^{2}`, `u~5 = ${A} ${g} ${f(m * 25)}`, `u~5 = ${f(w(5))}`], pas('u~5', `${A} ${g} ${m} × 5^{2}`, `${A} ${g} ${m} × 25`, `${A} ${g} ${m * 25}`, w(5)), ['Remplacer _n par le rang demandé.', `Calculer le carré, puis multiplier par ${m}.`]),
+      C('Que signifie ce résultat ?', c.s(w(5), 5), [c.x(w(5), 5)], 'Le rang indique le moment. Le terme indique la quantité.', []),
+      X('Étudier les variations de la suite.', f => [tableau('_n', 'u~n', [1, 2, 3, 4].map(n => [n, f(w(n))])), `La suite semble ${f.s(se, ['croissante', 'décroissante', 'constante'], 1)}.`], br(...[1, 2, 3, 4].map(n => `u~${n} = ${A} ${g} ${m} × ${n * n} = ${nf(w(n))}`), `Les termes ${b < 0 ? 'diminuent' : 'augmentent'}.`), [`Pour u~2, calculer ${A} ${g} ${m} × 2^{2}.`, 'Comparer chaque terme au terme précédent.'])); }
+  return B;
+};
+
+/* ----- 2. Suites arithmétiques ----- */
+const p2v2 = () => {
+  const B = [];
+  B.push(H('1. Ajouter toujours le même nombre'),
+    SIT('L\'application propose un programme d\'entraînement. La séance 1 dure 15 minutes. Ensuite, chaque séance dure 4 minutes de plus que la séance précédente.<br>On note u~n la durée, en minutes, de la séance _n.', { t: 'Le programme d\'entraînement', f: seances }),
+    X('Calculer la durée des séances 2, 3 et 4.', f => ['u~1 = 15', `u~2 = 15 + 4 = ${f(19)}`, `u~3 = ${f(19)} + 4 = ${f(23)}`, `u~4 = ${f(23)} + 4 = ${f(27)}`], br('u~2 = 15 + 4 = 19', 'u~3 = 19 + 4 = 23', 'u~4 = 23 + 4 = 27'), ['À chaque fois, on repart de la durée de la séance précédente.']),
+    D('def', 'Suite arithmétique', ['Une suite est *arithmétique* quand on ajoute {{toujours le même nombre}} pour passer d\'un terme au suivant.', 'Ce nombre est {{la raison}} de la suite. Il se note _r.', 'Pour tout rang _n : u~[_n + 1] = {{u~n + _r}}.'], { f: () => saut(DU, 4), lg: 'La durée des séances forme une suite arithmétique de premier terme u~1 = 15 et de raison _r = 4.' }),
+    AN('v_raison'), AN('v_reco'),
+    D('meth', 'Reconnaître une suite arithmétique', ['Calculer {{les différences}} entre les termes qui se suivent.', 'Si elles sont {{toutes égales}}, la suite est arithmétique. Cette différence est la raison.', 'Si deux différences ne sont pas égales, la suite n\'est pas arithmétique.']));
+  { const c = pick([['Deux plantes, A et B, sont mesurées chaque semaine, en cm.', 'Plante A', 'Plante B'], ['Deux personnes, A et B, notent chaque mois leurs économies, en €.', 'Personne A', 'Personne B'], ['Deux jeux en ligne, A et B, notent chaque heure leur nombre de joueurs.', 'Jeu A', 'Jeu B']]), a = R(12, 40), r = R(5, 12), b = R(4, 9), A = [0, 1, 2, 3].map(k => a + k * r), E = [b, 2 * b, 4 * b, 8 * b];
+    B.push(EXO('Reconnaître une suite arithmétique', c[0] + `<div class="don">${c[1]} : ${A.join(' ; ')}<br>${c[2]} : ${E.join(' ; ')}</div>`),
+      X(`Étudier la liste « ${c[1]} ».`, f => [`${A[1]} − ${A[0]} = ${f(r)}`, `${A[2]} − ${A[1]} = ${f(r)}`, `${A[3]} − ${A[2]} = ${f(r)}`, `La suite ${f.s('est', ['est', 'n\'est pas'], 1)} arithmétique.`], `Toutes les différences sont égales à ${r}. La suite est arithmétique, de raison ${r}.`, ['Calculer les trois différences, puis les comparer.']),
+      X(`Étudier la liste « ${c[2]} ».`, f => [`${E[1]} − ${E[0]} = ${f(b)}`, `${E[2]} − ${E[1]} = ${f(2 * b)}`, `La suite ${f.s('n\'est pas', ['est', 'n\'est pas'], 1)} arithmétique.`], `Les différences ${b} et ${2 * b} ne sont pas égales : la suite n'est pas arithmétique.`, ['Deux différences suffisent si elles ne sont pas égales.'])); }
+
+  B.push(H('2. Calculer un terme de rang donné'),
+    ACT_('Suite de l\'activité', 'On cherche la durée de la séance 10, sans calculer toutes les séances une par une.'),
+    X('Compter le nombre de fois où l\'on ajoute 4.', f => [`De u~1 à u~4, on ajoute 4 : ${f(3)} fois.`, `De u~1 à u~10, on ajoute 4 : ${f(9)} fois.`, `u~10 = 15 + ${f(9)} × 4 = ${f(51)}`], br('Il y a 3 flèches entre u~1 et u~4.', 'De u~1 à u~10, on ajoute 4 une fois de moins que le rang : 9 fois.', 'u~10 = 15 + 9 × 4 = 15 + 36 = 51', 'La séance 10 dure 51 minutes.'), ['Compter les flèches, et non les points.', 'Pour u~4, on ajoute 4 une fois de moins que le rang.'], { fig: arcs(4) }),
+    AN('v_terme'),
+    D('prop', 'Terme de rang _n d\'une suite arithmétique', ['Pour une suite arithmétique de premier terme u~1 et de raison _r :', '<span class="form">u~n = {{u~1 + (_n − 1) × _r}}</span>', 'De u~1 à u~n, la raison est ajoutée {{_n − 1 fois}}.'], { muet: 1, f: arcsN, t2: br(`u~20 = 15 + (${tk(1, '20')} − 1) × 4`, `u~20 = 15 + ${tk(2, '19')} × 4`, `u~20 = 15 + 76 = ${tk(3, '91')}`, 'La séance 20 dure 91 minutes.') }));
+  { const c = pick([
+      { u: () => R(5, 9), r: () => R(2, 4), n: 12, l: (a, r) => `La location d'un vélo coûte ${a} € pour une heure. Chaque heure supplémentaire coûte ${r} €. On note u~n le prix, en €, d'une location de _n heures.`, s: v => `Une location de 12 heures coûte ${v} €.` },
+      { u: () => R(4, 9) * 10, r: () => R(3, 6) * 5, n: 12, l: (a, r) => `Une personne a ${a} € d'économies à la fin du mois 1. Elle ajoute ensuite ${r} € chaque mois. On note u~n ses économies, en €, à la fin du mois _n.`, s: v => `Elle a ${v} € d'économies à la fin du mois 12.` },
+      { u: () => R(12, 20), r: () => R(2, 4), n: 15, l: (a, r) => `Une salle de spectacle a ${a} fauteuils au rang 1. Chaque rang a ${r} fauteuils de plus que le rang précédent. On note u~n le nombre de fauteuils du rang _n.`, s: v => `Le rang 15 compte ${v} fauteuils.` }]), a = c.u(), r = c.r(), n = c.n;
+    B.push(EXO('Une raison positive', c.l(a, r)),
+      X('Écrire u~n en fonction de _n.', f => [`Premier terme : u~1 = ${f(a)}`, `Raison : _r = ${f(r)}`, `u~n = ${f(a)} + (_n − 1) × ${f(r)}`], `u~n = u~1 + (_n − 1) × _r avec u~1 = ${a} et _r = ${r}`, ['Le premier terme est la valeur au rang 1.', 'La raison est le nombre ajouté à chaque fois.']),
+      X(`Calculer u~${n} étape par étape.`, etape_(a, r, n), br(corr_(a, r, n), c.s(a + (n - 1) * r)), ['Calculer la parenthèse en premier.', `Multiplier par ${r}, puis ajouter ${a}.`])); }
+  { const c = pick([
+      { u: () => R(28, 40) * 10, r: () => -R(12, 20), n: 11, l: (a, r) => `Un livre compte ${a} pages. Une personne en lit ${-r} chaque jour. On note u~n le nombre de pages qu'il lui reste à lire le matin du jour _n.`, s: v => `Le matin du jour 11, il reste ${v} pages à lire.` },
+      { u: () => R(9, 12) * 10, r: () => -R(5, 7), n: 12, l: (a, r) => `Une carte de cantine contient ${a} € le matin du jour 1. Chaque repas coûte ${-r} €. La personne prend un repas par jour. On note u~n la somme, en €, sur la carte le matin du jour _n.`, s: v => `Le matin du jour 12, il reste ${v} € sur la carte.` },
+      { u: () => R(20, 24), r: () => -2, n: 9, l: (a, r) => `Une boîte de médicaments contient ${a} comprimés le matin du jour 1. Une personne en prend ${-r} par jour. On note u~n le nombre de comprimés dans la boîte le matin du jour _n.`, s: v => `Le matin du jour 9, il reste ${v} comprimés.` }]), a = c.u(), r = c.r(), n = c.n;
+    B.push(EXO('Une raison négative', c.l(a, r)),
+      X(`Calculer u~${n} étape par étape.`, f => [`u~1 = ${f(a)} et _r = ${f(r)}`, ...etape_(a, r, n)(f)], br(corr_(a, r, n), c.s(a + (n - 1) * r)), ['La quantité diminue : la raison s\'écrit avec un signe « − ».', `Multiplier par ${-r}, puis soustraire le produit.`])); }
+  B.push(ACT_('Suite de l\'activité', 'Un autre programme commence par une séance de 20 minutes. La séance 7 dure 50 minutes. La durée augmente toujours du même nombre de minutes.'),
+    X('Retrouver la raison.', f => [`De u~1 à u~7, la raison est ajoutée ${f(6)} fois.`, `La durée augmente de 50 − 20 = ${f(30)} minutes.`, `_r = {30|${f(6)}} = ${f(5)}`], br('7 − 1 = 6', '50 − 20 = 30', '_r = {30|6} = 5 minutes par séance'), ['Compter les sauts entre la séance 1 et la séance 7.', 'Partager l\'augmentation en parts égales.']),
+    AN('v_deux'),
+    D('prop', 'Raison calculée avec deux termes', [`<span class="form">_r = ${FR('{{u~n − u~1}}', '{{_n − 1}}')}</span>`, 'On divise l\'écart entre les deux termes par le nombre de fois où la raison est ajoutée.']));
+
+  B.push(H('3. Variation et représentation'),
+    ACT_('Suite de l\'activité', 'On représente la durée des quatre premières séances du programme. Une droite passe par les points.', { }),
+    X('Observer le graphique, puis compléter.', f => [`Les quatre points sont ${f.s('alignés', ['alignés', 'sur une courbe'], 1)}.`, `Quand _n augmente de 1, u~n augmente de ${f(4)}.`, `La suite est ${f.s('croissante', ['croissante', 'décroissante'], 1)}.`], 'Les points sont sur une même droite. Ils montent de 4 à chaque rang : la suite est croissante.', ['Suivre les points de gauche à droite.', 'Comparer deux termes qui se suivent : 15 et 19.'], { fig: nuage({ x0: 0, x1: 5, y0: 0, y1: 30, sy: 2, u: 17, ly: 5, pts: DU.map((v, k) => [k + 1, v, '']), lines: [{ p: [[0, 11], [4.7, 29.8]], c: '#B9B3E8' }] }).html }),
+    AN('v_droite'), AN('v_signe'),
+    D('prop', 'Variation et représentation', ['Si _r &gt; 0, la suite est {{croissante}}. Si _r &lt; 0, elle est {{décroissante}}. Si _r = 0, elle est {{constante}}.', 'Les points de coordonnées (_n ; u~n) sont {{alignés}}. Le coefficient directeur de la droite est la raison.'], { f: sensR }));
+  { const r = R(1, 3), a = R(1, 4), dec = Math.random() < .5, u1 = dec ? a + 4 * r : a, q = dec ? -r : r, L = [0, 1, 2, 3, 4].map(k => u1 + k * q), n = R(10, 20), H_ = Math.max(...L) + 1;
+    B.push(EXO('Lire la raison sur un graphique', 'Le nuage de points représente une suite arithmétique (u~n).', { an_: 'v_droite', f: () => nuage({ x0: 0, x1: 6, y0: 0, y1: H_, u: H_ > 13 ? 20 : 23, pts: L.map((v, k) => [k + 1, v, '']) }).html }),
+      X('Lire les deux premiers termes, puis compléter.', f => [`u~1 = ${f(L[0])} et u~2 = ${f(L[1])}`, `_r = u~2 − u~1 = ${f(q)}`, `La suite est ${f.s(q > 0 ? 'croissante' : 'décroissante', ['croissante', 'décroissante', 'constante'], 1)}.`], br(`_r = ${L[1]} − ${L[0]} = ${nf(q)}`, `La raison est ${q > 0 ? 'positive : la suite est croissante' : 'négative : la suite est décroissante'}.`), ['u~1 est l\'ordonnée du point d\'abscisse 1.', 'Si les points descendent, la raison est négative.']),
+      N(`Calculer u~${n}.`, u1 + (n - 1) * q, corr_(u1, q, n), ['Utiliser la formule u~n = u~1 + (_n − 1) × _r.', `Remplacer _n par ${n}. Calculer la parenthèse en premier.`])); }
+
+  B.push(H('4. Trouver à partir de quel rang'),
+    ACT_('Suite de l\'activité', 'On continue le premier programme : 15 minutes pour la séance 1, puis 4 minutes de plus à chaque séance. À partir de quelle séance la durée dépasse-t-elle 90 minutes ?'),
+    X('Résoudre l\'équation 15 + (_x − 1) × 4 = 90, puis conclure.', f => [`(_x − 1) × 4 = 90 − 15 = ${f(75)}`, `_x − 1 = {${f(75)}|4} = 18,75`, `_x = ${f(19.75)}`, `La durée dépasse 90 minutes à partir de la séance ${f(20)}.`], br('_x − 1 = {75|4} = 18,75', '_x = 18,75 + 1 = 19,75', 'Le rang est un nombre entier : on prend 20.', 'u~19 = 15 + 18 × 4 = 87 et 87 &lt; 90', 'u~20 = 15 + 19 × 4 = 91 et 91 &gt; 90'), ['Soustraire 15 dans les deux membres.', 'Un numéro de séance est un nombre entier. Choisir le premier entier après la solution.']),
+    AN('v_seuil'),
+    D('meth', 'Trouver à partir de quel rang un seuil est dépassé', ['Résoudre l\'équation u~1 + (_x − 1) × _r = {{seuil}}.', 'Prendre {{le premier entier}} strictement plus grand que la solution.', 'Vérifier avec le terme de ce rang et {{le terme précédent}}.'], { p: 'Un *seuil* est une valeur à atteindre ou à dépasser.' }));
+  { const c = pick([
+      { u: () => R(25, 40) * 10, r: () => pick([65, 75, 85]), S: () => 1200, l: (a, r, s) => `Une personne a ${a} € d'économies à la fin du mois 1. Elle ajoute ensuite ${r} € chaque mois. Elle partira en voyage dès que ses économies dépasseront ${nf(s)} €. On note u~n ses économies, en €, à la fin du mois _n.`, d: 'du mois' },
+      { u: () => R(60, 90), r: () => R(6, 9), S: () => 200, l: (a, r, s) => `Un club compte ${a} adhérents l'année 1, puis, chaque année, ${r} adhérents de plus que l'année précédente. Il changera de salle dès qu'il dépassera ${s} adhérents. On note u~n le nombre d'adhérents l'année _n.`, d: 'de l\'année' },
+      { u: () => R(10, 15) * 100, r: () => pick([170, 180, 190]), S: () => 5000, l: (a, r, s) => `Le matin du jour 1, le compteur d'un vélo indique ${nf(a)} km. Son propriétaire parcourt ${r} km par jour pendant un long voyage. Il devra changer la chaîne dès que le compteur dépassera ${nf(s)} km. On note u~n l'indication du compteur, en km, le matin du jour _n.`, d: 'du jour' }]);
+    let a, r, s, y; do { a = c.u(); r = c.r(); s = c.S(); y = (s - a) / r; } while (Math.abs(y - Math.round(y)) < .06); const y2 = rnd(y, 2), k = Math.floor(y) + 2, w = n => a + (n - 1) * r, eg = Math.abs(y - y2) < 1e-9 ? '=' : '≈';
+    B.push(EXO('Dépasser un seuil', c.l(a, r, s)),
+      X(`Résoudre l'équation ${nf(a)} + (_x − 1) × ${r} = ${nf(s)}. Arrondir au centième si nécessaire.`, f => [`(_x − 1) × ${r} = ${f(s - a)}`, `_x − 1 ${eg} ${f(y2)}`, `_x ${eg} ${f(rnd(y2 + 1, 2))}`], br(`(_x − 1) × ${r} = ${nf(s)} − ${nf(a)} = ${nf(s - a)}`, `_x − 1 = {${nf(s - a)}|${r}} ${eg} ${nf(y2)}`, `_x ${eg} ${nf(rnd(y2 + 1, 2))}`), [`Soustraire ${nf(a)} dans les deux membres.`, `Diviser par ${r}, puis ajouter 1.`]),
+      X('Vérifier, puis conclure.', f => [`u~${k - 1} = ${f(w(k - 1))}`, `u~${k} = ${f(w(k))}`, `Le seuil est dépassé à partir ${c.d} ${f(k)}.`], br(`u~${k - 1} = ${nf(a)} + ${k - 2} × ${r} = ${nf(w(k - 1))} : le seuil n'est pas dépassé.`, `u~${k} = ${nf(a)} + ${k - 1} × ${r} = ${nf(w(k))} : le seuil est dépassé.`), [`Utiliser la formule avec _n = ${k - 1}, puis avec _n = ${k}.`])); }
+  return B;
+};
+
+/* ----- 3. Somme des termes ----- */
+const p3v2 = () => {
+  const B = [];
+  B.push(H('1. Additionner sans tout poser'),
+    SIT('On reprend le programme d\'entraînement : 15 minutes pour la séance 1, puis 4 minutes de plus à chaque séance. La séance 10 dure 51 minutes. On cherche la durée totale des 10 premières séances.', { t: 'La durée totale du programme' }),
+    D('def', 'Somme des termes', ['La *somme* _S des _n premiers termes est {{le résultat de leur addition}} :', '<span class="form">_S = u~1 + u~2 + … + u~n</span>', 'De u~1 à u~n, il y a {{_n termes}}.'], { lg: 'Pour le programme : _S = 15 + 19 + 23 + … + 51. Cette somme a 10 termes.' }),
+    X('On regroupe les séances par deux : la première avec la dernière, la deuxième avec l\'avant-dernière, etc. Calculer.', f => [`u~1 + u~10 = 15 + 51 = ${f(66)}`, `u~2 + u~9 = 19 + 47 = ${f(66)}`, `u~3 + u~8 = 23 + 43 = ${f(66)}`, `Avec 10 séances, on forme ${f(5)} paires.`, `_S = ${f(5)} × 66 = ${f(330)} minutes`], br('Quand un terme augmente de 4, l\'autre diminue de 4 : chaque paire dure 66 minutes.', '{10|2} = 5 paires', '_S = 5 × 66 = 330 minutes, soit 5 h 30 min'), ['Additionner les deux durées de chaque paire.', 'Il y a 2 séances dans chaque paire. Toutes les paires ont la même durée.']),
+    AN('v_paires'),
+    D('prop', 'Somme des termes d\'une suite arithmétique', [`<span class="form fx"><span class="nw">_S =</span>${FR('{{nombre de termes}} × (premier terme + {{dernier terme}})', '2')}</span>`, 'Pour les _n premiers termes :<span class="form fx"><span class="nw">_S =</span>{_n × (u~1 + u~n)|2}</span>', 'Cette formule est valable seulement pour {{une suite arithmétique}}.'], { film: 'v_paires', f: paires2, lg: 'Pour le programme : _S = {10 × (15 + 51)|2} = {660|2} = 330 minutes.' }));
+  const calc = (c, titre, choix) => { const a = c.u(), r = c.r(), n = c.n, z = a + (n - 1) * r, S_ = n * (a + z) / 2;
+    B.push(EXO(titre, c.l(a, r, n), { an_: choix ? 'v_total' : 'v_paires' }));
+    if (choix) B.push(C('Que faut-il calculer pour répondre à la question ?', `La somme u~1 + u~2 + … + u~${n}`, [`Le terme u~${n}`, 'La raison _r'], c.p(n), ['Chercher si la question porte sur un seul rang ou sur plusieurs rangs réunis.']));
+    B.push(X('Calculer le dernier terme, puis la somme.', f => [`u~${n} = ${a} + ${f(n - 1)} × ${sg(r)} = ${f(z)}`, `_S = {${f(n)} × (${a} + ${f(z)})|2}`, `_S = ${f(S_)}`], br(corr_(a, r, n), `_S = {${n} × (${a} + ${z})|2} = {${nf(n * (a + z))}|2} = ${nf(S_)}`, c.s(nf(S_))), [`De u~1 à u~${n}, on fait un saut de moins que le rang.`, `De u~1 à u~${n}, il y a ${n} termes. Calculer la parenthèse en premier.`])); };
+  calc(pick([
+    { u: () => R(3, 8), r: () => R(2, 4), n: 12, l: (a, r, n) => `Pour un défi d'épargne, une personne met ${a} € de côté la semaine 1, puis, chaque semaine, ${r} € de plus que la semaine précédente, pendant ${n} semaines. On note u~n la somme, en €, mise de côté la semaine _n. On cherche la somme totale épargnée.`, s: v => `La personne épargne ${v} € en 12 semaines.` },
+    { u: () => R(12, 20), r: () => R(2, 4), n: 14, l: (a, r, n) => `Une personne lit ${a} pages le jour 1, puis, chaque jour, ${r} pages de plus que la veille, pendant ${n} jours. On note u~n le nombre de pages lues le jour _n. On cherche le nombre total de pages lues.`, s: v => `La personne lit ${v} pages en 14 jours.` },
+    { u: () => R(14, 22), r: () => R(2, 3), n: 15, l: (a, r, n) => `Une salle de spectacle compte ${n} rangs. Le rang 1 a ${a} fauteuils. Chaque rang a ${r} fauteuils de plus que le rang précédent. On note u~n le nombre de fauteuils du rang _n. On cherche le nombre total de fauteuils.`, s: v => `La salle compte ${v} fauteuils.` }]), 'Calculer une somme');
+  B.push(H('2. Terme ou somme ?'), AN('v_total'),
+    D('rem', 'Terme ou somme ?', ['Pour connaître la valeur {{à un seul rang}}, on calcule un terme u~n.', 'Pour connaître {{un total}} sur plusieurs rangs, on calcule une somme _S.']));
+  calc(pick([
+    { u: () => R(60, 80), r: () => -R(3, 5), n: 11, l: (a, r, n) => `Pour réduire son temps d'écran, une personne regarde son téléphone ${a} minutes le jour 1, puis, chaque jour, ${-r} minutes de moins que la veille. On note u~n la durée, en minutes, du jour _n. Combien de minutes regarde-t-elle son téléphone pendant les ${n} premiers jours ?`, p: () => 'La question porte sur les 11 premiers jours réunis : on calcule une somme.', s: v => `Elle regarde son téléphone ${v} minutes en 11 jours.` },
+    { u: () => R(40, 55), r: () => -R(2, 3), n: 13, l: (a, r, n) => `Un festival vend des billets pendant ${n} jours. Il en vend ${a} le jour 1, puis, chaque jour, ${-r} de moins que la veille. On note u~n le nombre de billets vendus le jour _n. Combien de billets vend-il en tout ?`, p: () => 'La question porte sur tous les jours réunis : on calcule une somme.', s: v => `Le festival vend ${v} billets en tout.` },
+    { u: () => R(24, 30), r: () => -2, n: 10, l: (a, r, n) => `Des verres sont empilés en pyramide sur ${n} étages. L'étage 1, en bas, compte ${a} verres. Chaque étage a ${-r} verres de moins que l'étage du dessous. On note u~n le nombre de verres de l'étage _n. Combien de verres faut-il pour construire toute la pyramide ?`, p: () => 'La question porte sur tous les étages réunis : on calcule une somme.', s: v => `Il faut ${v} verres.` }]), 'Choisir le bon calcul', 1);
+  return B;
+};
+/* version 1, longue : gardée pour l'aperçu professeur (?prof&v1) */
+SEQ1['premiere:0'] = SEQ['premiere:0'];
+SEQ['premiere:0'] = { ver: 2, sans: ['x_portail'], controle, seuil: 15, rappels: rappels.map(r => ({ ...r, b: () => r.b().slice(0, 2) })), // un seul exemple par rappel
+  parties: [
+    { t: 'Découvrir les suites', ic: '🔢', b: p1v2, ids: ['n_suite'], e0: 0 },
+    { t: 'Les suites arithmétiques', ic: '🪜', b: p2v2, ids: ['suite_suiv', 'suite_terme', 'suite_raison', 'l_seuil'], e0: 2 },
+    { t: 'La somme des termes', ic: '➕', b: p3v2, ids: ['suite_somme'], e0: 7 }
+  ] };
+
 })();
 
 /* ===== Maths en série : application ===== */
@@ -8357,14 +8508,17 @@ const preDe = i => PRE[S.course][i].split(' ');
 /* ===== Séquence complète d'un chapitre : prérequis (rappels guidés, puis contrôle sur 20), cours-activité, exercices =====
    Le contenu vient de SEQ (suites.js). Les blocs s'affichent les uns sous les autres : chaque réponse fait apparaître la suite. */
 const PROF = new URLSearchParams(location.search).has('prof'); // aperçu : tout est ouvert
-const seqDe = i => SEQ[chKey(i)];
-const sqz = i => S.seq[chKey(i)] || (S.seq[chKey(i)] = { rap: {}, p: {}, ex: {}, n: 0 });
+const V1_ = PROF && new URLSearchParams(location.search).has('v1');
+const seqDe = i => V1_ && SEQ1[chKey(i)] || SEQ[chKey(i)];
+const sqz = i => { // avancement de l'élève ; la version 2 a le sien et reprend les prérequis déjà validés
+  const v = seqDe(i).ver, k = chKey(i) + (v ? '#' + v : ''), a = v && S.seq[chKey(i)];
+  return S.seq[k] || (S.seq[k] = { rap: {}, p: {}, ex: {}, n: 0, ...(a ? { rap: { ...a.rap }, ok: a.ok, best: a.best, note: a.note, n: a.n || 0 } : {}) }); };
 const seqOuverte = i => PROF || !!sqz(i).ok;
 const partieFinie = (i, k) => PROF || !!(sqz(i).p[k] && sqz(i).p[k].fin);
 const LAB = { def: 'Définition', prop: 'Propriété', meth: 'Méthode', nota: 'Notation', rap: 'Rappel', att: 'Attention', rem: 'À retenir' };
 const partieDe = (i, id) => seqDe(i).parties.findIndex(p => p.ids.includes(id));
 /* un problème qui utilise deux parties s'ouvre avec la dernière */
-const pbSeq = i => { const der = new Map(); seqDe(i).parties.forEach((p, k) => p.ids.flatMap(pbs).forEach(x => der.set(x, k))); return [...der].sort((a, b) => a[1] - b[1]); };
+const pbSeq = i => { const der = new Map(); seqDe(i).parties.forEach((p, k) => p.ids.flatMap(pbs).filter(x => !(seqDe(i).sans || []).includes(x)).forEach(x => der.set(x, k))); return [...der].sort((a, b) => a[1] - b[1]); };
 const sansTitre = s => s.replace(/^Rappel · /, '');
 
 /* ----- affichage des blocs ----- */
@@ -8479,7 +8633,7 @@ function seqControle(i) {
 }
 
 /* ----- 2. cours-activité ----- */
-const blocsDe = (i, k) => { const p = sqz(i).p[k] || {}; return graine('seq' + i + k + (p.g || 1), seqDe(i).parties[k].b); };
+const blocsDe = (i, k) => { const p = sqz(i).p[k] || {}; return graine('seq' + (V1_ ? '' : seqDe(i).ver || '') + i + k + (p.g || 1), seqDe(i).parties[k].b); };
 function seqPartie(i, k, refaire) {
   const P_ = seqDe(i).parties[k], z = sqz(i).p[k] || (sqz(i).p[k] = { b: 0, g: R(1, 1e6), un: 0, tot: 0, s: 0, st: 0 });
   if (refaire) Object.assign(z, { b: 0, g: R(1, 1e6), un: 0, tot: 0, s: 0, st: 0 }); save();
@@ -8534,7 +8688,7 @@ function seqView(i) {
   const u = course().units[i], q = seqDe(i), z = sqz(i), ouv = seqOuverte(i), st = seqNext(i), nr = Object.keys(z.rap).length, s = seqStat(i).p, tous = q.parties.every((_, k) => partieFinie(i, k));
   const row = (a, ic, t, sub, sc, on, lock) => `<button class="exo ${on ? 'now' : ''} ${lock ? 'lock' : ''}" ${a} ${lock ? `data-lock="${lock}"` : ''}><span class="e">${lock ? '🔒' : ic}</span><b>${t}<small>${sub}</small></b><span class="sc">${lock ? '' : sc}</span></button>`, L1 = `Il faut d'abord obtenir plus de ${q.seuil} sur 20 au contrôle des prérequis.`;
   return `<button class="link" id="up">← ${course().name}</button><div class="unit"><span class="ic">${u.ic}</span><div><b>${u.t}</b><span>${course().name} · chapitre ${i + 1}</span></div></div>${barHTML(s)}<p class="muted small" style="margin:6px 0 0">${Math.round(s * 100)} % de la séquence</p>
-  ${PROF ? '<p class="note"><b>Aperçu professeur</b> : tout est ouvert, sans passer le contrôle.</p>' : ''}
+  ${PROF ? '<p class="note"><b>Aperçu professeur</b> : tout est ouvert, sans passer le contrôle.' + (SEQ1[chKey(i)] ? V1_ ? ' Version 1, longue. <a href="?prof">Revenir à la version 2</a>' : ' Version 2, courte. <a href="?prof&v1">Voir la version 1, longue</a>' : '') + '</p>' : ''}
   ${st ? `<button class="btn go2" id="sgo"><small>Étape suivante</small>${st.t}</button>` : '<p class="card" style="font-weight:800">👑 Séquence terminée. Chaque partie peut être refaite avec d\'autres nombres.</p>'}
   <h2 class="dif">1. Avant de commencer</h2>${row('data-q="rap"', '🧭', 'Rappels guidés', q.rappels.map(r => r.t).join(' · '), nr >= q.rappels.length ? '✅' : `${nr} / ${q.rappels.length}`, !ouv && nr < q.rappels.length)}${row('data-q="ctl"', '📝', 'Contrôle des prérequis', `10 questions, noté sur 20. La séquence s'ouvre avec plus de ${q.seuil}.`, z.best !== undefined ? `${nf(z.best)} / 20` : '›', !ouv && nr >= q.rappels.length, !PROF && !z.ok && nr < q.rappels.length ? 'Il faut d\'abord terminer les rappels guidés.' : '')}
   <h2 class="dif">2. Cours-activité</h2>${q.parties.map((p, k) => { const y = z.p[k], pc = y ? (y.fin ? 1 : y.b / y_len(i, k)) : 0; return `<button class="exo ${ouv && !pc && (!k || partieFinie(i, k - 1)) || pc && pc < 1 ? 'now' : ''} ${ouv ? '' : 'lock'}" data-q="p${k}" ${ouv ? '' : `data-lock="${L1}"`}><span class="nb">${ouv ? k + 1 : '🔒'}</span><b>${p.t}<small>Activité, cours et exemples à faire</small>${ouv ? barHTML(pc) : ''}</b><span class="sc">${pc === 1 ? '✅' : ouv ? '›' : ''}</span></button>`; }).join('')}${row('data-q="memo"', '📖', 'Mon cours', 'Les définitions, les propriétés et les méthodes déjà vues', '›', false, ouv ? '' : L1)}
@@ -9591,6 +9745,82 @@ s_paires: ['Regrouper les rangées deux par deux', () => { const S_ = 3.35, H_ =
 s_total: ['Une rangée ou plusieurs rangées', () => { const CU = [24, 51, 81, 114, 150, 189, 231]; return { h: 178, d: (p, i) => { const m = i ? Math.min(7, Math.floor(p(1) * 7 + .001)) : 0; return N_(10, k => { const n = 24 + 3 * k, w = n * 4.4, y = 154 - k * 16, on = i ? k < m : k === 6 && p(0) > .3; return rc(130 - w / 2, y, w, 14, on ? K[i ? 3 : 1] : '#DAD8EE', 1, 2) + (on ? tt(130, y + 11.6, n, '#fff', 12) : '') + tt(252, y + 12, k + 1, on ? K[0] : K[5], 12); }) + (i ? (m ? tt(298, 90, CU[m - 1], K[3], 26) : '') + tt(298, 110, 'sièges', K[3], 13, m ? 1 : 0) : tt(298, 66, 42, K[1], 26, p(0, .3)) + tt(298, 86, 'sièges', K[1], 13, p(0, .3))); }, s: [
   [`${U(7)} = [a:42:1]`, '« Dans la rangée 7 » : on regarde <1:cette rangée seulement>. On calcule un terme.'],
   [`_S = ${U(1)} + ${U(2)} + … + ${U(7)} = [s:231:3]`, '« Dans les 7 premières rangées » : on <3:cumule> les rangées 1 à 7. On calcule une somme.', 4200]] }; }]
+});
+
+/* ===== Animations de la version 2 des suites : niveaux de l'application (10 ; 40 ; 90 ; 160) et durée des séances (15 min, + 4) ===== */
+const PT = [10, 40, 90, 160], S4 = [15, 19, 23, 27];
+const etoiles = (x, y, n, o) => N_(n, k => tt(x + (k - (n - 1) / 2) * 14, y, '★', '#F2A100', 15, o));
+add({
+v_rang: ['Rang, terme et notation', () => { const X = k => 46 + k * 82; return { h: 172, d: p => N_(4, k => { const a = im(p, 0, k, 4), b = im(p, 1, k, 4), c = p(2), vu = k === 1; return etoiles(X(k), 24, k + 1, a) + fle(X(k), 32, X(k), 47, a, K[5], 2) + rc(X(k) - 27, 50, 54, 32, CL[1], a, 7, K[1]) + tt(X(k), 72, PT[k], K[1], 18, a) + ci(X(k), 103, 14, K[2], b) + tt(X(k), 109, k + 1, '#fff', 15, b) + (vu ? tt(X(k) - 5, 151, '_u', K[1], 24, c) + (c > .01 ? tt(mix(X(k), X(k) + 11, c), mix(109, 157, c), 2, K[2], 16, c) : '') : ux(X(k) - 5, 151, k + 1, K[0], 24, p(3))); }) + op(p(2), `<rect x="${X(1) - 37}" y="3" width="74" height="166" rx="12" fill="none" stroke="${K[3]}" stroke-width="3"/>`), s: [
+  ['10 ; 40 ; 90 ; 160', 'On écrit le nombre de points de chaque niveau, dans l\'ordre.'],
+  ['10 ; 40 ; 90 ; 160', 'On numérote la liste : 1, 2, 3, 4. Ce numéro est le <2:rang>.'],
+  [`${U(2)} = [t:40:1]`, 'Au rang <2:2>, on lit le terme <1:40>. Le rang se place en bas, à droite de la lettre _u.'],
+  [`${U(1)} ; ${U(2)} ; ${U(3)} ; ${U(4)}`, 'Chaque terme de la liste a donc son nom.']] }; }],
+
+v_indice: ['Changer de rang ou ajouter 1', () => { const X = k => 50 + k * 80; return { h: 158, d: p => { const g = p(1), r = p(2), x = X(1) + (g - r) * 80; return N_(4, k => { const v = k === 2 && g > .9 && r < .5; return rc(X(k) - 27, 52, 54, 36, v ? K[3] : CL[1], k === 1 || k === 2 ? 1 : .45, 8, v ? K[3] : K[1]) + tt(X(k), 76, k === 1 && r > .75 ? 41 : PT[k], v ? '#fff' : k === 1 && r > .75 ? K[4] : K[1], 19, k === 1 || k === 2 ? 1 : .5) + ux(X(k) - 4, 110, k + 1, K[0], 19); }) + op(r, rc(X(1) - 19, mix(6, 26, r), 38, 22, K[4], 1, 6) + tt(X(1), mix(22, 42, r), '+ 1', '#fff', 15)) + `<rect x="${(x - 35).toFixed(1)}" y="3" width="70" height="118" rx="12" fill="none" stroke="${K[2]}" stroke-width="3"/>` + op(1 - r, arc(X(1), X(2), 128, -9, g, K[2]) + tt(X(1.5), 154, 'rang + 1', K[2], 13, p(1, .7))); }, s: [
+  [`${U(2)} = [a:40:1]`, 'On part du terme de rang 2 : il vaut <1:40>.', 900],
+  [`_u<sub>2 + 1</sub> = ${U(3)} = [a:90:3]`, 'Le « + 1 » est dans l\'indice : on <2:change de rang>. On lit le terme suivant.'],
+  [`${U(2)} + 1 = [a:40:1] + 1 = [z:41:4]`, 'Le « + 1 » est à côté de _u : on <2:reste au même rang> et on ajoute <4:1> à la valeur.']] }; }],
+
+v_formule: ['Le même calcul à chaque niveau', () => { const Y = k => 36 + k * 40, li = (k, n, v, o, q) => tt(18, Y(k), 'Niveau', K[0], 17, o, 'start') + rc(82, Y(k) - 19, 32, 26, CL[2], o, 6, K[2]) + tt(98, Y(k), n, K[2], 18, o) + tt(140, Y(k), '10 ×', K[0], 18, o, 'start') + arc(102, 191, Y(k) - 21, 7, q, K[2]) + tt(193, Y(k), n, K[2], 20, lisse(q * 4 - 3)) + tt(204, Y(k) - 8, '2', K[0], 12, lisse(q * 4 - 3)) + tt(222, Y(k), v ? '= ' + v : '', K[3], 18, lisse(q * 4 - 3), 'start'); return { h: 208, d: p => N_(3, k => li(k, k + 1, PT[k], im(p, 0, k, 3), p(0, k * .3 + .1, k * .3 + .4))) + li(3, 8, 640, p(1, 0, .2), p(1, .25, .8)) + li(4, '_n', '', p(2, 0, .2), p(2, .25, .8)), s: [
+  ['10 × 3^{2} = 90', 'Le <2:numéro du niveau> prend toujours la même place dans le calcul.', 3600],
+  ['10 × 8^{2} = 10 × 64 = 640', 'Pour le niveau <2:8>, on met 8 à cette place. On calcule le carré en premier.', 2600],
+  [`_u<sub>_n</sub> = 10[b:_n:2]^{2}`, 'Pour un niveau quelconque, on écrit <2:_n> à cette place.', 2600]] }; }],
+
+v_sens: ['Suivre les termes de gauche à droite', () => { const L = [[PT, .7], [[90, 70, 45, 20], 1.25], [[12, 17, 9, 14], 6.5]], X = k => 50 + k * 80, B_ = 156; return { h: 184, d: (p, i) => { const [u, e] = L[i], Y = v => B_ - v * e; return ln(12, B_, 328, B_, K[5], 2) + N_(4, k => { const q = p(i, k * .12, k * .12 + .25); return rc(X(k) - 9, B_ - u[k] * e * q, 18, u[k] * e * q, CL[1], 1, 3, K[1]) + tt(X(k), 176, u[k], K[1], 17, q); }) + N_(3, k => { const q = p(i, .55 + k * .14, .7 + k * .14), m = u[k + 1] > u[k], y = t => mix(Y(u[k]), Y(u[k + 1]), t) - 13; return fle(X(k) + 3, y(3 / 80), X(k + 1) - 3, y(77 / 80), q, K[m ? 3 : 4], 4); }); }, s: [
+  ['10 &lt; 40 &lt; 90 &lt; 160', 'Points de chaque niveau : chaque flèche <3:monte>.', 2800],
+  ['90 &gt; 70 &gt; 45 &gt; 20', 'Charge d\'un téléphone, en % : chaque flèche <4:descend>.', 2800],
+  ['12 &lt; 17 &gt; 9 &lt; 14', 'Températures relevées, en °C : une flèche <3:monte>, la suivante <4:descend>. Il n\'y a pas de sens unique.', 2800]] }; }],
+
+v_nuage: ['Placer un terme dans le repère', () => { const r = rep_({ x0: 0, x1: 5, y0: 0, y1: 100, sy: 10, ux: 54, uy: 15.5, ly: 2, l: 38, xn: '_n', yn: '' }), pt = (p, i, n, v) => { const a = p(i, 0, .4), b = p(i, .45, .9); return seg(r.X(0), r.Y(0), r.X(n), r.Y(0), a, K[2], 5) + (b > 0 ? seg(r.X(n), r.Y(0), r.X(n), r.Y(v), b, K[1], 5) : '') + ci(r.X(a * n), r.Y(b * v), 6.5, b >= 1 ? K[3] : K[0]); }; return { h: 196, d: (p, i) => r.g + (i === 0 ? tt(r.X(3), r.Y(0) - 12, 'numéro du niveau : _n', K[2], 14, p(0, 0, .5)) + tt(r.X(0) + 12, r.Y(90), 'nombre de points', K[1], 14, p(0, .4, .9), 'start') : i === 1 ? pt(p, 1, 1, 10) + tt(r.X(1) + 10, r.Y(10) - 6, '(1 ; 10)', K[3], 16, p(1, .9), 'start') : ci(r.X(1), r.Y(10), 6.5, K[3]) + pt(p, 2, 2, 40) + tt(r.X(2) + 10, r.Y(40) - 6, '(2 ; 40)', K[3], 16, p(2, .9), 'start')), s: [
+  [`(_n ; ${U('_n')})`, 'Le <2:rang> se lit sur l\'axe horizontal, le <1:terme> sur l\'axe vertical.'],
+  [`${U(1)} = 10 → ([a:1:2] ; [b:10:1])`, 'Niveau 1 : on avance de <2:1>, puis on monte jusqu\'à <1:10>.', 2800],
+  [`${U(2)} = 40 → ([a:2:2] ; [b:40:1])`, 'Niveau 2 : on repart de zéro, on avance de <2:2>, puis on monte jusqu\'à <1:40>.', 2800]] }; }],
+
+v_raison: ['Le même nombre ajouté à chaque fois', () => { const e = 4.7, B_ = 160, X = k => 26 + k * 78; return { h: 188, d: (p, i) => ln(12, B_, 328, B_, K[5], 2) + N_(4, k => { if (!k) return rc(X(0), B_ - 15 * e * p(0), 50, 15 * e * p(0), K[1], 1, 3) + tt(X(0) + 25, 179, 15, K[1], 17, p(0)); const t = i > 1 ? 1 : i === 1 ? Math.max(0, Math.min(1, p(1, (k - 1) * .33, k * .33))) : 0, a = lisse(t * 2), b = lisse(t * 2 - 1), pr = S4[k - 1], x = mix(X(k - 1), X(k), a); return t <= .01 ? '' : rc(x, B_ - 15 * e, 50, 15 * e, K[1], a < 1 ? 1 : .55, 3) + N_(k - 1, j => rc(x, B_ - (19 + j * 4) * e, 50, 4 * e, K[2], .5, 3)) + rc(X(k), B_ - (pr + 4) * e - 26 * (1 - b), 50, 4 * e, K[2], b, 3) + tt(X(k) + 25, B_ - (pr + 2) * e + 5 - 26 * (1 - b), '+ 4', '#fff', 14, b) + tt(X(k) + 25, 179, S4[k], K[0], 17, b); }) + N_(3, k => arc2(X(k) + 29, B_ - S4[k] * e - 4, X(k + 1) + 21, B_ - S4[k + 1] * e - 4, 16, im(p, 2, k, 3), K[4])), s: [
+  [`${U(1)} = [a:15:1]`, 'La séance 1 dure <1:15 minutes>.', 1400],
+  ['15 ; 19 ; 23 ; 27', 'On garde la durée de la séance précédente, puis on ajoute <2:4 minutes>.', 5200],
+  [`${U('_n + 1')} = ${U('_n')} + [r:4:2]`, 'La hauteur de la marche ne change jamais : la raison est _r = <2:4>.']] }; }],
+
+v_reco: ['Comparer les différences', () => { const E = [12, 15, 18, 24], X = k => 42 + k * 72, li = (p, n, L, y) => N_(4, k => { const o = p(n, k * .08, k * .08 + .2); return rc(X(k) - 25, y, 50, 32, CL[1], o, 8, K[1]) + tt(X(k), y + 22, L[k], K[1], 17, o) + (k ? arc(X(k - 1) + 5, X(k) - 5, y - 3, 13, p(n, .3 + k * .15, .5 + k * .15), K[k === 3 && L === E ? 4 : 2], '+ ' + (L[k] - L[k - 1]), 15) : ''); }); return { h: 172, d: p => li(p, 0, S4, 42) + li(p, 1, E, 132) + tt(303, 65, '✓', K[3], 28, p(0, .92)) + tt(303, 155, '✗', K[4], 28, p(1, .92)), s: [
+  ['19 − 15 = 23 − 19 = 27 − 23 = 4', 'Notre programme : les trois différences sont <2:égales>. La suite est arithmétique.', 3200],
+  ['24 − 18 = [d:6:4]', 'Un autre programme : la dernière différence est <4:6>, et non 3. La suite n\'est pas arithmétique.', 3200]] }; }],
+
+v_terme: ['Compter les sauts', () => { const X = k => 22 + k * 33, W = 298 / 51; return { h: 172, d: (p, i) => { const pt = (k, o) => ci(X(k), 78, 7, k === 0 ? K[1] : K[0], o) + ux(X(k) - 4, 102, k + 1, k === 0 ? K[1] : K[0], 15, o); return ln(12, 78, 332, 78, '#C9C6EA', 3) + N_(4, k => pt(k, k ? p(0, (k - 1) * .25 + .1, (k - 1) * .25 + .3) : 1)) + N_(6, k => pt(k + 4, p(1, k * .15, k * .15 + .2))) + N_(9, k => { const q = k < 3 ? p(0, k * .28, k * .28 + .3) : p(1, (k - 3) * .15, (k - 3) * .15 + .2); return arc(X(k) + 2, X(k + 1) - 2, 68, 14, q, K[2]) + tt(X(k) + 17, 46, k + 1, K[2], 14, q); }) + (i > 1 ? rc(22, 122, 15 * W * p(2, 0, .15), 30, K[1], 1, 3) + tt(22 + 7.5 * W, 143, 15, '#fff', 15, p(2, .1, .2)) + N_(9, k => { const q = p(2, .18 + k * .08, .3 + k * .08); return rc(22 + (15 + 4 * k) * W, mix(80, 122, q), 4 * W, 30, K[2], q, 2) + tt(22 + (17 + 4 * k) * W, mix(101, 143, q), 4, '#fff', 13, q); }) + tt(22 + 33 * W, 168, '9 fois 4', K[2], 13, p(2, .9)) : ''); }, s: [
+  [`${U(4)} = [a:15:1] + [n:3:2] × [r:4:2]`, `De ${U(1)} à ${U(4)}, on compte les <2:sauts>, et non les points : il y en a <2:3>.`, 2600],
+  [`${U(10)} = [a:15:1] + [n:9:2] × [r:4:2]`, `De ${U(1)} à ${U(10)}, il y a 10 points mais seulement <2:9 sauts> : on ne saute pas pour arriver au premier terme.`, 3200],
+  [`${U(10)} = [a:15:1] + [m:36:2] = [z:51:3]`, 'On ajoute 9 fois <2:4> d\'un seul coup : 9\u00a0×\u00a04\u00a0=\u00a036.', 3600]] }; }],
+
+v_deux: ['Partager l\'écart en marches égales', () => { const N = 7, X = k => 34 + k * 40, Y = v => 150 - (v - 20) / 30 * 116; return { h: 180, d: p => ln(16, 150, 326, 150, '#C9C6EA', 2) + seg(X(6) + 10, Y(50), X(6) + 34, Y(50), p(1), K[4], 1.5, '3 3') + N_(N, k => ux(X(k) - 4, 171, k + 1, k % 6 ? K[5] : K[0], 15, k % 6 ? p(2) : p(0))) + fle(X(6) + 29, 150, X(6) + 29, Y(50), p(1), K[4], 4) + tt(X(6) + 35, 97, 30, K[4], 16, p(1, .5), 'start') + N_(6, k => { const q = im(p, 2, k, 6), y = Y(20 + 5 * k), z = Y(25 + 5 * k); return esc_(X(k), y, X(k + 1), z + (k === 5 ? 8 : 0), q, K[2]) + tt(X(k) + 20, y - 5, k + 1, K[2], 12, q * (1 - p(3))) + tt(X(k + 1) + 6, (y + z) / 2 + 5, 5, K[2], 13, p(3), 'start'); }) + ci(X(0), Y(20), 8, K[1], p(0)) + tt(X(0), Y(20) - 15, 20, K[1], 17, p(0)) + ci(X(6), Y(50), 8, K[3], p(0)) + tt(X(6) - 14, Y(50) - 1, 50, K[3], 17, p(0), 'end'), s: [
+  [`${U(1)} = [a:20:1] et ${U(7)} = [z:50:3]`, 'On connaît seulement la première et la septième durée.', 1500],
+  ['[z:50:3] − [a:20:1] = [e:30:4]', 'Entre ces deux séances, la durée augmente de <4:30 minutes>.', 1800],
+  ['7 − 1 = [n:6:2]', 'De la séance 1 à la séance 7, il y a <2:6 marches>, toutes de la même hauteur.', 3600],
+  ['_r = {[e:30:4]|[n:6:2]} = [r:5:2]', 'On partage 30 en 6 parts égales : chaque marche mesure <2:5>.']] }; }],
+
+v_droite: ['Avancer de 1, monter de 4', () => { const r = rep_({ x0: 0, x1: 5, y0: 0, y1: 30, sy: 2, ly: 5, ux: 54, uy: 12.5, l: 38, h: 20, xn: '_n', yn: '' }); return { h: 232, d: p => r.g + (p(2) > .01 ? seg(r.X(0), r.Y(11), r.X(4.7), r.Y(29.8), p(2), VIO, 3) : '') + N_(3, k => { const q = im(p, 1, k, 3); return q > .01 ? esc_(r.X(k + 1), r.Y(S4[k]), r.X(k + 2), r.Y(S4[k + 1]) + 7, q, K[2], '+ 4') + (k ? '' : tt(r.X(1.5), r.Y(15) + 16, '+ 1', K[5], 13, q)) : ''; }) + N_(4, k => ci(r.X(k + 1), r.Y(S4[k]), 7, K[1], im(p, 0, k, 4))), s: [
+  ['(1 ; 15), (2 ; 19), (3 ; 23), (4 ; 27)', 'Chaque séance donne un <1:point>.'],
+  ['_r = [r:4:2]', 'D\'un point au suivant, on avance de 1, puis on monte de <2:4>. La marche est toujours la même.', 3400],
+  ['coefficient directeur = [r:4:2]', 'Les marches sont identiques, donc une seule droite passe par tous les points.']] }; }],
+
+v_signe: ['Ce que change le signe de la raison', () => { const L = [[15, 4, 3], [90, -6, 4], [30, 0, 1]], X = k => 40 + k * 63; return { h: 196, d: (p, i) => { const [a, r, c] = L[i], y = k => r > 0 ? 152 - k * 28 : r < 0 ? 40 + k * 28 : 96, s_ = Math.sign(r), Q = k => k ? p(i, (k - 1) * .22, (k - 1) * .22 + .3) : 1; return N_(5, k => k ? (r ? esc_(X(k - 1), y(k - 1), X(k), y(k) + 8 * s_, Q(k), K[2]) : seg(X(k - 1), y(k - 1), X(k), y(k), Q(k), K[5], 2.5)) : '') + N_(5, k => { const o = k ? lisse(Q(k) * 4 - 3) : 1; return ci(X(k), y(k), 7, K[c], o) + tt(X(k) + (r ? 8 : 0), y(k) + (r > 0 ? -7 : r < 0 ? -9 : -14), a + k * r, K[c], 16, o, r ? 'start' : 'middle') + ux(X(k) - 4, 186, k + 1, K[0], 16, o); }) + (r ? tt(X(1) + 7 * s_, (y(0) + y(1)) / 2 + 9, (r > 0 ? '+ ' : '− ') + Math.abs(r), K[2], 14, p(i, .3, .5), r > 0 ? 'start' : 'end') : ''); }, s: [
+  ['_r = [r:4:3]', 'Raison positive : à chaque rang, on <3:monte> de 4.', 2800],
+  ['_r = [r:−6:4]', 'Raison négative : à chaque rang, on <4:descend> de 6.', 2800],
+  ['_r = [r:0:1]', 'Raison nulle : on ajoute 0. Les points restent <1:à la même hauteur>.', 2800]] }; }],
+
+v_seuil: ['Franchir le seuil', () => { const w = n => 15 + (n - 1) * 4, r = rep_({ x0: 0, x1: 22, y0: 0, y1: 110, sx: 2, sy: 10, ly: 2, ux: 25, uy: 14, l: 40, xn: '_n', yn: '' }), X = x => 40 + (x - 18) * 86, Y = v => 150 - (v - 80) * 8.5; return { h: 192, d: (p, i) => { const n = Math.floor(p(0) * 19 + .001); return i === 0 ? r.g + ln(r.X(0), r.Y(90), r.X(22), r.Y(90), K[4], 3, '7 5') + tt(r.X(.6), r.Y(90) - 7, 'seuil : 90', K[4], 14, 1, 'start') + N_(n, k => ci(r.X(k + 1), r.Y(w(k + 1)), 4.5, K[1])) + (n ? tt(r.X(n) + 9, r.Y(w(n)) + 16, w(n), K[1], 14, 1, 'start') : '') : ln(20, 150, 326, 150, INK, 2) + [18, 19, 20, 21].map(k => ln(X(k), 145, X(k), 155) + tt(X(k), 172, k, k === 20 && i > 1 ? K[3] : K[0], k === 20 && i > 1 ? 20 : 15)).join('') + ln(20, Y(90), 326, Y(90), K[4], 3, '7 5') + tt(24, Y(90) - 8, 'seuil : 90', K[4], 14, 1, 'start') + seg(X(17.8), Y(w(17.8)), X(21), Y(95), p(1, 0, .5), '#B9B3E8', 3) + (p(1) > .5 ? seg(X(19.75), Y(90), X(19.75), 150, p(1, .5), K[2], 2.5, '5 4') + ci(X(19.75), Y(90), 5, K[2]) + tt(X(19.75) - 6, 142, '19,75', K[2], 14, p(1, .8), 'end') : '') + (i > 1 ? [19, 20].map((k, j) => { const q = p(2, j * .5, j * .5 + .45); return ci(X(k), Y(w(k)), 7, K[j ? 3 : 1], q) + tt(X(k) + (j ? 4 : -11), Y(w(k)) + (j ? -13 : 20), w(k), K[j ? 3 : 1], 16, q, j ? 'middle' : 'end'); }).join('') : ''); }, s: [
+  ['séance 19 : 87 minutes', 'Les points montent de 4 en 4 vers le <4:seuil>. À la séance 19, il n\'est pas encore atteint.', 3800],
+  ['_x = [x:19,75:2]', 'On agrandit le dessin. La droite coupe le seuil pour _x = <2:19,75>. Ce nombre n\'est pas un rang.', 2600],
+  [`${U(19)} = 87 et ${U(20)} = [z:91:3]`, 'La séance 19 est sous le seuil. La séance <3:20> est la première à le dépasser.', 2600]] }; }],
+
+v_paires: ['Regrouper les séances deux par deux', () => { const S_ = 3.8, H_ = 14.4, Y = k => 146 - k * H_, C = [1, 2, 3, 4, 0]; return { h: 170, d: (p, i) => N_(10, k => { const n = 15 + 4 * k, bas = k < 5, c = K[C[Math.min(k, 9 - k)]], o = i ? 1 : p(0, k * .07, k * .07 + .25), q = bas ? im(p, 1, k, 5, 1.2) : 0, x = 34 + (bas ? q * (51 - 4 * k) * S_ : 0), y = mix(Y(k), Y(9 - k), q); return rc(x, y, n * S_, 12.6, c, o * (bas ? .72 : 1), 2) + tt(x + n * S_ / 2, y + 10.6, n, '#fff', 11.5, o) + (q < .5 ? tt(26, y + 11, k + 1, K[5], 12, o * (1 - 2 * q), 'end') : ''); }) + N_(5, k => tt(292, Y(9 - k) + 11, 66, K[C[k]], 14, im(p, 2, k, 5), 'start')) + (i > 1 ? op(p(2), fle(160, 92, 34, 92, 1, K[5], 2) + fle(160, 92, 285, 92, 1, K[5], 2) + tt(160, 110, '51 + 15 = 66 minutes', K[0], 15)) : '') + tt(160, 138, '5 paires de 66 minutes', K[3], 17, p(3)), s: [
+  ['15 + 19 + 23 + … + 51', 'Voici les 10 séances, avec leur durée en minutes.', 1800],
+  ['[b:51:1] + [a:15:1]', 'On glisse la séance 1 au bout de la séance 10, puis la séance 2 au bout de la séance 9, et ainsi de suite.', 5000],
+  ['51 + 15 = 47 + 19 = … = 66', 'Toutes les lignes ont la <3:même longueur> : 66 minutes.'],
+  ['_S = {10|2} × 66 = [s:330:3]', '10 séances forment <3:5 paires>. On multiplie au lieu d\'additionner dix nombres.']] }; }],
+
+v_total: ['Une séance ou plusieurs séances', () => { const CU = [15, 34, 57, 84, 115, 150, 189]; return { h: 178, d: (p, i) => { const m = i ? Math.min(7, Math.floor(p(1) * 7 + .001)) : 0; return N_(10, k => { const n = 15 + 4 * k, y = 8 + k * 16, on = i ? k < m : k === 6 && p(0) > .3; return rc(34, y, n * 4, 14, on ? K[i ? 3 : 1] : '#DAD8EE', 1, 2) + (on ? tt(34 + n * 2, y + 11.6, n, '#fff', 12) : '') + tt(26, y + 12, k + 1, on ? K[0] : K[5], 12, 1, 'end'); }) + (i ? (m ? tt(292, 86, CU[m - 1], K[3], 26) : '') + tt(292, 106, 'minutes', K[3], 13, m ? 1 : 0) : tt(292, 86, 39, K[1], 26, p(0, .3)) + tt(292, 106, 'minutes', K[1], 13, p(0, .3))); }, s: [
+  [`${U(7)} = [a:39:1]`, '« Combien de temps dure la séance 7 ? » On regarde <1:cette séance seulement> : on calcule un terme.'],
+  [`_S = ${U(1)} + ${U(2)} + … + ${U(7)} = [s:189:3]`, '« Combien de temps durent les 7 premières séances ? » On <3:cumule> les séances 1 à 7 : on calcule une somme.', 4200]] }; }]
 });
 
 /* ----- lecteur intégré à la page ----- */
