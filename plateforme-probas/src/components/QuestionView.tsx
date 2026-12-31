@@ -11,6 +11,7 @@ import MathText, { Figure, htmlDe, rendreHtml } from './MathText';
 import Champ from './Champ';
 import ArbreSVG from './ArbreSVG';
 import Duo from './Duo';
+import { Mascotte } from './Mascotte';
 
 export interface ResultatQuestion {
   ok: boolean;
@@ -360,7 +361,10 @@ export default function QuestionView(p: Props) {
       {fini && p.lectureSeule && !dernier && <p className="correction ko">Pas de réponse.</p>}
       {fini && dernier && p.correction !== false && (
         <div className={`correction ${dernier.ok ? '' : 'ko'}`} role="status">
-          <p className="font-extrabold">{dernier.ok ? (verdicts.length === 1 ? 'Juste du premier coup !' : 'Juste !') : 'Voici la correction.'}</p>
+          <p className="verdict">
+            <Mascotte humeur={dernier.ok ? (verdicts.length === 1 ? 'bravo' : 'content') : 'reflechit'} taille={52} />
+            {dernier.ok ? (verdicts.length === 1 ? 'Juste du premier coup !' : 'Juste !') : 'Voici la correction.'}
+          </p>
           {!dernier.ok && (
             <p>
               Réponse attendue : <MathText as="span" src={solution(q)} />

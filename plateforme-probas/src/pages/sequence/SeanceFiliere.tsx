@@ -8,6 +8,7 @@ import { estActif } from '../../engine/blocks';
 import { filiere } from '../../data/filieres';
 import { cleProgression, type ProgFiliere } from '../../services/progression';
 import Flux from '../../components/Flux';
+import { Fin } from '../../components/Mascotte';
 
 /** Séance d'approfondissement contextualisée : choisie automatiquement selon la filière de la classe. */
 function Seance({ c }: { c: CtxSequence }) {
@@ -35,7 +36,9 @@ function Seance({ c }: { c: CtxSequence }) {
         }}
         fin={
           <div className="carte">
-            <p className="text-xl font-black">Séance terminée !</p>
+            <Fin reussi>
+              <p className="text-xl font-black">Séance terminée !</p>
+            </Fin>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link className="btn" to={`/sequence/${c.sid}/problemes`}>
                 Faire le problème de ma filière

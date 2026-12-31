@@ -7,6 +7,7 @@ import { estActif, estCours } from '../../engine/blocks';
 import { cleProgression, type ProgActivite } from '../../services/progression';
 import Flux from '../../components/Flux';
 import { Encadre } from '../../components/Blocs';
+import { Fin } from '../../components/Mascotte';
 
 function Deroule({ c, k }: { c: CtxSequence; k: number }) {
   const a = useApp();
@@ -33,7 +34,9 @@ function Deroule({ c, k }: { c: CtxSequence; k: number }) {
       fin={
         fini && (
           <div className="carte border-2 border-green-200" data-testid="activite-finie">
-            <p className="text-xl font-black">Activité {k + 1} terminée !</p>
+            <Fin reussi>
+              <p className="text-xl font-black">Activité {k + 1} terminée !</p>
+            </Fin>
             <p>Le cours de la partie, à relire :</p>
             <div className="mt-2 grid gap-2">
               {blocs.filter(estCours).filter((b) => b.d !== 'rap').map((b, i) => (

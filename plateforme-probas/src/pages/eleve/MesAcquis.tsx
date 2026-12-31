@@ -2,6 +2,7 @@ import { useApp } from '../../app/contexte';
 import { CATALOGUE } from '../../content/index';
 import { competencesSequence, etiquetteMaitrise, maitrise } from '../../exerciseur/moteur';
 import { regularite, xp } from './stats';
+import { Bulle } from '../../components/Mascotte';
 
 export default function MesAcquis() {
   const a = useApp();
@@ -22,6 +23,7 @@ export default function MesAcquis() {
           </div>
         ))}
       </div>
+      {!a.tentatives.length && <Bulle>Les acquis se remplissent au fil des exercices.</Bulle>}
       {seqs.map((s) => (
         <section key={s.id} className="mt-6">
           <h2 className="text-xl font-bold">

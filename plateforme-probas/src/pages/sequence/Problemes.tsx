@@ -5,6 +5,7 @@ import { EX } from '../../engine/registre';
 import { avecGraine } from '../../engine/random';
 import { cleProgression, type ProgProblemes } from '../../services/progression';
 import QuestionView from '../../components/QuestionView';
+import { Fin } from '../../components/Mascotte';
 
 /** Problèmes de la séquence (tronc commun) + problème métier de la filière de la classe. */
 export const problemesDe = (c: CtxSequence, filiere: string): string[] => {
@@ -25,7 +26,9 @@ function Probleme({ id, onFini }: { id: string; onFini: () => void }) {
     <div>
       {fin ? (
         <div className="colonne">
-          <p className="text-xl font-black">Problème terminé !</p>
+          <Fin reussi>
+            <p className="text-xl font-black">Problème terminé !</p>
+          </Fin>
           <button type="button" className="btn mt-3" onClick={onFini}>
             Choisir un autre problème
           </button>

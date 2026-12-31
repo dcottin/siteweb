@@ -6,6 +6,7 @@ import { F, NIV, SEQX } from '../../engine/registre';
 import { cleProgression, type ProgBilan } from '../../services/progression';
 import QuestionView from '../../components/QuestionView';
 import { nf } from '../../engine/format';
+import { Fin } from '../../components/Mascotte';
 
 function Passation({ c, onFin }: { c: CtxSequence; onFin: (n: number, sur: number) => void }) {
   const a = useApp();
@@ -59,9 +60,11 @@ export default function Bilan() {
         return (
           <div className="colonne">
             {etat === 'fini' && (
-              <p className="text-2xl font-black">
-                {res[0]} réponses justes sur {res[1]}, soit {nf(Math.round((res[0] / res[1]) * 200) / 10)} / 20
-              </p>
+              <Fin reussi={res[0] / res[1] >= 0.75}>
+                <p className="text-2xl font-black">
+                  {res[0]} réponses justes sur {res[1]}, soit {nf(Math.round((res[0] / res[1]) * 200) / 10)} / 20
+                </p>
+              </Fin>
             )}
             {prec && etat !== 'fini' && (
               <p>

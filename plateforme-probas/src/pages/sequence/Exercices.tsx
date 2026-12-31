@@ -6,6 +6,7 @@ import { genererSerie, niveauValide, SEUIL_EX } from '../../engine/series';
 import { SEQX } from '../../engine/registre';
 import { cleProgression, type ProgSerie } from '../../services/progression';
 import QuestionView from '../../components/QuestionView';
+import { Etoile, Fin } from '../../components/Mascotte';
 
 function Niveaux({ c, k }: { c: CtxSequence; k: number }) {
   const a = useApp();
@@ -15,6 +16,11 @@ function Niveaux({ c, k }: { c: CtxSequence; k: number }) {
         const p = a.prog<ProgSerie>(cleProgression.serie(c.sid, k, lv));
         return (
           <Link key={lv} to={`/sequence/${c.sid}/exercices/${k}/${lv}`} className="niveau" data-niveau={lv}>
+            <span className="etoiles">
+              {Array.from({ length: lv }, (_, j) => (
+                <Etoile key={j} pleine={!!p?.valide} />
+              ))}
+            </span>
             <span>Niveau {lv}</span>
             {p?.valide && <span className="text-base text-green-700">validé</span>}
           </Link>
@@ -59,10 +65,12 @@ function Serie({ c, k, lv }: { c: CtxSequence; k: number; lv: number }) {
     });
     return (
       <div className="colonne" data-testid="fin-serie">
+        <Fin reussi={ok}>
         <p className="text-2xl font-black">
           {justes} réponses justes du premier coup sur {Q.length}
         </p>
         <p className={`mt-1 font-bold ${ok ? 'text-green-700' : 'text-amber-700'}`}>{ok ? `Niveau ${lv} validé !` : `Il faut ${Math.round(SEUIL_EX * 100)} % de réponses justes du premier coup pour valider le niveau.`}</p>
+        </Fin>
         <h3 className="mt-3 font-black">Bilan par acquis</h3>
         <ul className="mt-1 grid gap-1">
           {parAcquis

@@ -6,6 +6,7 @@ import { genererControle, pointsControle, prerequisAcquis } from '../../engine/s
 import { cleProgression, type ProgControle } from '../../services/progression';
 import QuestionView from '../../components/QuestionView';
 import { nf } from '../../engine/format';
+import { Fin } from '../../components/Mascotte';
 
 function Passation({ c, onFin }: { c: CtxSequence; onFin: (note: number, cles: string[]) => void }) {
   const a = useApp();
@@ -59,12 +60,12 @@ export default function Controle() {
         return (
           <div className="colonne">
             {etat === 'fini' ? (
-              <>
+              <Fin reussi={reussi}>
                 <p className="text-3xl font-black" data-testid="note-controle">
                   {nf(note)} / 20
                 </p>
                 <p className="mt-2 font-bold">{reussi ? 'Bravo, la séquence est ouverte.' : 'Il faut plus de 15 sur 20 : revoir les rappels, puis recommencer. Les questions changent à chaque essai.'}</p>
-              </>
+              </Fin>
             ) : (
               <p>
                 {prec ? (

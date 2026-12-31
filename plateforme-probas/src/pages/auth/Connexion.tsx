@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { MOT_DE_PASSE_DEMO } from '../../services/demo';
+import { Mascotte } from '../../components/Mascotte';
 
 const COMPTES_DEMO: [string, string][] = [
   ['prof@demo.fr', 'Professeur'],
@@ -34,9 +35,12 @@ export default function Connexion() {
   };
   return (
     <div className="connexion">
-      <div className="ouverture">
-        <p>Seconde, première et terminale</p>
-        <h1>Probabilités en bac pro</h1>
+      <div className="ouverture avec-pi">
+        <Mascotte taille={130} saute />
+        <div>
+          <p>Seconde, première et terminale</p>
+          <h1>Probabilités en bac pro</h1>
+        </div>
       </div>
       <form
         onSubmit={(e) => {

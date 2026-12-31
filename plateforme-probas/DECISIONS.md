@@ -39,7 +39,9 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 ## Pédagogie et affichage
 - **Style graphique** (refait le 31/12/2026, la première version faisait « trop IA ») : celui d'un manuel scolaire.
   - Page blanche, encre bleue, encadrés de cours à cadre et étiquette rouges, jaune surligneur pour l'étape en cours.
-  - Des filets et des listes à la place des cartes ; ni ombre, ni dégradé, ni pastille, ni émoji.
+  - Des filets et des listes à la place des cartes.
+  - Repris de « Maths en série » à la demande de Dc (`src/components/Mascotte.tsx`) : la mascotte Pi et ses expressions, sa bulle, les compteurs (jours de suite, points, objectif du jour), les étoiles des niveaux, la barre verte, les boutons en relief, les confettis et les pictogrammes d'étape.
+  - Objectif du jour : 100 points, soit dix réponses justes du premier coup (`OBJECTIF_JOUR`).
   - Le sommaire se lit comme une table des matières ; le plan en haut regroupe les étapes par partie.
 - **Format séquence** :
   - rappels guidés, puis contrôle des prérequis de 10 questions sur 20 (la suite s'ouvre au-dessus de 15) ;

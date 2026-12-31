@@ -1,7 +1,8 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
-import { PlanSequence, useSequence, type EtapePlan } from './commun';
+import { Avancement, PlanSequence, useSequence, type EtapePlan } from './commun';
 import { NIVEAUX } from '../../content/index';
+import { Bulle, Picto } from '../../components/Mascotte';
 
 /** Table des matières de la séquence : une ligne par partie, ses étapes à côté. */
 export default function Sommaire() {
@@ -20,11 +21,12 @@ export default function Sommaire() {
       <div className="ouverture">
         <p>{NIVEAUX.find((n) => n.id === c.info.niveau)?.nom} bac pro</p>
         <h1>{c.info.titre}</h1>
+        {!a.apercu && <Avancement faites={c.plan.filter((e) => e.suivi && e.fait).length} total={c.plan.filter((e) => e.suivi).length} />}
       </div>
       {!c.controleReussi && (
-        <p className="mb-2 text-lg">
-          Revoir les rappels, puis passer le contrôle des prérequis. La suite s&apos;ouvre avec <b>plus de 15 sur 20</b>.
-        </p>
+        <Bulle>
+          Revoir les rappels, puis passer le contrôle des prérequis. La suite s&apos;ouvre avec <b className="nw">plus de 15 sur 20</b>.
+        </Bulle>
       )}
       <div className="table-matieres">
         {blocs.map((b) => {
@@ -32,20 +34,27 @@ export default function Sommaire() {
           if (!E.length) return null;
           return (
             <section key={b.t}>
-              <h2>
-                {b.n && <span className="num">Partie {b.n}</span>}
-                {b.t}
+              <h2 className={b.n ? 'avec-num' : ''}>
+                {b.n && <span className="pastille-num" aria-hidden="true">{b.n}</span>}
+                <span>
+                  {b.n && <span className="num">Partie {b.n}</span>}
+                  {b.t}
+                </span>
               </h2>
               <ul>
                 {E.map((e) => (
                   <li key={e.id}>
                     {e.ouvert ? (
                       <Link to={e.to}>
-                        {e.t}
+                        <Picto id={e.id} />
+                        <span className="nom-etape">{e.t}</span>
                         {e.fait && <span className="etat">fait</span>}
                       </Link>
                     ) : (
-                      <span className="ferme">{e.t}</span>
+                      <span className="ferme">
+                        <Picto id={e.id} />
+                        <span className="nom-etape">{e.t}</span>
+                      </span>
                     )}
                   </li>
                 ))}

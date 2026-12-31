@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { LIBELLE_STATUT, statutSuivi, type Copie, type Devoir } from '../../dm/devoirs';
+import { Bulle } from '../../components/Mascotte';
 
 const date = (d: string) => new Date(d).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -29,7 +30,7 @@ export default function MesDM() {
       {!L ? (
         <p>Chargement…</p>
       ) : !L.length ? (
-        <p className="carte mt-3">Aucun devoir pour le moment.</p>
+        <Bulle>Aucun devoir pour le moment.</Bulle>
       ) : (
         groupes.map(([t, f]) => {
           const G = L.filter(f);

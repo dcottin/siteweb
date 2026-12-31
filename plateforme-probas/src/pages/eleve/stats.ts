@@ -3,6 +3,10 @@ import type { Tentative } from '../../exerciseur/moteur';
 
 export const xp = (T: Tentative[]): number => T.reduce((s, t) => s + (t.premier ? 10 : t.ok ? 4 : 1), 0);
 
+/** objectif quotidien : dix réponses justes du premier coup */
+export const OBJECTIF_JOUR = 100;
+export const xpDuJour = (T: Tentative[], maintenant = new Date()): number => xp(T.filter((t) => jourDe(t.date) === maintenant.toISOString().slice(0, 10)));
+
 const jourDe = (d: string) => d.slice(0, 10);
 
 /** jours d'activité sur les 14 derniers jours, et série de jours consécutifs en cours */

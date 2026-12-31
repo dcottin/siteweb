@@ -6,6 +6,7 @@ import { defSequence, infoSequence, type SequenceInfo } from '../../content/inde
 import type { SequenceDef } from '../../engine/registre';
 import { prerequisAcquis } from '../../engine/sequence';
 import { cleProgression, type ProgActivite, type ProgControle, type ProgCours, type ProgSerie } from '../../services/progression';
+import { Bulle } from '../../components/Mascotte';
 
 export interface EtapePlan {
   id: string;
@@ -14,6 +15,8 @@ export interface EtapePlan {
   ouvert: boolean;
   fait: boolean;
   partie?: number;
+  /** étape dont l'élève peut venir à bout (les autres ne comptent pas dans l'avancement) */
+  suivi?: boolean;
 }
 
 export interface CtxSequence {
@@ -64,7 +67,21 @@ export function construireSequence(a: ReturnType<typeof useApp>, sid: string): C
     { id: 'fiche', to: `${base}/fiche`, t: 'Fiche à imprimer', ouvert: controleReussi, fait: false }
   );
   if (a.ouvert(`exo:${sid}`)) plan.push({ id: 'exerciseur', to: `/exerciseur?sequence=${sid}`, t: 'Exerciseur', ouvert: controleReussi, fait: false });
+  const LIBRES = ['simulation', 'problemes', 'jeux', 'fiche', 'exerciseur'];
+  plan.forEach((e) => (e.suivi = !LIBRES.includes(e.id)));
   return { sid, info, seq, plan, controleReussi, etape: (id) => plan.find((e) => e.id === id) };
+}
+
+/** Barre d'avancement de la séquence. */
+export function Avancement({ faites, total }: { faites: number; total: number }) {
+  return (
+    <div className="avancement">
+      <progress className="avance" max={Math.max(1, total)} value={faites} aria-label="Avancement de la séquence" />
+      <span>
+        {faites} étape{faites > 1 ? 's' : ''} sur {total}
+      </span>
+    </div>
+  );
 }
 
 /** Plan de la séquence : toujours en haut de l'écran, jamais dans une barre latérale. Étapes groupées par partie. */
@@ -131,8 +148,8 @@ export function EcranSequence({ etape, titre, sous, children }: { etape: string;
 
 function Ferme({ c }: { c: CtxSequence }) {
   return (
-    <div>
-      <p>{c.controleReussi ? 'Cette étape s\u2019ouvre après l\u2019activité ou le cours de la partie.' : 'Cette étape s\u2019ouvre après le contrôle des prérequis, avec plus de 15 sur 20.'}</p>
+    <div className="colonne">
+      <Bulle humeur="reflechit">{c.controleReussi ? 'Cette étape s\u2019ouvre après l\u2019activité ou le cours de la partie.' : 'Cette étape s\u2019ouvre après le contrôle des prérequis, avec plus de 15 sur 20.'}</Bulle>
       <Link className="btn mt-3" to={c.controleReussi ? `/sequence/${c.sid}` : `/sequence/${c.sid}/controle`}>
         {c.controleReussi ? 'Revenir au sommaire' : 'Aller au contrôle'}
       </Link>
