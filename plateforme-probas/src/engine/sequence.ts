@@ -62,3 +62,35 @@ export function coursPartie(seq: SequenceDef, k: number, graine = 'cours'): Sect
 
 /** Les exercices de la partie k s'ouvrent après l'activité k OU le cours k. */
 export const exercicesOuverts = (activiteFinie: boolean, coursVu: boolean): boolean => activiteFinie || coursVu;
+
+export interface QuestionBilan {
+  partie: number;
+  serie: string;
+  i: number;
+  ac: number;
+  lv: number;
+  question: import('./questions').Question;
+}
+
+/** Bilan de 15 questions : 5 par partie (2 de niveau 1, 2 de niveau 2, 1 de niveau 3), dans l'ordre du cours, sans doublon. */
+export function genererBilan(seq: SequenceDef, graine: string, F_: Record<string, (() => import('./questions').Question)[]>, NIV_: Record<string, number[]>, ai_: (x: string) => number[] | undefined): QuestionBilan[] {
+  return avecGraine(graine, () => {
+    const vus = new Set<string>();
+    return seq.parties.flatMap((p, partie) => {
+      const niv = NIV_[p.x] || [];
+      const ai = ai_(p.x);
+      const choisir = (lv: number, n: number) =>
+        shuffle(niv.map((v, i) => (v === lv && (!ai || ai[i] >= 0) ? i : -1)).filter((i) => i >= 0))
+          .slice(0, n)
+          .sort((a, b) => a - b);
+      return ([[1, 2], [2, 2], [3, 1]] as const).flatMap(([lv, n]) =>
+        choisir(lv, n).map((i) => {
+          let q = F_[p.x][i]();
+          for (let e = 0; vus.has(cleQuestion(q)) && e < 20; e++) q = F_[p.x][i]();
+          vus.add(cleQuestion(q));
+          return { partie, serie: p.x, i, ac: ai ? ai[i] : 0, lv, question: q };
+        })
+      );
+    });
+  });
+}

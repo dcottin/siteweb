@@ -301,6 +301,15 @@ export class Classeur {
     if (Array.isArray(v)) return null;
     return v as Valeur;
   }
+  /** Nouveau tirage des fonctions ALEA (touche F9 des tableurs). */
+  recalculer(): void {
+    this.hf.rebuildAndRecalculate();
+  }
+  /** Contenus (formules comprises) de toute la feuille, pour l'enregistrer. */
+  exporter(): string[][] {
+    const { lignes, colonnes } = this.dimensions();
+    return Array.from({ length: lignes }, (_, r) => Array.from({ length: colonnes }, (_, c) => this.contenu(c, r)));
+  }
   detruire(): void {
     this.hf.destroy();
   }

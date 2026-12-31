@@ -1,6 +1,6 @@
 /** Modèle de question : une forme de réponse par `kind`. Tous les textes sont en écriture courte (voir mathText.ts). */
 import { shuffle } from './random';
-import { gcd } from './format';
+import { gcd, nf } from './format';
 import type { Geo } from './svg';
 
 export interface Champ {
@@ -153,13 +153,13 @@ export const cleQuestion = (q: Question): string => {
 export const solution = (q: Question): string => {
   switch (q.kind) {
     case 'num':
-      return String(q.a);
+      return nf(q.a) + (q.unit ? ' ' + q.unit : '');
     case 'qcm':
       return q.a;
     case 'frac':
       return `{${q.a[0]}|${q.a[1]}}`;
     case 'place':
-      return `(${q.a[0]} ; ${q.a[1]})`;
+      return `(${nf(q.a[0])} ; ${nf(q.a[1])})`;
     case 'order':
       return q.a.join(' ; ');
     case 'check':
@@ -168,6 +168,6 @@ export const solution = (q: Question): string => {
       return q.pairs.map((p) => `${p[0]} : ${p[1]}`).join(' ; ');
     case 'multi':
     case 'arbre':
-      return q.fields.map((f) => String(f.a)).join(' ; ');
+      return q.fields.map((f) => (typeof f.a === 'number' ? nf(f.a) : f.a)).join(' ; ');
   }
 };

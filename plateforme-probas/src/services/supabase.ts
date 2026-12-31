@@ -72,7 +72,11 @@ export class SupabaseService implements DataService {
   readonly mode = 'supabase' as const;
   readonly sb: SupabaseClient;
   constructor(url: string, cle: string) {
-    this.sb = createClient(url, cle, { auth: { persistSession: true, autoRefreshToken: true } });
+    this.sb = createClient(url, cle, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    // lien « mot de passe oublié » : ouvrir l'écran de choix du nouveau mot de passe
+    this.sb.auth.onAuthStateChange((e) => {
+      if (e === 'PASSWORD_RECOVERY') window.location.hash = '#/mot-de-passe';
+    });
   }
   private async uid(): Promise<string> {
     const { data } = await this.sb.auth.getUser();
@@ -95,13 +99,15 @@ export class SupabaseService implements DataService {
     return p;
   }
   async inscription(i: Inscription) {
-    const { data: ok, error: e0 } = await this.sb.rpc('code_classe_valide', { p_code: i.code.trim().toUpperCase() });
-    erreur(e0);
-    if (!ok) throw new Error('Code classe inconnu : le demander au professeur.');
+    if (!i.professeur) {
+      const { data: ok, error: e0 } = await this.sb.rpc('code_classe_valide', { p_code: i.code.trim().toUpperCase() });
+      erreur(e0);
+      if (!ok) throw new Error('Code classe inconnu : le demander au professeur.');
+    }
     const { data, error } = await this.sb.auth.signUp({
       email: i.email.trim(),
       password: i.motDePasse,
-      options: { data: { prenom: i.prenom.trim(), nom: i.nom.trim(), code_classe: i.code.trim().toUpperCase() }, emailRedirectTo: window.location.origin + window.location.pathname }
+      options: { data: { prenom: i.prenom.trim(), nom: i.nom.trim(), code_classe: i.professeur ? '' : i.code.trim().toUpperCase() }, emailRedirectTo: window.location.origin + window.location.pathname }
     });
     erreur(error);
     if (!data.session) throw new Error('Compte créé : ouvrir le lien reçu par e-mail pour confirmer l\u2019adresse, puis se connecter.');
@@ -200,7 +206,7 @@ export class SupabaseService implements DataService {
     erreur(error);
   }
   async reinitialiserMotDePasse(eleve: Profil) {
-    const { error } = await this.sb.auth.resetPasswordForEmail(eleve.email, { redirectTo: window.location.origin + window.location.pathname + '#/mot-de-passe' });
+    const { error } = await this.sb.auth.resetPasswordForEmail(eleve.email, { redirectTo: window.location.origin + window.location.pathname });
     erreur(error);
     return `Un lien de réinitialisation a été envoyé à ${eleve.email}.`;
   }

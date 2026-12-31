@@ -222,9 +222,18 @@ export class DemoService implements DataService {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Adresse e-mail non valide.');
     if (i.motDePasse.length < 8) throw new Error('Le mot de passe doit contenir au moins 8 caractères.');
     if (this.db.comptes.some((x) => x.email === email)) throw new Error('Un compte existe déjà avec cette adresse.');
-    const classe = this.db.classes.find((c) => c.code === i.code.trim().toUpperCase() && !c.archivee);
-    if (!classe) throw new Error('Code classe inconnu : le demander au professeur.');
-    const c: Compte = { id: nouvelId(), email, motDePasse: i.motDePasse, prenom: i.prenom.trim(), nom: i.nom.trim(), role: 'student', classeId: classe.id, creeLe: new Date().toISOString() };
+    const classe = i.professeur ? undefined : this.db.classes.find((c) => c.code === i.code.trim().toUpperCase() && !c.archivee);
+    if (!i.professeur && !classe) throw new Error('Code classe inconnu : le demander au professeur.');
+    const c: Compte = {
+      id: nouvelId(),
+      email,
+      motDePasse: i.motDePasse,
+      prenom: i.prenom.trim(),
+      nom: i.nom.trim(),
+      role: i.professeur ? 'teacher' : 'student',
+      classeId: classe ? classe.id : null,
+      creeLe: new Date().toISOString()
+    };
     this.db.comptes.push(c);
     this.sauver();
     return this.connexion(email, i.motDePasse);

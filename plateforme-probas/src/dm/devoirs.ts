@@ -133,6 +133,21 @@ export function repondre(dm: Devoir, sujet: QuestionDm[], c: Copie, k: number, r
   return { copie: { ...c, reponses: { ...c.reponses, [k]: r }, maj: maintenant }, ok: v.ok, accepte: true, near: v.near };
 }
 
+/** Recalcule une copie à partir des seules réponses saisies (le professeur ne fait jamais confiance aux verdicts enregistrés). */
+export function recalculer(dm: Devoir, sujet: QuestionDm[], c: Copie): Copie {
+  const reponses: Record<number, ReponseItem> = {};
+  for (const [k, r] of Object.entries(c.reponses)) {
+    const q = sujet[Number(k)];
+    if (!q) continue;
+    const essais = r.essais.slice(0, dm.essais);
+    const V = essais.map((e) => juger(q.question, e, { tolerance: dm.tolerance || undefined }));
+    const i = V.findIndex((v) => v.ok);
+    const garde = i >= 0 ? essais.slice(0, i + 1) : essais;
+    reponses[Number(k)] = { essais: garde, ok: i >= 0, part: V.slice(0, garde.length).reduce((m, v) => Math.max(m, v.part), 0) };
+  }
+  return { ...c, reponses };
+}
+
 export const rendre = (c: Copie, maintenant: string): Copie => ({ ...c, statut: 'rendu', renduLe: maintenant, maj: maintenant });
 
 export interface Resultat {

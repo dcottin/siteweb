@@ -35,6 +35,8 @@ export interface Inscription {
   prenom: string;
   nom: string;
   code: string;
+  /** compte professeur : pas de code classe ; le rôle est donné par l'administrateur (seed.sql), directement en mode démo */
+  professeur?: boolean;
 }
 
 export interface ProgressionLigne {

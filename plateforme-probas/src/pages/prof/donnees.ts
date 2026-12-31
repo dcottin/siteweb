@@ -1,0 +1,33 @@
+/** Chargement des données du professeur (hook générique avec rechargement). */
+import { useCallback, useEffect, useState } from 'react';
+import { useApp } from '../../app/contexte';
+import type { DataService } from '../../services/types';
+
+export function useDonnees<T>(f: (s: DataService) => Promise<T>, deps: unknown[] = []): { d: T | null; recharger: () => void; erreur: string | null } {
+  const a = useApp();
+  const [d, setD] = useState<T | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!a.service) return;
+    let vivant = true;
+    f(a.service)
+      .then((x) => vivant && setD(x))
+      .catch((e) => vivant && setErreur(e.message));
+    return () => {
+      vivant = false;
+    };
+  }, [a.service, n, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { d, erreur, recharger: useCallback(() => setN((x) => x + 1), []) };
+}
+
+export const dateFr = (d: string | undefined | null) => (d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+
+export function telecharger(nom: string, contenu: string, type = 'text/csv;charset=utf-8') {
+  const b = new Blob([contenu], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = nom;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
