@@ -392,6 +392,9 @@ sup .frc{font-size:.86em}
 
 .rt-b{border-radius:14px;padding:11px 15px;margin:20px 0 0;background:#E03131;color:#fff}.rt-b.ap{background:#1864AB}.rt-b>b{display:block;font-size:19px;font-weight:900;line-height:1.3}.rt-b>span{font-size:15.5px;font-weight:700}.bilr{text-align:left}.bilr h2{margin-top:0}.fs .rt-b{background:none;color:#C92A2A;border-left:5px solid #C92A2A;padding:3px 10px;margin:14px 0 8px;border-radius:0;break-after:avoid}.fs .rt-b.ap{color:#1864AB;border-color:#1864AB}
 
+.lg,.q,.qz,.qc>p,.enc p,.dn li,.pu li,.ind,.corr .ex,.choice,.cle-c p,.cle-c li{text-wrap:pretty}.lg,.q,.qz,.enc p,.qc>p,.choices button,.act-b>b,.exo-b>b,.cours-h{text-wrap:balance}.lg.ls{margin-top:-4px}
+@media(max-width:480px){.part .pb>*:not(.q){margin-left:-40px}.part .pn{width:28px;height:28px;font-size:15px}.part{gap:12px}.part .pb .q{padding-top:1px;font-size:17.5px;line-height:1.4}.part .pb .mbody{font-size:16.5px}.part .lg{margin:9px 0;line-height:1.75}.part .lg.ls{margin-top:-3px}.part .lg .cell{padding:3px 3px;margin:1px 2px;font-size:16.5px}.part .pb .tw{margin-left:-4px;margin-right:-4px}.act-b,.exo-b{font-size:16.5px;line-height:1.45}}
+
 /* =====================================================================
    Affichage selon l'écran. Téléphone : une colonne (style.css).
    Tablette (640 px et plus) : deux colonnes de cartes.
@@ -520,7 +523,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="ddb5bcfcda";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="b5d96bd224";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -1167,13 +1170,16 @@ const morceaux_ = h => { const t = document.createElement('template'); t.innerHT
   t.content.childNodes.forEach(n => { if (n.nodeType === 1 && (BLOC_.test(n.tagName) || n.tagName === 'BR' || n.querySelector('table,div,svg,p'))) { ferme(); if (n.tagName !== 'BR') M.push({ b: prog_(n) }); } else s += n.nodeType === 3 ? n.textContent.replace(/&/g, '&amp;').replace(/</g, '&lt;') : n.outerHTML; }); ferme(); return M; };
 const memo_ = new Map(), garde_ = (c, h, f) => { const k = c + h; if (!memo_.has(k)) { if (memo_.size > 400) memo_.clear(); memo_.set(k, f(h)); } return memo_.get(k); };
 /* énoncé d'exercice, d'activité ou de problème */
-const aere = h => !h ? '' : garde_('e', h, h => morceaux_(h).map(m => m.b || ligne_(m)).join('').replace(/<\/ul><ul class="dn">/g, ''));
+/* un nombre reste sur la même ligne que le mot qu'il précise : « niveau 3 », « 10 séances », « 3 et 4 » */
+const MN_ = /((?<![a-zàâéèêîôû])(?:niveau|jour|séance|rang|semaine|mois|étape|partie|secteur|numéro|année|heure|minute|groupe|cas|question|figure|point|carte|salle|rangée|terme|places?|sur|parmi|par|à|de|et|les|des|il faut)s?) (?=[\d−])/gi;
+const colle_ = h => String(h).replace(/(^|>)([^<]+)/g, (_, a, t) => a + t.replace(MN_, '$1\u00a0').replace(/(\d) (?=(?:et|ou|à) \d)/g, '$1\u00a0').replace(/(\d) (?=[a-zàâéèêîôû€%°]{1,9}(?![a-zàâéèêîôû]))/g, '$1\u00a0'));
+const aere = h => !h ? '' : colle_(garde_('e', h, h => morceaux_(h).map(m => m.b || ligne_(m)).join('').replace(/<\/ul><ul class="dn">/g, '')));
 /* question : le contexte en lignes, puis la consigne en gras */
-const aereQ = h => !h ? '' : garde_('q', h, h => {
+const aereQ = h => !h ? '' : colle_(garde_('q', h, h => {
   const M = morceaux_(h), P = M.filter(m => !m.b); if (P.length < 2) return h; const df = m => /^[A-Z]\u0305? : «/.test(vis_(m)), R_ = P.filter(m => !df(m)), d = M.lastIndexOf(R_.length ? R_[R_.length - 1] : P[P.length - 1]); let q = d;
   while (q > 0 && !M[q - 1].b && /^(Arrondir|Conclure|Justifier|Exprimer|Répondre|Le résultat|Prendre|Donner (le|la|les|un|une|sa) (résultat|réponse|valeur|arrondi))\b/.test(vis_(M[q])) && !/^On /.test(vis_(M[q - 1]))) q--;
   return `<div class="qc">${M.slice(0, q).map(m => m.b || ligne_(m)).join('')}</div>${M.slice(q).map((m, n) => m.b || (q + n > d ? ligne_(m) : `<p class="qz">${m}</p>`)).join('')}`.replace(/<\/ul><ul class="dn">/g, '');
-});
+}));
 
 /* ===== Figures et formes de questions (version 2) ===== */
 const INK = '#2B2A6B', VIO = '#5B4BDB', ORA = '#D9480F';
@@ -6574,6 +6580,25 @@ document.addEventListener('click', e => {
 const cellHTML = (w, lab) => `<input class="cell${(w || 5) > 4 ? ' wide' : ''}" style="width:${(w || 5) + 1.6}ch" autocomplete="off" aria-label="${lab}" ${TOUCH ? 'inputmode="none"' : 'inputmode="decimal"'}>`;
 const hasInputs = q => q.kind === 'num' || q.kind === 'frac' || (q.kind === 'multi' && q.fields.some(f => !f.opts));
 
+/* mise en ligne soignée : une phrase par ligne ; une case n'est jamais séparée du mot qui la précède, ni de la ponctuation ou du petit mot qui la suit */
+function soigne(el) {
+  el.querySelectorAll('.lg').forEach(l => {
+    if (l.closest('table')) return;
+    for (let c = l; c;) { // après une case, « . Phrase » commence une nouvelle ligne
+      let suite = 0;
+      for (const f of c.querySelectorAll(':scope > [data-f]')) { const t = f.nextSibling, m = t && t.nodeType === 3 && t.data.match(/^\s*\.\s+(?=[A-ZÀÉÊ])/); if (!m) continue; t.splitText(m[0].length); t.data = '.'; suite = document.createElement('div'); suite.className = 'lg ls'; while (t.nextSibling) suite.appendChild(t.nextSibling); c.after(suite); break; }
+      c = suite;
+    }
+  });
+  el.querySelectorAll('.lg > [data-f]').forEach(f => {
+    if (f.closest('table')) return;
+    const g = document.createElement('span'), av = f.previousSibling, liste = f.querySelector('select'); g.className = 'nw'; f.before(g);
+    if (!liste && av && av.nodeType === 3) { const m = av.data.match(/\S+\s*$/); if (m && m[0].length < 16) g.appendChild(av.splitText(av.data.length - m[0].length)); }
+    g.appendChild(f);
+    const ap = g.nextSibling; if (ap && ap.nodeType === 3) { const fin = !ap.nextSibling && ap.data.trim().length < (liste ? 3 : 13), m = fin ? [ap.data] : ap.data.match(/^\s*[.,;:%€)]+/); if (m) { ap.splitText(m[0].length); g.appendChild(ap); } }
+  });
+  el.querySelectorAll('.lg .nw').forEach(g => { const l = g.closest('.lg'); if (l.clientWidth && g.scrollWidth > l.clientWidth || g.offsetWidth > l.clientWidth && l.clientWidth) g.classList.remove('nw'); });
+}
 function comp(q, el, onChange) {
   const chg = () => onChange && onChange(api_.ready()); let locked = false;
   const api_ = { ready: () => false, judge: () => ({ ok: false }), lock() { locked = true; el.querySelectorAll('input,select,button').forEach(x => x.disabled = true); } };
@@ -6599,8 +6624,9 @@ function comp(q, el, onChange) {
       return { ok, near: !ok && eq ? 'C\'est la bonne valeur, mais la fraction peut encore être simplifiée.' : undefined };
     };
   } else if (q.kind === 'multi') {
-    el.innerHTML = `<div class="mbody">${q.body}</div>`;
+    el.innerHTML = `<div class="mbody">${colle_(q.body)}</div>`;
     q.fields.forEach((f, i) => { const s = el.querySelector(`[data-f="${i}"]`); s.innerHTML = f.opts ? `<select class="csel" aria-label="Choix ${i + 1}"><option value="">…</option>${f.opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>` : cellHTML(f.w || Math.max(4, String(nf(f.a)).length), 'Case ' + (i + 1)); });
+    soigne(el);
     bindInputs(); el.querySelectorAll('select').forEach(s => s.onchange = () => { s.classList.remove('ko'); chg(); });
     const F_ = q.fields.map((f, i) => el.querySelector(`[data-f="${i}"]`).firstElementChild), val = i => q.fields[i].opts ? F_[i].value : parseNum(F_[i].value), good = (i, a) => q.fields[i].opts ? val(i) === a : same(val(i), a);
     api_.ready = () => F_.every(x => String(x.value).trim());
@@ -13053,7 +13079,7 @@ const titreR = '🧠 Ce que je retiens';
 const actif = b => b.q !== undefined || b.d !== undefined;
 function numerote(B, e0 = 0) { let e = e0, n = 0, an = ''; B.forEach((b, k) => { if (b.h !== undefined) an = ''; if (b.an) an = b.an; if (b.an_) an = b.an_; if (b.q) b.film = an; if (b.d) { const v = B[k - 1] && B[k - 1].an; if (v) b.film = v; else if (B[k + 1] && B[k + 1].an) b.film = B[k + 1].an; } if (b.h !== undefined || b.ex !== undefined) n = 0; if (b.ex !== undefined) { e++; b.no = e; } if (b.q) { if (b.ex === undefined) n++; b.n = n; } }); return B; }
 /* réponse remise dans l'énoncé, pour les blocs déjà faits */
-const rempli = q => q.kind === 'multi' ? q.body.replace(/<span data-f="(\d+)"><\/span>/g, (_, k) => `<b class="gr">${q.fields[k].opts ? esc(q.fields[k].a) : nf(q.fields[k].a)}</b>`)
+const rempli = q => q.kind === 'multi' ? colle_(q.body).replace(/<span data-f="(\d+)"><\/span>/g, (_, k) => `<b class="gr">${q.fields[k].opts ? esc(q.fields[k].a) : nf(q.fields[k].a)}</b>`)
   : q.kind === 'match' ? q.pairs.map(p => `<div class="lg">${p[0]} : <b class="gr">${p[1]}</b></div>`).join('') : q.kind === 'place' ? marque(q) : `<div class="lg"><b class="gr">${solOf(q)}</b></div>`;
 const faitHTML = b => b.q ? `<section class="part done"><div class="pn">${b.n}</div><div class="pb"><div class="q">${aereQ(b.q.q)}</div>${figOf(b.q)}<div class="mbody">${rempli(b.q)}</div><details class="corr good"><summary>Voir la correction</summary><div class="ex">${b.q.expl}</div></details></div></section>` : b.d ? cleHTML(b) : fixeHTML(b);
 
