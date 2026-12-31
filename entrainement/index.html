@@ -385,6 +385,7 @@ sup .frc{font-size:.86em}
 .mc{color:transparent!important;background:#E4E0FB;border-radius:6px;cursor:pointer;-webkit-user-select:none;user-select:none}.mc *{visibility:hidden}
 .rn{border:2px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}.rn>summary{padding:12px 14px;font-weight:800;cursor:pointer}.rn>summary span{display:inline-block;margin-right:8px;font-size:12.5px;color:#C92A2A;font-weight:900}.rn .cle-b{margin:0 8px 8px}
 .mc{display:inline-block;min-width:48px}.memo>.link{display:table}
+.ser.ac{padding-bottom:4px}.ser.ac .exo{margin-bottom:8px;box-shadow:none;padding:10px 12px}.acn{margin:0 0 10px}.sit{margin-bottom:12px;font-size:16.5px}
 
 /* =====================================================================
    Affichage selon l'écran. Téléphone : une colonne (style.css).
@@ -514,7 +515,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="14b8b3305b";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="ea3b86a426";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -7302,8 +7303,10 @@ function lexOf(c, i) { // vocabulaire d'un chapitre, sans doublon (la première 
    Blocs : { h } titre, { act } temps de recherche, { s } situation, { q, a } question et aides, { d } encadré du cours, { ex } exemple à faire.
    Écriture : _x variable, u~n ou u~[_n + 1] indice, {a|b} fraction, ^{n} exposant, *mot défini*, {{à compléter}}. */
 const SEQ = {}, SEQ1 = {}, SEQX = {}, PBS2 = {}; // SEQ1 : ancienne version longue
+let TS_; // mise en forme des textes (indices, variables), partagée
 (() => {
 const T = s => uns(cz(String(s).replace(/P\[([^\]]+)\]/g, 'P<sub>$1</sub>').replace(/¬([A-Z])/g, '<span class="ovl">$1</span>').replace(/ ([∩∪]) /g, '\u00a0$1\u00a0').replace(/\) = (?=[\d{])/g, ')\u00a0= ').replace(/([uvw])~\[(.+?)\]/g, (_, u, i) => `${V(u)}<sub>${i}</sub>`).replace(/w~(\d+|_?n)/g, (_, i) => `${V('w')}<sub>${i === 'n' ? '_n' : i}</sub>`)).replace(/⩾/g, '≥').replace(/⩽/g, '≤')).replace(/ ([≥≤]) /g, '\u00a0$1\u00a0').replace(/\(([^()<>;]{1,6}) ; ([^()<>;]{1,6})\)/g, '($1\u00a0;\u00a0$2)').replace(/\((<i class="v">[nx]<\/i>)[\s\u00a0]−[\s\u00a0]1\)/g, '<span class="nw">($1 − 1)</span>');
+TS_ = T;
 const Q_ = (q, a) => ({ q, a: [].concat(a || []).map(T) });
 const N = (q, r, e, a, x) => Q_(num(T(q), r, T(e), x), a);                    // réponse en nombre
 const C = (q, bon, faux, e, a, x) => Q_(qcm(T(q), T(bon), faux.map(T), T(e), x), a); // choix
@@ -12977,7 +12980,8 @@ const sqz = i => { // avancement de l'élève ; la version 2 a le sien et repren
   const v = seqDe(i).ver, k = chKey(i) + (v ? '#' + v : ''), a = v && S.seq[chKey(i)];
   return S.seq[k] || (S.seq[k] = { rap: {}, p: {}, ex: {}, n: 0, ...(a ? { rap: { ...a.rap }, ok: a.ok, best: a.best, note: a.note, n: a.n || 0 } : {}) }); };
 const seqOuverte = i => PROF || !!sqz(i).ok;
-const partieFinie = (i, k) => PROF || !!(sqz(i).p[k] && sqz(i).p[k].fin);
+const activiteFinie = (i, k) => !!(sqz(i).p[k] && sqz(i).p[k].fin);
+const partieFinie = (i, k) => PROF || activiteFinie(i, k) || coursVu(i, k); // l'activité k, ou le cours k seul
 const LAB = { def: 'Définition', prop: 'Propriété', meth: 'Méthode', nota: 'Notation', rap: 'Rappel', att: 'Attention', rem: 'À retenir' };
 const partieDe = (i, id) => seqDe(i).parties.findIndex(p => p.ids.includes(id));
 /* un problème qui utilise deux parties s'ouvre avec la dernière */
@@ -13101,52 +13105,80 @@ function seqPartie(i, k, refaire) {
   const P_ = seqDe(i).parties[k], z = sqz(i).p[k] || (sqz(i).p[k] = { b: 0, g: R(1, 1e6), un: 0, tot: 0, s: 0, st: 0 });
   if (refaire) Object.assign(z, { b: 0, g: R(1, 1e6), un: 0, tot: 0, s: 0, st: 0 }); save();
   flot({
-    tag: `Cours-activité · partie ${k + 1}`, titre: P_.t, e0: P_.e0, blocs: blocsDe(i, k), b: z.b, graine: z.g, quitter: () => retourSeq(i),
+    tag: `Activité ${k + 1}`, titre: P_.t, e0: P_.e0, blocs: blocsDe(i, k), b: z.b, graine: z.g, quitter: () => retourSeq(i),
     note: (n, b, ok, un) => { z.b = n; z.st++; if (un) z.s++; if (b.q) { z.tot++; if (un) z.un++; } save(); },
     section: () => { if (!z.st) return; const xp = z.fin ? 5 : Math.min(40, 5 + z.s * 2), a = award(xp, 'coursact', Math.min(30, z.s), Math.min(30, z.st)); z.s = z.st = 0; save(); toast(`+${xp} XP${a.goalHit ? ' · 🎯 objectif du jour atteint' : ''}`); },
     fin: e => {
       const neuf = !z.fin; z.fin = 1; save(); if (neuf) { beep('end'); confetti(); }
-      e.innerHTML = `<div class="card" style="text-align:center">${masc('wow', 'endm')}<h2>Partie ${k + 1} terminée</h2><p>${z.un} question${z.un > 1 ? 's' : ''} juste${z.un > 1 ? 's' : ''} du premier coup sur ${z.tot}.</p><button class="btn" id="ex1">Faire les exercices de la partie ${k + 1}</button>${k + 1 < seqDe(i).parties.length ? `<button class="btn sec" id="ps">Continuer avec la partie ${k + 2}</button>` : ''}<button class="btn sec" id="rf">Refaire cette partie avec d'autres nombres</button><button class="btn sec" id="rt">Retour au chapitre</button></div>`;
-      $('#ex1').onclick = () => lanceSerie(i, k, serieSuiv(i, k) || 1); if ($('#ps')) $('#ps').onclick = () => seqPartie(i, k + 1); $('#rf').onclick = () => { if (window.confirm('Refaire cette partie depuis le début ?')) seqPartie(i, k, true); }; $('#rt').onclick = () => retourSeq(i);
+      e.innerHTML = `<div class="card" style="text-align:center">${masc('wow', 'endm')}<h2>Activité ${k + 1} terminée</h2><p>${z.un} question${z.un > 1 ? 's' : ''} juste${z.un > 1 ? 's' : ''} du premier coup sur ${z.tot}.</p><button class="btn" id="ex1">Faire les exercices de la partie ${k + 1}</button>${k + 1 < seqDe(i).parties.length ? `<button class="btn sec" id="ps">Continuer avec l'activité ${k + 2}</button>` : ''}<button class="btn sec" id="rf">Refaire cette activité avec d'autres nombres</button><button class="btn sec" id="rt">Retour au chapitre</button></div>`;
+      $('#ex1').onclick = () => lanceSerie(i, k, serieSuiv(i, k) || 1); if ($('#ps')) $('#ps').onclick = () => seqPartie(i, k + 1); $('#rf').onclick = () => { if (window.confirm('Refaire cette activité depuis le début ?')) seqPartie(i, k, true); }; $('#rt').onclick = () => retourSeq(i);
     }
   });
 }
-/* « Mon cours » : un sommaire, puis une seule notion par écran, et les exemples du cours refaits avec d'autres nombres */
-const memoSect = i => seqDe(i).parties.map((p, k) => { // [{ h, d : encadrés, vu, ex }] pour chaque partie
-  const z = sqz(i).p[k], L_ = []; let c;
-  numerote(blocsDe(i, k)).forEach((b, n) => { const vu = PROF || !!z && (!!z.fin || n < z.b); if (b.h !== undefined) L_.push(c = { h: b.h, k, s: L_.length, d: [], ex: false, fin: true }); if (!c) return; if (b.d && b.d !== 'rap') c.d.push({ b, vu }); if (b.ex !== undefined) c.ex = true; if (!vu) c.fin = false; });
+/* « Cours k » : accessible sans faire l'activité k. Un sommaire, une seule notion par écran, et les exemples du cours refaits avec d'autres nombres */
+/* la situation de l'activité, résumée pour comprendre les exemples du cours : une phrase par partie, ou une par section */
+const SITU = {
+  'premiere:0': [
+    ['Dans une application de sport, il faut 10 points pour réussir le niveau 1, 40 points pour le niveau 2, 90 points pour le niveau 3 et 160 points pour le niveau 4. On note u~n le nombre de points du niveau _n.', 'Dans une application de sport, il faut 10_n^{2} points pour réussir le niveau _n. On note u~n = 10_n^{2}.', 'Dans une application de sport, il faut 10_n^{2} points pour réussir le niveau _n. On note u~n = 10_n^{2}. La fonction _f est définie par _f(_x) = 10_x^{2}.'],
+    'Dans un programme de sport, la séance 1 dure 15 minutes. Ensuite, chaque séance dure 4 minutes de plus que la précédente. On note u~n la durée, en minutes, de la séance _n.',
+    'Dans un programme de sport, la séance 1 dure 15 minutes. Ensuite, chaque séance dure 4 minutes de plus que la précédente. La séance 10 dure 51 minutes. On cherche la durée totale des 10 premières séances.'],
+  'premiere:3': [
+    ['Un parc d\'attractions tire au sort un visiteur parmi 200. 30 visiteurs ont moins de 12 ans, 50 ont de 12 à 17 ans, 100 ont de 18 à 59 ans et 20 ont 60 ans ou plus.', 'Un parc d\'attractions tire au sort un visiteur parmi 200. 30 visiteurs ont moins de 12 ans et 50 visiteurs ont de 12 à 17 ans. On note J l\'événement « le visiteur a moins de 18 ans ».', ''],
+    ['Parmi les 200 visiteurs d\'un parc, 120 ont fait le grand huit, 90 ont fait la rivière et 40 ont fait les deux. On tire au sort un visiteur. G : « le visiteur a fait le grand huit ». R : « le visiteur a fait la rivière ».', 'Parmi les 200 visiteurs d\'un parc, 120 ont fait le grand huit, 90 ont fait la rivière et 40 ont fait les deux. On tire au sort un visiteur. G : « le visiteur a fait le grand huit ». R : « le visiteur a fait la rivière ».', 'On tire au sort un visiteur d\'un parc. E : « le visiteur a moins de 12 ans ». S : « le visiteur a 60 ans ou plus ».'],
+    'Un parc a reçu 200 visiteurs : 80 jeunes et 120 adultes. 60 jeunes et 60 adultes ont fait le grand huit. On tire au sort un visiteur. J : « le visiteur est un jeune ». G : « le visiteur a fait le grand huit ».'],
+  'seconde:7': [
+    'Une roue est partagée en 10 secteurs de même taille, numérotés de 1 à 10. Le secteur obtenu donne le thème d\'une question. Quatre secteurs donnent le thème sport. Les secteurs 3 et 7 donnent le thème musique.',
+    'Une roue donne le thème « musique » avec la probabilité 0,2. On observe cinq parties de 20 questions. Dans la partie A, une seule question porte sur la musique. Sur les cinq parties, la fréquence du thème « musique » varie de 0,05 à 0,3.',
+    ['', 'Un joueur répond au hasard à trois affirmations, par vrai ou faux. J : la réponse est juste. F : la réponse est fausse. Il gagne un bonus avec au moins deux réponses justes.']],
+  'terminale:3': [
+    'Une application annonce chaque soir le temps du lendemain. Sur 200 jours, il a plu 60 jours. La pluie était annoncée 54 fois parmi ces 60 jours, et 28 fois parmi les 140 jours sans pluie. On choisit un jour au hasard. E : « il pleut ». N : « la pluie est annoncée ».',
+    'Une application annonce chaque soir le temps du lendemain. Sur 200 jours, il a plu 60 jours. La pluie était annoncée 54 fois parmi ces 60 jours, et 28 fois parmi les 140 jours sans pluie. On choisit un jour au hasard. E : « il pleut ». N : « la pluie est annoncée ».',
+    ['Sur 200 jours, il a plu 60 jours. 100 jours ont un numéro pair, et il a plu pendant 30 de ces 100 jours. On choisit un jour au hasard. E : « il pleut ». J : « le numéro du jour dans le mois est pair ».', '', '']]
+};
+const situDe = (i, c) => { if (seqDe(i) !== SEQ[chKey(i)]) return ''; const t = ((SITU[chKey(i)] || [])[c.k]) || ''; return TS_(Array.isArray(t) ? t[c.s] || '' : t); };
+const memoSect = (i, k) => { // [{ h, d : encadrés, ex }] d'une partie
+  const L_ = []; let c;
+  numerote(blocsDe(i, k)).forEach(b => { if (b.h !== undefined) L_.push(c = { h: b.h, k, s: L_.length, d: [], ex: false }); if (!c) return; if (b.d && b.d !== 'rap') c.d.push(b); if (b.ex !== undefined) c.ex = true; });
   return L_.filter(x => x.d.length);
-});
-const memoPages = i => memoSect(i).flat().flatMap(c => c.d.filter(x => x.vu).map((x, n) => ({ c, b: x.b, der: n === c.d.length - 1 })));
+};
+const memoPages = (i, k) => memoSect(i, k).flatMap(c => c.d.map((b, n) => ({ c, b, der: n === c.d.length - 1 })));
+const vuesDe = (i, k) => { const z = sqz(i); z.cv = z.cv || {}; return z.cv[k] || (z.cv[k] = {}); };
+const coursVu = (i, k) => { const v = (sqz(i).cv || {})[k]; return !!(v && v.fin); };
 let motsCaches = false;
-function seqMemo(i) {
-  const M = memoSect(i), P_ = memoPages(i), fait = sqz(i).mem || {};
+function seqMemo(i, k) {
+  const M = memoSect(i, k), P_ = memoPages(i, k), v = vuesDe(i, k), fait = sqz(i).mem || {}, np = P_.filter((_, n) => v[n]).length, rep = P_.findIndex((_, n) => !v[n]), ok = coursVu(i, k);
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<main class="flot"><button class="link" id="up">← ${course().units[i].t}</button><h1>📖 Mon cours</h1>${P_.length ? `<p class="muted" style="margin:0">Choisir une notion à revoir.</p>${M.map((L_, k) => `<h2 class="dif">Partie ${k + 1} · ${seqDe(i).parties[k].t}</h2><div class="somm">${L_.map((c, n) => { const o = c.d[0].vu, d = P_.findIndex(x => x.c.k === k && x.c.s === c.s); return `<button class="exo ${o ? '' : 'lock'}" data-m="${o ? d : ''}"><span class="nb">${o ? n + 1 : '🔒'}</span><b>${c.h.replace(/^\d+\. /, '')}<small>${o ? c.d.filter(x => x.vu).map(x => sansTitre(x.b.t)).join(' · ') : 'Pas encore vu dans le cours-activité'}</small></b><span class="sc">${fait[k + '-' + c.s] ? '✅' : o ? '›' : ''}</span></button>`; }).join('')}</div>`).join('')}` : say('Ton cours se remplit au fur et à mesure des parties. Commence la partie 1 !', 'think')}</main>`;
-  $('#up').onclick = () => retourSeq(i);
-  app.querySelectorAll('[data-m]').forEach(z => { z.onclick = () => z.dataset.m === '' ? toast('🔒 Cette notion s\'ouvre quand elle a été vue dans le cours-activité.') : seqNotion(i, +z.dataset.m); });
+  app.innerHTML = `<main class="flot memo"><button class="link" id="up">← ${course().units[i].t}</button><h1>📖 Cours ${k + 1}</h1><p class="muted" style="margin:0 0 10px;font-weight:700">${seqDe(i).parties[k].t}</p>${barHTML(np / P_.length)}<p class="muted small" style="margin:6px 0 14px">${np} notion${np > 1 ? 's' : ''} vue${np > 1 ? 's' : ''} sur ${P_.length}</p>
+  ${ok ? `<button class="btn" id="exk">Faire les exercices de la partie ${k + 1}</button>` : `<button class="btn" id="deb">${np ? 'Reprendre le cours' : 'Commencer le cours'}</button>`}<div class="somm" style="margin-top:18px">${M.map((c, n) => { const d = P_.findIndex(x => x.c.s === c.s); return `<button class="exo" data-m="${d}"><span class="nb">${n + 1}</span><b>${c.h.replace(/^\d+\. /, '')}<small>${c.d.map(b => sansTitre(b.t)).join(' · ')}</small></b><span class="sc">${fait[k + '-' + c.s] ? '⭐ ' : ''}${c.d.every((_, z) => v[d + z]) ? '✅' : '›'}</span></button>`; }).join('')}</div></main>`;
+  $('#up').onclick = () => retourSeq(i); if (ok) $('#exk').onclick = () => lanceSerie(i, k, serieSuiv(i, k) || 1); else $('#deb').onclick = () => seqNotion(i, k, Math.max(0, rep));
+  app.querySelectorAll('[data-m]').forEach(z => { z.onclick = () => seqNotion(i, k, +z.dataset.m); });
 }
-function seqNotion(i, n) {
-  const P_ = memoPages(i), x = P_[n], c = x.c, S_ = P_.filter(y => y.c.k === c.k && y.c.s === c.s), r = S_.indexOf(x), ex = x.der && c.ex && c.fin, suiv = n + 1 < P_.length;
+function notionVue(i, k, n) { // le cours est terminé quand toutes ses notions ont été vues
+  const v = vuesDe(i, k); v[n] = 1;
+  if (!v.fin && memoPages(i, k).every((_, z) => v[z])) { v.fin = 1; const a = award(10, 'cours', 1, 1); toast(`Cours ${k + 1} terminé : +10 XP${a.goalHit ? ' · 🎯 objectif du jour atteint' : ''}`); }
+  save();
+}
+function seqNotion(i, k, n) {
+  const P_ = memoPages(i, k), x = P_[n], c = x.c, S_ = P_.filter(y => y.c.s === c.s), r = S_.indexOf(x), ex = x.der && c.ex, suiv = n + 1 < P_.length, st = x.b.lg || x.b.t2 || x.b.f ? situDe(i, c) : '';
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<main class="flot memo"><button class="link" id="up">← Mon cours</button><span class="tag">Partie ${c.k + 1} · ${seqDe(i).parties[c.k].t}</span><h1>${c.h.replace(/^\d+\. /, '')}</h1>${S_.length > 1 ? `<div class="pas-m"><span>${S_.map((_, z) => `<i class="${z === r ? 'on' : z < r ? 'ok' : ''}"></i>`).join('')}</span>${r + 1} sur ${S_.length}</div>` : ''}${cleHTML(x.b)}
+  app.innerHTML = `<main class="flot memo"><button class="link" id="up">← Cours ${k + 1}</button><span class="tag">Cours ${k + 1} · ${seqDe(i).parties[k].t}</span><h1>${c.h.replace(/^\d+\. /, '')}</h1>${S_.length > 1 ? `<div class="pas-m"><span>${S_.map((_, z) => `<i class="${z === r ? 'on' : z < r ? 'ok' : ''}"></i>`).join('')}</span>${r + 1} sur ${S_.length}</div>` : ''}${st ? `<div class="act-b sit"><b>📌 Situation de l'exemple</b><p>${st}</p></div>` : ''}${cleHTML({ ...x.b, lg: x.b.lg && x.b.lg.replace(/Dans l'activité(?=\s*:)/, 'Dans l\'exemple') })}
   <div class="act-m"><button class="btn sec mini" id="hid"></button></div><p class="muted small" id="hidt"></p>
   ${ex ? '<button class="btn" id="tst">✏️ M\'entraîner sur cette notion</button>' : ''}<div class="two"><button class="btn sec" id="pr" ${n ? '' : 'disabled'}>‹ Précédent</button><button class="btn ${ex ? 'sec' : ''}" id="sv">${suiv ? 'Suivant ›' : 'Terminer'}</button></div></main>`;
   const mots = [...app.querySelectorAll('b.cle')], maj = () => { mots.forEach(m => m.classList.toggle('mc', motsCaches)); $('#hid').textContent = motsCaches ? '👁️ Afficher les mots importants' : '🙈 Cacher les mots importants'; $('#hidt').textContent = motsCaches ? 'Retrouver chaque mot caché, puis appuyer sur la case pour vérifier.' : ''; };
   if (mots.length) { maj(); mots.forEach(m => { m.onclick = () => m.classList.remove('mc'); }); $('#hid').onclick = () => { motsCaches = !motsCaches; maj(); }; } else { app.querySelector('.act-m').remove(); $('#hidt').remove(); }
   app.querySelectorAll('[data-film]').forEach(z => { z.onclick = () => film(z.dataset.film); });
-  const apres = () => suiv ? seqNotion(i, n + 1) : seqMemo(i);
-  $('#up').onclick = () => seqMemo(i); $('#pr').onclick = () => seqNotion(i, n - 1); $('#sv').onclick = apres; if (ex) $('#tst').onclick = () => memoTest(i, n, apres, suiv);
+  const apres = () => { notionVue(i, k, n); suiv ? seqNotion(i, k, n + 1) : seqMemo(i, k); };
+  $('#up').onclick = () => seqMemo(i, k); $('#pr').onclick = () => seqNotion(i, k, n - 1); $('#sv').onclick = apres; if (ex) $('#tst').onclick = () => memoTest(i, k, n, apres, suiv);
 }
-function memoTest(i, n, apres, suiv) { // les exemples de cette notion, avec de nouvelles valeurs
-  const c = memoPages(i)[n].c, g = R(1, 1e6), B = numerote(graine('memo' + g, seqDe(i).parties[c.k].b)), T = []; let s = -1, dans = false, un = 0, tot = 0;
+function memoTest(i, k, n, apres, suiv) { // les exemples de cette notion, avec de nouvelles valeurs
+  const c = memoPages(i, k)[n].c, g = R(1, 1e6), B = numerote(graine('memo' + g, seqDe(i).parties[c.k].b)), T = []; let s = -1, dans = false, un = 0, tot = 0;
   B.forEach((b, z) => { if (b.h !== undefined) { s++; dans = false; } if (s !== c.s) return; if (b.ex !== undefined) { dans = true; b.an_ = (B[z + 1] || {}).film; } else if (b.d || b.act !== undefined || b.s !== undefined) dans = false; if (dans && (b.ex !== undefined || b.q)) T.push(b); });
-  flot({ tag: 'Mon cours · entraînement', titre: c.h.replace(/^\d+\. /, ''), blocs: T, e0: T[0].no - 1, b: 0, graine: g, quitter: () => seqNotion(i, n), section: () => {},
+  flot({ tag: `Cours ${k + 1} · entraînement`, titre: c.h.replace(/^\d+\. /, ''), blocs: T, e0: T[0].no - 1, b: 0, graine: g, quitter: () => seqNotion(i, k, n), section: () => {},
     note: (_, b, ok, p) => { if (b.q) { tot++; if (p) un++; } },
     fin: e => {
       const z = sqz(i); (z.mem = z.mem || {})[c.k + '-' + c.s] = 1; save(); beep('end');
       e.innerHTML = `<div class="card" style="text-align:center"><h2>Entraînement terminé</h2><p>${un} question${un > 1 ? 's' : ''} juste${un > 1 ? 's' : ''} du premier coup sur ${tot}.</p><button class="btn" id="ns">${suiv ? 'Notion suivante' : 'Retour au sommaire du cours'}</button><button class="btn sec" id="re">Recommencer avec d'autres nombres</button><button class="btn sec" id="rn">Relire cette notion</button></div>`;
-      $('#ns').onclick = apres; $('#re').onclick = () => memoTest(i, n, apres, suiv); $('#rn').onclick = () => seqNotion(i, n);
+      $('#ns').onclick = apres; $('#re').onclick = () => memoTest(i, k, n, apres, suiv); $('#rn').onclick = () => seqNotion(i, k, n);
     } });
 }
 
@@ -13196,7 +13228,7 @@ function seqNext(i) {
   const q = seqDe(i), z = sqz(i), nr = q.rappels.filter((_, k) => !z.rap[k]).length;
   if (!z.ok && !PROF) return nr ? { t: 'Prérequis : rappels guidés', go: () => seqRappels(i, nr < q.rappels.length ? q.rappels.map((_, k) => k).filter(k => !z.rap[k]) : null) } : { t: 'Contrôle des prérequis', go: () => seqControle(i) };
   for (let k = 0; k < q.parties.length; k++) {
-    const p = z.p[k]; if (!p || !p.fin) return { t: `${p && p.b ? 'Reprendre' : 'Commencer'} la partie ${k + 1} : ${q.parties[k].t}`, go: () => seqPartie(i, k) };
+    const p = z.p[k]; if (!activiteFinie(i, k) && !coursVu(i, k)) return { t: `${p && p.b ? 'Reprendre' : 'Commencer'} l'activité ${k + 1} : ${q.parties[k].t}`, go: () => seqPartie(i, k) };
     const n = serieSuiv(i, k); if (n) return { t: `Exercices de la partie ${k + 1}, niveau ${n}`, go: () => lanceSerie(i, k, n) };
   }
   const x = pbSeq(i).find(([e]) => !S.exos[e]); if (x) return { t: `Problème : ${EX[x[0]].t}`, go: () => runEx(x[0], () => retourSeq(i)) };
@@ -13207,20 +13239,20 @@ const nbBil = i => poolBilan(i).some(x => SEQX[x] && SEQX[x].ac) ? 15 : nbQ(pool
 const poolBilan = i => seqDe(i).parties.flatMap((_, k) => poolDe(i, k));
 const seqStat = i => {
   const q = seqDe(i), z = sqz(i), pb = pbSeq(i); let a = Object.keys(z.rap).length / q.rappels.length + (z.ok ? 1 : 0), b = 2;
-  q.parties.forEach((p, k) => { const y = z.p[k]; a += y ? (y.fin ? 3 : 3 * y.b / 40) : 0; b += 3; LEVELS_.forEach(n => { a += z.ex[k + '-' + n] >= SEUIL_EX ? 1 : 0; b++; }); });
+  q.parties.forEach((p, k) => { const y = z.p[k]; a += activiteFinie(i, k) || coursVu(i, k) ? 3 : y ? 3 * y.b / 40 : 0; b += 3; LEVELS_.forEach(n => { a += z.ex[k + '-' + n] >= SEUIL_EX ? 1 : 0; b++; }); });
   a += pb.filter(([x]) => S.exos[x]).length + Math.min(2, jeuxFaits(i).length) + (S.bilans[chKey(i)] ? 1 : 0); b += pb.length + 3;
-  return { p: Math.min(1, a / b), n: q.parties.filter((_, k) => z.p[k] && z.p[k].fin).length, tot: q.parties.length, seq: 1 };
+  return { p: Math.min(1, a / b), n: q.parties.filter((_, k) => activiteFinie(i, k) || coursVu(i, k)).length, tot: q.parties.length, seq: 1 };
 };
 function seqView(i) {
   const u = course().units[i], q = seqDe(i), z = sqz(i), ouv = seqOuverte(i), st = seqNext(i), nr = Object.keys(z.rap).length, s = seqStat(i).p, tous = q.parties.every((_, k) => partieFinie(i, k));
   const row = (a, ic, t, sub, sc, on, lock) => `<button class="exo ${on ? 'now' : ''} ${lock ? 'lock' : ''}" ${a} ${lock ? `data-lock="${lock}"` : ''}><span class="e">${lock ? '🔒' : ic}</span><b>${t}<small>${sub}</small></b><span class="sc">${lock ? '' : sc}</span></button>`, L1 = `Il faut d'abord obtenir plus de ${q.seuil} sur 20 au contrôle des prérequis.`;
   return `<button class="link" id="up">← ${course().name}</button><div class="unit"><span class="ic">${u.ic}</span><div><b>${u.t}</b><span>${course().name} · chapitre ${i + 1}</span></div></div>${barHTML(s)}<p class="muted small" style="margin:6px 0 0">${Math.round(s * 100)} % de la séquence</p>
   ${PROF ? '<p class="note"><b>Aperçu professeur</b> : tout est ouvert, sans passer le contrôle.' + (SEQ1[chKey(i)] ? V1_ ? ' Version 1, longue. <a href="?prof">Revenir à la version 2</a>' : ' Version 2, courte. <a href="?prof&v1">Voir la version 1, longue</a>' : '') + '</p>' : ''}
-  ${st ? `<button class="btn go2" id="sgo"><small>Étape suivante</small>${st.t}</button>` : '<p class="card" style="font-weight:800">👑 Séquence terminée. Chaque partie peut être refaite avec d\'autres nombres.</p>'}
+  ${st ? `<button class="btn go2" id="sgo"><small>Étape suivante</small>${st.t}</button>` : '<p class="card" style="font-weight:800">👑 Séquence terminée. Chaque activité peut être refaite avec d\'autres nombres.</p>'}
   <h2 class="dif">1. Avant de commencer</h2>${row('data-q="rap"', '🧭', 'Rappels guidés', q.rappels.map(r => r.t).join(' · '), nr >= q.rappels.length ? '✅' : `${nr} / ${q.rappels.length}`, !ouv && nr < q.rappels.length)}${row('data-q="ctl"', '📝', 'Contrôle des prérequis', `10 questions, noté sur 20. La séquence s'ouvre avec plus de ${q.seuil}.`, z.best !== undefined ? `${nf(z.best)} / 20` : '›', !ouv && nr >= q.rappels.length, !PROF && !z.ok && nr < q.rappels.length ? 'Il faut d\'abord terminer les rappels guidés.' : '')}
-  <h2 class="dif">2. Cours-activité</h2>${q.parties.map((p, k) => { const y = z.p[k], pc = y ? (y.fin ? 1 : y.b / y_len(i, k)) : 0; return `<button class="exo ${ouv && !pc && (!k || partieFinie(i, k - 1)) || pc && pc < 1 ? 'now' : ''} ${ouv ? '' : 'lock'}" data-q="p${k}" ${ouv ? '' : `data-lock="${L1}"`}><span class="nb">${ouv ? k + 1 : '🔒'}</span><b>${p.t}<small>Activité, cours et exemples à faire</small>${ouv ? barHTML(pc) : ''}</b><span class="sc">${pc === 1 ? '✅' : ouv ? '›' : ''}</span></button>`; }).join('')}${row('data-q="memo"', '📖', 'Mon cours', 'Une notion à la fois, avec un entraînement', '›', false, ouv ? '' : L1)}
-  <h2 class="dif">3. Exercices</h2>${q.parties.map((p, k) => { const o = ouv && partieFinie(i, k); return `<div class="ser ${o ? '' : 'lock'}"><b>${o ? '' : '🔒 '}Partie ${k + 1} · ${p.t}</b><div class="nvs">${LEVELS_.map(n => { const v = z.ex[k + '-' + n], ok = v >= SEUIL_EX; return `<button class="nv n${n}" data-q="e${k}-${n}" ${o ? '' : `data-lock="${ouv ? `Il faut d'abord terminer la partie ${k + 1} du cours.` : L1}"`}><i>${n}</i><span><b>Niveau ${n}</b></span><em class="${ok ? 'ok' : ''}">${v === undefined ? '›' : (ok ? '⭐ ' : '') + Math.round(v * 100) + ' %'}</em></button>`; }).join('')}</div></div>`; }).join('')}
-  <h2 class="dif">4. Problèmes</h2>${pbSeq(i).map(([x, k]) => { const o = ouv && partieFinie(i, k); return row(`data-q="x${x}"`, EX[x].ic, EX[x].t, `Partie ${k + 1} · ${['', 'facile', 'moyen', 'difficile'][EX[x].dif]}`, exScore(x), false, o ? '' : ouv ? `Il faut d'abord terminer la partie ${k + 1} du cours.` : L1); }).join('')}
+  <h2 class="dif">2. Activités et cours</h2><p class="muted small acn">L'activité fait découvrir le cours pas à pas. Le cours seul suffit pour revoir les notions, ou si le temps manque.</p>${q.parties.map((p, k) => { const y = z.p[k], pc = y ? (y.fin ? 1 : y.b / y_len(i, k)) : 0, cv = coursVu(i, k), el = ouv && !partieFinie(i, k) && (!k || partieFinie(i, k - 1)), lk = ouv ? '' : `data-lock="${L1}"`; return `<div class="ser ac ${ouv ? '' : 'lock'}"><b>${ouv ? '' : '🔒 '}Partie ${k + 1} · ${p.t}</b><button class="exo ${el || pc && pc < 1 && !cv ? 'now' : ''}" data-q="p${k}" ${lk}><span class="e">🔎</span><b>Activité ${k + 1}<small>Découvrir le cours, avec des exemples à faire</small>${ouv && pc && pc < 1 ? barHTML(pc) : ''}</b><span class="sc">${pc === 1 ? '✅' : ouv ? '›' : ''}</span></button><button class="exo" data-q="m${k}" ${lk}><span class="e">📖</span><b>Cours ${k + 1}<small>Les notions seules, une par écran</small></b><span class="sc">${cv ? '✅' : ouv ? '›' : ''}</span></button></div>`; }).join('')}
+  <h2 class="dif">3. Exercices</h2>${q.parties.map((p, k) => { const o = ouv && partieFinie(i, k); return `<div class="ser ${o ? '' : 'lock'}"><b>${o ? '' : '🔒 '}Partie ${k + 1} · ${p.t}</b><div class="nvs">${LEVELS_.map(n => { const v = z.ex[k + '-' + n], ok = v >= SEUIL_EX; return `<button class="nv n${n}" data-q="e${k}-${n}" ${o ? '' : `data-lock="${ouv ? `Il faut d'abord terminer l'activité ${k + 1} ou le cours ${k + 1}.` : L1}"`}><i>${n}</i><span><b>Niveau ${n}</b></span><em class="${ok ? 'ok' : ''}">${v === undefined ? '›' : (ok ? '⭐ ' : '') + Math.round(v * 100) + ' %'}</em></button>`; }).join('')}</div></div>`; }).join('')}
+  <h2 class="dif">4. Problèmes</h2>${pbSeq(i).map(([x, k]) => { const o = ouv && partieFinie(i, k); return row(`data-q="x${x}"`, EX[x].ic, EX[x].t, `Partie ${k + 1} · ${['', 'facile', 'moyen', 'difficile'][EX[x].dif]}`, exScore(x), false, o ? '' : ouv ? `Il faut d'abord terminer l'activité ${k + 1} ou le cours ${k + 1}.` : L1); }).join('')}
   <h2 class="dif">5. Vocabulaire et bilan</h2><div class="quick ${ouv ? '' : 'lock'}">${Object.entries(JX).map(([j, [ic, t, d]]) => `<button data-q="j${j}" ${ouv ? '' : `data-lock="${L1}"`}><span class="e">${ic}</span>${jeuxFaits(i).includes(j) ? ' ✅' : ''}<b>${t}</b><span>${d}</span></button>`).join('')}</div><div style="height:10px"></div>${row('data-q="bil"', '🏁', 'Bilan du chapitre', `${nbBil(i)} questions sur toute la séquence`, S.bilans[chKey(i)] ? S.bilans[chKey(i)] + ' / ' + nbBil(i) : '›', false, ouv && tous ? '' : ouv ? 'Il faut d\'abord terminer toutes les parties du cours.' : L1)}
   <h2 class="dif">À imprimer</h2><button class="exo" data-q="fic"><span class="e">🖨️</span><b>Cours-activité à compléter<small>Rappels, activités, cours, exemples et jeux, avec le corrigé</small></b><span class="sc">›</span></button>`;
 }
@@ -13229,8 +13261,8 @@ function bindSeq(i) {
   const st = seqNext(i); if ($('#sgo')) $('#sgo').onclick = st.go;
   app.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => {
     const c = b.dataset.q; if (b.dataset.lock) return toast('🔒 ' + b.dataset.lock);
-    if (c === 'rap') return seqRappels(i); if (c === 'ctl') return seqControle(i); if (c === 'memo') return seqMemo(i); if (c === 'bil') return bilanSeq(i); if (c === 'fic') return fiche(i);
-    if (c[0] === 'p') return seqPartie(i, +c.slice(1)); if (c[0] === 'j') return jeu(c.slice(1), i); if (c[0] === 'x') return runEx(c.slice(1), () => retourSeq(i)); const [k, n] = c.slice(1).split('-').map(Number); lanceSerie(i, k, n); }; });
+    if (c === 'rap') return seqRappels(i); if (c === 'ctl') return seqControle(i); if (c === 'bil') return bilanSeq(i); if (c === 'fic') return fiche(i);
+    if (c[0] === 'p') return seqPartie(i, +c.slice(1)); if (c[0] === 'm') return seqMemo(i, +c.slice(1)); if (c[0] === 'j') return jeu(c.slice(1), i); if (c[0] === 'x') return runEx(c.slice(1), () => retourSeq(i)); const [k, n] = c.slice(1).split('-').map(Number); lanceSerie(i, k, n); }; });
 }
 /* étape suivante de tout le parcours */
 function suiteParcours() {
