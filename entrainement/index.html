@@ -256,7 +256,7 @@ label.f{display:block;font-weight:800;margin:14px 0 6px}
 .exo.big{margin:10px 0 0}.exo.big .sc{font-size:26px}
 .exo-page{padding-bottom:230px}
 .intro{font-size:18px;font-weight:600;line-height:1.55}
-.pu{margin:8px 0;padding-left:22px}.pu li{margin:4px 0}
+
 .part{display:flex;gap:10px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px 12px;margin-bottom:14px}
 .part.done{border-color:#8CE0A8}.part.miss{border-color:#FFB3B3}
 .pn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
@@ -386,6 +386,9 @@ sup .frc{font-size:.86em}
 .rn{border:2px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}.rn>summary{padding:12px 14px;font-weight:800;cursor:pointer}.rn>summary span{display:inline-block;margin-right:8px;font-size:12.5px;color:#C92A2A;font-weight:900}.rn .cle-b{margin:0 8px 8px}
 .mc{display:inline-block;min-width:48px}.memo>.link{display:table}
 .ser.ac{padding-bottom:4px}.ser.ac .exo{margin-bottom:8px;box-shadow:none;padding:10px 12px}.acn{margin:0 0 10px}.sit{margin-bottom:12px;font-size:16.5px}
+.enc>p,.qc>p{margin:0}.enc>*+*,.qc>*+*{margin-top:8px!important}.dn,.pu{list-style:none;margin:6px 0 0;padding:0}.dn li,.pu li{position:relative;padding:3px 0 3px 20px}.dn li::before,.pu li::before{content:"";position:absolute;left:4px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--pri)}.dn+p,.pu+p{margin-top:8px}
+.qc{font-weight:600;font-size:.92em}.qz{margin:12px 0 0;font-weight:800}.qz+.qz{margin-top:4px}.q .mi+.qz{margin-top:14px}
+.don.pg{text-align:left;font-size:17px;font-weight:700;line-height:1.5}.don.pg>div{padding:2px 0}.don.pg .et{position:relative;padding-left:22px;font-weight:600}.don.pg .et::before{content:"";position:absolute;left:6px;top:.75em;width:7px;height:7px;border-radius:50%;background:var(--pri)}
 
 /* =====================================================================
    Affichage selon l'écran. Téléphone : une colonne (style.css).
@@ -515,7 +518,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="ea3b86a426";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="7e89149372";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -1123,6 +1126,52 @@ for (const id in G) if (!['tables', 'decimaux', 'priorites', 'rel_mul', 'defi'].
   const g = G[id];
   G[id] = l => { const q = g(l), fr_ = t => t.replace(/\(?(−?\d[\d\u202f,]*)\)? ÷ \(?(−?\d[\d\u202f,]*)\)?/g, (m, a, b) => FR(a, b)); q.expl = fr_(q.expl); q.q = fr_(q.q); return q; };
 }
+
+/* ===== Mise en page des énoncés : une information par ligne, les données en puces, la question à part =====
+   Règle de Dc : une phrase d'introduction, une puce par donnée, la phrase de notation à part, jamais tout à la suite. */
+const de_ = m => (/^[aeiouyhéèêâîôAEIOUYHÉÈÊ]/.test(m) ? 'd\'' : 'de ') + m;
+const vis_ = h => h.replace(/<[^>]+>/g, '').replace(/[\u00a0\u202f]/g, ' ').trim();
+const equil_ = h => { // balises et guillemets refermés
+  let n = 0; for (const m of h.matchAll(/<(\/?)([a-z]+)[^>]*?(\/?)>/g)) if (!m[3] && !['br', 'img', 'input'].includes(m[2])) n += m[1] ? -1 : 1;
+  const v = vis_(h), c = z => v.split(z).length; return n === 0 && c('«') === c('»') && c('(') === c(')');
+};
+const coupe_ = (h, re) => { // coupe h après chaque occurrence de re, sans casser une balise ni une citation
+  const P = []; let d = 0; for (const m of h.matchAll(re)) { const f = m.index + (m[1] || '').length; if (equil_(h.slice(d, f))) { P.push(h.slice(d, f)); d = m.index + m[0].length; } } P.push(h.slice(d)); return P.map(s => s.trim()).filter(Boolean);
+};
+const phrases_ = h => coupe_(h, /([.?!](?:[\s\u00a0]»)?(?:<\/[a-z]+>)*) +(?=(?:<[^>]+>)*[«A-ZÀÂÉÈÊÎÔ\d])/g);
+const DEB_ = String.raw`(?:<[^>]+>)*(?:\d|−\d|[A-Z]{1,3}[ \u00a0]=|P\(|P<sub>)`, RD_ = new RegExp(`()(?:,| et| puis)[ \\u00a0]+(?=${DEB_})`, 'g'), R1_ = new RegExp(`(?:^|(?<=[ \\u00a0(>]))${DEB_}`);
+const donnees_ = p => { // « Une urne contient 4 boules rouges, 5 boules bleues et 11 boules vertes. »
+  const v = vis_(p); if (/\?$|\bou\b|…/.test(v) || v.includes(' : ')) return null;
+  const nb = z => vis_(z).split(/\s+/).length, fin = A => A.map((z, n) => n === A.length - 1 ? z.replace(/\.((?:<\/[a-z]+>)*)$/, '$1') : z), L = coupe_(p, RD_);
+  if (/^(Parmi|Sur|Dans|Pendant|Pour) /.test(v) && L.length > 2 && L.slice(1).every(z => nb(z) >= 2) && !/^(Parmi|Sur|Dans|Pendant|Pour) [^\d]*,/.test(v)) return { t: L[0], I: fin(L.slice(1)) };
+  if (L.length < 3) return null; const m = R1_.exec(L[0]); if (!m) return null; const t = L[0].slice(0, m.index); if (!equil_(t)) return null;
+  if (/\b(les|des|ces|ses|leurs|aux|de|du|sur|parmi|pendant|la|le|l'|après|entre|environ|toutes|page|jour|niveau|numéro)$|d'$/i.test(vis_(t))) return null;
+  const I = [L[0].slice(m.index), ...L.slice(1)]; return I.every(z => nb(z) >= 3) ? { t: t.trim(), I: fin(I) } : null;
+};
+const evts_ = p => { // « On note G l'événement « … » et R l'événement « … ». » : une puce par événement
+  const m = p.match(/^On note (?=.*«.*».*«)/); if (!m) return null; const L = coupe_(p.slice(m[0].length), /(»)(?:[ \u00a0]*[,;]|[ \u00a0]et)[ \u00a0]+(?=(?:<[^>]+>)*[A-Z])/g); if (L.length < 2) return null;
+  return { t: 'On note', I: L.map((z, n) => (n === L.length - 1 ? z.replace(/\.$/, '') : z).replace(/^((?:(?!:|«).)*?)[ \u00a0](?:l'événement[ \u00a0])?«/, '$1\u00a0: «')) };
+};
+const defs_ = p => { // « A : « … » ; B : « … ». »
+  const L = coupe_(p, /(»)[ \u00a0]*[;,][ \u00a0]*(?=(?:<[^>]+>)*[A-Z](?:<\/[^>]+>)*\u0305?[ \u00a0]:)/g); return L.length > 1 && /^[A-Z]\u0305? : «/.test(vis_(p)) ? { t: '', I: L.map(z => z.replace(/\.$/, '')) } : null;
+};
+const ligne_ = p => { const d = evts_(p) || defs_(p) || donnees_(p); if (d) return `${d.t ? `<p>${d.t.replace(/[ ,\u00a0]+$/, '')} :</p>` : ''}<ul class="dn">${d.I.map(z => `<li>${z}</li>`).join('')}</ul>`;
+  const v = vis_(p); return /^[A-Z]\u0305? : «.*»\.?$|^(Ville|Élève|Offre|Tarif|Classe|Groupe|Salle|Devis) [A-Z\d] : /.test(v) ? `<ul class="dn"><li>${p.replace(/\.$/, '')}</li></ul>` : `<p${/^On (note|pose|appelle)\b/.test(v) ? ' class="nt"' : ''}>${p}</p>`; };
+const BLOC_ = /^(DIV|TABLE|SVG|UL|OL|P|DETAILS|FIGURE|H\d)$/i;
+const prog_ = n => { // plusieurs lignes de texte dans un cadre : alignées à gauche, les étapes en retrait
+  if (n.className !== 'don' || !/<br>/.test(n.innerHTML) || n.querySelector('table,svg,div')) return n.outerHTML; const L = n.innerHTML.split('<br>'); if (!L.some(l => (vis_(l).match(/[a-zà-ü]{3,}/gi) || []).length > 1)) return n.outerHTML;
+  return `<div class="don pg">${L.map(l => /^\s*—/.test(vis_(l)) ? `<div class="et">${l.replace(/—\s*/, '')}</div>` : `<div>${l}</div>`).join('')}</div>`; };
+const morceaux_ = h => { const t = document.createElement('template'); t.innerHTML = String(h); const M = []; let s = ''; const ferme = () => { if (s.trim()) M.push(...phrases_(s.trim())); s = ''; };
+  t.content.childNodes.forEach(n => { if (n.nodeType === 1 && (BLOC_.test(n.tagName) || n.tagName === 'BR' || n.querySelector('table,div,svg,p'))) { ferme(); if (n.tagName !== 'BR') M.push({ b: prog_(n) }); } else s += n.nodeType === 3 ? n.textContent.replace(/&/g, '&amp;').replace(/</g, '&lt;') : n.outerHTML; }); ferme(); return M; };
+const memo_ = new Map(), garde_ = (c, h, f) => { const k = c + h; if (!memo_.has(k)) { if (memo_.size > 400) memo_.clear(); memo_.set(k, f(h)); } return memo_.get(k); };
+/* énoncé d'exercice, d'activité ou de problème */
+const aere = h => !h ? '' : garde_('e', h, h => morceaux_(h).map(m => m.b || ligne_(m)).join('').replace(/<\/ul><ul class="dn">/g, ''));
+/* question : le contexte en lignes, puis la consigne en gras */
+const aereQ = h => !h ? '' : garde_('q', h, h => {
+  const M = morceaux_(h), P = M.filter(m => !m.b); if (P.length < 2) return h; const df = m => /^[A-Z]\u0305? : «/.test(vis_(m)), R_ = P.filter(m => !df(m)), d = M.lastIndexOf(R_.length ? R_[R_.length - 1] : P[P.length - 1]); let q = d;
+  while (q > 0 && !M[q - 1].b && /^(Arrondir|Conclure|Justifier|Exprimer|Répondre|Le résultat|Prendre|Donner (le|la|les|un|une|sa) (résultat|réponse|valeur|arrondi))\b/.test(vis_(M[q])) && !/^On /.test(vis_(M[q - 1]))) q--;
+  return `<div class="qc">${M.slice(0, q).map(m => m.b || ligne_(m)).join('')}</div>${M.slice(q).map((m, n) => m.b || (q + n > d ? ligne_(m) : `<p class="qz">${m}</p>`)).join('')}`.replace(/<\/ul><ul class="dn">/g, '');
+});
 
 /* ===== Figures et formes de questions (version 2) ===== */
 const INK = '#2B2A6B', VIO = '#5B4BDB', ORA = '#D9480F';
@@ -1784,7 +1833,7 @@ ex('x_tarifs', 'Comparer deux tarifs', '🎳', ['brevet', 'college', 'seconde'],
   return { intro: `${c[0]} propose deux tarifs.${puces(`Tarif A : ${pa} € par ${c[1]}.`, `Tarif B : une carte à ${k} €, puis ${pb} € par ${c[1]}.`)}`, parts: [
     H(M('Compléter le tableau.', f => tab([['Nombre', 1, n0, N], ['Tarif A (€)', f(pa, { w: 3 }), f(pa * n0, { w: 3 }), f(pa * N, { w: 3 })], ['Tarif B (€)', f(k + pb, { w: 3 }), f(k + pb * n0, { w: 3 }), f(k + pb * N, { w: 3 })]]), `Tarif A : 1 × ${pa} = ${pa} ; ${n0} × ${pa} = ${n0 * pa} ; ${N} × ${pa} = ${N * pa}<br>Tarif B : ${k} + 1 × ${pb} = ${k + pb} ; ${k} + ${n0} × ${pb} = ${k + n0 * pb} ; ${k} + ${N} × ${pb} = ${k + N * pb}`), `Pour le tarif B, ajouter toujours les ${k} € de la carte.`),
     H(qcm('Quel tarif est proportionnel au nombre choisi ?', 'le tarif A', ['le tarif B', 'les deux tarifs', 'aucun des deux'], `Au tarif A, on multiplie toujours par ${pa}. Au tarif B, il y a ${k} € à payer même au départ.`), 'Chercher le tarif pour lequel on multiplie toujours par le même nombre.'),
-    H(num(`Le graphique représente les deux tarifs. Pour quel nombre de ${c[2]} les prix sont-ils égaux ?`, n0, `Les deux droites se coupent au point d'abscisse ${n0}.`, { fig: repere({ x0: 0, x1: 8, y0: 0, y1: top + sy, sy, u: 25, xn: c[2], yn: 'prix (€)', mr: 60, lines: [{ p: [[0, 0], [7, 7 * pa]], n: 'A' }, { p: [[0, k], [7, k + 7 * pb]], n: 'B' }] }).html }), 'Lire l\'abscisse du point où les droites se coupent.'),
+    H(num(`Le graphique représente les deux tarifs. Pour quel nombre ${de_(c[2])} les prix sont-ils égaux ?`, n0, `Les deux droites se coupent au point d'abscisse ${n0}.`, { fig: repere({ x0: 0, x1: 8, y0: 0, y1: top + sy, sy, u: 25, xn: c[2], yn: 'prix (€)', mr: 60, lines: [{ p: [[0, 0], [7, 7 * pa]], n: 'A' }, { p: [[0, k], [7, k + 7 * pb]], n: 'B' }] }).html }), 'Lire l\'abscisse du point où les droites se coupent.'),
     H(qcm(`Quel tarif est le plus avantageux pour ${N} ${c[2]} ?`, 'le tarif B', ['le tarif A', 'les deux sont égaux'], `Tarif A : ${N * pa} € ; tarif B : ${k + N * pb} €`), 'Comparer les deux prix de la dernière colonne du tableau.')
   ] };
 });
@@ -1818,7 +1867,7 @@ ex('x_aqua', 'Remplir un aquarium', '🐠', ['brevet', 'college', 'seconde'], ()
 });
 ex('x_roue', 'Tenter sa chance à la roue', '🎡', ['brevet', 'college', 'seconde'], () => {
   const a = R(1, 4), b = R(1, 4), c = 10 - a - b, g = 10 * R(5, 20);
-  return { intro: `Une roue de kermesse est partagée en 10 secteurs de même taille.${puces(`${a} secteurs font gagner un porte-clés.`, `${b} secteurs font gagner une boisson.`, `Les autres secteurs sont perdants.`)}`, parts: [
+  return { intro: `Une roue de kermesse est partagée en 10 secteurs de même taille.${puces(`${a} secteur${a > 1 ? 's font' : ' fait'} gagner un porte-clés.`, `${b} secteur${b > 1 ? 's font' : ' fait'} gagner une boisson.`, `Les autres secteurs sont perdants.`)}`, parts: [
     H(num('Combien de secteurs sont perdants ?', c, `10 − ${a} − ${b} = ${c}`), 'Il y a 10 secteurs au total.'),
     H(M('Compléter le tableau des probabilités (en écriture décimale).', f => tab([['Résultat', 'Porte-clés', 'Boisson', 'Perdu', 'Total'], ['Probabilité', f(a / 10, { w: 3 }), f(b / 10, { w: 3 }), f(c / 10, { w: 3 }), f(1, { w: 3 })]]), `${FR(a, 10)} = ${nf(a / 10)} ; ${FR(b, 10)} = ${nf(b / 10)} ; ${FR(c, 10)} = ${nf(c / 10)}<br>La somme des probabilités est 1.`), 'Diviser le nombre de secteurs par 10.'),
     H(num('Quelle est la probabilité de gagner un lot ?', (a + b) / 10, `${nf(a / 10)} + ${nf(b / 10)} = ${nf((a + b) / 10)}`), 'Gagner est le contraire de perdre.'),
@@ -2613,7 +2662,7 @@ ex('x_meteo', 'Suivre des températures', '🌡️', ['brevet', 'college'], () =
 });
 ex('x_ages', 'Retrouver des âges', '🎂', ['brevet', 'college'], () => {
   const [p, q] = duo(), x = R(8, 16), d = R(2, 6), S = 4 * x + d;
-  return { intro: `Une énigme porte sur trois âges. On note ${X_} l'âge de ${p}.${puces(`L'âge de ${q} est le double de l'âge de ${p}.`, `Leur cousine a ${d} ans de plus que ${p}.`, `La somme des trois âges est ${S} ans.`)}`, parts: [
+  return { intro: `Une énigme porte sur trois âges. On note ${X_} l'âge ${de_(p)}.${puces(`L'âge ${de_(q)} est le double de l'âge ${de_(p)}.`, `Leur cousine a ${d} ans de plus que ${p}.`, `La somme des trois âges est ${S} ans.`)}`, parts: [
     H(qcm(`Quelle expression donne l'âge de ${q} ?`, `2${X_}`, [`${X_} + 2`, `${X_}<sup>2</sup>`, FR(X_, 2)], `Le double de ${X_} est 2 × ${X_}, soit 2${X_}.`), 'Prendre le double, c\'est multiplier par 2.'),
     H(qcm('Quelle expression donne l\'âge de la cousine ?', `${X_} + ${d}`, [`${d}${X_}`, `${X_} − ${d}`], `« ${d} ans de plus » : on ajoute ${d}.`), 'Avoir des années de plus, c\'est une addition.'),
     H(M('Compléter pour écrire la somme des trois âges sous forme réduite.', f => row(`${X_} + 2${X_} + ${X_} + ${d} = ${f(4)} ${X_} + ${f(d)}`), `1 + 2 + 1 = 4<br>La somme est 4${X_} + ${d}.`), `Compter les ${X_}.`),
@@ -8309,7 +8358,7 @@ const fr_ = (f, a, b) => `{${f(a)}|${f(b)}}`;
 serie('sq2a', 'Hasard et probabilités', [
   () => { const [e, i, n] = pick([['On lance un dé à 6 faces', 'Obtenir 5', ['Lancer le dé', 'Le nombre 6 est pair']], ['On lance une pièce', 'Obtenir « pile »', ['Lancer la pièce', 'La pièce est ronde']], ['On tire une carte dans un jeu', 'Obtenir le roi de cœur', ['Mélanger le jeu', 'Tirer une carte']]]); return C(`${e}. Laquelle de ces phrases décrit une issue de l'expérience ?`, i, n, 'Une issue est un résultat possible de l\'expérience.'); },
   () => { const n = pick([8, 10, 12, 20]), k = R(3, n - 2); return X(`On lance un dé équilibré à ${n} faces, numérotées de 1 à ${n}. Calculer la probabilité d'obtenir le nombre ${k}.`, f => [`P = ${fr_(f, 1, n)}`], `Une seule issue est favorable, sur ${n} issues : la probabilité est {1|${n}}.`); },
-  () => { const a = R(2, 9), b = R(2, 9), t = pick([20, 25]), c = t - a - b; return X(`Un sac contient ${a} billes rouges, ${b} billes jaunes et ${c} billes noires, toutes de même taille. On tire une bille au hasard. Calculer la probabilité qu'elle soit rouge.`, f => [`Nombre total de billes : ${f(t)}`, `P(« rouge ») = ${fr_(f, a, t)} = ${f(v4(a / t))}`], br(`${a} + ${b} + ${c} = ${t}`, `{${a}|${t}} = ${nf(a / t)}`)); },
+  () => { const a = R(2, 9), b = R(2, 9), t = pick([20, 25]), c = t - a - b; return X(`Un sac contient ${a} billes rouges, ${b} billes jaunes et ${c} billes noires. Elles ont toutes la même taille. On tire une bille au hasard. Calculer la probabilité qu'elle soit rouge.`, f => [`Nombre total de billes : ${f(t)}`, `P(« rouge ») = ${fr_(f, a, t)} = ${f(v4(a / t))}`], br(`${a} + ${b} + ${c} = ${t}`, `{${a}|${t}} = ${nf(a / t)}`)); },
   () => { const p = R(5, 95) / 100, c = pick([['il pleuve demain', 'il ne pleuve pas demain'], ['une équipe gagne son match', 'cette équipe ne gagne pas son match'], ['un train soit à l\'heure', 'ce train ne soit pas à l\'heure']]); return N(`La probabilité qu'${c[0]} est ${nf(p)}. Quelle est la probabilité ${c[1][0] === 'i' ? 'qu\'' : 'que '}${c[1]} ?`, rnd(1 - p, 2), `C'est l'événement contraire : 1 − ${nf(p)} = ${nf(1 - p)}.`); },
   () => Y('Associer chaque événement à sa description, quand on lance un dé à 6 faces.', [['Obtenir un nombre inférieur à ' + R(7, 9), 'Événement certain'], ['Obtenir le nombre ' + R(7, 12), 'Événement impossible'], ['Obtenir ' + R(1, 6), 'Événement formé d\'une seule issue'], ['Obtenir un nombre pair', 'Événement formé de trois issues']], 'Les issues sont 1, 2, 3, 4, 5 et 6.')
 ], [
@@ -10831,7 +10880,7 @@ MN('c_sembl', () => { const a = R(35, 60), b = R(62, 80); return [`Le triangle A
   X('Calculer les angles manquants.', f => [`Angle en C : ${f(180 - a - b)}°`, `Angle en E : ${f(b)}°`], `180 − ${a} − ${b} = ${180 - a - b}`),
   C('Que peut-on dire de ces triangles ?', 'Ils sont semblables, car leurs angles sont égaux deux à deux', ['Ils sont égaux, car leurs angles sont égaux', 'Ils sont rectangles', 'On ne peut rien dire sans les longueurs'], 'Deux angles égaux suffisent pour affirmer que deux triangles sont semblables.'),
   X('Associer les sommets.', f => [`A correspond à ${oN(f, 'D', ['D', 'E', 'F'])}`, `B correspond à ${oN(f, 'E', ['D', 'E', 'F'])}`], 'Les sommets qui se correspondent ont le même angle.')]; },
-() => { const [x, y, z] = pick([[3, 4, 6], [4, 5, 7], [5, 6, 8]]), k = pick([2, 3, 1.5]); return [`Les triangles ABC et DEF sont semblables. Le triangle ABC a des côtés AB = ${x} cm, BC = ${y} cm et AC = ${z} cm. Le côté [DE], qui correspond à [AB], mesure ${nf(x * k)} cm.`,
+() => { const [x, y, z] = pick([[3, 4, 6], [4, 5, 7], [5, 6, 8]]), k = pick([2, 3, 1.5]); return [`Les triangles ABC et DEF sont semblables. Dans le triangle ABC, AB = ${x} cm, BC = ${y} cm et AC = ${z} cm. Le côté [DE], qui correspond à [AB], mesure ${nf(x * k)} cm.`,
   N('Calculer le coefficient d\'agrandissement.', k, `{${nf(x * k)}|${x}} = ${nf(k)}`),
   X('Calculer les autres côtés de DEF.', f => [`EF = ${f(y * k)} cm`, `DF = ${f(z * k)} cm`], br(`${y} × ${nf(k)} = ${nf(y * k)}`, `${z} × ${nf(k)} = ${nf(z * k)}`)),
   X('Comparer les périmètres.', f => [`Périmètre de ABC : ${f(x + y + z)} cm`, `Périmètre de DEF : ${f((x + y + z) * k)} cm`], `Le périmètre est aussi multiplié par ${nf(k)}.`),
@@ -10936,22 +10985,22 @@ MN('b_prog', () => { const a = R(3, 6), b = a + pick([-2, 1, 2, 3]), x = R(2, 5)
   C('Comment retrouver le nombre de départ ?', `Ajouter ${b}, puis diviser par ${a}`, [`Diviser par ${a}, puis ajouter ${b}`, `Soustraire ${b}, puis multiplier par ${a}`, `Ajouter ${b}, puis multiplier par ${a}`], 'On part de la fin et on fait les opérations contraires.'),
   X('Calculer le nombre de départ.', f => [`${r} + ${b} = ${f(r + b)}`, `{${r + b}|${a}} = ${f(x)}`], 'On remonte le programme.'),
   X('Vérifier.', f => [`${x} × ${a} = ${f(a * x)}`, `${a * x} − ${b} = ${f(r)}`], 'On applique le programme au nombre trouvé.')]; },
-() => { const b = R(2, 6), k = R(2, 4); return [`On compare deux programmes de calcul :${D(`Programme A : choisir un nombre, ajouter ${b}, multiplier le résultat par ${k}.<br>Programme B : choisir un nombre, le multiplier par ${k}, ajouter ${k * b}.`)}`,
+() => { const b = R(2, 6), k = R(2, 4); return [`On compare deux programmes de calcul :${D(`Programme A :<br>— choisir un nombre<br>— ajouter ${b}<br>— multiplier le résultat par ${k}<br>Programme B :<br>— choisir un nombre<br>— le multiplier par ${k}<br>— ajouter ${k * b}`)}`,
   X('Appliquer les deux programmes au nombre 5.', f => [`Programme A : ${f((5 + b) * k)}`, `Programme B : ${f(5 * k + k * b)}`], br(`(5 + ${b}) × ${k} = ${(5 + b) * k}`, `5 × ${k} + ${k * b} = ${5 * k + k * b}`)),
   X('Appliquer les deux programmes au nombre 10.', f => [`Programme A : ${f((10 + b) * k)}`, `Programme B : ${f(10 * k + k * b)}`], 'On suit les étapes dans l\'ordre.'),
   C('On note _x le nombre choisi. Quelle expression correspond au programme A ?', `${k}(_x + ${b})`, [`${k}_x + ${b}`, `_x + ${k * b}`, `${k + b}_x`], 'On ajoute d\'abord, puis on multiplie toute la somme.'),
   C('Que peut-on conclure ?', 'Les deux programmes donnent toujours le même résultat', ['Le programme A donne toujours un résultat plus grand', 'Les résultats sont égaux seulement pour 5 et 10', 'Le programme B donne toujours un résultat plus grand'], `${k}(_x + ${b}) = ${k}_x + ${k * b}`)]; });
 
-MN('b_instr', () => { const c = R(3, 9) * 10; return [`Un robot exécute ce programme :${D(`Répéter 4 fois :<br>avancer de ${c} cm, tourner à droite de 90 degrés.`)}`,
+MN('b_instr', () => { const c = R(3, 9) * 10; return [`Un robot exécute ce programme :${D(`Répéter 4 fois :<br>— avancer de ${c} cm<br>— tourner à droite de 90 degrés`)}`,
   C('Quelle figure le robot trace-t-il ?', 'Un carré', ['Un triangle', 'Un cercle', 'Un rectangle qui n\'est pas un carré'], 'Les quatre côtés sont égaux et les angles sont droits.'),
   N('Calculer la distance totale parcourue, en cm.', 4 * c, `4 × ${c} = ${4 * c}`),
   X('Compter les instructions exécutées.', f => [`Nombre de fois où le robot avance : ${f(4)}`, `Nombre de fois où le robot tourne : ${f(4)}`], 'La boucle répète les deux instructions quatre fois.')]; },
-() => { const L = R(6, 9) * 10, l = R(2, 5) * 10; return [`On veut faire tracer un rectangle de ${L} cm sur ${l} cm à un robot.${D('Répéter … fois :<br>avancer de … cm, tourner de 90 degrés,<br>avancer de … cm, tourner de 90 degrés.')}`,
+() => { const L = R(6, 9) * 10, l = R(2, 5) * 10; return [`On veut faire tracer un rectangle de ${L} cm sur ${l} cm à un robot.${D('Répéter … fois :<br>— avancer de … cm<br>— tourner de 90 degrés<br>— avancer de … cm<br>— tourner de 90 degrés')}`,
   X('Compléter le programme.', f => [`Répéter ${f(2)} fois`, `Première longueur : ${L} cm ; seconde longueur : ${f(l)} cm`], 'Un rectangle a deux longueurs et deux largeurs.'),
   N('Calculer la distance totale parcourue, en cm.', 2 * (L + l), `2 × (${L} + ${l}) = ${2 * (L + l)}`),
   N('Calculer l\'angle total dont le robot a tourné, en degrés.', 360, '4 × 90 = 360 : le robot a fait un tour complet.'),
   C('Que se passe-t-il si on répète 4 fois au lieu de 2 ?', 'Le robot repasse sur le même rectangle', ['Le rectangle est deux fois plus grand', 'Le robot trace un carré', 'Le robot trace un octogone'], 'Après deux répétitions, le robot est revenu au départ, dans le même sens.')]; },
-() => { const n = pick([3, 5, 6, 8]), c = R(2, 5) * 10, k = pick([3, 4]); return [`Un lutin exécute ce programme :${D(`Mettre longueur à 20.<br>Répéter ${k} fois :<br>avancer de longueur, tourner de 90 degrés, ajouter ${c} à longueur.`)}`,
+() => { const n = pick([3, 5, 6, 8]), c = R(2, 5) * 10, k = pick([3, 4]); return [`Un lutin exécute ce programme :${D(`Mettre longueur à 20.<br>Répéter ${k} fois :<br>— avancer de longueur<br>— tourner de 90 degrés<br>— ajouter ${c} à longueur`)}`,
   X('Suivre la valeur de longueur.', f => [`Après le tour 1 : ${f(20 + c)}`, `Après le tour 2 : ${f(20 + 2 * c)}`, `Après le tour ${k} : ${f(20 + k * c)}`], `On ajoute ${c} à chaque tour.`),
   N('Calculer la distance totale parcourue.', 20 * k + c * k * (k - 1) / 2, `${Array.from({ length: k }, (_, i) => 20 + i * c).join(' + ')} = ${20 * k + c * k * (k - 1) / 2}`),
   C('Quelle figure le lutin trace-t-il ?', 'Le début d\'une spirale carrée', ['Un carré', 'Un rectangle', 'Un triangle'], 'Chaque segment est plus long que le précédent.'),
@@ -12514,7 +12563,7 @@ function drawQ() {
   const q = L.q, defi = L.spec.type === 'defi';
   const tag = defi ? `Défi 1 minute · ${L.good} bonne${L.good > 1 ? 's' : ''} réponse${L.good > 1 ? 's' : ''}` : L.isRetry ? `Nouvel essai ${L.k - L.total + 1} sur ${L._rt}` : L.spec.serie ? `Exercices · niveau ${L.spec.lvl}` : L.spec.type === 'rev' ? (L.spec.pre !== undefined ? 'Prérequis · ' : L.spec.bilan === undefined ? 'Révision · ' : 'Bilan · ') + skillTitle(q.sid) : skillTitle(L.spec.id) + ' · niveau ' + L.spec.lvl;
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<div class="lesson">${lessonHead()}<div class="lbody"><div><span class="tag">${tag}</span>${defi || L.isRetry ? '' : `<span class="qn">Question ${L.n + 1} sur ${L.total}</span>`}</div><div class="q">${q.q}</div>${figOf(q)}<div class="ans" id="zone"></div></div>
+  app.innerHTML = `<div class="lesson">${lessonHead()}<div class="lbody"><div><span class="tag">${tag}</span>${defi || L.isRetry ? '' : `<span class="qn">Question ${L.n + 1} sur ${L.total}</span>`}</div><div class="q">${aereQ(q.q)}</div>${figOf(q)}<div class="ans" id="zone"></div></div>
   <div class="lfoot" id="foot">${TOUCH && hasInputs(q) ? keypad() : ''}<button class="btn" id="chk" disabled>Vérifier</button></div></div>`;
   $('#quit').onclick = () => { if (defi || confirmQuit()) { clearInterval(L.timer); L = null; render(); } };
   if ($('#rap')) $('#rap').onclick = () => rappelPop(q.sid);
@@ -12593,7 +12642,7 @@ function exMenu() {
   ${groups.filter(g => g[1].length).map(([t, g]) => `<h2 class="dif">${t}</h2>${g.map(row).join('')}`).join('')}</main>`;
   $('#back').onclick = render; app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => runEx(b.dataset.x));
 }
-function partHTML(q, i) { return `<section class="part" id="p${i}"><div class="pn">${i + 1}</div><div class="pb"><div class="q">${q.q}</div>${figOf(q)}<div class="ans zn"></div><div class="pf"></div></div></section>`; }
+function partHTML(q, i) { return `<section class="part" id="p${i}"><div class="pn">${i + 1}</div><div class="pb"><div class="q">${aereQ(q.q)}</div>${figOf(q)}<div class="ans zn"></div><div class="pf"></div></div></section>`; }
 function padFoot() { // clavier affiché en bas de page dès qu'une case est active
   if (!TOUCH) return; const d = document.createElement('div'); d.className = 'padbar'; d.innerHTML = keypad(); app.appendChild(d);
   app.addEventListener('focusin', e => { if (e.target.classList.contains('cell')) { d.classList.add('on'); setTimeout(() => { const b = e.target.getBoundingClientRect(); if (b.bottom > innerHeight - d.offsetHeight - 20) scrollBy({ top: b.bottom - innerHeight + d.offsetHeight + 60, behavior: 'smooth' }); }, 30); } else if (e.target.tagName === 'SELECT') d.classList.remove('on'); });
@@ -12605,7 +12654,7 @@ function runEx(id, back = exMenu) {
   const n = e.parts.length, res = Array(n).fill(null); e.intro = uns(e.intro); e.parts.forEach(q => { q.q = uns(q.q); q.expl = uns(q.expl); q.hint = uns(q.hint); if (q.body) q.body = uns(q.body); });
   app.className = 'app'; window.scrollTo(0, 0);
   app.innerHTML = `<div class="lhead stick"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i id="pbar" style="width:0"></i></div>${cptHTML(0, n)}</div>
-  <main class="exo-page"><h1>${E.ic} ${E.t}</h1><div class="card intro">${e.intro}${e.fig || ''}</div>${e.parts.map(partHTML).join('')}<div id="end"></div></main>`;
+  <main class="exo-page"><h1>${E.ic} ${E.t}</h1><div class="card intro enc">${aere(e.intro)}${e.fig || ''}</div>${e.parts.map(partHTML).join('')}<div id="end"></div></main>`;
   $('#quit').onclick = () => { if (res.every(x => x === null) || res.every(x => x !== null) || window.confirm('Quitter l\'exercice ? Les réponses seront perdues.')) back(); };
   padFoot();
   e.parts.forEach((q, i) => {
@@ -12858,12 +12907,12 @@ const allume = l => { let n = 0; return l.replace(/\[\[(.+?)\]\](?!\])/g, (_, t)
 function voirFilm(id) { film(id, () => { const k = sk(id), deja = k.film; k.film = 1; if (!deja) award(5, 'film', 1, 1); else save(); render(); }); }
 const repEt = e => Array.isArray(e.a) ? e.a[0] : nf(e.a);
 function guide(id, mode) { // mode : 'd' (activité d'introduction) ou 'p' (pas à pas)
-  const dec = mode === 'd', A = dec && ACT[id], D = dec ? [joli(A.s), A.e.map(e => ({ l: joli(e.l), q: joli(e.q), h: joli(e.h), v: e.v, v0: e.v0, a: Array.isArray(e.a) ? e.a.map(joli) : e.a }))] : NO[id].p(), enonce = uns(D[0]), et = D[1].map(e => ({ ...e, l: uns(e.l), q: uns(e.q), h: uns(e.h), a: Array.isArray(e.a) ? e.a.map(uns) : e.a }));
+  const dec = mode === 'd', A = dec && ACT[id], D = dec ? [joli(A.s), A.e.map(e => ({ l: joli(e.l), q: joli(e.q), h: joli(e.h), v: e.v, v0: e.v0, a: Array.isArray(e.a) ? e.a.map(joli) : e.a }))] : NO[id].p(), enonce = aere(uns(D[0])), et = D[1].map(e => ({ ...e, l: uns(e.l), q: uns(e.q), h: uns(e.h), a: Array.isArray(e.a) ? e.a.map(uns) : e.a }));
   let n = 0, juste = 0, phase = dec ? 0 : 3, avis = '', pos = dec ? A.m.s.map(c => c[4]) : [];
   const ligne = (e, etat) => { const l = allume(e.l); return `<div class="gl ${etat}">${l.replace(/§/g, etat === 'cours' ? '<span class="gs">?</span>' : `<b class="gr">${repEt(e)}</b>`)}${etat === 'fait' && !e.l.includes('§') ? `<div class="gn">${e.q} <b class="gr">${repEt(e)}</b></div>` : ''}</div>`; };
   const cadre = (corps, pied) => {
     app.className = 'app'; app.innerHTML = `<div class="lesson" data-guide="${mode}"><div class="lhead"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i style="width:${(dec ? n + phase : n) / (dec ? et.length + 5 : et.length) * 100}%"></i></div></div>
-    <div class="lbody"><div><span class="tag">${dec ? 'Activité' : 'Pas à pas'} · ${skillTitle(id)}</span></div>${dec ? `<h2 style="margin:8px 0">${A.t}</h2><div class="phs">${['Mon avis', 'J\'essaie', 'J\'observe', 'J\'explique', 'Je conclus', 'J\'applique'].map((t, k) => `<span class="${k < phase ? 'ok' : k === phase ? 'on' : ''}">${t}</span>`).join('')}</div>` : ''}${dec && phase > 0 ? `<details class="card genon"><summary>Revoir la situation</summary>${enonce}</details>${phase === 3 && n < et.length ? `<div class="card figa">${figA()}</div>` : ''}` : `<div class="card genon">${enonce}</div>`}${phase < 4 ? et.slice(0, n).map(e => ligne(e, 'fait')).join('') : ''}${corps}</div><div class="lfoot" id="foot">${pied}</div></div>`;
+    <div class="lbody"><div><span class="tag">${dec ? 'Activité' : 'Pas à pas'} · ${skillTitle(id)}</span></div>${dec ? `<h2 style="margin:8px 0">${A.t}</h2><div class="phs">${['Mon avis', 'J\'essaie', 'J\'observe', 'J\'explique', 'Je conclus', 'J\'applique'].map((t, k) => `<span class="${k < phase ? 'ok' : k === phase ? 'on' : ''}">${t}</span>`).join('')}</div>` : ''}${dec && phase > 0 ? `<details class="card genon"><summary>Revoir la situation</summary>${enonce}</details>${phase === 3 && n < et.length ? `<div class="card figa">${figA()}</div>` : ''}` : `<div class="card genon enc">${enonce}</div>`}${phase < 4 ? et.slice(0, n).map(e => ligne(e, 'fait')).join('') : ''}${corps}</div><div class="lfoot" id="foot">${pied}</div></div>`;
     $('#quit').onclick = render;
   };
   /* activité d'introduction : avis de départ, puis figure à manipuler */
@@ -12995,15 +13044,15 @@ const lignesDe = (b, w) => b.d === 'meth' ? `<ol>${b.l.map(l => `<li>${w(l)}</li
 const cleHTML = (b, n) => encadre(b, lignesDe(b, l => l.replace(/\{\{(.+?)\}\}/g, '<b class="cle">$1</b>')), n);
 const marque = q => { const g = q.geo, x = g.ml + (q.a[0] - g.x0) / g.sx * g.u, y = g.mt + (g.y1 - q.a[1]) / g.sy * g.u; return q.fig.replace('<g class="mark"></g>', `<g class="mark"><circle cx="${x}" cy="${y}" r="7" fill="#12A150" fill-opacity=".25" stroke="#12A150" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="2.6" fill="#12A150"/></g>`); };
 const fixeHTML = b => b.an !== undefined ? `<div class="anim" data-an="${b.an}"></div>` : b.h !== undefined ? `<h2 class="cours-h">${b.h}</h2>`
-  : b.act !== undefined ? `<div class="act-b"><b>🔎 ${b.act}</b>${b.l ? `<p>${b.l}</p>` : ''}</div>`
-  : b.s !== undefined ? `<div class="act-b"><b>🔎 Activité · ${b.t}</b><div>${b.s}</div>${b.f ? htmlDe(b.f()) : ''}</div>`
-  : b.ex !== undefined ? `<div class="exo-b"><b>✏️ Exemple ${b.no} · ${b.ex}</b><div>${b.l}</div>${b.f ? htmlDe(b.f()) : ''}</div>` : '';
+  : b.act !== undefined ? `<div class="act-b"><b>🔎 ${b.act}</b>${b.l ? `<div class="enc">${aere(b.l)}</div>` : ''}</div>`
+  : b.s !== undefined ? `<div class="act-b"><b>🔎 Activité · ${b.t}</b><div class="enc">${aere(b.s)}</div>${b.f ? htmlDe(b.f()) : ''}</div>`
+  : b.ex !== undefined ? `<div class="exo-b"><b>✏️ Exemple ${b.no} · ${b.ex}</b><div class="enc">${aere(b.l)}</div>${b.f ? htmlDe(b.f()) : ''}</div>` : '';
 const actif = b => b.q !== undefined || b.d !== undefined;
 function numerote(B, e0 = 0) { let e = e0, n = 0, an = ''; B.forEach((b, k) => { if (b.h !== undefined) an = ''; if (b.an) an = b.an; if (b.an_) an = b.an_; if (b.q) b.film = an; if (b.d) { const v = B[k - 1] && B[k - 1].an; if (v) b.film = v; else if (B[k + 1] && B[k + 1].an) b.film = B[k + 1].an; } if (b.h !== undefined || b.ex !== undefined) n = 0; if (b.ex !== undefined) { e++; b.no = e; } if (b.q) { if (b.ex === undefined) n++; b.n = n; } }); return B; }
 /* réponse remise dans l'énoncé, pour les blocs déjà faits */
 const rempli = q => q.kind === 'multi' ? q.body.replace(/<span data-f="(\d+)"><\/span>/g, (_, k) => `<b class="gr">${q.fields[k].opts ? esc(q.fields[k].a) : nf(q.fields[k].a)}</b>`)
   : q.kind === 'match' ? q.pairs.map(p => `<div class="lg">${p[0]} : <b class="gr">${p[1]}</b></div>`).join('') : q.kind === 'place' ? marque(q) : `<div class="lg"><b class="gr">${solOf(q)}</b></div>`;
-const faitHTML = b => b.q ? `<section class="part done"><div class="pn">${b.n}</div><div class="pb"><div class="q">${b.q.q}</div>${figOf(b.q)}<div class="mbody">${rempli(b.q)}</div><details class="corr good"><summary>Voir la correction</summary><div class="ex">${b.q.expl}</div></details></div></section>` : b.d ? cleHTML(b) : fixeHTML(b);
+const faitHTML = b => b.q ? `<section class="part done"><div class="pn">${b.n}</div><div class="pb"><div class="q">${aereQ(b.q.q)}</div>${figOf(b.q)}<div class="mbody">${rempli(b.q)}</div><details class="corr good"><summary>Voir la correction</summary><div class="ex">${b.q.expl}</div></details></div></section>` : b.d ? cleHTML(b) : fixeHTML(b);
 
 /* ----- parcours d'une suite de blocs ----- */
 function flot(o) { // { tag, titre, blocs, b : indice de départ, note(b, juste, premier), section(), fin(html), quitter }
@@ -13027,7 +13076,7 @@ function flot(o) { // { tag, titre, blocs, b : indice de départ, note(b, juste,
     const b = B[i]; d = b.q ? question(b) : cours(b); mont(d); plan(); if (saute) vers(premier, premier !== d);
   };
   const question = b => {
-    const q = b.q, d = ajoute(`<section class="part"><div class="pn">${b.n}</div><div class="pb"><div class="q">${q.q}</div>${figOf(q)}<div class="ans zn"></div><div class="ai"></div><div class="pf"><div class="two">${b.a.length ? '<button class="btn sec mini hl">💡 Aide</button>' : ''}<button class="btn mini ck" disabled>Vérifier</button></div></div></div></section>`), P_ = d.firstChild, ck = P_.querySelector('.ck'), hl = P_.querySelector('.hl'), ai = P_.querySelector('.ai');
+    const q = b.q, d = ajoute(`<section class="part"><div class="pn">${b.n}</div><div class="pb"><div class="q">${aereQ(q.q)}</div>${figOf(q)}<div class="ans zn"></div><div class="ai"></div><div class="pf"><div class="two">${b.a.length ? '<button class="btn sec mini hl">💡 Aide</button>' : ''}<button class="btn mini ck" disabled>Vérifier</button></div></div></div></section>`), P_ = d.firstChild, ck = P_.querySelector('.ck'), hl = P_.querySelector('.hl'), ai = P_.querySelector('.ai');
     let n = 0, vues = 0; const max = q.kind === 'qcm' ? Math.min(2, q.choices.length - 1) : 3;
     const aide = near => { if (vues < b.a.length) vues++; ai.innerHTML = `${near ? `<div class="ind"><b>${near}</b></div>` : ''}${b.a.slice(0, vues).map((t, k) => `<div class="ind">💡 ${b.a.length > 1 ? `<b>Aide ${k + 1}.</b> ` : ''}${t}</div>`).join('')}${b.film ? '<button type="button" class="btn sec mini rva">🎬 Revoir l\'animation</button>' : ''}`; if (b.film) ai.querySelector('.rva').onclick = () => film(b.film); if (hl) { hl.disabled = vues >= b.a.length; hl.textContent = vues >= b.a.length ? '💡 Aide affichée' : '💡 Autre aide'; } };
     const c = comp(q, P_.querySelector('.zn'), r => { ck.disabled = !r; });
@@ -13081,7 +13130,7 @@ function seqControle(i) {
   z.der = Q.map(x => x.t + '-' + x.k); save(); let n = 0; const pts = [], rep = [];
   const poser = () => {
     const { q: x, t } = Q[n]; app.className = 'app'; window.scrollTo(0, 0);
-    app.innerHTML = `<div class="lesson" data-ctl="${n}"><div class="lhead"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i style="width:${n * 10}%"></i></div><b class="small">${n + 1} / ${Q.length}</b></div><div class="lbody"><div><span class="tag">Contrôle des prérequis · 2 points</span></div><div class="q">${x.q}</div>${figOf(x)}<div class="ans" id="zone"></div></div><div class="lfoot" id="foot">${TOUCH && hasInputs(x) ? keypad() : ''}<button class="btn" id="chk" disabled>${n + 1 < Q.length ? 'Question suivante' : 'Terminer le contrôle'}</button></div></div>`;
+    app.innerHTML = `<div class="lesson" data-ctl="${n}"><div class="lhead"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="bar"><i style="width:${n * 10}%"></i></div><b class="small">${n + 1} / ${Q.length}</b></div><div class="lbody"><div><span class="tag">Contrôle des prérequis · 2 points</span></div><div class="q">${aereQ(x.q)}</div>${figOf(x)}<div class="ans" id="zone"></div></div><div class="lfoot" id="foot">${TOUCH && hasInputs(x) ? keypad() : ''}<button class="btn" id="chk" disabled>${n + 1 < Q.length ? 'Question suivante' : 'Terminer le contrôle'}</button></div></div>`;
     $('#quit').onclick = () => { if (window.confirm('Quitter le contrôle ? Il faudra le recommencer avec d\'autres questions.')) retourSeq(i); };
     const c = comp(x, $('#zone'), r => { $('#chk').disabled = !r; }); if (c.inputs && c.inputs[0]) c.inputs[0].focus({ preventScroll: true });
     $('#zone').addEventListener('valider', () => { const b = $('#chk'); if (b && !b.disabled) b.click(); });
@@ -13093,7 +13142,7 @@ function seqControle(i) {
     app.innerHTML = `<main class="exo-page" style="padding-bottom:40px"><div style="text-align:center">${masc(ok ? 'wow' : 'think', 'endm')}<h1>${nf(note)} / 20</h1><p style="font-weight:800;font-size:18px">${ok ? 'Les prérequis sont acquis : la séquence est ouverte !' : `Il faut plus de ${q.seuil} sur 20 pour commencer la séquence.`}</p></div>
     ${ok ? `<button class="btn" id="go">Commencer la partie 1</button>${faible.length ? '<button class="btn sec" id="rv">Revoir les rappels à consolider</button>' : ''}` : `<button class="btn" id="rv">Revoir ${faible.length > 1 ? 'les rappels' : 'le rappel'} à travailler</button><button class="btn sec" id="re">Repasser le contrôle avec d'autres questions</button>`}<button class="btn sec" id="rt">Retour au chapitre</button>
     <div class="card" style="margin-top:18px">${th.map(([t, p], k) => `<div class="dl"><span>${p === 4 ? '✅' : '🔸'} <b>${t}</b></span><b>${nf(p)} / 4</b></div>`).join('')}</div>${a.html}
-    <h2 class="dif">Correction</h2>${Q.map(({ q: x }, k) => `<section class="part ${pts[k] === 2 ? 'done' : 'miss'}"><div class="pn">${k + 1}</div><div class="pb"><div class="q">${x.q}</div>${figOf(x)}<div class="mbody">${rempli(x)}</div><div class="corr ${pts[k] === 2 ? 'good' : 'bad'}"><b>${nf(pts[k])} / 2</b><div class="ex">${x.expl}</div></div></div></section>`).join('')}</main>`;
+    <h2 class="dif">Correction</h2>${Q.map(({ q: x }, k) => `<section class="part ${pts[k] === 2 ? 'done' : 'miss'}"><div class="pn">${k + 1}</div><div class="pb"><div class="q">${aereQ(x.q)}</div>${figOf(x)}<div class="mbody">${rempli(x)}</div><div class="corr ${pts[k] === 2 ? 'good' : 'bad'}"><b>${nf(pts[k])} / 2</b><div class="ex">${x.expl}</div></div></div></section>`).join('')}</main>`;
     if ($('#go')) $('#go').onclick = () => seqPartie(i, 0); if ($('#rv')) $('#rv').onclick = () => seqRappels(i, faible); if ($('#re')) $('#re').onclick = () => seqControle(i); $('#rt').onclick = () => retourSeq(i);
   };
   poser();
@@ -13161,7 +13210,7 @@ function notionVue(i, k, n) { // le cours est terminé quand toutes ses notions 
 function seqNotion(i, k, n) {
   const P_ = memoPages(i, k), x = P_[n], c = x.c, S_ = P_.filter(y => y.c.s === c.s), r = S_.indexOf(x), ex = x.der && c.ex, suiv = n + 1 < P_.length, st = x.b.lg || x.b.t2 || x.b.f ? situDe(i, c) : '';
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<main class="flot memo"><button class="link" id="up">← Cours ${k + 1}</button><span class="tag">Cours ${k + 1} · ${seqDe(i).parties[k].t}</span><h1>${c.h.replace(/^\d+\. /, '')}</h1>${S_.length > 1 ? `<div class="pas-m"><span>${S_.map((_, z) => `<i class="${z === r ? 'on' : z < r ? 'ok' : ''}"></i>`).join('')}</span>${r + 1} sur ${S_.length}</div>` : ''}${st ? `<div class="act-b sit"><b>📌 Situation de l'exemple</b><p>${st}</p></div>` : ''}${cleHTML({ ...x.b, lg: x.b.lg && x.b.lg.replace(/Dans l'activité(?=\s*:)/, 'Dans l\'exemple') })}
+  app.innerHTML = `<main class="flot memo"><button class="link" id="up">← Cours ${k + 1}</button><span class="tag">Cours ${k + 1} · ${seqDe(i).parties[k].t}</span><h1>${c.h.replace(/^\d+\. /, '')}</h1>${S_.length > 1 ? `<div class="pas-m"><span>${S_.map((_, z) => `<i class="${z === r ? 'on' : z < r ? 'ok' : ''}"></i>`).join('')}</span>${r + 1} sur ${S_.length}</div>` : ''}${st ? `<div class="act-b sit"><b>📌 Situation de l'exemple</b><div class="enc">${aere(st)}</div></div>` : ''}${cleHTML({ ...x.b, lg: x.b.lg && x.b.lg.replace(/Dans l'activité(?=\s*:)/, 'Dans l\'exemple') })}
   <div class="act-m"><button class="btn sec mini" id="hid"></button></div><p class="muted small" id="hidt"></p>
   ${ex ? '<button class="btn" id="tst">✏️ M\'entraîner sur cette notion</button>' : ''}<div class="two"><button class="btn sec" id="pr" ${n ? '' : 'disabled'}>‹ Précédent</button><button class="btn ${ex ? 'sec' : ''}" id="sv">${suiv ? 'Suivant ›' : 'Terminer'}</button></div></main>`;
   const mots = [...app.querySelectorAll('b.cle')], maj = () => { mots.forEach(m => m.classList.toggle('mc', motsCaches)); $('#hid').textContent = motsCaches ? '👁️ Afficher les mots importants' : '🙈 Cacher les mots importants'; $('#hidt').textContent = motsCaches ? 'Retrouver chaque mot caché, puis appuyer sur la case pour vérifier.' : ''; };
@@ -13211,7 +13260,7 @@ function miniQ(s, neuf) { // les questions d'un même exercice partagent les mê
   const e = neuf || !L.mini || L.mini.m !== s.m ? miniGen(s.m) : L.mini; if (!neuf) L.mini = e;
   const q = { ...e.q[s.k] }, u = t => uns(t).replace(/ ([=≈+−])\u00a0/g, '\u00a0$1\u00a0');
   const av = e.q.slice(0, s.k).map(z => [z.q, faite(z)]).filter(z => z[1]), dj = av.length ? `<details class="dj"${av.length < (innerWidth > 959 ? 3 : 2) && !/<svg/.test(e.i) ? ' open' : ''}><summary>Résultats des questions précédentes</summary>${av.map(([t, r]) => `<div><small>${u(t)}</small>${u(r)}</div>`).join('')}</details>` : '';
-  q.q = `<div class="mi"><small>${neuf ? 'Exercice à reprendre' : `Exercice · question ${s.k + 1} sur ${s.n}`}</small><div>${e.i}</div>${dj}</div>` + u(q.q); q.expl = u(q.expl); if (q.body) q.body = u(q.body); return q;
+  q.q = `<div class="mi"><small>${neuf ? 'Exercice à reprendre' : `Exercice · question ${s.k + 1} sur ${s.n}`}</small><div class="enc">${aere(e.i)}</div>${dj}</div>` + u(q.q); q.expl = u(q.expl); if (q.body) q.body = u(q.body); return q;
 }
 const SEUIL_EX = .75; // part de réponses justes du premier coup pour valider un niveau
 function planSerie(spec) { // ordre fixe : les notions dans l'ordre du cours, seules les valeurs changent
