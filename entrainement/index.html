@@ -211,6 +211,8 @@ label.f{display:block;font-weight:800;margin:14px 0 6px}
 .qt .cell{padding:4px 2px;margin:0}
 .qt.serre th,.qt.serre td{padding:6px 2px}.qt.serre .cell{width:38px!important;font-size:15px}.qt.serre .cell.wide{width:54px!important}
 .cit{background:#F1EFFF;border-left:5px solid var(--pri);border-radius:8px;padding:10px 12px;margin:12px 0;font-weight:800}
+.mi{background:#fff;border:2px solid var(--line,#E3E0F2);border-left:5px solid #5B4BDB;border-radius:12px;padding:10px 14px;margin:4px 0 14px;font-size:17px;font-weight:600}
+.mi small{display:block;color:#5B4BDB;font-weight:800;font-size:13px;margin-bottom:2px}
 .sub{font-size:16px;color:var(--soft);margin-top:6px}
 .prog{background:#fff;border:2px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:8px 14px;margin:12px 0;font-size:17px;line-height:1.9}
 .rac{white-space:nowrap}.rac>span{border-top:1.6px solid currentColor;padding:0 .15em}
@@ -372,6 +374,12 @@ sup .frc{font-size:.86em}
 
 .ovl{text-decoration:overline;text-decoration-thickness:.08em}
 
+.mi .dj{margin-top:8px;border-top:1.5px dashed #D9D5F0;padding-top:6px;font-size:15px}
+.mi .dj summary{cursor:pointer;color:#5B4BDB;font-weight:800;font-size:14px;padding:4px 0}
+.mi .dj>div{margin:5px 0}.mi .dj>div>small{color:var(--mut,#6b6785);font-weight:600;font-size:13px;margin:0}
+.mi .dj b{color:#0E8A4D}.mi .dj .fld,.mi .dj [data-f]{display:inline}
+.mi .dj div div,.mi .dj p{margin:0!important;padding:0!important;min-height:0!important;line-height:1.6;gap:4px}
+
 /* =====================================================================
    Affichage selon l'écran. Téléphone : une colonne (style.css).
    Tablette (640 px et plus) : deux colonnes de cartes.
@@ -500,7 +508,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="c2ab6b7ba4";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="885c797234";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -6438,17 +6446,34 @@ const PLANS = {};
 function planDe(id, lv) { // deux leçons de 8 places : { form, tpl }
   const key = id + lv; if (PLANS[key]) return PLANS[key];
   return PLANS[key] = graine(key, () => {
-    const cours = coursOf(id, lv).filter(f => ['vf', 'vfs', 'rel', 'ord', 'coche'].includes(f.no)), fs = formsCalc(id, lv), vu = new Set(), rang = [];
+    const cours = coursOf(id, lv).filter(f => ['vfs', 'rel', 'ord', 'coche'].includes(f.no)), fs = formsCalc(id, lv), vu = new Set(), rang = [];
     if (F[id]) NIV[id].forEach((v, i) => { if (Math.abs(v - lv) === 1 && !fs.some(f => f.i === i)) fs.push({ id, i }); });
     fs.forEach((form, o) => { const m = new Map(); for (let k = 0; k < 40; k++) { const q = build(form, lv), t = modele(q); if (!m.has(t)) m.set(t, { n: 0, v: new Set() }); const z = m.get(t); z.n++; z.v.add(VAL(q)); }
       const L_ = [...m].filter(([, z]) => z.v.size > 2).sort((a, b) => b[1].n - a[1].n); (L_.length ? L_ : [[null]]).forEach(([tpl], r) => rang.push({ form, tpl, r, o, d: form.i !== undefined && F[id] && form.id === id ? NIV[id][form.i] : lv })); });
+    const devine = f => { let n = 0; for (let k = 0; k < 6; k++) { const q = build(f, lv); if (q.kind === 'qcm' && q.choices.length < 3) n++; } return n > 3; }, sur = rang.filter(s => !devine(s.form)); if (sur.length > 3) rang.splice(0, rang.length, ...sur); // pas de question à deux réponses possibles
     const S_ = rang.sort((a, b) => Math.abs(a.d - lv) - Math.abs(b.d - lv) || a.r - b.r || a.o - b.o).filter(s => { const t = s.tpl || 'f' + s.o; if (vu.has(t)) return false; vu.add(t); return true; });
     const debut = s => s.tpl ? s.tpl.slice(s.tpl.indexOf(' ') + 1).slice(0, 45) : 'f' + s.o, use = new Map(), prendre = ici => { // jamais deux fois le même énoncé dans une leçon tant qu'un autre exercice existe
       let b, bs = Infinity; S_.forEach((s, k) => { const v = (ici.includes(s) ? 1e6 : 0) + ici.filter(x => debut(x) === debut(s)).length * 1e4 + (use.get(s) || 0) * 100 + k; if (v < bs) { bs = v; b = s; } }); use.set(b, (use.get(b) || 0) + 1); return b; };
-    if (S_.length < 7) [...S_].filter(s => s.tpl && s.tpl.startsWith('num ') && !s.form.fmt).slice(0, 8 - S_.length).forEach(s => { const form = { ...s.form, fmt: 'juge' }, m = {}; for (let k = 0; k < 60; k++) { const t = modele(build(form, lv)); m[t] = (m[t] || 0) + 1; } const tpl = Object.keys(m).filter(t => t.startsWith('qcm') && !vu.has(t)).sort((a, b) => m[b] - m[a])[0]; if (tpl) { vu.add(tpl); S_.push({ ...s, form, tpl }); } });
+    if (S_.length < 4) [...S_].filter(s => s.tpl && s.tpl.startsWith('num ') && !s.form.fmt).slice(0, 8 - S_.length).forEach(s => { const form = { ...s.form, fmt: 'juge' }, m = {}; for (let k = 0; k < 60; k++) { const t = modele(build(form, lv)); m[t] = (m[t] || 0) + 1; } const tpl = Object.keys(m).filter(t => t.startsWith('qcm') && !vu.has(t)).sort((a, b) => m[b] - m[a])[0]; if (tpl) { vu.add(tpl); S_.push({ ...s, form, tpl }); } });
     return [0, 1].map(v => { const c0 = cours.length, plus = c0 > 2 ? Math.min(c0 - 2, Math.max(0, 6 - S_.length)) : 0, n = (c0 ? 6 : 8) - plus, c = [], c1 = cours[v * 2 % c0], c2 = cours[(v * 2 + 1) % c0], c3 = cours.filter(f => f !== c1 && f !== c2).slice(0, plus).map(form => ({ form })); while (c.length < n) c.push(prendre(c));
       c.sort((a, b) => a.d - b.d || (a.form.fmt === 'juge') - (b.form.fmt === 'juge') || a.o - b.o || a.r - b.r); return cours.length ? [{ form: c1 }, ...c.slice(0, 4), { form: c2 }, ...c.slice(4), ...c3] : c; });
   });
+}
+/* une leçon : 12 questions, puis un petit exercice de la notion dans la deuxième leçon du niveau */
+/* nombre de fois où une question peut être posée dans une leçon : 1 si elle n'a qu'une version */
+const capQ = {};
+function capDe(id, lv, s) {
+  const c = id + lv + (s.tpl || JSON.stringify(s.form)); if (capQ[c]) return capQ[c];
+  const K = new Set(); for (let i = 0; i < 16 && K.size < 3; i++) K.add(keyOf(remplir({ ...s, sid: id, lv }, lv, new Set(), new Set(), () => false)));
+  return capQ[c] = K.size;
+}
+function leconDe(id, lv, v) {
+  const vu = new Set(), U = planDe(id, lv).flat().filter(s => { const t = s.tpl || JSON.stringify(s.form); return !vu.has(t) && vu.add(t); }), calc = U.filter(s => !s.form.no), C_ = U.filter(s => s.form.no), c1 = C_.filter((_, i) => i % 2 === v), N_ = 12 - c1.length;
+  let r = v ? [...calc.slice(N_), ...calc] : [...calc]; r = [...new Set(r)].slice(0, N_); const base = [...r]; for (let t = 2; t < 4; t++) for (const s of base) if (r.length < N_ && capDe(id, lv, s) >= t) r.push(s);
+  const o = s => calc.indexOf(s); r.sort((a, b) => o(a) - o(b)); // difficulté croissante
+  const L_ = [...r]; c1.forEach((s, i) => L_.splice(Math.min(L_.length, i * 4), 0, s));
+  const P_ = v ? pbs(id).slice().sort((a, b) => EX[a].dif - EX[b].dif) : [], x = P_[P_.length > 2 ? lv - 1 : lv - 1 - (3 - P_.length)];
+  return [...L_.map(s => ({ ...s })), ...(x ? Array.from({ length: lgMini('EX:' + x) }, (_, k) => ({ m: 'EX:' + x, k, n: lgMini('EX:' + x) })) : [])].map(s => ({ ...s, sid: id, lv }));
 }
 const placeDe = (id, lv, k) => { // places d'un bilan ou d'un test : exercices de la notion d'abord, questions de cours seulement s'il en manque
   const vu = new Set(), neuf = s => { const t = s.tpl || JSON.stringify(s.form); return !vu.has(t) && vu.add(t); }, T_ = planDe(id, lv).flat(), c = T_.filter(s => !s.form.no && neuf(s)), e = [...c.filter((_, i) => i % 2 === 0), ...c.filter((_, i) => i % 2), ...T_.filter(s => s.form.no && neuf(s))];
@@ -7761,7 +7786,9 @@ SEQ['premiere:0'] = { ver: 2, sans: ['x_portail'], controle, seuil: 15, rappels:
 
 /* =================== SUITES : séries d'exercices (12 questions par niveau, chacune rattachée à un acquis) =================== */
 /* serieV : n1, n2, n3 = listes de [numéro de l'acquis, générateur]. Pas de oui / non : réponses à calculer, à compléter, à placer, ou choix entre 4 propositions. */
-const serieV = (id, t, ac, n1, n2, n3) => { const L_ = [...n1, ...n2, ...n3]; SEQX[id] = { t, ac, ai: L_.map(z => z[0]) }; F[id] = L_.map(z => () => z[1]().q); NIV[id] = [...n1.map(() => 1), ...n2.map(() => 2), ...n3.map(() => 3)]; G[id] = () => pick(F[id])(); };
+/* mi = petits exercices : pour chaque niveau, liste de [acquis, () => ({ i: énoncé, q: [questions] })] */
+const fmtMi = mi => Object.fromEntries(Object.entries(mi || {}).map(([n, l]) => [n, l.map(([a, g]) => [a, () => { const e = g(); e.i = T(e.i); return e; }])]));
+const serieV = (id, t, ac, n1, n2, n3, mi) => { const L_ = [...n1, ...n2, ...n3]; SEQX[id] = { t, ac, ai: L_.map(z => z[0]), mi: fmtMi(mi) }; F[id] = L_.map(z => () => z[1]().q); NIV[id] = [...n1.map(() => 1), ...n2.map(() => 2), ...n3.map(() => 3)]; G[id] = () => pick(F[id])(); };
 {
 const li = (n, a = 8, b = 60) => { const u = []; while (u.length < n) { const v = R(a, b); if (!u.some(z => Math.abs(z - v) < 2)) u.push(v); } return u; };
 const ar = (a, r, n) => Array.from({ length: n }, (_, k) => a + k * r), pt_ = L => L.join(' ; '), pa = v => v < 0 ? `(${nf(v)})` : nf(v), rg = [1, 2, 3, 4, 5], SV = ['croissante', 'décroissante', 'constante'], SN = [...SV, 'ni croissante ni décroissante'];
@@ -7773,6 +7800,162 @@ const REL = () => pick([
   { p: 'Un musée note le nombre de groupes reçus chaque mois.', q: 'groupes reçus', j: 'mois' }, { p: 'Une personne note le nombre de messages envoyés chaque jour.', q: 'messages envoyés', j: 'jour' }]);
 const du = j => j === 'semaine' ? 'de la semaine' : 'du ' + j;
 
+const tn = (a, r, n) => a + (n - 1) * r, cor = (a, r, n) => pas(`u~${n}`, `${a} + (${n} − 1) × ${pa(r)}`, `${a} + ${n - 1} × ${pa(r)}`, `${a} ${pz((n - 1) * r)}`, nf(tn(a, r, n)));
+const cs = (n, a, b) => pas('_S', `{${n} × (${a} + ${b})|2}`, `{${nf(n * (a + b))}|2}`, nf(som(n, a, b)));
+/* ---------- petits exercices à plusieurs questions ---------- */
+const don = t => `<div class="don">${t}</div>`, sens_ = s => s > 0 ? SV[0] : SV[1];
+const MI1 = { 1: [
+  [0, () => { const u = li(6, 15, 80), m = Math.max(...u), d = u[4] - u[1], c = pick([['Une piscine compte ses visiteurs chaque jour.', 'visiteurs', 'jour'], ['Un club de lecture compte les livres empruntés chaque semaine.', 'livres', 'semaine'], ['Une application compte les nouveaux inscrits chaque mois.', 'inscrits', 'mois']]), dd = du(c[2]); return { i: `${c[0]} Voici les six premiers résultats, dans l'ordre :${don(pt_(u))}On note u~n le nombre ${/^[aeiouh]/.test(c[1]) ? 'd\'' : 'de '}${c[1]} ${dd} _n.`, q: [
+    X('Donner la valeur de chaque terme.', f => [`u~1 = ${f(u[0])}`, `u~4 = ${f(u[3])}`, `u~6 = ${f(u[5])}`], 'L\'indice donne la place du nombre dans la liste.'),
+    X('Trouver le plus grand résultat et son rang.', f => [`Le plus grand terme est ${f(m)}.`, `Son rang est ${f(u.indexOf(m) + 1)}.`], `Le nombre ${m} est à la place ${u.indexOf(m) + 1}.`),
+    X('Donner la valeur de chaque expression.', f => [`u~[2 + 1] = ${f(u[2])}`, `u~2 + 1 = ${f(u[1] + 1)}`], br(`u~[2 + 1] = u~3 = ${u[2]}`, `u~2 + 1 = ${u[1]} + 1 = ${u[1] + 1}`)),
+    X(`Comparer les résultats ${dd} 2 et ${dd} 5.`, f => [`u~5 − u~2 = ${f(d)}`, `Le résultat ${dd} 5 est ${f.s(d > 0 ? 'supérieur' : 'inférieur', ['supérieur', 'inférieur'], 1)} à celui ${dd} 2.`], `${u[4]} − ${u[1]} = ${nf(d)}`)] }; }],
+  [2, () => { const a = R(3, 9), b = R(10, 25), n = R(10, 15); return { i: `Un imprimeur facture ${b} € de frais fixes, puis ${a} € par affiche. Le prix, en €, de _n affiches est donné par la suite :${don(`u~n = ${a}_n + ${b}`)}`, q: [
+    X('Calculer le prix d\'une affiche, étape par étape.', f => [`u~1 = ${a} × ${f(1)} + ${b}`, `u~1 = ${f(a + b)}`], `u~1 = ${a} + ${b} = ${a + b}`),
+    X('Compléter le tableau.', f => [tableau('_n', 'u~n', [2, 3, 4, 5].map(k => [k, f(a * k + b)]))], [2, 3, 4, 5].map(k => `u~${k} = ${a} × ${k} + ${b} = ${a * k + b}`).join('<br>')),
+    N(`Calculer le prix de ${n} affiches.`, a * n + b, `u~${n} = ${a} × ${n} + ${b} = ${a * n + b}`, [], { unit: '€' }),
+    C(`Que signifie l'égalité u~4 = ${4 * a + b} ?`, `Le prix de 4 affiches est ${4 * a + b} €`, [`Le prix de ${4 * a + b} affiches est 4 €`, `Chaque affiche coûte ${4 * a + b} €`, `Le prix augmente de 4 € par affiche`], 'Le rang est le nombre d\'affiches. Le terme est le prix, en €.')] }; }],
+  [4, () => { const L = [R(1, 3), R(4, 6)]; L.push(L[1] + R(1, 3)); L.push(L[2] - R(2, 3)); L.push(L[3] - 1); const m = Math.max(...L), p = Math.min(...L); return { i: 'Ce nuage de points représente les cinq premiers termes d\'une suite (u~n).', f: nu_(L).html, q: [
+    X('Lire les termes sur le graphique.', f => [tableau('_n', 'u~n', rg.map(n => [n, f(L[n - 1])]))], 'Pour chaque rang, on lit l\'ordonnée du point.'),
+    X('Trouver le plus grand et le plus petit de ces termes.', f => [`Plus grand terme : ${f(m)}`, `Plus petit terme : ${f(p)}`], 'On cherche le point le plus haut et le point le plus bas.'),
+    X('Décrire l\'évolution des termes.', f => [`Du rang 1 au rang ${f(3)}, les termes augmentent.`, `Ensuite, ils ${f.s('diminuent', ['augmentent', 'diminuent', 'restent égaux'], 1)}.`], 'Les points montent jusqu\'au rang 3, puis ils descendent.'),
+    C('Quel est le sens de variation de cette suite ?', SN[3], SV, 'Les termes augmentent, puis diminuent : la suite n\'est ni croissante ni décroissante.')] }; }]
+], 2: [
+  [2, () => { const a = pick([4, 5, 8]), n = R(8, 11), z = 100 - a * n; return { i: `La batterie d'une tablette est chargée à 100 %. Sa charge, en %, après _n heures d'utilisation est modélisée par la suite :${don(`u~n = 100 − ${a}_n`)}`, q: [
+    X('Calculer les trois premiers termes.', f => [`u~1 = ${f(100 - a)}`, `u~2 = ${f(100 - 2 * a)}`, `u~3 = ${f(100 - 3 * a)}`], br(`u~1 = 100 − ${a} × 1 = ${100 - a}`, `u~2 = 100 − ${a} × 2 = ${100 - 2 * a}`, `u~3 = 100 − ${a} × 3 = ${100 - 3 * a}`)),
+    X('Décrire l\'évolution de la charge.', f => [`La suite est ${f.s(SV[1], SV, 1)}.`, `La charge diminue de ${f(a)} % par heure.`], `Chaque terme est inférieur au précédent. La différence est toujours ${a}.`),
+    N('Calculer la charge après 6 heures.', 100 - 6 * a, `u~6 = 100 − ${a} × 6 = ${100 - 6 * a}`, [], { unit: '%' }),
+    X(`Après combien d'heures la charge est-elle de ${z} % ?`, f => [`${a}_n = 100 − ${z} = ${f(100 - z)}`, `_n = {${f(100 - z)}|${a}} = ${f(n)}`], br(`100 − ${a}_n = ${z}`, `${a}_n = ${100 - z}`, `_n = ${n}`)),
+    C('Pour quelle valeur de _n ce modèle n\'a-t-il plus de sens ?', '_n = 30', ['_n = 1', '_n = 5', '_n = 10'], `Après 30 heures, le calcul donne 100 − ${30 * a} = ${nf(100 - 30 * a)}. Une charge ne peut pas être négative.`)] }; }],
+  [2, () => { const c = R(2, 6), n = R(8, 12); return { i: `Un artiste réalise des mosaïques carrées numérotées. La mosaïque _n contient _n rangées de _n carreaux, puis ${c} carreaux de décoration autour. On note u~n le nombre total de carreaux de la mosaïque _n.`, q: [
+    X('Calculer le nombre de carreaux des trois premières mosaïques.', f => [`u~1 = 1 × 1 + ${c} = ${f(1 + c)}`, `u~2 = 2 × 2 + ${c} = ${f(4 + c)}`, `u~3 = ${f(9 + c)}`], br(`u~1 = 1 + ${c} = ${1 + c}`, `u~2 = 4 + ${c} = ${4 + c}`, `u~3 = 9 + ${c} = ${9 + c}`)),
+    C('Quelle formule donne u~n ?', `u~n = _n^{2} + ${c}`, [`u~n = 2_n + ${c}`, `u~n = (_n + ${c})^{2}`, `u~n = ${c}_n^{2}`], `_n rangées de _n carreaux donnent _n × _n = _n^{2} carreaux. On ajoute ensuite ${c}.`),
+    N(`Calculer le nombre de carreaux de la mosaïque ${n}.`, n * n + c, `u~${n} = ${n}^{2} + ${c} = ${n * n} + ${c} = ${n * n + c}`),
+    X(`Une mosaïque contient ${36 + c} carreaux. Trouver son numéro.`, f => [`_n^{2} = ${36 + c} − ${c} = ${f(36)}`, `_n = ${f(6)}`], '6 × 6 = 36 et le numéro est positif, donc _n = 6.')] }; }],
+  [3, () => { const a = R(2, 4), c = a + R(2, 4), k = R(4, 7), d = R(3, 9), b = d + (c - a) * k; return { i: `Deux salles d'escalade proposent un tarif. Le prix, en €, de _n séances est donné par une suite.${don(`Salle A : u~n = ${a}_n + ${b}<br>Salle B : v~n = ${c}_n + ${d}`)}`, q: [
+    X('Calculer le prix de 2 séances dans chaque salle.', f => [`u~2 = ${f(2 * a + b)}`, `v~2 = ${f(2 * c + d)}`], br(`u~2 = ${a} × 2 + ${b} = ${2 * a + b}`, `v~2 = ${c} × 2 + ${d} = ${2 * c + d}`)),
+    X('Calculer le prix de 12 séances dans chaque salle.', f => [`u~12 = ${f(12 * a + b)}`, `v~12 = ${f(12 * c + d)}`], br(`u~12 = ${a} × 12 + ${b} = ${12 * a + b}`, `v~12 = ${c} × 12 + ${d} = ${12 * c + d}`)),
+    X('Donner la salle la moins chère dans chaque cas.', f => [`Pour 2 séances : salle ${f.s('B', ['A', 'B'], 1)}`, `Pour 12 séances : salle ${f.s('A', ['A', 'B'], 1)}`], br(`Pour 2 séances : ${2 * c + d} &lt; ${2 * a + b}`, `Pour 12 séances : ${12 * a + b} &lt; ${12 * c + d}`)),
+    X(`Calculer les deux prix pour ${k} séances.`, f => [`u~${k} = ${f(a * k + b)}`, `v~${k} = ${f(c * k + d)}`], br(`u~${k} = ${a * k} + ${b} = ${a * k + b}`, `v~${k} = ${c * k} + ${d} = ${c * k + d}`, 'Les deux salles demandent le même prix.'))] }; }]
+], 3: [
+  [3, () => { const h = R(4, 6), M = R(4, 9) * 10 + h * h * 2, w = n => M - 2 * (n - h) ** 2; return { i: `Un glacier prévoit le nombre de glaces vendues la semaine _n de l'été avec la suite :${don(`u~n = ${M} − 2(_n − ${h})^{2}`)}`, q: [
+    X('Calculer u~1 étape par étape.', f => [`u~1 = ${M} − 2 × (${f(1 - h)})^{2}`, `u~1 = ${M} − 2 × ${f((h - 1) ** 2)}`, `u~1 = ${f(w(1))}`], br(`1 − ${h} = ${nf(1 - h)}`, `(${nf(1 - h)})^{2} = ${(h - 1) ** 2}`, `u~1 = ${M} − ${2 * (h - 1) ** 2} = ${w(1)}`)),
+    X('Compléter le tableau.', f => [tableau('_n', 'u~n', [h - 1, h, h + 1, h + 2].map(n => [n, f(w(n))]))], [h - 1, h, h + 1, h + 2].map(n => `u~${n} = ${M} − 2 × ${(n - h) ** 2} = ${w(n)}`).join('<br>')),
+    X('Trouver la meilleure semaine.', f => [`Le plus grand nombre de glaces est vendu la semaine ${f(h)}.`, `Ce nombre est ${f(M)}.`], `Un carré n'est jamais négatif. Le terme est donc le plus grand quand _n − ${h} = 0.`),
+    X('Décrire l\'évolution des ventes.', f => [`Avant la semaine ${h}, les ventes ${f.s('augmentent', ['augmentent', 'diminuent'], 1)}.`, `Après la semaine ${h}, les ventes ${f.s('diminuent', ['augmentent', 'diminuent'], 1)}.`, `La suite est ${f.s(SN[3], SN, 1)}.`], 'Les termes augmentent, puis diminuent.')] }; }],
+  [2, () => { const a = R(2, 4), b = R(3, 8), n = R(15, 25), m = R(9, 14); return { i: `Un taxi demande un prix fixe, puis toujours la même somme par kilomètre. On note u~n le prix, en €, d'un trajet de _n km.${don(`u~1 = ${a + b} et u~2 = ${2 * a + b}`)}`, q: [
+    X('Trouver le prix d\'un kilomètre, puis le prix fixe.', f => [`Prix d'un kilomètre : ${2 * a + b} − ${a + b} = ${f(a)} €`, `Prix fixe : ${a + b} − ${f(a)} = ${f(b)} €`], 'Entre 1 km et 2 km, on ajoute le prix d\'un seul kilomètre.'),
+    X('Écrire u~n en fonction de _n.', f => [`u~n = ${f(a)}_n + ${f(b)}`], `Le prix d'un kilomètre est multiplié par _n. Le prix fixe est ajouté une fois.`),
+    N(`Calculer le prix d'un trajet de ${n} km.`, a * n + b, `u~${n} = ${a} × ${n} + ${b} = ${a * n + b}`, [], { unit: '€' }),
+    X(`Un trajet coûte ${a * m + b} €. Trouver sa longueur.`, f => [`${a}_n = ${a * m + b} − ${b} = ${f(a * m)}`, `_n = ${f(m)} km`], br(`${a}_n + ${b} = ${a * m + b}`, `_n = {${a * m}|${a}} = ${m}`)),
+    C('Un élève calcule le prix de 10 km en multipliant u~1 par 10. Que faut-il lui dire ?', 'Il compte dix fois le prix fixe', ['Il oublie le prix fixe', 'Son calcul est juste', 'Il compte un kilomètre de trop'], `u~1 contient déjà le prix fixe de ${b} €. Le bon calcul est ${a} × 10 + ${b} = ${10 * a + b}.`)] }; }],
+  [4, () => { const a = R(3, 8) * 5, n = R(7, 10), V = a * (n + R(3, 5)), z = V / a; return { i: `Une citerne contient ${V} litres d'eau. On retire ${a} litres chaque jour. On note u~n le volume restant, en litres, à la fin du jour _n.`, q: [
+    X('Écrire la formule qui donne u~n.', f => [`u~n = ${f(V)} − ${f(a)}_n`], `Au bout de _n jours, on a retiré ${a} × _n litres.`),
+    N(`Calculer le volume restant à la fin du jour ${n}.`, V - a * n, `u~${n} = ${V} − ${a} × ${n} = ${V - a * n}`, [], { unit: 'L' }),
+    X('Étudier le sens de variation avec la fonction affine associée.', f => [`_f(_x) = ${f(-a)}_x + ${V}`, `Le coefficient directeur est ${f.s('négatif', ['positif', 'négatif', 'nul'], 1)}.`, `La suite est ${f.s(SV[1], SV, 1)}.`], `${V} − ${a}_n = −${a}_n + ${V}. Le coefficient −${a} est négatif.`),
+    X('Trouver le jour où la citerne est vide.', f => [`${a}_n = ${f(V)}`, `La citerne est vide à la fin du jour ${f(z)}.`], `${V} − ${a}_n = 0, donc _n = {${V}|${a}} = ${z}`),
+    X('Décrire le nuage de points de cette suite.', f => [`Le premier point a pour coordonnées (1 ; ${f(V - a)}).`, `Le point d'ordonnée 0 a pour abscisse ${f(z)}.`], `u~1 = ${V} − ${a} = ${V - a} et u~${z} = 0`)] }; }]
+] };
+const MI2 = { 1: [
+  [0, () => { const a = R(15, 40), r = R(4, 9), L = ar(a, r, 4), c = pick([['Une personne note ses économies, en €, à la fin de chaque semaine.', 'semaine', '€'], ['On mesure la hauteur d\'une plante, en cm, à la fin de chaque semaine.', 'semaine', 'cm']]); return { i: `${c[0]}${don(pt_(L))}L'évolution reste la même les semaines suivantes. On note u~n la valeur de la semaine _n.`, q: [
+    X('Calculer les différences.', f => [`u~2 − u~1 = ${f(r)}`, `u~3 − u~2 = ${f(r)}`, `u~4 − u~3 = ${f(r)}`], br(`${L[1]} − ${L[0]} = ${r}`, `${L[2]} − ${L[1]} = ${r}`, `${L[3]} − ${L[2]} = ${r}`)),
+    X('Décrire la suite.', f => [`La suite est arithmétique, de premier terme ${f(a)} et de raison ${f(r)}.`, `Elle est ${f.s(SV[0], SV, 1)}.`], `On ajoute toujours ${r}, un nombre positif.`),
+    X('Calculer les deux termes suivants.', f => [`u~5 = ${f(a + 4 * r)}`, `u~6 = ${f(a + 5 * r)}`], br(`u~5 = ${L[3]} + ${r} = ${a + 4 * r}`, `u~6 = ${a + 4 * r} + ${r} = ${a + 5 * r}`)),
+    X('Calculer u~12 sans calculer tous les termes.', f => [`u~12 = ${a} + ${f(11)} × ${r}`, `u~12 = ${f(a + 11 * r)}`], cor(a, r, 12))] }; }],
+  [1, () => { const a = R(20, 45), r = R(6, 14), n = R(6, 9); return { i: `La location d'une remorque coûte ${a} € le premier jour, puis ${r} € par jour supplémentaire. On note u~n le prix, en €, d'une location de _n jours.`, q: [
+    X('Donner le premier terme et la raison de cette suite arithmétique.', f => [`u~1 = ${f(a)}`, `_r = ${f(r)}`], 'Le premier terme est le prix d\'un jour. La raison est le prix ajouté pour chaque jour supplémentaire.'),
+    X('Calculer le prix de 2 jours et de 3 jours.', f => [`u~2 = ${f(a + r)}`, `u~3 = ${f(a + 2 * r)}`], br(`${a} + ${r} = ${a + r}`, `${a + r} + ${r} = ${a + 2 * r}`)),
+    X('Écrire u~n en fonction de _n.', f => [`u~n = ${f(a)} + (_n − 1) × ${f(r)}`], 'u~n = u~1 + (_n − 1) × _r'),
+    N(`Calculer le prix d'une location de ${n} jours.`, tn(a, r, n), cor(a, r, n), [], { unit: '€' })] }; }],
+  [3, () => { const r = R(1, 2), a = R(1, 4), L = ar(a, r, 4), n = R(10, 20); return { i: 'Ce nuage de points représente les premiers termes d\'une suite arithmétique (u~n).', f: nu_(L).html, q: [
+    X('Lire les termes sur le graphique.', f => [`u~1 = ${f(L[0])}`, `u~2 = ${f(L[1])}`, `u~4 = ${f(L[3])}`], 'Le terme est l\'ordonnée du point.'),
+    X('Calculer la raison, puis conclure.', f => [`_r = u~2 − u~1 = ${f(r)}`, `La suite est ${f.s(SV[0], SV, 1)}.`], `${L[1]} − ${L[0]} = ${r}. La raison est positive.`),
+    X('Trouver les coordonnées du point suivant.', f => [`(${f(5)} ; ${f(a + 4 * r)})`], `Le rang suivant est 5 et u~5 = ${L[3]} + ${r} = ${a + 4 * r}.`),
+    N(`Calculer u~${n}.`, tn(a, r, n), cor(a, r, n))] }; }]
+], 2: [
+  [1, () => { const a = R(14, 24), r = R(2, 4), n = R(12, 18), k = R(6, 9); return { i: `Un théâtre a ${a} fauteuils au rang 1. Chaque rang compte ${r} fauteuils de plus que le rang précédent. On note u~n le nombre de fauteuils du rang _n.`, q: [
+    X('Écrire u~n en fonction de _n.', f => [`u~n = ${f(a)} + (_n − 1) × ${f(r)}`], `Premier terme : ${a}. Raison : ${r}.`),
+    N(`Calculer le nombre de fauteuils du rang ${n}.`, tn(a, r, n), cor(a, r, n)),
+    X('Développer, puis réduire l\'expression de u~n.', f => [`u~n = ${f(r)}_n + ${f(a - r)}`], br(`(_n − 1) × ${r} = ${r}_n − ${r}`, `${a} − ${r} = ${a - r}`)),
+    X(`Un rang compte ${tn(a, r, k)} fauteuils. Trouver son numéro.`, f => [`(_n − 1) × ${r} = ${tn(a, r, k)} − ${a} = ${f((k - 1) * r)}`, `_n − 1 = ${f(k - 1)}`, `_n = ${f(k)}`], `_n − 1 = {${(k - 1) * r}|${r}} = ${k - 1}, donc _n = ${k}`)] }; }],
+  [3, () => { const r = pick([3, 4, 5]), n = R(8, 11), a = r * (n + R(4, 8)); return { i: `Une bougie mesure ${a} mm après une heure. Ensuite, elle perd ${r} mm par heure. On note u~n sa hauteur, en mm, après _n heures.`, q: [
+    X('Donner le premier terme et la raison.', f => [`u~1 = ${f(a)}`, `_r = ${f(-r)}`], 'La hauteur diminue : la raison est négative.'),
+    X('Donner le sens de variation et la forme du nuage de points.', f => [`La suite est ${f.s(SV[1], SV, 1)}.`, `Les points sont ${f.s('alignés', ['alignés', 'placés sur une courbe', 'à la même hauteur'], 1)}.`], 'La raison est négative. Les points d\'une suite arithmétique sont toujours alignés.'),
+    N(`Calculer la hauteur après ${n} heures.`, tn(a, -r, n), cor(a, -r, n), [], { unit: 'mm' }),
+    X('Compléter la forme réduite.', f => [`u~n = ${f(-r)}_n + ${f(a + r)}`], br(`u~n = ${a} − ${r}(_n − 1)`, `u~n = ${a} − ${r}_n + ${r} = −${r}_n + ${a + r}`)),
+    X('Après combien d\'heures la hauteur est-elle égale à 0 mm ?', f => [`${r}_n = ${f(a + r)}`, `_n = ${f((a + r) / r)}`], `−${r}_n + ${a + r} = 0, donc _n = {${a + r}|${r}} = ${(a + r) / r}`)] }; }],
+  [4, () => { const a = R(20, 40), r = pick([6, 7, 9]), k = R(8, 12), u = tn(a, r, k), S_ = u + R(1, r - 1); return { i: `Une association compte ${a} adhérents à la fin du mois 1. Elle gagne ${r} adhérents chaque mois. Elle changera de local quand elle aura plus de ${S_} adhérents. On note u~n le nombre d'adhérents à la fin du mois _n.`, q: [
+    X('Donner la nature de la suite.', f => [`La suite est arithmétique, de raison ${f(r)}.`, `Son premier terme est ${f(a)}.`], `On ajoute ${r} chaque mois.`),
+    N(`Calculer u~${k}.`, u, cor(a, r, k)),
+    N(`Calculer u~${k + 1}.`, u + r, cor(a, r, k + 1)),
+    X('Trouver le mois où l\'association changera de local.', f => [`À la fin du mois ${f(k)}, le seuil n'est pas encore dépassé.`, `Il est dépassé à la fin du mois ${f(k + 1)}.`], `u~${k} = ${u} ⩽ ${S_} et u~${k + 1} = ${u + r} &gt; ${S_}`)] }; }]
+], 3: [
+  [2, () => { const p = R(3, 5), q = p + R(4, 6), r = R(3, 8), a = R(10, 30), n = R(20, 30), A = tn(a, r, p), B_ = tn(a, r, q); return { i: `Une entreprise fabrique chaque semaine un nombre d'objets qui augmente toujours de la même quantité. Elle fabrique ${A} objets la semaine ${p} et ${B_} objets la semaine ${q}. On note u~n le nombre d'objets de la semaine _n.`, q: [
+    X('Calculer la raison.', f => [`La raison est ajoutée ${f(q - p)} fois entre les semaines ${p} et ${q}.`, `_r = {${B_} − ${A}|${f(q - p)}} = ${f(r)}`], `{${B_ - A}|${q - p}} = ${r}`),
+    X('Retrouver le premier terme.', f => [`u~1 = ${A} − ${f(p - 1)} × ${f(r)} = ${f(a)}`], `Pour revenir de la semaine ${p} à la semaine 1, on enlève ${p - 1} fois la raison.`),
+    X('Écrire la forme réduite de u~n.', f => [`u~n = ${f(r)}_n + ${f(a - r)}`], `u~n = ${a} + (_n − 1) × ${r} = ${r}_n + ${a - r}`),
+    N(`Prévoir le nombre d'objets de la semaine ${n}.`, tn(a, r, n), cor(a, r, n))] }; }],
+  [4, () => { const r = pick([40, 50, 80]), a = R(10, 20) * 10, k = R(9, 13), S_ = tn(a, r, k) + pick([10, 20, 30]), x = (S_ - a) / r + 1; return { i: `Une personne veut acheter un vélo à ${nf(S_)} €. Elle a ${a} € d'économies à la fin du mois 1 et ajoute ${r} € chaque mois. On note u~n ses économies, en €, à la fin du mois _n.`, q: [
+    X('Écrire l\'équation qui permet de savoir quand elle a exactement le prix du vélo.', f => [`${f(a)} + (_x − 1) × ${f(r)} = ${f(S_)}`], 'On remplace u~n par le prix du vélo.'),
+    X(`Résoudre l'équation ${a} + (_x − 1) × ${r} = ${nf(S_)}.`, f => [`_x − 1 = {${f(S_ - a)}|${r}} = ${f(x - 1)}`, `_x = ${f(x)}`], br(`${nf(S_)} − ${a} = ${nf(S_ - a)}`, `_x = ${nf(x - 1)} + 1 = ${nf(x)}`)),
+    X('Trouver le premier mois où l\'achat est possible.', f => [`Elle peut acheter le vélo à la fin du mois ${f(k + 1)}.`], `Le rang est un entier. Le premier entier après ${nf(x)} est ${k + 1}.`),
+    X('Vérifier avec deux termes.', f => [`u~${k} = ${f(tn(a, r, k))}`, `u~${k + 1} = ${f(tn(a, r, k + 1))}`], `${nf(tn(a, r, k))} &lt; ${nf(S_)} et ${nf(tn(a, r, k + 1))} &gt; ${nf(S_)}`),
+    N('Calculer la somme qu\'il lui restera après l\'achat.', tn(a, r, k + 1) - S_, `${nf(tn(a, r, k + 1))} − ${nf(S_)} = ${tn(a, r, k + 1) - S_}`, [], { unit: '€' })] }; }],
+  [3, () => { const r = R(3, 5), s = r + R(2, 4), k = R(6, 9), b = R(10, 20), a = b + (s - r) * (k - 1); return { i: `Deux villages comptent leurs arbres plantés chaque année.${don(`Village A : ${a} arbres l'année 1, puis ${r} de plus chaque année<br>Village B : ${b} arbres l'année 1, puis ${s} de plus chaque année`)}On note u~n et v~n le nombre d'arbres plantés l'année _n dans les villages A et B.`, q: [
+    X('Écrire les deux formes réduites.', f => [`u~n = ${f(r)}_n + ${f(a - r)}`, `v~n = ${f(s)}_n + ${f(b - s)}`], br(`u~n = ${a} + (_n − 1) × ${r} = ${r}_n + ${a - r}`, `v~n = ${b} + (_n − 1) × ${s} = ${s}_n ${pz(b - s)}`)),
+    X('Comparer les villages l\'année 3.', f => [`u~3 = ${f(tn(a, r, 3))}`, `v~3 = ${f(tn(b, s, 3))}`, `Le village ${f.s('A', ['A', 'B'], 1)} plante le plus d'arbres.`], br(`u~3 = ${a} + 2 × ${r} = ${tn(a, r, 3)}`, `v~3 = ${b} + 2 × ${s} = ${tn(b, s, 3)}`)),
+    X('Trouver l\'année où les deux villages plantent le même nombre d\'arbres.', f => [`${s - r}_n = ${f(a - r - b + s)}`, `_n = ${f(k)}`], br(`${r}_n + ${a - r} = ${s}_n ${pz(b - s)}`, `${a - r - b + s} = ${s - r}_n`, `_n = ${k}`)),
+    X('Vérifier, puis conclure.', f => [`u~${k} = ${f(tn(a, r, k))}`, `v~${k} = ${f(tn(b, s, k))}`, `À partir de l'année ${f(k + 1)}, le village B plante le plus d'arbres.`], `Les deux termes de rang ${k} sont égaux. Ensuite, le village B augmente plus vite.`)] }; }]
+] };
+const MI3 = { 1: [
+  [1, () => { const a = R(5, 15), r = R(2, 5), n = 8, L = ar(a, r, n), t = L[0] + L[7]; return { i: `Une personne fait du vélo pendant 8 jours. Voici les distances, en km :${don(pt_(L))}Ces nombres sont les termes d'une suite arithmétique (u~n).`, q: [
+    X('Décrire la liste.', f => [`Nombre de termes : ${f(n)}`, `Premier terme : ${f(L[0])}`, `Dernier terme : ${f(L[7])}`], 'On compte un terme par jour.'),
+    X('Associer les termes deux par deux.', f => [`u~1 + u~8 = ${f(t)}`, `u~2 + u~7 = ${f(t)}`, `u~3 + u~6 = ${f(t)}`, `u~4 + u~5 = ${f(t)}`], `Chaque paire donne ${t}.`),
+    X('Calculer la distance totale avec les paires.', f => [`${f(4)} × ${f(t)} = ${f(4 * t)} km`], `Il y a 4 paires de ${t} km.`),
+    X('Retrouver ce résultat avec la formule.', f => [`_S = {${f(n)} × (${f(L[0])} + ${f(L[7])})|2} = ${f(4 * t)}`], cs(n, L[0], L[7]))] }; }],
+  [2, () => { const a = R(8, 15), r = R(2, 4), n = 10, b = tn(a, r, n); return { i: `Un jardin compte 10 rangées de fleurs. La première rangée contient ${a} fleurs. Chaque rangée contient ${r} fleurs de plus que la précédente. On note u~n le nombre de fleurs de la rangée _n.`, q: [
+    X('Calculer le nombre de fleurs des rangées 2 et 3.', f => [`u~2 = ${f(a + r)}`, `u~3 = ${f(a + 2 * r)}`], br(`${a} + ${r} = ${a + r}`, `${a + r} + ${r} = ${a + 2 * r}`)),
+    X('Calculer le nombre de fleurs de la rangée 10.', f => [`u~10 = ${a} + ${f(9)} × ${r} = ${f(b)}`], cor(a, r, n)),
+    C('Que faut-il calculer pour connaître le nombre total de fleurs ?', 'La somme u~1 + u~2 + … + u~10', ['Le terme u~10', 'La raison de la suite', 'Le produit 10 × u~10'], 'On réunit toutes les rangées : c\'est une somme.'),
+    X('Calculer le nombre total de fleurs.', f => [`_S = {10 × (${f(a)} + ${f(b)})|2} = ${f(som(n, a, b))}`], cs(n, a, b))] }; }],
+  [2, () => { const a = R(3, 12), n = pick([12, 20]), b = a + R(4, 9) * 10; return { i: `Une suite arithmétique (u~n) vérifie :${don(`u~1 = ${a} et u~${n} = ${b}`)}On note _S la somme des ${n} premiers termes.`, q: [
+    X('Compter les termes et les paires.', f => [`Nombre de termes : ${f(n)}`, `Nombre de paires : ${f(n / 2)}`], `De u~1 à u~${n}, il y a ${n} termes.`),
+    N('Calculer u~1 + u~' + n + '.', a + b, `${a} + ${b} = ${a + b}`),
+    N('Calculer _S.', som(n, a, b), cs(n, a, b)),
+    C(`Un élève trouve ${nf(n * (a + b))}. Quelle erreur a-t-il faite ?`, 'Il a oublié de diviser par 2', ['Il a oublié le premier terme', 'Il a compté un terme de trop', 'Il a additionné au lieu de multiplier'], `${n} × ${a + b} = ${nf(n * (a + b))}, puis il faut diviser par 2.`)] }; }]
+], 2: [
+  [0, () => { const a = R(10, 20), r = R(2, 4), n = pick([12, 14]), b = tn(a, r, n); return { i: `Une personne apprend des mots d'anglais : ${a} mots la semaine 1, puis, chaque semaine, ${r} mots de plus que la semaine précédente. Son programme dure ${n} semaines.`, q: [
+    Y('Associer chaque question à ce qu\'il faut chercher.', [['De combien le nombre de mots augmente-t-il ?', 'La raison'], [`Combien de mots apprend-elle la semaine ${n} ?`, `Le terme u~${n}`], ['Combien de mots apprend-elle en tout ?', `La somme de u~1 à u~${n}`]], 'Une seule semaine : un terme. Toutes les semaines : une somme.'),
+    X('Écrire u~n en fonction de _n.', f => [`u~n = ${f(a)} + (_n − 1) × ${f(r)}`], 'u~n = u~1 + (_n − 1) × _r'),
+    N(`Calculer le nombre de mots appris la semaine ${n}.`, b, cor(a, r, n)),
+    N('Calculer le nombre total de mots appris.', som(n, a, b), cs(n, a, b))] }; }],
+  [3, () => { const r = R(5, 8), n = 12, b = R(4, 10) * 5, a = b + 11 * r; return { i: `Un appareil est payé en 12 mois. La première mensualité est de ${a} €. Ensuite, chaque mensualité est inférieure de ${r} € à la précédente.`, q: [
+    X('Donner le premier terme et la raison.', f => [`u~1 = ${f(a)}`, `_r = ${f(-r)}`], 'Les mensualités diminuent : la raison est négative.'),
+    N('Calculer la dernière mensualité.', b, cor(a, -r, n), [], { unit: '€' }),
+    N('Calculer le prix total payé.', som(n, a, b), cs(n, a, b), [], { unit: '€' }),
+    N('Calculer le montant moyen d\'une mensualité.', (a + b) / 2, `{${nf(som(n, a, b))}|12} = ${nf((a + b) / 2)}`, [], { unit: '€' })] }; }],
+  [2, () => { const r = R(2, 6), c = R(3, 10), n = pick([15, 20]), a = r + c, b = r * n + c; return { i: `Une suite est définie par :${don(`u~n = ${r}_n + ${c}`)}`, q: [
+    X('Donner la nature de cette suite.', f => [`Elle est arithmétique, de raison ${f(r)}.`, `Son premier terme est ${f(a)}.`], br('La forme _r_n + _b est celle d\'une suite arithmétique.', `u~1 = ${r} + ${c} = ${a}`)),
+    N(`Calculer u~${n}.`, b, `u~${n} = ${r} × ${n} + ${c} = ${b}`),
+    N(`Calculer la somme des ${n} premiers termes.`, som(n, a, b), cs(n, a, b)),
+    X(`Calculer la somme des ${n + 1} premiers termes, sans refaire tout le calcul.`, f => [`u~${n + 1} = ${f(b + r)}`, `Nouvelle somme : ${f(som(n, a, b) + b + r)}`], br(`u~${n + 1} = ${b} + ${r} = ${b + r}`, `${nf(som(n, a, b))} + ${b + r} = ${nf(som(n, a, b) + b + r)}`))] }; }]
+], 3: [
+  [3, () => { const n = pick([10, 12]), a = R(15, 25), r = R(2, 5), b = tn(a, r, n), S_ = som(n, a, b); return { i: `Une tribune compte ${n} rangées et ${S_} places en tout. La première rangée a ${a} places. Le nombre de places augmente toujours de la même quantité d'une rangée à la suivante.`, q: [
+    X('Retrouver le nombre de places de la dernière rangée.', f => [`u~1 + u~${n} = {2 × ${S_}|${n}} = ${f(a + b)}`, `u~${n} = ${f(b)}`], br(`${n} × (u~1 + u~${n}) = ${2 * S_}`, `u~${n} = ${a + b} − ${a} = ${b}`)),
+    X('Calculer la raison.', f => [`_r = {${f(b - a)}|${f(n - 1)}} = ${f(r)}`], `{${b} − ${a}|${n} − 1} = ${r}`),
+    N('Calculer le nombre de places de la rangée 5.', tn(a, r, 5), cor(a, r, 5)),
+    N('Calculer le nombre de places des 5 premières rangées réunies.', som(5, a, tn(a, r, 5)), cs(5, a, tn(a, r, 5)))] }; }],
+  [3, () => { const n = 12, r = pick([5, 10]), a = R(3, 5) * 10, b = tn(a, r, n), A = som(n, a, b), m = Math.round(A / n / 5) * 5 + 5; return { i: `Un magasin propose deux façons de payer un canapé en 12 mois.${don(`Offre 1 : ${a} € le mois 1, puis ${r} € de plus chaque mois<br>Offre 2 : ${m} € chaque mois`)}`, q: [
+    X('Donner la raison de la suite des paiements pour chaque offre.', f => [`Offre 1 : _r = ${f(r)}`, `Offre 2 : _r = ${f(0)}`], 'Avec l\'offre 2, le paiement ne change pas : la suite est constante.'),
+    N('Calculer le dernier paiement de l\'offre 1.', b, cor(a, r, n), [], { unit: '€' }),
+    X('Calculer le prix total de chaque offre.', f => [`Offre 1 : ${f(A)} €`, `Offre 2 : ${f(12 * m)} €`], br(cs(n, a, b), `Offre 2 : 12 × ${m} = ${nf(12 * m)}`)),
+    X('Comparer les prix totaux des deux offres.', f => [`L'offre ${f.s(A < 12 * m ? '1' : '2', ['1', '2'], 1)} coûte le moins cher.`, `L'économie est de ${f(Math.abs(12 * m - A))} €.`], `${nf(Math.max(A, 12 * m))} − ${nf(Math.min(A, 12 * m))} = ${nf(Math.abs(12 * m - A))}`)] }; }],
+  [2, () => { const a = R(6, 15), r = R(3, 6), n = R(12, 18), b = tn(a, r, n), S_ = som(n, a, b); return { i: `On considère la somme :${don(`_S = ${a} + ${a + r} + ${a + 2 * r} + … + ${b}`)}Les nombres ajoutés sont les termes d'une suite arithmétique.`, q: [
+    X('Donner le premier terme et la raison.', f => [`u~1 = ${f(a)}`, `_r = ${f(r)}`], `${a + r} − ${a} = ${r}`),
+    X('Trouver le nombre de termes.', f => [`(_n − 1) × ${r} = ${b} − ${a} = ${f(b - a)}`, `_n = ${f(n)}`], `_n − 1 = {${b - a}|${r}} = ${n - 1}, donc _n = ${n}`),
+    N('Calculer _S.', S_, cs(n, a, b)),
+    N(`On enlève le premier terme. Calculer la somme des termes qui restent.`, S_ - a, `${nf(S_)} − ${a} = ${nf(S_ - a)}`)] }; }]
+] };
 /* ---------- Partie 1 ---------- */
 serieV('ss1', 'Découvrir les suites', ['Repérer un rang et un terme', 'Utiliser la notation d\'une suite', 'Calculer avec une formule', 'Étudier le sens de variation', 'Lire et construire un nuage de points'], [
   [0, () => { const u = li(6), k = R(2, 6); return X(`On considère la suite : ${pt_(u)}. Compléter.`, f => [`Le premier terme est ${f(u[0])}.`, `Le terme de rang 4 est ${f(u[3])}.`, `Le terme ${u[k - 1]} a pour rang ${f(k)}.`], `On numérote les termes à partir de 1. Le terme ${u[k - 1]} est à la place ${k}.`); }],
@@ -7813,10 +7996,9 @@ serieV('ss1', 'Découvrir les suites', ['Repérer un rang et un terme', 'Utilise
   [4, () => { const a = R(3, 8), b = R(1, 12), k = R(5, 9), m = R(10, 14); return X(`Une suite définie par u~n = ${a}_n + ${b} est représentée par un nuage de points. Compléter.`, f => [`Le point d'abscisse ${k} a pour ordonnée ${f(a * k + b)}.`, `Le point d'ordonnée ${a * m + b} a pour abscisse ${f(m)}.`], br(`u~${k} = ${a} × ${k} + ${b} = ${a * k + b}`, `${a}_n + ${b} = ${a * m + b}, donc ${a}_n = ${a * m} et _n = ${m}`)); }],
   [0, () => { const [b, f1] = pick([['La température d\'une pièce à chaque instant de la journée', ['La température relevée chaque jour à midi', 'Le nombre de repas servis chaque jour', 'La note obtenue à chaque contrôle']], ['La distance parcourue à chaque instant d\'une course', ['La distance parcourue à chaque entraînement', 'Le temps mis pour chaque tour de piste', 'Le nombre de coureurs à chaque course']], ['Le niveau d\'eau à chaque instant pendant le remplissage d\'un bassin', ['Le nombre de bouteilles remplies chaque heure', 'Le relevé du compteur d\'eau à la fin de chaque mois', 'Le nombre de douches prises chaque jour']]]); return C('Trois de ces situations peuvent être décrites par une suite. Laquelle ne convient pas ?', b, f1, 'Dans une suite, les valeurs sont numérotées 1, 2, 3, etc. Entre deux instants, il y a toujours d\'autres instants : on ne peut pas les numéroter.'); }],
   [2, () => { const A = R(3, 9) * 10, b = R(2, 5), w = n => A + b * n * n; return X(`Le nombre total de vues d'une vidéo à la fin du jour _n est modélisé par u~n = ${A} + ${b}_n^{2}. Compléter.`, f => [`Nombre de vues à la fin du jour 4 : ${f(w(4))}`, `Nombre de vues à la fin du jour 10 : ${f(w(10))}`, `Vues gagnées entre ces deux jours : ${f(w(10) - w(4))}`], br(`u~4 = ${A} + ${b} × 16 = ${w(4)}`, `u~10 = ${A} + ${b} × 100 = ${w(10)}`, `${w(10)} − ${w(4)} = ${w(10) - w(4)}`)); }]
-]);
+], MI1);
 
 /* ---------- Partie 2 ---------- */
-const tn = (a, r, n) => a + (n - 1) * r, cor = (a, r, n) => pas(`u~${n}`, `${a} + (${n} − 1) × ${pa(r)}`, `${a} + ${n - 1} × ${pa(r)}`, `${a} ${pz((n - 1) * r)}`, nf(tn(a, r, n)));
 serieV('ss2', 'Les suites arithmétiques', ['Reconnaître une suite arithmétique', 'Calculer un terme', 'Trouver la raison ou le premier terme', 'Relier la raison, le graphique et la fonction affine', 'Trouver quand un seuil est dépassé'], [
   [0, () => { const o = Math.random() < .5, a = R(5, 30), r = R(3, 9), L = ar(a, r, 4); if (!o) L[3] += R(1, 3); return X(`On considère la suite : ${pt_(L)}. Calculer les différences, puis conclure.`, f => [`${L[1]} − ${L[0]} = ${f(r)}`, `${L[2]} − ${L[1]} = ${f(r)}`, `${L[3]} − ${L[2]} = ${f(L[3] - L[2])}`, `La suite ${f.s(o ? 'peut être arithmétique' : 'n\'est pas arithmétique', ['peut être arithmétique', 'n\'est pas arithmétique'], 1)}.`], o ? `Les trois différences sont égales à ${r}. Les termes donnés sont ceux d'une suite arithmétique de raison ${r}.` : 'Les différences ne sont pas toutes égales : la suite n\'est pas arithmétique.'); }],
   [0, () => { const a = R(3, 40), r = R(3, 12); return X('Compléter les termes de cette suite arithmétique.', f => [`${a} ; ${a + r} ; ${f(a + 2 * r)} ; ${f(a + 3 * r)} ; ${f(a + 4 * r)}`], br(`La raison est ${a + r} − ${a} = ${r}.`, `On ajoute ${r} à chaque fois.`)); }],
@@ -7856,10 +8038,9 @@ serieV('ss2', 'Les suites arithmétiques', ['Reconnaître une suite arithmétiqu
   [4, () => { const a = R(20, 30) * 10, r = -pick([12, 15, 16]), k = R(9, 13), u = tn(a, r, k), S_ = u - R(3, 9); return X(`Un réservoir contient ${a} litres le matin du jour 1. On utilise ${-r} litres chaque jour. On note u~n le volume, en litres, le matin du jour _n. On veut savoir quand il reste moins de ${S_} litres.`, f => [`u~${k} = ${f(u)}`, `u~${k + 1} = ${f(u + r)}`, `Il reste moins de ${S_} litres à partir du jour ${f(k + 1)}.`], br(`u~${k} = ${a} − ${k - 1} × ${-r} = ${u} et ${u} &gt; ${S_}`, `u~${k + 1} = ${u} − ${-r} = ${u + r} et ${u + r} &lt; ${S_}`)); }],
   [4, () => { const a = R(10, 40), r = R(5, 9), k = R(8, 15), S_ = tn(a, r, k), v = pick(['atteint', 'dépasse']), b = v === 'atteint' ? k : k + 1; return X(`Une suite arithmétique a pour premier terme ${a} et pour raison ${r}. Trouver le premier rang où le terme ${v === 'atteint' ? 'est égal à' : 'est strictement supérieur à'} ${S_}.`, f => [`Solution de l'équation ${a} + (_x − 1) × ${r} = ${S_} : _x = ${f(k)}`, `Rang cherché : ${f(b)}`], br(`_x − 1 = {${S_ - a}|${r}} = ${k - 1}, donc _x = ${k}`, v === 'atteint' ? `u~${k} est égal à ${S_}.` : `u~${k} est égal à ${S_}, mais ne le dépasse pas. Il faut prendre le rang suivant : ${k + 1}.`)); }],
   [2, () => { const a = R(8, 30), r = R(3, 8), n = R(6, 9), m = R(20, 30), z = tn(a, r, n); return X(`Dans une suite arithmétique, u~1 = ${a} et u~${n} = ${z}. Trouver la raison, puis calculer u~${m}.`, f => [`_r = ${f(r)}`, `u~${m} = ${f(tn(a, r, m))}`], br(`_r = {${z} − ${a}|${n} − 1} = {${z - a}|${n - 1}} = ${r}`, cor(a, r, m))); }]
-]);
+], MI2);
 
 /* ---------- Partie 3 ---------- */
-const cs = (n, a, b) => pas('_S', `{${n} × (${a} + ${b})|2}`, `{${nf(n * (a + b))}|2}`, nf(som(n, a, b)));
 serieV('ss3', 'La somme des termes', ['Choisir entre un terme et une somme', 'Compter les termes et former des paires', 'Calculer une somme', 'Résoudre un problème'], [
   [2, () => { const a = R(5, 25), r = R(3, 8), L = ar(a, r, 4); return X(`Une suite commence par ${pt_(L)}. Calculer les sommes, étape par étape.`, f => [`u~1 + u~2 = ${f(L[0] + L[1])}`, `u~1 + u~2 + u~3 = ${f(L[0] + L[1] + L[2])}`, `u~1 + u~2 + u~3 + u~4 = ${f(som(4, L[0], L[3]))}`], br(`${L[0]} + ${L[1]} = ${L[0] + L[1]}`, `${L[0] + L[1]} + ${L[2]} = ${L[0] + L[1] + L[2]}`, `${L[0] + L[1] + L[2]} + ${L[3]} = ${som(4, L[0], L[3])}`)); }],
   [1, () => { const n = pick([14, 16, 18, 24, 30]); return X(`On calcule la somme _S = u~1 + u~2 + … + u~${n}. Compléter.`, f => [`Cette somme contient ${f(n)} termes.`, `On peut former ${f(n / 2)} paires.`], br(`Les rangs vont de 1 à ${n} : il y a ${n} termes.`, `{${n}|2} = ${n / 2} paires`)); }],
@@ -7899,7 +8080,7 @@ serieV('ss3', 'La somme des termes', ['Choisir entre un terme et une somme', 'Co
   [2, () => { const r = R(2, 6), c = R(3, 12), n = 30; return N(`Une suite arithmétique est définie par u~n = ${r}_n + ${c}. Calculer la somme des ${n} premiers termes.`, som(n, r + c, r * n + c), br(`u~1 = ${r + c} et u~${n} = ${r * n + c}`, cs(n, r + c, r * n + c))); }],
   [0, () => { const a = R(6, 12) * 10, r = pick([5, 10]), n = R(8, 12), b = tn(a, r, n); return X(`Un loueur demande ${a} € pour la semaine 1. Le prix augmente ensuite de ${r} € chaque semaine. Une personne loue pendant ${n} semaines. Compléter.`, f => [`Raison de la suite : ${f(r)}`, `Prix de la dernière semaine : ${f(b)} €`, `Prix total de la location : ${f(som(n, a, b))} €`], br('L\'augmentation est la raison. Le prix d\'une semaine est un terme. Le prix total est une somme.', `u~${n} = ${a} + ${n - 1} × ${r} = ${b}`, cs(n, a, b))); }],
   [3, () => { const a = R(10, 20), r = R(2, 5), k = R(8, 11), A = som(k, a, tn(a, r, k)), B_ = som(k + 1, a, tn(a, r, k + 1)), O = A + R(3, Math.min(15, B_ - A - 2)); return X(`Une personne parcourt ${a} km à vélo la semaine 1, puis ${r} km de plus chaque semaine. Elle veut dépasser ${O} km en tout. Compléter.`, f => [`Distance totale après ${k} semaines : ${f(A)} km`, `Distance totale après ${k + 1} semaines : ${f(B_)} km`, `L'objectif est dépassé la semaine ${f(k + 1)}.`], br(`u~${k} = ${tn(a, r, k)} et la somme des ${k} premiers termes est ${A}.`, `La semaine ${k + 1}, elle parcourt ${tn(a, r, k + 1)} km : ${A} + ${tn(a, r, k + 1)} = ${B_}.`, `${A} &lt; ${O} et ${B_} &gt; ${O}`)); }]
-]);
+], MI3);
 }
 /* =================== PROBABILITÉS : outils communs aux trois séquences (2de, 1re, Tle) =================== */
 const v4 = v => rnd(v, 4), pc_ = v => nf(rnd(v * 100, 4)) + ' %', an_ = (v, d = 2) => rnd(v, d), eg = (v, d = 2) => Math.abs(v - rnd(v, d)) < 1e-9 ? '=' : '≈';
@@ -8754,6 +8935,649 @@ SEQ['terminale:3'] = { controle: controleT, seuil: 15, rappels: rappelsT, pb: { 
   { t: 'L\'indépendance', ic: '🎯', b: t3, ids: ['l_indep'], x: 'sqTc', e0: 4 }] };
 })();
 
+/* =================== PROBABILITÉS : acquis et petits exercices à plusieurs questions =================== */
+/* acq(série, acquis, acquis de chaque question (−1 : question retirée), petits exercices par niveau) */
+const acq = (id, ac, ai, mi) => Object.assign(SEQX[id], { ac, ai, mi: fmtMi(mi) });
+{
+const q_ = (f, a, b) => `{${f(a)}|${f(b)}}`, dn = t => `<div class="don">${t}</div>`, ou = (f, b, o) => oN(f, b, o), seq_ = (n, g) => Array.from({ length: n }, (_, k) => k + 1).filter(g), S1 = (x, m) => x > 1 ? m + 's' : m;
+const sommes = n => croise(seq_(n, () => true), seq_(n, () => true).map(a => [a, ...seq_(n, () => true).map(b => a + b)]), '+');
+/* = si la valeur au centième est exacte, ≈ sinon */
+const env = v => Math.abs(v - rnd(v, 2)) < 1e-9 ? '=' : '≈';
+const arb4 = (a, b, c, o = {}) => arbP(['A', barS('A')], o.q1 ? ['?', '?'] : [nf(a), nf(v4(1 - a))], ['B', barS('B'), 'B', barS('B')], o.q2 ? ['?', '?', '?', '?'] : [nf(b), nf(v4(1 - b)), nf(c), nf(v4(1 - c))], o);
+
+/* ---------- Seconde ---------- */
+acq('sq2a', ['Reconnaître une issue ou un événement', 'Calculer une probabilité', 'Utiliser l\'événement contraire'], [0, 1, 1, 2, 0, 1, 1, 1, 2, 0, 1, 1, 2, 1, 1], { 1: [
+  [0, () => { const n = pick([8, 10, 12]), k = R(3, 5), A = seq_(n, z => z % 2 === 0), B_ = seq_(n, z => z <= k); return { i: `On tire au hasard un jeton dans un sac. Les jetons sont numérotés de 1 à ${n} et ont tous la même taille.<br>A : « obtenir un nombre pair »<br>B : « obtenir un nombre inférieur ou égal à ${k} »`, q: [
+    X('Décrire l\'expérience.', f => [`Nombre d'issues : ${f(n)}`, `La plus petite issue est ${f(1)} et la plus grande est ${f(n)}.`], `Chaque numéro de 1 à ${n} est une issue.`),
+    X('Compter les issues de chaque événement.', f => [`A est formé de ${f(A.length)} issues.`, `B est formé de ${f(k)} issues.`], br(`A : ${A.join(' ; ')}`, `B : ${B_.join(' ; ')}`)),
+    X('Calculer les probabilités.', f => [`P(A) = ${q_(f, A.length, n)}`, `P(B) = ${q_(f, k, n)}`], 'On divise le nombre d\'issues favorables par le nombre total d\'issues.'),
+    C('Lequel de ces événements est impossible ?', `« Obtenir le nombre ${n + 1} »`, [`« Obtenir le nombre ${n} »`, '« Obtenir un nombre impair »', `« Obtenir un nombre inférieur à ${n + 1} »`], `Aucun jeton ne porte le numéro ${n + 1}.`)] }; }],
+  [1, () => { const t = 20, a = R(4, 7), b = R(3, 6), c = t - a - b, [s, x, y, z] = pick([['Une corbeille contient 20 fruits', 'pommes', 'poires', 'oranges'], ['Une boîte contient 20 stylos', 'bleus', 'noirs', 'rouges'], ['Un tiroir contient 20 chaussettes', 'noires', 'blanches', 'grises']]), un = s.includes('chaussettes') ? 'une chaussette' : s.includes('stylos') ? 'un stylo' : 'un fruit'; return { i: `${s} : ${a} ${x}, ${b} ${y} et des ${z}. On prend ${un} au hasard.`, q: [
+    X('Trouver l\'effectif manquant.', f => [`Nombre ${/^o/.test(z) ? 'd\'' : 'de '}${s.includes('fruits') ? z : 'chaussettes stylos'.split(' ').find(m => s.includes(m)) + ' ' + z} : ${f(c)}`], `20 − ${a} − ${b} = ${c}`),
+    X('Calculer la probabilité de chaque type, sous forme de fraction.', f => [`P(« ${x.slice(0, -1)} ») = ${q_(f, a, t)}`, `P(« ${y.slice(0, -1)} ») = ${q_(f, b, t)}`, `P(« ${z.slice(0, -1)} ») = ${q_(f, c, t)}`], 'Le dénominateur est le nombre total : 20.'),
+    X('Écrire ces probabilités sous forme décimale.', f => [`{${a}|20} = ${f(a / t)}`, `{${b}|20} = ${f(b / t)}`, `{${c}|20} = ${f(c / t)}`], 'On divise le numérateur par 20.'),
+    X('Vérifier le résultat.', f => [`Somme des trois probabilités : ${f(1)}`], 'La somme des probabilités de toutes les issues est toujours égale à 1.')] }; }],
+  [2, () => { const n = pick([20, 25]), a = R(4, 9); return { i: `Une station de vélos en libre-service contient ${n} vélos. ${a} vélos sont électriques. Une personne prend un vélo au hasard. On note E : « le vélo est électrique ».`, q: [
+    N('Calculer P(E), sous forme décimale.', a / n, `{${a}|${n}} = ${nf(a / n)}`),
+    C('Que signifie ¬E ?', '« Le vélo n\'est pas électrique »', ['« Le vélo est en panne »', '« Il n\'y a plus de vélo »', '« Tous les vélos sont électriques »'], 'L\'événement contraire se produit quand E ne se produit pas.'),
+    X('Calculer P(¬E) avec la formule.', f => [`P(¬E) = 1 − ${f(a / n)} = ${f(1 - a / n)}`], `1 − ${nf(a / n)} = ${nf(v4(1 - a / n))}`),
+    X('Vérifier en comptant les vélos.', f => [`Nombre de vélos non électriques : ${f(n - a)}`, `P(¬E) = ${q_(f, n - a, n)}`], `${n} − ${a} = ${n - a} et {${n - a}|${n}} = ${nf(v4(1 - a / n))}`)] }; }]
+], 2: [
+  [1, () => { const a = R(12, 20), b = R(8, 14), c = R(9, 15), d = 60 - a - b - c; return { i: `Une médiathèque prête 60 films. Le tableau donne leur répartition.${croise(['Comédie', 'Aventure'], [['Moins de 2 heures', a, b], ['2 heures ou plus', c, d]])}On choisit un film au hasard.`, q: [
+    X('Calculer les totaux.', f => [`Nombre de comédies : ${f(a + c)}`, `Nombre de films de moins de 2 heures : ${f(a + b)}`], br(`${a} + ${c} = ${a + c}`, `${a} + ${b} = ${a + b}`)),
+    X('Calculer la probabilité de choisir une comédie.', f => [`P = ${q_(f, a + c, 60)}`], 'On lit toute la colonne « Comédie ».'),
+    X('Calculer la probabilité de choisir une comédie de moins de 2 heures.', f => [`P = ${q_(f, a, 60)}`], 'Une seule case convient : celle du croisement.'),
+    X('Calculer la probabilité que le film ne soit pas une comédie.', f => [`P = ${q_(f, 60 - a - c, 60)}`], `60 − ${a + c} = ${60 - a - c} films d'aventure`)] }; }],
+  [1, () => { const n = pick([12, 20]), m3 = seq_(n, z => z % 3 === 0), g = seq_(n, z => z > n - 5), p2 = seq_(n, z => z % 2 === 0); return { i: `Une roue de loterie a ${n} secteurs de même taille, numérotés de 1 à ${n}.<br>A : « obtenir un multiple de 3 »<br>B : « obtenir un nombre strictement supérieur à ${n - 5} »`, q: [
+    X('Calculer P(A).', f => [`Nombre d'issues favorables : ${f(m3.length)}`, `P(A) = ${q_(f, m3.length, n)}`], `Multiples de 3 : ${m3.join(' ; ')}`),
+    X('Calculer P(B).', f => [`Nombre d'issues favorables : ${f(5)}`, `P(B) = ${q_(f, 5, n)}`], `Issues favorables : ${g.join(' ; ')}`),
+    X('Calculer P(¬A).', f => [`P(¬A) = ${q_(f, n - m3.length, n)}`], `${n} − ${m3.length} = ${n - m3.length} secteurs ne réalisent pas A.`),
+    X('Comparer A avec l\'événement « obtenir un nombre pair ».', f => [`Nombre de secteurs pairs : ${f(p2.length)}`, `L'événement le plus probable est ${ou(f, '« nombre pair »', ['A', '« nombre pair »'])}.`], `${p2.length} &gt; ${m3.length}`)] }; }],
+  [2, () => { const a = R(15, 35), b = R(20, 40), n = 200; return { i: `Un magasin vérifie ${n} casques audio. ${a} casques ont une rayure et ${b} casques ont un défaut de son. Aucun casque n'a les deux défauts. On prend un casque au hasard.`, q: [
+    X('Calculer deux probabilités, sous forme décimale.', f => [`P(« rayure ») = ${f(a / n)}`, `P(« défaut de son ») = ${f(b / n)}`], br(`{${a}|${n}} = ${nf(a / n)}`, `{${b}|${n}} = ${nf(b / n)}`)),
+    X('Compter les casques sans défaut.', f => [`Nombre de casques avec un défaut : ${f(a + b)}`, `Nombre de casques sans défaut : ${f(n - a - b)}`], br(`${a} + ${b} = ${a + b}`, `${n} − ${a + b} = ${n - a - b}`)),
+    N('Calculer la probabilité que le casque soit sans défaut, sous forme décimale.', v4((n - a - b) / n), `{${n - a - b}|${n}} = ${nf(v4((n - a - b) / n))}`),
+    X('Vérifier avec l\'événement contraire.', f => [`P(« au moins un défaut ») = ${f(v4((a + b) / n))}`, `1 − ${f(v4((a + b) / n))} = ${f(v4((n - a - b) / n))}`], '« Sans défaut » est le contraire de « au moins un défaut ».')] }; }]
+], 3: [
+  [1, () => { const p = pick([.2, .25, .3, .4]), t = pick([40, 60, 80]), v = v4(p * t), k = R(1, 3) * 2; return { i: `Un distributeur contient ${t} balles rebondissantes. La probabilité d'obtenir une balle verte est ${nf(p)}. Les autres balles sont jaunes ou bleues. Il y a ${k} balles jaunes de plus que de balles vertes.`, q: [
+    X('Trouver le nombre de balles vertes.', f => [`${f(p)} × ${f(t)} = ${f(v)}`], `Le nombre de balles vertes est le produit de la probabilité par le nombre total.`),
+    X('Trouver le nombre de balles jaunes et de balles bleues.', f => [`Balles jaunes : ${f(v + k)}`, `Balles bleues : ${f(t - 2 * v - k)}`], br(`${v} + ${k} = ${v + k}`, `${t} − ${v} − ${v + k} = ${t - 2 * v - k}`)),
+    X('Calculer la probabilité d\'obtenir une balle qui n\'est pas verte.', f => [`1 − ${f(p)} = ${f(v4(1 - p))}`], 'C\'est l\'événement contraire.'),
+    X('Une personne achète la première balle : elle est verte. Une deuxième personne achète une balle. Calculer la probabilité qu\'elle soit verte.', f => [`Balles vertes restantes : ${f(v - 1)}`, `Balles restantes : ${f(t - 1)}`, `P = ${q_(f, v - 1, t - 1)}`], 'Une balle verte est sortie : les deux nombres diminuent de 1.')] }; }],
+  [1, () => { const g1 = R(3, 6), n2 = 50, g2 = R(16, 20) - g1 + 1; return { i: `Deux jeux proposent des tickets à gratter.${dn(`Jeu 1 : ${g1} tickets gagnants sur 20<br>Jeu 2 : ${g2} tickets gagnants sur 50`)}On achète un ticket au hasard.`, q: [
+    X('Calculer la probabilité de gagner à chaque jeu.', f => [`Jeu 1 : ${f(g1 / 20)}`, `Jeu 2 : ${f(g2 / n2)}`], br(`{${g1}|20} = ${nf(g1 / 20)}`, `{${g2}|50} = ${nf(g2 / 50)}`)),
+    X('Comparer les deux jeux.', f => [`Le jeu ${ou(f, g1 / 20 > g2 / 50 ? '1' : g1 / 20 < g2 / 50 ? '2' : 'aucun', ['1', '2', 'aucun'])} donne plus de chances de gagner que l'autre.`], g1 / 20 === g2 / 50 ? 'Les deux probabilités sont égales.' : `${nf(Math.max(g1 / 20, g2 / 50))} &gt; ${nf(Math.min(g1 / 20, g2 / 50))}`),
+    X('Calculer la probabilité de perdre à chaque jeu.', f => [`Jeu 1 : ${f(v4(1 - g1 / 20))}`, `Jeu 2 : ${f(v4(1 - g2 / 50))}`], 'P(« perdre ») = 1 − P(« gagner »)'),
+    X('L\'organisateur du jeu 2 veut une probabilité de gagner égale à 0,5, toujours avec 50 tickets.', f => [`Nombre de tickets gagnants nécessaires : ${f(25)}`, `Tickets gagnants à ajouter à la place de tickets perdants : ${f(25 - g2)}`], br('0,5 × 50 = 25', `25 − ${g2} = ${25 - g2}`))] }; }],
+  [2, () => { const a = pick([.15, .2, .25]), b = pick([.3, .35, .4]), n = pick([200, 400]), c = v4(1 - a - b); return { i: `Un sondage étudie le petit-déjeuner des ${n} élèves d'un lycée. On choisit un élève au hasard. La probabilité qu'il ne mange rien est ${nf(a)}. La probabilité qu'il prenne seulement une boisson est ${nf(b)}. Les autres élèves prennent un petit-déjeuner complet.`, q: [
+    N('Calculer la probabilité que l\'élève prenne un petit-déjeuner complet.', c, `1 − ${nf(a)} − ${nf(b)} = ${nf(c)}`),
+    X('Calculer le nombre d\'élèves de chaque catégorie.', f => [`Rien : ${f(v4(a * n))}`, `Une boisson : ${f(v4(b * n))}`, `Petit-déjeuner complet : ${f(v4(c * n))}`], br(`${nf(a)} × ${n} = ${nf(v4(a * n))}`, `${nf(b)} × ${n} = ${nf(v4(b * n))}`, `${nf(c)} × ${n} = ${nf(v4(c * n))}`)),
+    X('Calculer la probabilité que l\'élève prenne quelque chose.', f => [`1 − ${f(a)} = ${f(v4(1 - a))}`], '« Prendre quelque chose » est le contraire de « ne rien manger ».'),
+    C('Un élève affirme : « Il y a trois catégories, donc chaque probabilité est {1|3}. » Que faut-il lui répondre ?', 'Les catégories n\'ont pas la même chance d\'être obtenues', ['Il a raison, car il y a trois catégories', 'La probabilité est toujours {1|2}', 'Il fallait multiplier par 3'], 'La règle « 1 sur 3 » est valable seulement quand les trois issues ont la même chance.')] }; }]
+] });
+acq('sq2b', ['Calculer et comparer des fréquences', 'Comprendre la fluctuation', 'Estimer ou prévoir'], [0, 2, 0, -1, 1, 2, 2, 1, 0, 1, 2, 1, 1, 1, 2], { 1: [
+  [0, () => { const L = shuffle([R(4, 7), R(8, 9), 10, R(11, 12), R(13, 16)]), M = Math.max(...L), m = Math.min(...L); return { i: `Cinq groupes lancent chacun 20 fois une pièce équilibrée et comptent les « pile ».${croise([1, 2, 3, 4, 5], [['« Pile »', ...L]], 'Groupe')}`, q: [
+    X('Calculer la fréquence de « pile » pour chaque groupe.', f => [croise([1, 2, 3, 4, 5], [['Fréquence', ...L.map(v => f(v / 20))]], 'Groupe')], L.map(v => `{${v}|20} = ${nf(v / 20)}`).join('<br>')),
+    X('Calculer l\'étendue des fréquences.', f => [`Plus grande fréquence : ${f(M / 20)}`, `Plus petite fréquence : ${f(m / 20)}`, `Étendue : ${f(v4((M - m) / 20))}`], `${nf(M / 20)} − ${nf(m / 20)} = ${nf(v4((M - m) / 20))}`),
+    C('Pourquoi les groupes n\'ont-ils pas tous le même résultat ?', 'À cause de la fluctuation d\'échantillonnage', ['Parce que les pièces sont truquées', 'Parce que certains groupes ont mal compté', 'Parce que la probabilité change à chaque lancer'], 'La fréquence varie d\'un échantillon à l\'autre à cause du hasard.'),
+    N('Donner la probabilité d\'obtenir « pile », sous forme décimale.', .5, 'La pièce est équilibrée : {1|2} = 0,5')] }; }],
+  [2, () => { const n = 10, k = pick([1, 2, 3, 4]), p = k / 10, N_ = pick([50, 100, 200]); return { i: `Une roue a 10 secteurs de même taille. ${k === 1 ? 'Un secteur est gagnant' : k + ' secteurs sont gagnants'}. On la fait tourner ${N_} fois.`, q: [
+    N('Calculer la probabilité de gagner, sous forme décimale.', p, `{${k}|10} = ${nf(p)}`),
+    X('Prévoir le nombre moyen de victoires pour 10 tours.', f => [`${f(p)} × 10 = ${f(k)}`], 'On multiplie la probabilité par le nombre de tours.'),
+    X(`Prévoir le nombre moyen de victoires pour ${N_} tours.`, f => [`${f(p)} × ${f(N_)} = ${f(v4(p * N_))}`], `Le résultat réel sera proche de ${nf(v4(p * N_))}, mais pas forcément égal.`),
+    X(`On obtient en réalité ${v4(p * N_) + 3} victoires. Calculer la fréquence observée.`, f => [`{${f(v4(p * N_) + 3)}|${f(N_)}} = ${f(v4((p * N_ + 3) / N_))}`], `Cette fréquence est proche de ${nf(p)}.`)] }; }],
+  [1, () => { const p = pick([.3, .4, .6]), L = [p + pick([-.2, .2]), p + pick([-.06, .06]), p + pick([-.01, .01])].map(v4); return { i: `Un programme simule une expérience. La probabilité de l'événement A est ${nf(p)}. Le tableau donne la fréquence de A.${croise(['10', '100', '10 000'], [['Fréquence', ...L.map(v => nf(v))]], 'Nombre d\'essais')}`, q: [
+    X('Calculer l\'écart entre chaque fréquence et la probabilité.', f => [croise(['10', '100', '10 000'], [['Écart', ...L.map(v => f(v4(Math.abs(v - p))))]], 'Nombre d\'essais')], L.map(v => `Entre ${nf(v)} et ${nf(p)} : ${nf(v4(Math.abs(v - p)))}`).join('<br>')),
+    X('Décrire l\'évolution de l\'écart.', f => [`Quand le nombre d'essais augmente, l'écart ${ou(f, 'diminue', ['augmente', 'diminue', 'reste le même'])}.`], 'La fréquence se rapproche de la probabilité.'),
+    C('Autour de quel nombre la fréquence se stabilise-t-elle ?', nf(p), [nf(v4(1 - p)), '0,5', '1'], 'La fréquence se stabilise autour de la probabilité de l\'événement.')] }; }]
+], 2: [
+  [2, () => { const n = pick([500, 1000]), a = R(30, 45) / 100, b = R(20, 30) / 100, A = v4(a * n), B_ = v4(b * n), c = v4(1 - a - b); return { i: `Un bouchon en plastique lancé en l'air peut retomber de trois façons : à l'endroit, à l'envers ou sur le côté. Sur ${nf(n)} lancers, il retombe ${A} fois à l'endroit et ${B_} fois sur le côté.`, q: [
+    X('Calculer le nombre de lancers où il retombe à l\'envers.', f => [`${nf(n)} − ${A} − ${B_} = ${f(n - A - B_)}`], 'Les trois effectifs ont pour somme le nombre total de lancers.'),
+    X('Calculer les trois fréquences.', f => [`À l'endroit : ${f(a)}`, `Sur le côté : ${f(b)}`, `À l'envers : ${f(c)}`], br(`{${A}|${nf(n)}} = ${nf(a)}`, `{${B_}|${nf(n)}} = ${nf(b)}`, `{${n - A - B_}|${nf(n)}} = ${nf(c)}`)),
+    X('Estimer la probabilité que le bouchon ne retombe pas à l\'endroit.', f => [`1 − ${f(a)} = ${f(v4(1 - a))}`], 'On utilise la fréquence comme estimation, puis l\'événement contraire.'),
+    N('Prévoir le nombre de fois où il retombera à l\'endroit, pour 2 000 lancers.', v4(a * 2000), `${nf(a)} × 2 000 = ${nf(v4(a * 2000))}`),
+    C('Pourquoi ne peut-on pas utiliser la valeur {1|3} pour chaque issue ?', 'Les trois issues n\'ont pas la même chance', ['Il y a trop de lancers', 'Le bouchon est truqué', 'La somme ne serait pas égale à 1'], 'Les fréquences observées sont très différentes de {1|3}.')] }; }],
+  [1, () => { const p = .4, a = [R(20, 28), R(48, 56)], b = [R(37, 39), R(41, 43)]; return { i: `On étudie une expérience de probabilité 0,4. Deux séries d'échantillons ont été simulées.${dn(`Série A : les fréquences vont de ${nf(a[0] / 100)} à ${nf(a[1] / 100)}<br>Série B : les fréquences vont de ${nf(b[0] / 100)} à ${nf(b[1] / 100)}`)}Une série utilise des échantillons de taille 30, l'autre des échantillons de taille 3 000.`, q: [
+    X('Calculer l\'étendue de chaque série.', f => [`Série A : ${f(v4((a[1] - a[0]) / 100))}`, `Série B : ${f(v4((b[1] - b[0]) / 100))}`], br(`${nf(a[1] / 100)} − ${nf(a[0] / 100)} = ${nf((a[1] - a[0]) / 100)}`, `${nf(b[1] / 100)} − ${nf(b[0] / 100)} = ${nf((b[1] - b[0]) / 100)}`)),
+    X('Retrouver la taille des échantillons.', f => [`Série A : ${ou(f, 'taille 30', ['taille 30', 'taille 3 000'])}`, `Série B : ${ou(f, 'taille 3 000', ['taille 30', 'taille 3 000'])}`], 'Les fréquences les plus dispersées viennent des plus petits échantillons.'),
+    X('Prévoir le nombre moyen de succès dans un échantillon de chaque taille.', f => [`Taille 30 : ${f(12)}`, `Taille 3 000 : ${f(1200)}`], br('0,4 × 30 = 12', '0,4 × 3 000 = 1 200')),
+    C('Quelle série permet le mieux d\'estimer la probabilité ?', 'La série B, car ses fréquences sont proches les unes des autres', ['La série A, car ses fréquences sont plus variées', 'La série A, car ses échantillons sont plus petits', 'Aucune, car les fréquences changent'], 'Un grand échantillon donne une fréquence plus proche de la probabilité.')] }; }],
+  [0, () => { const A = R(12, 18), B_ = R(50, 70); return { i: `Deux ateliers fabriquent des lampes. L'atelier 1 trouve ${A} lampes défectueuses sur 250. L'atelier 2 trouve ${B_} lampes défectueuses sur 1 000.`, q: [
+    X('Calculer la fréquence de lampes défectueuses dans chaque atelier.', f => [`Atelier 1 : ${f(A / 250)}`, `Atelier 2 : ${f(B_ / 1000)}`], br(`{${A}|250} = ${nf(A / 250)}`, `{${B_}|1000} = ${nf(B_ / 1000)}`)),
+    X('Écrire ces fréquences en pourcentage.', f => [`Atelier 1 : ${f(v4(A / 2.5))} %`, `Atelier 2 : ${f(v4(B_ / 10))} %`], 'On multiplie la fréquence par 100.'),
+    X('Calculer la fréquence pour les deux ateliers réunis.', f => [`Lampes défectueuses : ${f(A + B_)}`, `Lampes contrôlées : ${f(1250)}`, `Fréquence : ${f(v4((A + B_) / 1250))}`], `{${A + B_}|1250} = ${nf(v4((A + B_) / 1250))}`),
+    C('Quelle fréquence estime le mieux la probabilité qu\'une lampe soit défectueuse, tous ateliers réunis ?', 'Celle des deux ateliers réunis', ['Celle de l\'atelier 1', 'La plus petite des deux', 'La plus grande des deux'], 'C\'est celle du plus grand échantillon, qui représente les deux ateliers.')] }; }]
+], 3: [
+  [2, () => { const p = R(2, 6), n = 20, q = p / 20 * 2, N_ = 2000, k = v4(q * N_) + pick([-1, 1]) * R(4, 15); return { i: `Un bocal opaque contient 20 billes, rouges ou blanches. On tire une bille, on note sa couleur, puis on la remet. On recommence 2 000 fois et on obtient ${k} billes rouges.`, q: [
+    X('Calculer la fréquence, puis l\'arrondir au dixième.', f => [`{${f(k)}|2000} = ${f(k / N_)}`, `Arrondi au dixième : ${f(p / 10)}`], `${nf(k / N_)} est proche de ${nf(p / 10)}.`),
+    X('Estimer le contenu du bocal.', f => [`Billes rouges : ${f(p / 10)} × 20 = ${f(2 * p)}`, `Billes blanches : ${f(20 - 2 * p)}`], `20 − ${2 * p} = ${20 - 2 * p}`),
+    C('Pourquoi fallait-il remettre la bille après chaque tirage ?', 'Pour que la probabilité reste la même à chaque tirage', ['Pour obtenir plus de billes rouges', 'Pour finir plus vite', 'Pour ne pas perdre de billes'], 'Le contenu du bocal ne change pas : on répète bien la même expérience.'),
+    C('Avec seulement 10 tirages, l\'estimation serait-elle aussi fiable ?', 'Non, car les fréquences varient beaucoup avec un petit échantillon', ['Oui, car le bocal est le même', 'Oui, car on remet la bille', 'Non, car il faut exactement 20 tirages'], 'Plus l\'échantillon est petit, plus la fluctuation est grande.')] }; }],
+  [1, () => { const v = Math.random() < .5, k = v ? R(480, 494) : R(400, 420), n = 2000; return { i: `Un site affirme : « 1 visiteur sur 4 gagne un bon d'achat ». Une personne fait 20 visites et gagne 2 fois. Une association étudie ensuite ${nf(n)} visites et compte ${k} visites gagnantes.`, q: [
+    N('Écrire la probabilité annoncée sous forme décimale.', .25, '{1|4} = 0,25'),
+    X('Prévoir le nombre moyen de visites gagnantes.', f => [`Pour 20 visites : ${f(5)}`, `Pour 2 000 visites : ${f(500)}`], br('0,25 × 20 = 5', '0,25 × 2 000 = 500')),
+    X('Calculer les fréquences observées.', f => [`Pour 20 visites : ${f(.1)}`, `Pour 2 000 visites : ${f(k / n)}`], br('{2|20} = 0,1', `{${k}|2000} = ${nf(k / n)}`)),
+    C('Que peut conclure la personne avec ses 20 visites ?', 'Elle ne peut pas conclure : l\'échantillon est trop petit', ['Le site ment, car 0,1 est différent de 0,25', 'Le site dit vrai, car elle a gagné', 'La probabilité est 0,1'], 'Avec 20 visites, un écart important peut être dû au hasard.'),
+    X('Conclure avec les résultats de l\'association.', f => [`L'annonce du site est ${ou(f, v ? 'crédible' : 'peu crédible', ['crédible', 'peu crédible'])}.`], v ? `La fréquence ${nf(k / n)} est très proche de 0,25.` : `La fréquence ${nf(k / n)} est nettement inférieure à 0,25, alors que l'échantillon est très grand.`)] }; }],
+  [2, () => { const a = R(11, 19), T_ = [50, 200, 1000], K_ = [a, R(58, 64), R(296, 304)]; return { i: `Un joueur de basket note ses paniers à trois points au fil de la saison.${croise(T_.map(z => nf(z)), [['Paniers réussis', ...K_]], 'Tirs effectués')}`, q: [
+    X('Calculer la fréquence de réussite à chaque étape.', f => [croise(T_.map(z => nf(z)), [['Fréquence', ...K_.map((v, i) => f(v4(v / T_[i])))]], 'Tirs effectués')], K_.map((v, i) => `{${v}|${T_[i]}} = ${nf(v4(v / T_[i]))}`).join('<br>')),
+    X('Estimer sa probabilité de réussir un tir, arrondie au dixième.', f => [`P ≈ ${f(.3)}`], 'On choisit le plus grand échantillon : 1 000 tirs.'),
+    X('Prévoir ses résultats pour 40 tirs.', f => [`Tirs réussis : ${f(12)}`, `Tirs manqués : ${f(28)}`], br('0,3 × 40 = 12', '40 − 12 = 28')),
+    X('Prévoir le nombre de points marqués avec ces 40 tirs.', f => [`${f(12)} × 3 = ${f(36)}`], 'Chaque tir réussi rapporte 3 points.')] }; }]
+] });
+acq('sq2c', ['Dénombrer les issues', 'Calculer une probabilité en dénombrant'], [0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1], { 1: [
+  [0, () => { const [t, A, B_] = pick([['Un menu propose une entrée, puis un plat', ['salade', 'soupe'], ['pâtes', 'riz', 'poisson']], ['Une boutique vend des sacs : on choisit une couleur, puis une taille', ['vert', 'gris'], ['petit', 'moyen', 'grand']], ['Un club propose un sport, puis un jour', ['judo', 'tennis'], ['lundi', 'mardi', 'jeudi']]]), i = pick([0, 1]); return { i: `${t}.${croise(B_, A.map((a, k) => [a, ...B_.map((_, j) => k * 3 + j + 1)]))}Les cases du tableau numérotent les choix possibles. On fait un choix au hasard.`, q: [
+    X('Compter les issues.', f => [`${f(2)} × ${f(3)} = ${f(6)} issues`], '2 lignes et 3 colonnes'),
+    X(`Compter les issues qui contiennent « ${A[i]} ».`, f => [`Nombre d'issues : ${f(3)}`], `Toute la ligne « ${A[i]} » convient.`),
+    X(`Calculer la probabilité d'obtenir « ${A[i]} ».`, f => [`P = ${q_(f, 3, 6)} = ${f(.5)}`], '3 issues favorables sur 6'),
+    X(`Calculer la probabilité d'obtenir « ${B_[1]} ».`, f => [`P = ${q_(f, 2, 6)}`], `La colonne « ${B_[1]} » contient 2 cases.`),
+    X(`Calculer la probabilité d'obtenir « ${A[i]} » et « ${B_[1]} ».`, f => [`P = ${q_(f, 1, 6)}`], 'Une seule case convient.')] }; }],
+  [0, () => { const c = pick([['bleu', 'B', 'rouge', 'R'], ['vert', 'V', 'noir', 'N']]); return { i: `Un sac contient un jeton ${c[0]} (${c[1]}) et un jeton ${c[2]} (${c[3]}). On tire un jeton, on note sa couleur, puis on le remet. On recommence une deuxième fois.`, f: arbD([() => [c[1], c[3]], () => [c[1], c[3]]], { fin: f => f.join(' ') }), q: [
+    X('Compter les chemins de l\'arbre.', f => [`Nombre de chemins : ${f(4)}`], '2 × 2 = 4'),
+    X('Compter les chemins favorables.', f => [`Deux fois ${c[1]} : ${f(1)} chemin`, `Deux couleurs différentes : ${f(2)} chemins`], `Le chemin ${c[1]} ${c[1]}, puis les chemins ${c[1]} ${c[3]} et ${c[3]} ${c[1]}`),
+    X('Calculer les probabilités, sous forme décimale.', f => [`P(« deux fois ${c[1]} ») = ${f(.25)}`, `P(« deux couleurs différentes ») = ${f(.5)}`], br('{1|4} = 0,25', '{2|4} = 0,5')),
+    X('Calculer la probabilité d\'obtenir deux fois la même couleur.', f => [`1 − ${f(.5)} = ${f(.5)}`], 'C\'est l\'événement contraire de « deux couleurs différentes ».')] }; }],
+  [1, () => { const n = pick([3, 4]); return { i: `Deux personnes tirent chacune un numéro de 1 à ${n}, au hasard. Le tableau donne la somme des deux numéros.${sommes(n)}`, q: [
+    X('Compter les cases du tableau.', f => [`${f(n)} × ${f(n)} = ${f(n * n)}`], `Il y a ${n} lignes et ${n} colonnes.`),
+    X('Lire le tableau.', f => [`La plus petite somme est ${f(2)}.`, `La plus grande somme est ${f(2 * n)}.`], `1 + 1 = 2 et ${n} + ${n} = ${2 * n}`),
+    X(`Calculer la probabilité d'obtenir la somme ${n + 1}.`, f => [`Nombre de cases favorables : ${f(n)}`, `P = ${q_(f, n, n * n)}`], `La somme ${n + 1} apparaît ${n} fois.`),
+    X('Calculer la probabilité d\'obtenir la somme 3.', f => [`Nombre de cases favorables : ${f(2)}`, `P = ${q_(f, 2, n * n)}`], '1 + 2 et 2 + 1')] }; }]
+], 2: [
+  [1, () => ({ i: `On lance deux dés équilibrés à 6 faces, un bleu et un rouge. On additionne les deux résultats.${sommes(6)}`, q: [(() => { const s = R(5, 9), k = Math.min(s - 1, 13 - s); return X(`Calculer la probabilité d'obtenir la somme ${s}.`, f => [`Nombre de cases favorables : ${f(k)}`, `P = ${q_(f, k, 36)}`], `La somme ${s} apparaît ${k} fois sur 36.`); })(),
+    X('Trouver la somme la plus probable.', f => [`C'est la somme ${f(7)}.`, `Sa probabilité est ${q_(f, 6, 36)}.`], 'La somme 7 apparaît 6 fois : c\'est la diagonale du tableau.'),
+    (() => { const m = R(9, 11), k = [0, 10, 6, 3][m - 8]; return X(`Calculer la probabilité d'obtenir une somme supérieure ou égale à ${m}.`, f => [`Nombre de cases favorables : ${f(k)}`, `P = ${q_(f, k, 36)}`], `On compte toutes les cases où la somme est au moins ${m} : il y en a ${k}.`); })(),
+    X('Calculer la probabilité d\'obtenir un double (deux fois le même nombre).', f => [`Nombre de cases favorables : ${f(6)}`, `P = {${f(6)}|36} = {1|${f(6)}}`], 'Les doubles sont (1 ; 1), (2 ; 2), (3 ; 3), (4 ; 4), (5 ; 5) et (6 ; 6).')] })],
+  [1, () => ({ i: 'Une plante donne une fleur blanche (B) ou violette (V), avec la même chance. On sème trois graines.', f: arbD([() => ['B', 'V'], () => ['B', 'V'], () => ['B', 'V']]), q: [
+    X('Compter les chemins.', f => [`${f(2)} × ${f(2)} × ${f(2)} = ${f(8)}`], 'Chaque graine a deux issues.'),
+    (() => { const k = pick([1, 2]); return X(`Calculer la probabilité d'obtenir exactement ${k} ${S1(k, 'fleur')} ${S1(k, 'blanche')}.`, f => [`Nombre de chemins favorables : ${f(3)}`, `P = ${f(.375)}`], br(k === 1 ? 'B V V, V B V et V V B' : 'B B V, B V B et V B B', '{3|8} = 0,375')); })(),
+    X('Calculer la probabilité d\'obtenir trois fleurs de la même couleur.', f => [`Nombre de chemins favorables : ${f(2)}`, `P = ${f(.25)}`], br('B B B et V V V', '{2|8} = 0,25')),
+    X('Calculer la probabilité d\'obtenir au moins une fleur blanche.', f => [`Nombre de chemins sans fleur blanche : ${f(1)}`, `P = 1 − ${f(.125)} = ${f(.875)}`], br('Seul le chemin V V V ne contient pas B.', '{1|8} = 0,125 et 1 − 0,125 = 0,875'))] })],
+  [0, () => { const n = R(4, 6), b = R(3, 5); return { i: `Une classe élit deux élèves différents parmi ${n} candidats : d'abord un délégué, puis un suppléant. Elle choisit aussi une destination de sortie parmi ${b}. On suppose que tous les choix ont la même chance.`, q: [
+    X('Compter les façons de choisir les deux élèves.', f => [`${f(n)} × ${f(n - 1)} = ${f(n * (n - 1))}`], `Le délégué ne peut pas être suppléant : il reste ${n - 1} choix.`),
+    X('Compter les choix complets : les deux élèves et la destination.', f => [`${f(n * (n - 1))} × ${f(b)} = ${f(n * (n - 1) * b)}`], `Pour chaque choix d'élèves, il y a ${b} destinations.`),
+    X('Un candidat s\'appelle Sacha. Calculer la probabilité que Sacha soit délégué.', f => [`Nombre de choix d'élèves favorables : ${f(n - 1)}`, `P = ${q_(f, n - 1, n * (n - 1))}`], `Sacha est délégué, puis il reste ${n - 1} choix pour le suppléant.`),
+    X('Simplifier cette probabilité.', f => [`P = {1|${f(n)}}`], `On divise le numérateur et le dénominateur par ${n - 1}. Sacha est un candidat parmi ${n}.`)] }; }]
+], 3: [
+  [1, () => { const a = R(3, 4), x = a - 1, b = 5, y = R(2, 3), n = a * b; return { i: `Une personne passe deux portiques. Au premier, elle choisit au hasard une file parmi ${a}, dont ${x} sont rapides. Au second, elle choisit au hasard une file parmi ${b}, dont ${y} sont rapides.`, q: [
+    X('Compter les parcours possibles.', f => [`${f(a)} × ${f(b)} = ${f(n)}`], 'On multiplie le nombre de files de chaque portique.'),
+    X('Calculer la probabilité de choisir deux files rapides.', f => [`Parcours favorables : ${f(x)} × ${f(y)} = ${f(x * y)}`, `P = ${q_(f, x * y, n)}`], `Il y a ${x} choix rapides au premier portique et ${y} au second.`),
+    X('Calculer la probabilité de ne choisir aucune file rapide.', f => [`Parcours favorables : ${f(1)} × ${f(b - y)} = ${f(b - y)}`, `P = ${q_(f, b - y, n)}`], `Il y a 1 file lente au premier portique et ${b - y} au second.`),
+    X('Calculer la probabilité de choisir exactement une file rapide.', f => [`Parcours favorables : ${f(n)} − ${f(x * y)} − ${f(b - y)} = ${f(n - x * y - b + y)}`, `P = ${q_(f, n - x * y - b + y, n)}`], 'On enlève les parcours avec deux files rapides et ceux sans file rapide.')] }; }],
+  [1, () => { const k = pick([3, 4]), n = 10 ** k; return { i: `Un cadenas s'ouvre avec un code de ${k} chiffres, de 0 à 9. Un même chiffre peut être utilisé plusieurs fois. Une personne a oublié son code et essaie au hasard.`, q: [
+    X('Compter les codes possibles.', f => [`Nombre de codes : ${f(n)}`], `${Array(k).fill(10).join(' × ')} = ${nf(n)}`),
+    X('Calculer la probabilité de trouver le code au premier essai.', f => [`P = {1|${f(n)}} = ${f(1 / n)}`], 'Un seul code convient.'),
+    X('La personne se souvient du premier chiffre. Reprendre les calculs.', f => [`Nombre de codes à essayer : ${f(n / 10)}`, `P = ${f(10 / n)}`], `Il reste ${k - 1} chiffres à choisir : ${Array(k - 1).fill(10).join(' × ')} = ${nf(n / 10)}`),
+    X('La personne sait aussi que tous les chiffres sont différents. Compter les codes qui restent.', f => [`${k === 3 ? `${f(9)} × ${f(8)}` : `${f(9)} × ${f(8)} × ${f(7)}`} = ${f(k === 3 ? 72 : 504)}`], 'Le premier chiffre est connu : il reste 9 choix pour le suivant, puis un choix de moins à chaque fois.')] }; }],
+  [1, () => { const r = R(2, 3), n = 5; return { i: `Une boîte contient 5 biscuits : ${r} au chocolat et ${5 - r} nature. On prend un biscuit, on le mange, puis on en prend un autre. On imagine que les biscuits sont numérotés de 1 à 5.`, q: [
+    X('Compter les issues.', f => [`${f(5)} × ${f(4)} = ${f(20)}`], 'Après le premier biscuit, il n\'en reste que 4.'),
+    X('Calculer la probabilité d\'obtenir deux biscuits au chocolat.', f => [`Issues favorables : ${f(r)} × ${f(r - 1)} = ${f(r * (r - 1))}`, `P = ${f(r * (r - 1) / 20)}`], `{${r * (r - 1)}|20} = ${nf(r * (r - 1) / 20)}`),
+    X('Calculer la probabilité d\'obtenir deux biscuits nature.', f => [`Issues favorables : ${f(5 - r)} × ${f(4 - r)} = ${f((5 - r) * (4 - r))}`, `P = ${f((5 - r) * (4 - r) / 20)}`], `{${(5 - r) * (4 - r)}|20} = ${nf((5 - r) * (4 - r) / 20)}`),
+    X('Calculer la probabilité d\'obtenir un biscuit de chaque sorte.', f => [`P = 1 − ${f(r * (r - 1) / 20)} − ${f((5 - r) * (4 - r) / 20)} = ${f(v4(1 - .4))}`], `1 − ${nf(r * (r - 1) / 20)} − ${nf((5 - r) * (4 - r) / 20)} = 0,6`)] }; }]
+] });
+
+/* ---------- Première ---------- */
+const lois = () => pick([[.1, .3, .4, .2], [.25, .35, .3, .1], [.15, .45, .25, .15], [.2, .25, .4, .15]]);
+acq('sq1a', ['Utiliser une loi de probabilité', 'Additionner des probabilités', 'Utiliser l\'événement contraire'], [0, 0, 2, 1, -1, 1, 0, 0, 2, 0, 2, 0, 1, 2, 0], { 1: [
+  [0, () => { const L = lois(), n = 200, E = L.map(p => v4(p * n)); return { i: `Une bibliothèque étudie l'âge de ses ${n} abonnés. On tire un abonné au hasard.${croise(['Enfant', 'Adolescent', 'Adulte', 'Senior'], [['Effectif', ...E]], 'Catégorie')}`, q: [
+    X('Écrire la loi de probabilité.', f => [croise(['Enfant', 'Adolescent', 'Adulte', 'Senior'], [['Probabilité', ...L.map(p => f(p))]], 'Catégorie')], E.map((v, i) => `{${v}|${n}} = ${nf(L[i])}`).join('<br>')),
+    X('Vérifier la loi.', f => [`Somme des probabilités : ${f(1)}`], L.map(p => nf(p)).join(' + ') + ' = 1'),
+    X('Calculer la probabilité que l\'abonné soit un adulte ou un senior.', f => [`${f(L[2])} + ${f(L[3])} = ${f(v4(L[2] + L[3]))}`], 'On additionne les probabilités des issues qui conviennent.'),
+    X('Calculer la probabilité que l\'abonné ne soit pas un enfant.', f => [`1 − ${f(L[0])} = ${f(v4(1 - L[0]))}`], 'C\'est l\'événement contraire de « enfant ».')] }; }],
+  [1, () => { const a = R(2, 3), b = R(1, 2), c = 8 - a - b; return { i: `Une roue a 8 secteurs de même taille : ${a} rouges, ${b} ${S1(b, 'vert')} et ${c} blancs.`, q: [
+    N('Calculer la probabilité d\'obtenir un secteur précis, sous forme décimale.', .125, '{1|8} = 0,125 : les 8 secteurs ont la même chance.'),
+    X('Calculer la probabilité de chaque couleur.', f => [croise(['Rouge', 'Vert', 'Blanc'], [['Probabilité', f(a / 8), f(b / 8), f(c / 8)]], 'Couleur')], br(`${a} × 0,125 = ${nf(a / 8)}`, `${b} × 0,125 = ${nf(b / 8)}`, `${c} × 0,125 = ${nf(c / 8)}`)),
+    N('Calculer la probabilité d\'obtenir rouge ou vert.', (a + b) / 8, `${nf(a / 8)} + ${nf(b / 8)} = ${nf((a + b) / 8)}`),
+    C('Les trois couleurs ont-elles la même probabilité ?', 'Non, car elles n\'occupent pas le même nombre de secteurs', ['Oui, car les secteurs ont la même taille', 'Oui, car il y a trois couleurs', 'Non, car la roue est truquée'], 'Il y a équiprobabilité pour les secteurs, mais pas pour les couleurs.')] }; }],
+  [2, () => { const p = pick([.35, .4, .45]), q = pick([.15, .2, .25]), r = v4(1 - p - q); return { i: `Un bus peut arriver en avance, à l'heure ou en retard. La probabilité qu'il soit à l'heure est ${nf(p)}. La probabilité qu'il soit en avance est ${nf(q)}. On note R : « le bus est en retard ».`, q: [
+    C('Que signifie ¬R ?', '« Le bus est en avance ou à l\'heure »', ['« Le bus est en avance »', '« Le bus est à l\'heure »', '« Le bus ne passe pas »'], 'Le contraire de « en retard » regroupe les deux autres issues.'),
+    N('Calculer P(¬R).', v4(p + q), `${nf(p)} + ${nf(q)} = ${nf(v4(p + q))}`),
+    N('Calculer P(R).', r, `1 − ${nf(v4(p + q))} = ${nf(r)}`),
+    X('Prévoir le nombre de retards pour 20 trajets.', f => [`${f(r)} × 20 = ${f(v4(r * 20))}`], 'On multiplie la probabilité par le nombre de trajets.')] }; }]
+], 2: [
+  [1, () => { const L = lois(), T_ = [0, 1, 2, 3]; return { i: `Une boutique en ligne note le nombre d'articles par commande.${croise([1, 2, 3, '4 ou plus'], [['Probabilité', nf(L[0]), nf(L[1]), '?', nf(L[3])]], 'Articles')}`, q: [
+    X('Trouver la probabilité manquante.', f => [`1 − ${f(v4(L[0] + L[1] + L[3]))} = ${f(L[2])}`], `${nf(L[0])} + ${nf(L[1])} + ${nf(L[3])} = ${nf(v4(L[0] + L[1] + L[3]))}`),
+    N('Calculer la probabilité qu\'une commande contienne au plus 2 articles.', v4(L[0] + L[1]), `« Au plus 2 » signifie 1 ou 2 : ${nf(L[0])} + ${nf(L[1])} = ${nf(v4(L[0] + L[1]))}`),
+    N('Calculer la probabilité qu\'une commande contienne au moins 2 articles.', v4(1 - L[0]), `C'est le contraire de « 1 seul article » : 1 − ${nf(L[0])} = ${nf(v4(1 - L[0]))}`),
+    X('La boutique reçoit 400 commandes. Prévoir les quantités.', f => [`Commandes de 1 article : ${f(v4(400 * L[0]))}`, `Commandes de 2 articles : ${f(v4(400 * L[1]))}`], br(`${nf(L[0])} × 400 = ${v4(400 * L[0])}`, `${nf(L[1])} × 400 = ${v4(400 * L[1])}`))] }; }],
+  [0, () => { const x = pick([.1, .15, .2]), m = pick([[2, 1 - 3 * x]]), r = v4(1 - 3 * x); return { i: `Un jeu en ligne donne une récompense : or, argent ou bronze. La probabilité d'obtenir l'or est ${nf(x)}. La probabilité d'obtenir l'argent est le double de celle de l'or.`, q: [
+    N('Calculer la probabilité d\'obtenir l\'argent.', v4(2 * x), `2 × ${nf(x)} = ${nf(v4(2 * x))}`),
+    N('Calculer la probabilité d\'obtenir le bronze.', r, `1 − ${nf(x)} − ${nf(v4(2 * x))} = ${nf(r)}`),
+    N('Calculer la probabilité d\'obtenir l\'or ou l\'argent.', v4(3 * x), `${nf(x)} + ${nf(v4(2 * x))} = ${nf(v4(3 * x))}`),
+    X('Un joueur ouvre 60 récompenses. Prévoir le résultat.', f => [`Or : ${f(v4(60 * x))}`, `Argent : ${f(v4(120 * x))}`, `Bronze : ${f(v4(60 * r))}`], 'On multiplie chaque probabilité par 60.'),
+    C('Quelle phrase est correcte ?', 'Le joueur obtiendra environ ces quantités', ['Le joueur obtiendra exactement ces quantités', 'Le joueur obtiendra autant d\'or que de bronze', 'Le joueur ne peut rien prévoir'], 'La prévision est une moyenne. Le hasard fait varier le résultat.')] }; }],
+  [2, () => { const a = R(3, 6), b = R(3, 6), c = 20 - a - b; return { i: `Dans un groupe de 20 touristes, ${a} parlent espagnol, ${b} parlent allemand et ${c} parlent anglais. Chaque touriste parle une seule de ces langues. On en choisit un au hasard. On note A : « le touriste parle anglais ».`, q: [
+    X('Écrire la loi de probabilité.', f => [croise(['Espagnol', 'Allemand', 'Anglais'], [['Probabilité', f(a / 20), f(b / 20), f(c / 20)]], 'Langue')], 'On divise chaque effectif par 20.'),
+    X('Calculer P(¬A) de deux façons.', f => [`Par addition : ${f(a / 20)} + ${f(b / 20)} = ${f(v4((a + b) / 20))}`, `Par le contraire : 1 − ${f(c / 20)} = ${f(v4(1 - c / 20))}`], 'Les deux méthodes donnent le même résultat.'),
+    X('Cinq touristes qui parlent anglais rejoignent le groupe. Calculer la nouvelle probabilité de A.', f => [`P(A) = ${q_(f, c + 5, 25)} = ${f(v4((c + 5) / 25))}`], `${c} + 5 = ${c + 5} et 20 + 5 = 25`)] }; }]
+], 3: [
+  [0, () => { const p = pick([.25, .4, .1]), q = v4((1 - p) / 5); return { i: `Un dé à 6 faces est truqué. La probabilité d'obtenir la face 1 est ${nf(p)}. Les cinq autres faces ont toutes la même probabilité.`, q: [
+    X('Calculer la probabilité de chacune des autres faces.', f => [`Probabilité de ne pas obtenir 1 : ${f(v4(1 - p))}`, `Probabilité de chaque autre face : ${f(q)}`], `{${nf(v4(1 - p))}|5} = ${nf(q)}`),
+    N('Calculer la probabilité d\'obtenir un nombre pair.', v4(3 * q), `Les faces 2, 4 et 6 conviennent : 3 × ${nf(q)} = ${nf(v4(3 * q))}`),
+    N('Calculer la probabilité d\'obtenir un nombre impair.', v4(p + 2 * q), `Les faces 1, 3 et 5 conviennent : ${nf(p)} + ${nf(q)} + ${nf(q)} = ${nf(v4(p + 2 * q))}`),
+    X('Vérifier, puis comparer avec un dé équilibré.', f => [`P(« pair ») + P(« impair ») = ${f(1)}`, `Avec un dé équilibré, P(« pair ») = ${f(.5)}.`], '« Impair » est le contraire de « pair ». Avec un dé équilibré : {3|6} = 0,5')] }; }],
+  [2, () => { const L = pick([[.5, .3, .15, .05], [.4, .35, .2, .05], [.45, .3, .15, .1]]), n = 600; return { i: `Un service d'aide note la durée d'attente au téléphone.${croise(['Moins de 2 min', '2 à 5 min', '5 à 10 min', '10 min ou plus'], [['Probabilité', ...L.map(z => nf(z))]], 'Attente')}Le service reçoit ${n} appels par semaine.`, q: [
+    N('Calculer la probabilité d\'attendre moins de 5 minutes.', v4(L[0] + L[1]), `${nf(L[0])} + ${nf(L[1])} = ${nf(v4(L[0] + L[1]))}`),
+    N('Calculer la probabilité d\'attendre 5 minutes ou plus.', v4(L[2] + L[3]), `1 − ${nf(v4(L[0] + L[1]))} = ${nf(v4(L[2] + L[3]))}`),
+    N('Prévoir le nombre d\'appels par semaine avec une attente de 10 minutes ou plus.', v4(n * L[3]), `${nf(L[3])} × ${n} = ${nf(v4(n * L[3]))}`),
+    X('Le service veut que 90 % des appels attendent moins de 5 minutes. Comparer avec la situation actuelle.', f => [`Proportion actuelle : ${f(v4(100 * (L[0] + L[1])))} %`, `Il manque ${f(v4(90 - 100 * (L[0] + L[1])))} points de pourcentage.`], `90 − ${nf(v4(100 * (L[0] + L[1])))} = ${nf(v4(90 - 100 * (L[0] + L[1])))}`)] }; }],
+  [1, () => { const g = pick([.05, .1]), m = pick([.2, .25]), z = v4(1 - g - m), c = g > .05 ? 4 : 3, G_ = 20, M = 5, n = 100, R_ = c * n, V = v4(n * (g * G_ + m * M)); return { i: `Une fête d'école organise un jeu. Une partie coûte ${c} €. La probabilité de gagner ${G_} € est ${nf(g)}. La probabilité de gagner ${M} € est ${nf(m)}. Sinon, on ne gagne rien. Il y a ${n} parties dans la journée.`, q: [
+    N('Calculer la probabilité de ne rien gagner.', z, `1 − ${nf(g)} − ${nf(m)} = ${nf(z)}`),
+    X('Prévoir le nombre de gains de chaque sorte.', f => [`Gains de ${G_} € : ${f(v4(g * n))}`, `Gains de ${M} € : ${f(v4(m * n))}`], br(`${nf(g)} × ${n} = ${nf(v4(g * n))}`, `${nf(m)} × ${n} = ${nf(v4(m * n))}`)),
+    X('Calculer l\'argent reçu et l\'argent versé par l\'école, en moyenne.', f => [`Argent reçu : ${f(R_)} €`, `Argent versé aux gagnants : ${f(V)} €`], br(`${n} × ${c} = ${R_}`, `${nf(v4(g * n))} × ${G_} + ${nf(v4(m * n))} × ${M} = ${V}`)),
+    X('Calculer le bénéfice de l\'école, en moyenne.', f => [`${f(R_)} − ${f(V)} = ${f(R_ - V)} €`], 'Bénéfice = argent reçu − argent versé')] }; }]
+] });
+const vtab = (E, F_, a, b, c, d, cache = []) => { const v = [[a, b, a + b], [c, d, c + d], [a + c, b + d, a + b + c + d]]; return croise([F_, '¬' + F_, 'Total'].map(z => z), [[E, ...v[0]], ['¬' + E, ...v[1]], ['Total', ...v[2]]]); };
+acq('sq1b', ['Traduire avec les symboles ∩ et ∪', 'Utiliser un tableau ou un schéma', 'Utiliser la formule de la réunion'], [0, 1, 1, 2, -1, 2, 1, 2, 2, 0, 2, 0, 1, 1, 2], { 1: [
+  [1, () => { const n = 100, a = R(20, 30), b = R(12, 22), c = R(15, 25), d = n - a - b - c; return { i: `Un club de loisirs interroge ses 100 membres. C : « le membre fait de la cuisine » ; D : « le membre fait du dessin ».${vtab('C', 'D', a, b, c, d)}On choisit un membre au hasard.`, q: [
+    Y('Associer chaque notation à sa signification.', [['C ∩ D', 'Cuisine et dessin'], ['C ∪ D', 'Cuisine ou dessin, ou les deux'], ['¬C', 'Pas de cuisine'], ['¬C ∩ ¬D', 'Ni cuisine ni dessin']], 'Le symbole ∩ se lit « inter » (et). Le symbole ∪ se lit « union » (ou).'),
+    X('Lire le tableau.', f => [`Nombre de membres dans C ∩ D : ${f(a)}`, `Nombre de membres dans C : ${f(a + b)}`, `Nombre de membres dans D : ${f(a + c)}`], 'C ∩ D est la case du croisement. C et D se lisent dans les totaux.'),
+    X('Calculer les probabilités, sous forme décimale.', f => [`P(C ∩ D) = ${f(a / n)}`, `P(C) = ${f((a + b) / n)}`, `P(D) = ${f((a + c) / n)}`], 'On divise chaque effectif par 100.'),
+    X('Compter les membres de C ∪ D.', f => [`${a} + ${f(b)} + ${f(c)} = ${f(a + b + c)}`], 'On ajoute les trois cases qui réalisent C ou D.')] }; }],
+  [2, () => { const p = R(25, 40) / 100, q = R(20, 35) / 100, r = R(5, 15) / 100, z = v4(p + q - r); return { i: `Une boulangerie étudie ses clients. A : « le client achète du pain » ; B : « le client achète un gâteau ».${dn(`P(A) = ${nf(p)} ; P(B) = ${nf(q)} ; P(A ∩ B) = ${nf(r)}`)}`, q: [
+    C('Que représente P(A ∩ B) ?', 'La probabilité que le client achète du pain et un gâteau', ['La probabilité que le client achète du pain ou un gâteau', 'La probabilité que le client n\'achète rien', 'La probabilité que le client achète seulement du pain'], 'Le symbole ∩ signifie que les deux événements se produisent.'),
+    X('Appliquer la formule de la réunion.', f => [`P(A ∪ B) = ${f(p)} + ${f(q)} − ${f(r)}`, `P(A ∪ B) = ${f(z)}`], 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)'),
+    X('Calculer la probabilité que le client n\'achète ni pain ni gâteau.', f => [`1 − ${f(z)} = ${f(v4(1 - z))}`], 'C\'est l\'événement contraire de A ∪ B.'),
+    X('Calculer la probabilité que le client achète seulement du pain.', f => [`${f(p)} − ${f(r)} = ${f(v4(p - r))}`], 'On enlève de A les clients qui achètent aussi un gâteau.')] }; }],
+  [0, () => { const k0 = pick([4, 5]); return { i: `On tire au hasard un jeton parmi 12 jetons numérotés de 1 à 12.<br>A : « obtenir un nombre pair »<br>B : « obtenir un nombre inférieur ou égal à ${k0} »`, q: [
+    X('Compter les issues.', f => [`A contient ${f(6)} issues.`, `B contient ${f(k0)} issues.`], br('A : 2 ; 4 ; 6 ; 8 ; 10 ; 12', `B : ${seq_(k0, () => true).join(' ; ')}`)),
+    X('Trouver les issues de A ∩ B, de la plus petite à la plus grande.', f => [`A ∩ B contient ${f(2)} et ${f(4)}.`], `Il faut un nombre pair, inférieur ou égal à ${k0}.`),
+    X('Compter les issues de A ∪ B.', f => [`${f(6)} + ${f(k0)} − ${f(2)} = ${f(k0 + 4)}`], `A ∪ B : ${seq_(12, z => z <= k0 || z % 2 === 0).join(' ; ')}`),
+    (() => { const k = pick([7, 9, 11]); return C(`On obtient le jeton ${k}. Quel événement est réalisé ?`, '¬A ∩ ¬B', ['A ∩ B', 'A ∪ B', 'B'], `${k} est impair et il est supérieur à ${k0} : ni A ni B n'est réalisé.`); })()] }; }]
+], 2: [
+  [1, () => { const n = 200, C_ = R(8, 12) * 10, D = R(6, 9) * 10, I = R(3, 5) * 10, u = C_ + D - I; return { i: `Un cinéma interroge ${n} spectateurs. ${C_} ont acheté du pop-corn (C). ${D} ont acheté une boisson (D). ${I} ont acheté les deux.`, q: [
+    X('Compléter le tableau.', f => [croise(['D', '¬D', 'Total'], [['C', I, f(C_ - I), C_], ['¬C', f(D - I), f(n - u), f(n - C_)], ['Total', D, f(n - D), n]])], 'On complète chaque ligne et chaque colonne par soustraction.'),
+    X('Calculer P(C ∪ D).', f => [`Nombre de spectateurs : ${f(u)}`, `P(C ∪ D) = ${f(u / n)}`], `${C_} + ${D} − ${I} = ${u} et {${u}|${n}} = ${nf(u / n)}`),
+    X('Calculer la probabilité qu\'un spectateur n\'ait rien acheté.', f => [`P(¬C ∩ ¬D) = ${f(v4((n - u) / n))}`], `{${n - u}|${n}} = ${nf(v4((n - u) / n))}`),
+    X('Calculer la probabilité qu\'un spectateur ait acheté une seule des deux choses.', f => [`Nombre de spectateurs : ${f(C_ + D - 2 * I)}`, `P = ${f(v4((C_ + D - 2 * I) / n))}`], `${C_ - I} + ${D - I} = ${C_ + D - 2 * I}`)] }; }],
+  [2, () => { const p = pick([.3, .35, .4]), q = pick([.2, .25]), n = 80; return { i: `Une personne commande un seul dessert. A : « elle choisit une glace » et B : « elle choisit une tarte ». On sait que P(A) = ${nf(p)} et P(B) = ${nf(q)}.`, q: [
+    X('Donner la probabilité de A ∩ B.', f => [`P(A ∩ B) = ${f(0)}`, `A et B sont ${ou(f, 'incompatibles', ['incompatibles', 'contraires'])}.`], 'La personne ne commande qu\'un dessert : A et B ne peuvent pas se produire ensemble. Ils ne sont pas contraires, car elle peut choisir un autre dessert.'),
+    X('Calculer P(A ∪ B).', f => [`${f(p)} + ${f(q)} = ${f(v4(p + q))}`], 'Pour des événements incompatibles, on additionne simplement.'),
+    N('Calculer la probabilité qu\'elle choisisse un autre dessert.', v4(1 - p - q), `1 − ${nf(v4(p + q))} = ${nf(v4(1 - p - q))}`),
+    X(`Le restaurant attend ${n} clients. Prévoir les commandes.`, f => [`Glaces : ${f(v4(p * n))}`, `Tartes : ${f(v4(q * n))}`], br(`${nf(p)} × ${n} = ${v4(p * n)}`, `${nf(q)} × ${n} = ${v4(q * n)}`))] }; }],
+  [0, () => { const n = 20, k = pick([4, 5]), A = seq_(n, z => z % k === 0), B_ = seq_(n, z => z > 12), I = A.filter(z => z > 12); return { i: `On choisit au hasard un nombre entier de 1 à 20.<br>A : « le nombre est un multiple de ${k} »<br>B : « le nombre est strictement supérieur à 12 »`, q: [
+    X('Calculer P(A) et P(B), sous forme décimale.', f => [`P(A) = ${f(A.length / n)}`, `P(B) = ${f(.4)}`], br(`A : ${A.join(' ; ')}`, `B : ${B_.join(' ; ')}`)),
+    X('Calculer P(A ∩ B).', f => [`Nombre d'issues : ${f(I.length)}`, `P(A ∩ B) = ${f(I.length / n)}`], `A ∩ B : ${I.join(' ; ')}`),
+    N('Calculer P(A ∪ B).', v4((A.length + 8 - I.length) / n), `${nf(A.length / n)} + 0,4 − ${nf(I.length / n)} = ${nf(v4((A.length + 8 - I.length) / n))}`),
+    C('Quelle phrase décrit l\'événement A ∩ ¬B ?', `Le nombre est un multiple de ${k}, inférieur ou égal à 12`, [`Le nombre est un multiple de ${k}, supérieur à 12`, `Le nombre n'est pas un multiple de ${k}`, 'Le nombre est inférieur ou égal à 12'], 'A est réalisé et B n\'est pas réalisé.')] }; }]
+], 3: [
+  [2, () => { const p = R(45, 60) / 100, q = R(30, 45) / 100, r = R(12, 22) / 100, u = v4(p + q - r); return { i: `Dans une ville, on interroge les habitants sur leurs déplacements. V : « la personne utilise un vélo » ; T : « la personne utilise le tramway ».${dn(`P(V) = ${nf(p)} ; P(T) = ${nf(q)} ; P(V ∪ T) = ${nf(u)}`)}`, q: [
+    X('Calculer P(V ∩ T).', f => [`P(V) + P(T) = ${f(v4(p + q))}`, `P(V ∩ T) = ${f(v4(p + q))} − ${f(u)} = ${f(r)}`], 'La partie commune est comptée deux fois dans P(V) + P(T).'),
+    N('Calculer la probabilité que la personne utilise seulement le vélo.', v4(p - r), `${nf(p)} − ${nf(r)} = ${nf(v4(p - r))}`),
+    N('Calculer la probabilité que la personne n\'utilise ni l\'un ni l\'autre.', v4(1 - u), `1 − ${nf(u)} = ${nf(v4(1 - u))}`),
+    N('La ville compte 10 000 habitants. Prévoir le nombre de personnes qui utilisent les deux.', v4(r * 10000), `${nf(r)} × 10 000 = ${nf(v4(r * 10000))}`),
+    C('V et T sont-ils incompatibles ?', `Non, car P(V ∩ T) = ${nf(r)} n'est pas nul`, ['Oui, car leurs probabilités sont différentes', 'Oui, car P(V ∪ T) est inférieur à 1', 'Non, car P(V) est supérieur à P(T)'], 'Deux événements sont incompatibles quand la probabilité de leur intersection est 0.')] }; }],
+  [1, () => { const n = 150, a = R(20, 30) * 2, I = R(10, 18), b = R(35, 50), u = a + b - I; return { i: `Une entreprise de ${n} salariés propose deux formations. ${a} salariés suivent la formation « langues » (L). ${n - u} salariés ne suivent aucune formation. ${I} salariés suivent les deux formations. On note S : « suivre la formation secourisme ».`, q: [
+    X('Trouver le nombre de salariés qui suivent au moins une formation.', f => [`${n} − ${f(n - u)} = ${f(u)}`], 'On enlève ceux qui ne suivent aucune formation.'),
+    X('Trouver le nombre de salariés qui suivent la formation « secourisme ».', f => [`Secourisme seulement : ${f(u)} − ${f(a)} = ${f(b - I)}`, `Secourisme en tout : ${f(b)}`], `${u} − ${a} = ${b - I} et ${b - I} + ${I} = ${b}`),
+    X('Écrire les probabilités sous forme de fraction.', f => [`P(L ∩ S) = ${q_(f, I, n)}`, `P(L ∪ S) = ${q_(f, u, n)}`], 'On divise chaque effectif par 150.'),
+    X('Calculer le nombre de salariés qui suivent exactement une formation.', f => [`${f(u)} − ${f(I)} = ${f(u - I)}`], 'On enlève de L ∪ S les salariés qui suivent les deux.')] }; }],
+  [2, () => { const x = pick([.2, .3, .25]), y = pick([.4, .5]), w = v4(x + y), k = v4(1 - w); return { i: `Un feu clignotant affiche une seule couleur à la fois. A : « le feu est rouge » ; B : « le feu est bleu ». On sait que P(A) = ${nf(x)} et P(A ∪ B) = ${nf(w)}.`, q: [
+    X('Trouver P(A ∩ B), puis P(B).', f => [`P(A ∩ B) = ${f(0)}`, `P(B) = ${f(w)} − ${f(x)} = ${f(y)}`], 'Les événements sont incompatibles : P(A ∪ B) = P(A) + P(B)'),
+    N('Calculer P(¬A).', v4(1 - x), `1 − ${nf(x)} = ${nf(v4(1 - x))}`),
+    N('Calculer la probabilité que le feu ne soit ni rouge ni bleu.', k, `1 − ${nf(w)} = ${nf(k)}`),
+    C(`Un élève écrit P(¬A) = P(B). Quelle est son erreur ?`, 'Il oublie que le feu peut avoir une autre couleur', ['Il a oublié la formule de la réunion', 'P(¬A) est toujours égal à P(A)', 'Les événements A et B sont contraires'], `¬A contient B, mais aussi les autres couleurs : ${nf(v4(1 - x))} = ${nf(y)} + ${nf(k)}.`)] }; }]
+] });
+acq('sq1c', ['Comprendre « sachant que »', 'Calculer avec un tableau', 'Calculer avec la formule'], [1, 0, 1, 2, 0, 1, 1, 2, 1, 0, 2, 1, 1, 0, 2], { 1: [
+  [1, () => { const A = pick([40, 50]), a = v4(A * pick([.6, .7, .8])), B_ = 100 - A, c = v4(B_ * pick([.2, .3, .4, .5])); return { i: `Une salle de sport compte 100 adhérents. M : « l'adhérent vient le matin » ; N : « l'adhérent nage ».${vtab('M', 'N', a, A - a, c, B_ - c)}On choisit un adhérent au hasard.`, q: [
+    X('Repérer le groupe étudié pour calculer P[M](N).', f => [`On étudie seulement les ${f(A)} adhérents qui viennent le matin.`, `Parmi eux, ${f(a)} nagent.`], 'M est l\'événement connu : on lit seulement la ligne M.'),
+    X('Calculer P[M](N).', f => [`P[M](N) = ${q_(f, a, A)} = ${f(v4(a / A))}`], `{${a}|${A}} = ${nf(v4(a / A))}`),
+    X('Calculer P[¬M](N).', f => [`P[¬M](N) = ${q_(f, c, B_)} = ${f(v4(c / B_))}`], `On lit la ligne ¬M : {${c}|${B_}} = ${nf(v4(c / B_))}`),
+    X('Comparer les deux groupes.', f => [`La natation est plus fréquente chez les adhérents qui viennent ${ou(f, 'le matin', ['le matin', 'à un autre moment'])}.`], `${nf(v4(a / A))} &gt; ${nf(v4(c / B_))}`)] }; }],
+  [0, () => { const p = pick([60, 70, 80]), q = pick([20, 30, 40]); return { i: `Une enquête porte sur les livres numériques. J : « la personne a moins de 25 ans » ; L : « la personne lit des livres numériques ».${dn(`Parmi les moins de 25 ans, ${p} % lisent des livres numériques.<br>Parmi les autres, ${q} % en lisent.`)}`, q: [
+    X('Traduire les deux phrases avec des probabilités.', f => [`P[J](L) = ${f(p / 100)}`, `P[¬J](L) = ${f(q / 100)}`], '« Parmi les moins de 25 ans » indique que J est connu.'),
+    X('Calculer les probabilités contraires.', f => [`P[J](¬L) = ${f(v4(1 - p / 100))}`, `P[¬J](¬L) = ${f(v4(1 - q / 100))}`], br(`1 − ${nf(p / 100)} = ${nf(v4(1 - p / 100))}`, `1 − ${nf(q / 100)} = ${nf(v4(1 - q / 100))}`)),
+    C('Quelle phrase correspond à P[L](J) ?', 'La probabilité d\'avoir moins de 25 ans quand on lit des livres numériques', ['La probabilité de lire des livres numériques quand on a moins de 25 ans', 'La probabilité d\'avoir moins de 25 ans et de lire des livres numériques', 'La probabilité de ne pas lire de livres numériques'], 'L\'événement connu est écrit en petit : ici, L.'),
+    X('Sur 50 personnes de moins de 25 ans, prévoir le nombre de lecteurs de livres numériques.', f => [`${f(p / 100)} × 50 = ${f(p / 2)}`], 'On applique la probabilité au groupe des moins de 25 ans.')] }; }],
+  [2, () => { const p = pick([.4, .5, .8]), c = pick([.3, .6, .7]), r = v4(p * c), q = pick([.6, .75]); return { i: `Une personne utilise une application de recettes. S : « elle cherche une recette sucrée » ; V : « elle regarde la vidéo ».${dn(`P(S) = ${nf(p)} et P(S ∩ V) = ${nf(r)}`)}`, q: [
+    X('Appliquer la formule.', f => [`P[S](V) = ${q_(f, r, p)}`, `P[S](V) = ${f(c)}`], 'P[S](V) = {P(S ∩ V)|P(S)}'),
+    X('Écrire le résultat en pourcentage.', f => [`Parmi les recherches sucrées, ${f(v4(c * 100))} % mènent à la vidéo.`], `${nf(c)} × 100 = ${nf(v4(c * 100))}`),
+    N('Calculer P[S](¬V).', v4(1 - c), `1 − ${nf(c)} = ${nf(v4(1 - c))}`),
+    N('Calculer P(¬S).', v4(1 - p), `1 − ${nf(p)} = ${nf(v4(1 - p))}`)] }; }]
+], 2: [
+  [1, () => { const n = 200, A = 80, a = pick([48, 56, 60]), c = pick([24, 30, 36]); return { i: `Un garage contrôle ${n} voitures. ${A} voitures ont plus de 10 ans (A). Parmi elles, ${a} ont besoin d'une réparation (R). Parmi les voitures plus récentes, ${c} ont besoin d'une réparation.`, q: [
+    X('Compléter le tableau.', f => [croise(['R', '¬R', 'Total'], [['A', a, f(A - a), A], ['¬A', c, f(120 - c), f(120)], ['Total', f(a + c), f(200 - a - c), n]])], 'On complète par soustraction et par addition.'),
+    X('Calculer la probabilité de réparation dans chaque groupe.', f => [`P[A](R) = ${f(a / A)}`, `P[¬A](R) = ${f(c / 120)}`], br(`{${a}|80} = ${nf(a / A)}`, `{${c}|120} = ${nf(c / 120)}`)),
+    X('Calculer la probabilité qu\'une voiture ait plus de 10 ans, sachant qu\'elle a besoin d\'une réparation.', f => [`P[R](A) = ${q_(f, a, a + c)}`], `On étudie maintenant les ${a + c} voitures à réparer.`),
+    C('Pourquoi P[A](R) et P[R](A) sont-ils différents ?', 'On ne divise pas par l\'effectif du même groupe', ['Une des deux valeurs est fausse', 'Le nombre total de voitures a changé', 'On ne lit pas la même case du tableau'], 'Le numérateur est le même. Le dénominateur est l\'effectif du groupe connu.')] }; }],
+  [2, () => { const p = pick([.4, .6]), c = pick([.25, .35, .45]), q = pick([.5, .3]), n = 1000; return { i: `Un site vend des vêtements. ${nf(p * 100)} % des visiteurs utilisent un téléphone (T). Parmi eux, ${nf(c * 100)} % achètent un article (A). Le site reçoit 1 000 visiteurs.`, q: [
+    X('Traduire l\'énoncé.', f => [`P(T) = ${f(p)}`, `P[T](A) = ${f(c)}`], '« Parmi eux » annonce une probabilité conditionnelle.'),
+    X('Calculer P(T ∩ A).', f => [`${f(p)} × ${f(c)} = ${f(v4(p * c))}`], 'P(T ∩ A) = P(T) × P[T](A)'),
+    X('Prévoir le nombre de visiteurs de chaque sorte.', f => [`Visiteurs sur téléphone : ${f(p * n)}`, `Achats sur téléphone : ${f(v4(p * c * n))}`], br(`${nf(p)} × 1 000 = ${nf(p * n)}`, `${nf(v4(p * c))} × 1 000 = ${nf(v4(p * c * n))}`)),
+    X('Calculer le nombre de visiteurs sur téléphone qui n\'achètent rien.', f => [`${f(p * n)} − ${f(v4(p * c * n))} = ${f(v4(p * n * (1 - c)))}`], 'On reste dans le groupe des visiteurs sur téléphone.')] }; }],
+  [0, () => { const n = pick([10, 20]), A = n / 2, k = n - 4, I = seq_(n, z => z % 2 === 0 && z > k); return { i: `On tire au hasard une boule numérotée de 1 à ${n}.<br>A : « le nombre est pair »<br>B : « le nombre est strictement supérieur à ${k} »`, q: [
+    X('Calculer P(A) et P(B), sous forme décimale.', f => [`P(A) = ${f(.5)}`, `P(B) = ${f(4 / n)}`], br(`{${A}|${n}} = 0,5`, `{4|${n}} = ${nf(4 / n)}`)),
+    X('On apprend que le nombre est pair. Calculer la probabilité de B.', f => [`Issues encore possibles : ${f(A)}`, `Parmi elles, issues qui réalisent B : ${f(I.length)}`, `P[A](B) = ${f(I.length / A)}`], `Nombres pairs supérieurs à ${k} : ${I.join(' ; ')}`),
+    X('On apprend que le nombre est strictement supérieur à ' + k + '. Calculer la probabilité de A.', f => [`P[B](A) = ${q_(f, 2, 4)} = ${f(.5)}`], `Parmi les 4 nombres possibles, 2 sont pairs.`)] }; }]
+], 3: [
+  [1, () => { const n = 500, A = pick([100, 150, 200]), p = pick([.6, .7, .8]), q = pick([.1, .2, .3]), a = v4(A * p), c = v4((n - A) * q); return { i: `Une plateforme de cours en ligne compte ${n} inscrits. ${A} inscrits ont pris l'option « suivi » (S). ${nf(p * 100)} % des inscrits avec suivi terminent leur cours (T). Sans suivi, ${nf(q * 100)} % terminent leur cours.`, q: [
+    X('Calculer les effectifs.', f => [`Avec suivi, cours terminé : ${f(a)}`, `Sans suivi, cours terminé : ${f(c)}`], br(`${nf(p)} × ${A} = ${a}`, `${nf(q)} × ${n - A} = ${c}`)),
+    X('Calculer la probabilité qu\'un inscrit termine son cours.', f => [`P(T) = ${q_(f, a + c, n)} = ${f(v4((a + c) / n))}`], `${a} + ${c} = ${a + c}`),
+    X('Un inscrit a terminé son cours. Calculer la probabilité qu\'il ait pris l\'option « suivi ».', f => [`P[T](S) = ${q_(f, a, a + c)}`], `On étudie les ${a + c} inscrits qui ont terminé.`),
+    C('Quelle comparaison permet de juger l\'effet du suivi ?', 'Comparer P[S](T) et P[¬S](T)', ['Comparer P(S) et P(T)', 'Comparer P[T](S) et P[S](T)', 'Comparer P(S ∩ T) et P(T)'], `On compare la réussite dans les deux groupes : ${nf(p)} avec suivi et ${nf(q)} sans suivi.`)] }; }],
+  [2, () => { const a = pick([.4, .5]), b = pick([.25, .5]), i = pick([.1, .15, .2]), x = v4(i / a), y = v4(i / b); return { i: `Pour une personne choisie au hasard dans un village, on note C : « elle a un chien » et J : « elle a un jardin ».${dn(`P(C) = ${nf(b)} ; P(J) = ${nf(a)} ; P(C ∩ J) = ${nf(i)}`)}`, q: [
+    X('Calculer P[J](C).', f => [`P[J](C) = ${q_(f, i, a)} = ${f(x)}`], 'J est connu : on divise par P(J).'),
+    X('Calculer P[C](J).', f => [`P[C](J) = ${q_(f, i, b)} = ${f(y)}`], 'C est connu : on divise par P(C).'),
+    N('Calculer P(C ∪ J).', v4(a + b - i), `${nf(b)} + ${nf(a)} − ${nf(i)} = ${nf(v4(a + b - i))}`),
+    C(`Quelle phrase traduit P[C](J) = ${nf(y)} ?`, `Parmi les personnes qui ont un chien, ${nf(v4(y * 100))} % ont un jardin`, [`Parmi les personnes qui ont un jardin, ${nf(v4(y * 100))} % ont un chien`, `${nf(v4(y * 100))} % des personnes ont un chien et un jardin`, `${nf(v4(y * 100))} % des personnes ont un jardin`], 'L\'événement écrit en petit, C, est le groupe étudié.')] }; }],
+  [1, () => { const a1 = 36, A = 90, b1 = 7, B_ = 10, s = R(1, 3) * 9; return { i: `Un restaurant compare deux services. Le midi, ${a1 + s} clients sur ${A} sont satisfaits. Le soir, ${b1} clients sur ${B_} sont satisfaits. M : « le client vient le midi » ; S : « le client est satisfait ».`, q: [
+    X('Calculer la probabilité de satisfaction pour chaque service.', f => [`P[M](S) = ${f(v4((a1 + s) / A))}`, `P[¬M](S) = ${f(.7)}`], br(`{${a1 + s}|90} = ${nf(v4((a1 + s) / A))}`, '{7|10} = 0,7')),
+    X('Calculer la probabilité de satisfaction, tous services réunis.', f => [`P(S) = ${q_(f, a1 + s + 7, 100)} = ${f(v4((a1 + s + 7) / 100))}`], `${a1 + s} + 7 = ${a1 + s + 7} et 90 + 10 = 100`),
+    C(`Le gérant affirme : « Il y a ${a1 + s} satisfaits le midi et 7 le soir, donc le midi est meilleur. » Quelle est son erreur ?`, 'Il compare des effectifs au lieu de comparer des proportions', ['Il a mal compté les clients', 'Il devait additionner les deux nombres', 'Il devait comparer les nombres de clients mécontents'], 'Les deux groupes n\'ont pas la même taille : il faut comparer les fréquences.'),
+    X('Un client satisfait est choisi au hasard. Calculer la probabilité qu\'il soit venu le soir.', f => [`P[S](¬M) = ${q_(f, 7, a1 + s + 7)}`], `Parmi les ${a1 + s + 7} clients satisfaits, 7 sont venus le soir.`)] }; }]
+] });
+
+/* ---------- Terminale ---------- */
+const pr = () => [pick([.3, .4, .6, .7]), pick([.2, .5, .8, .9]), pick([.1, .3, .4])], ch4 = (a, b, c) => [a * b, a * (1 - b), (1 - a) * c, (1 - a) * (1 - c)].map(v4), pct = v => nf(v4(v * 100));
+acq('sqTa', ['Lire et compléter un arbre', 'Calculer la probabilité d\'un chemin', 'Traduire une situation'], [0, 1, 0, 0, 2, 1, 0, 2, 0, 1, 1, 2, 1, 1, 1], { 1: [
+  [0, () => { const [a, b, c] = pr(); return { i: 'Cet arbre pondéré représente une expérience à deux étapes.', f: arb4(a, b, c), q: [
+    X('Lire les probabilités.', f => [`P(A) = ${f(a)}`, `P[A](B) = ${f(b)}`, `P[¬A](B) = ${f(c)}`], 'La première étape donne P(A). La deuxième étape donne des probabilités conditionnelles.'),
+    X('Vérifier la somme des branches.', f => [`${nf(a)} + ${f(v4(1 - a))} = ${f(1)}`, `${nf(b)} + ${f(v4(1 - b))} = ${f(1)}`], 'La somme des branches qui partent d\'un même nœud est 1.'),
+    X('Calculer P(A ∩ B).', f => [`${f(a)} × ${f(b)} = ${f(v4(a * b))}`], 'On multiplie le long du chemin A, puis B.'),
+    X('Calculer P(¬A ∩ B).', f => [`${f(v4(1 - a))} × ${f(c)} = ${f(v4((1 - a) * c))}`], 'On multiplie le long du chemin ¬A, puis B.')] }; }],
+  [2, () => { const [a, b, c] = pr(), [s, A, B_] = pick([[`Un magasin de jouets étudie ses ventes. ${pct(a)} % des clients achètent pour un anniversaire. Parmi eux, ${pct(b)} % demandent un paquet cadeau. Parmi les autres clients, ${pct(c)} % en demandent un.`, 'le client achète pour un anniversaire', 'le client demande un paquet cadeau'], [`Un parking étudie ses usagers. ${pct(a)} % des usagers ont un abonnement. Parmi eux, ${pct(b)} % viennent le lundi. Parmi les autres usagers, ${pct(c)} % viennent le lundi.`, 'l\'usager a un abonnement', 'l\'usager vient le lundi']]); return { i: `${s}<br>A : « ${A} » ; B : « ${B_} »`, q: [
+    X('Traduire les données.', f => [`P(A) = ${f(a)}`, `P[A](B) = ${f(b)}`, `P[¬A](B) = ${f(c)}`], '« Parmi eux » et « parmi les autres » annoncent des probabilités conditionnelles.'),
+    X('Calculer les autres branches de l\'arbre.', f => [`P(¬A) = ${f(v4(1 - a))}`, `P[A](¬B) = ${f(v4(1 - b))}`, `P[¬A](¬B) = ${f(v4(1 - c))}`], 'La somme des branches issues d\'un même nœud est égale à 1.'),
+    X('Calculer P(A ∩ B).', f => [`${f(a)} × ${f(b)} = ${f(v4(a * b))}`], 'P(A ∩ B) = P(A) × P[A](B)'),
+    C('Que signifie A ∩ B ?', `« ${A[0].toUpperCase() + A.slice(1)} et ${B_.replace(/^le client |^l'usager /, '')} »`, [`« ${A[0].toUpperCase() + A.slice(1)} ou ${B_.replace(/^le client |^l'usager /, '')} »`, `« ${B_[0].toUpperCase() + B_.slice(1)} »`, `« ${A[0].toUpperCase() + A.slice(1)} »`], 'Les deux événements se produisent.')] }; }],
+  [1, () => { const [a, b, c] = pr(), K_ = ch4(a, b, c); return { i: `On connaît les probabilités suivantes :${dn(`P(A) = ${nf(a)} ; P[A](B) = ${nf(b)} ; P[¬A](B) = ${nf(c)}`)}`, f: arb4(a, b, c, { q1: 1, q2: 1 }), q: [
+    X('Trouver les probabilités de la première étape, de haut en bas.', f => [`Branche A : ${f(a)}`, `Branche ¬A : ${f(v4(1 - a))}`], `1 − ${nf(a)} = ${nf(v4(1 - a))}`),
+    X('Trouver les probabilités de la deuxième étape, de haut en bas.', f => [`Depuis A : ${f(b)} puis ${f(v4(1 - b))}`, `Depuis ¬A : ${f(c)} puis ${f(v4(1 - c))}`], 'Depuis chaque nœud, la somme est égale à 1.'),
+    X('Calculer la probabilité des deux chemins qui partent de A.', f => [`P(A ∩ B) = ${f(K_[0])}`, `P(A ∩ ¬B) = ${f(K_[1])}`], br(`${nf(a)} × ${nf(b)} = ${nf(K_[0])}`, `${nf(a)} × ${nf(v4(1 - b))} = ${nf(K_[1])}`)),
+    X('Vérifier ces résultats.', f => [`P(A ∩ B) + P(A ∩ ¬B) = ${f(a)}`], `On retrouve P(A) : ${nf(K_[0])} + ${nf(K_[1])} = ${nf(a)}`)] }; }]
+], 2: [
+  [1, () => { const [a, b, c] = pr(), K_ = ch4(a, b, c), n = 1000; return { i: `Une usine utilise deux machines. La machine 1 fabrique ${pct(a)} % des pièces. ${pct(b)} % des pièces de la machine 1 sont bleues. ${pct(c)} % des pièces de la machine 2 sont bleues.<br>A : « la pièce vient de la machine 1 » ; B : « la pièce est bleue »`, q: [
+    X('Calculer les quatre probabilités.', f => [`P(A ∩ B) = ${f(K_[0])}`, `P(A ∩ ¬B) = ${f(K_[1])}`, `P(¬A ∩ B) = ${f(K_[2])}`, `P(¬A ∩ ¬B) = ${f(K_[3])}`], br(`${nf(a)} × ${nf(b)} = ${nf(K_[0])}`, `${nf(a)} × ${nf(v4(1 - b))} = ${nf(K_[1])}`, `${nf(v4(1 - a))} × ${nf(c)} = ${nf(K_[2])}`, `${nf(v4(1 - a))} × ${nf(v4(1 - c))} = ${nf(K_[3])}`)),
+    X('Contrôler les calculs.', f => [`Somme des quatre probabilités : ${f(1)}`], 'Les quatre chemins représentent toutes les issues.'),
+    X('Prévoir les quantités pour 1 000 pièces.', f => [`Pièces bleues de la machine 1 : ${f(v4(K_[0] * n))}`, `Pièces bleues de la machine 2 : ${f(v4(K_[2] * n))}`], br(`${nf(K_[0])} × 1 000 = ${nf(v4(K_[0] * n))}`, `${nf(K_[2])} × 1 000 = ${nf(v4(K_[2] * n))}`)),
+    X('Trouver la catégorie la plus fréquente.', f => [`Sa probabilité est ${f(Math.max(...K_))}.`], 'On compare les probabilités des quatre chemins.')] }; }],
+  [0, () => { const A = pick([80, 120]), n = 200, x = pick([.25, .5, .75]), y = pick([.2, .3, .6]), a = v4(A * x), c = v4((n - A) * y); return { i: `Un hôtel interroge ${n} clients. A : « le client vient pour le travail » ; B : « le client prend le petit-déjeuner ».${vtab('A', 'B', a, A - a, c, n - A - c)}On veut construire un arbre qui commence par A.`, q: [
+    X('Calculer les probabilités de la première étape.', f => [`P(A) = ${f(A / n)}`, `P(¬A) = ${f(v4(1 - A / n))}`], `{${A}|200} = ${nf(A / n)}`),
+    X('Calculer les probabilités des branches issues de A.', f => [`P[A](B) = ${f(x)}`, `P[A](¬B) = ${f(v4(1 - x))}`], `On lit la ligne A : {${a}|${A}} = ${nf(x)}`),
+    X('Calculer les probabilités des branches issues de ¬A.', f => [`P[¬A](B) = ${f(y)}`, `P[¬A](¬B) = ${f(v4(1 - y))}`], `On lit la ligne ¬A : {${c}|${n - A}} = ${nf(y)}`),
+    X('Vérifier un chemin avec le tableau.', f => [`Avec l'arbre : ${f(A / n)} × ${f(x)} = ${f(v4(A / n * x))}`, `Avec le tableau : {${f(a)}|200} = ${f(v4(a / n))}`], 'Les deux méthodes donnent P(A ∩ B).')] }; }],
+  [2, () => { const p = pick([.6, .7, .8]), a = pick([.9, .8]), b = pick([.3, .4, .5]); return { i: `Un arrosage automatique dépend de la météo. La probabilité d'un jour sec est ${nf(p)}. Un jour sec, l'arrosage démarre avec la probabilité ${nf(a)}. Un jour de pluie, il démarre quand même avec la probabilité ${nf(v4(1 - a))}.<br>S : « le jour est sec » ; D : « l'arrosage démarre »`, q: [
+    X('Traduire l\'énoncé.', f => [`P(S) = ${f(p)}`, `P[S](D) = ${f(a)}`, `P[¬S](D) = ${f(v4(1 - a))}`], 'La météo est la première étape. L\'arrosage est la deuxième.'),
+    C('Quel chemin correspond à une erreur de l\'arrosage un jour sec ?', 'S puis ¬D', ['S puis D', '¬S puis D', '¬S puis ¬D'], 'Le jour est sec, mais l\'arrosage ne démarre pas.'),
+    N('Calculer la probabilité de ce chemin.', v4(p * (1 - a)), `P(S ∩ ¬D) = ${nf(p)} × ${nf(v4(1 - a))} = ${nf(v4(p * (1 - a)))}`),
+    N('Calculer la probabilité que l\'arrosage démarre un jour de pluie : P(¬S ∩ D).', v4((1 - p) * (1 - a)), `${nf(v4(1 - p))} × ${nf(v4(1 - a))} = ${nf(v4((1 - p) * (1 - a)))}`),
+    N('Prévoir le nombre de jours secs sans arrosage, sur 100 jours.', v4(100 * p * (1 - a)), `${nf(v4(p * (1 - a)))} × 100 = ${nf(v4(100 * p * (1 - a)))}`)] }; }]
+], 3: [
+  [1, () => { const a = pick([.4, .5, .8]), b = pick([.3, .6, .7]), c = pick([.2, .4]), K_ = ch4(a, b, c); return { i: `Dans un arbre qui commence par A puis se poursuit par B, on connaît :${dn(`P(A) = ${nf(a)} ; P(A ∩ B) = ${nf(K_[0])} ; P(¬A ∩ B) = ${nf(K_[2])}`)}`, q: [
+    X('Calculer P[A](B).', f => [`P[A](B) = ${q_(f, K_[0], a)} = ${f(b)}`], 'P(A ∩ B) = P(A) × P[A](B), donc on divise par P(A).'),
+    N('Calculer P(¬A).', v4(1 - a), `1 − ${nf(a)} = ${nf(v4(1 - a))}`),
+    X('Calculer P[¬A](B).', f => [`P[¬A](B) = ${q_(f, K_[2], v4(1 - a))} = ${f(c)}`], `{${nf(K_[2])}|${nf(v4(1 - a))}} = ${nf(c)}`),
+    X('Calculer la probabilité des deux autres chemins.', f => [`P(A ∩ ¬B) = ${f(K_[1])}`, `P(¬A ∩ ¬B) = ${f(K_[3])}`], br(`${nf(a)} − ${nf(K_[0])} = ${nf(K_[1])}`, `${nf(v4(1 - a))} − ${nf(K_[2])} = ${nf(K_[3])}`))] }; }],
+  [2, () => { const p = pick([.05, .1, .2]), s = pick([.9, .8]), e = pick([.1, .05]), n = 10000; return { i: `Un scanner contrôle ${nf(n)} colis. ${pct(p)} % des colis sont abîmés. Le scanner signale ${pct(s)} % des colis abîmés. Il signale aussi, par erreur, ${pct(e)} % des colis en bon état.<br>A : « le colis est abîmé » ; S : « le scanner signale le colis »`, q: [
+    X('Traduire l\'énoncé.', f => [`P(A) = ${f(p)}`, `P[A](S) = ${f(s)}`, `P[¬A](S) = ${f(e)}`], '« Des colis abîmés » et « des colis en bon état » désignent le groupe étudié.'),
+    N('Calculer la probabilité qu\'un colis soit abîmé et non signalé.', v4(p * (1 - s)), `P(A ∩ ¬S) = ${nf(p)} × ${nf(v4(1 - s))} = ${nf(v4(p * (1 - s)))}`),
+    N('Calculer la probabilité qu\'un colis soit en bon état et signalé par erreur.', v4((1 - p) * e), `P(¬A ∩ S) = ${nf(v4(1 - p))} × ${nf(e)} = ${nf(v4((1 - p) * e))}`),
+    X('Prévoir le nombre d\'erreurs du scanner.', f => [`Colis abîmés non signalés : ${f(v4(n * p * (1 - s)))}`, `Colis en bon état signalés : ${f(v4(n * (1 - p) * e))}`, `Total des erreurs : ${f(v4(n * (p * (1 - s) + (1 - p) * e)))}`], 'On multiplie chaque probabilité par 10 000, puis on additionne.')] }; }],
+  [0, () => { const a = pick([.4, .6]), b = pick([.7, .9]), c = pick([.2, .3]); return { i: `Un élève a construit cet arbre :${dn(`Première étape : ${nf(a)} pour A et ${nf(a)} pour ¬A<br>Depuis A : ${nf(b)} pour B et ${nf(v4(1 - b))} pour ¬B<br>Depuis ¬A : ${nf(c)} pour B et ${nf(v4(1 - c))} pour ¬B`)}On sait que P(A) = ${nf(a)} est juste.`, q: [
+    C('Où se trouve l\'erreur ?', 'Dans la première étape', ['Dans les branches issues de A', 'Dans les branches issues de ¬A', 'Il n\'y a pas d\'erreur'], `${nf(a)} + ${nf(a)} = ${nf(v4(2 * a))}, alors que la somme doit être égale à 1.`),
+    N('Corriger la probabilité de ¬A.', v4(1 - a), `1 − ${nf(a)} = ${nf(v4(1 - a))}`),
+    X('Calculer deux chemins avec l\'arbre corrigé.', f => [`P(A ∩ B) = ${f(v4(a * b))}`, `P(¬A ∩ B) = ${f(v4((1 - a) * c))}`], br(`${nf(a)} × ${nf(b)} = ${nf(v4(a * b))}`, `${nf(v4(1 - a))} × ${nf(c)} = ${nf(v4((1 - a) * c))}`)),
+    X('Calculer l\'erreur que l\'élève aurait faite sur P(¬A ∩ B).', f => [`Avec son arbre : ${f(v4(a * c))}`, `Écart avec la bonne valeur : ${f(v4(Math.abs(a * c - (1 - a) * c)))}`], `${nf(a)} × ${nf(c)} = ${nf(v4(a * c))}`)] }; }]
+] });
+acq('sqTb', ['Choisir les bons chemins', 'Calculer une probabilité totale', 'Calculer une probabilité en remontant l\'arbre'], [1, 1, 0, 1, 2, 1, 1, 1, 2, 0, 2, 1, 1, 2, 2], { 1: [
+  [1, () => { const [a, b, c] = pr(), K_ = ch4(a, b, c), t = v4(K_[0] + K_[2]); return { i: 'Cet arbre pondéré représente une expérience à deux étapes. On cherche P(B).', f: arb4(a, b, c), q: [
+    C('Quels chemins mènent à B ?', 'A puis B, et ¬A puis B', ['A puis B seulement', 'A puis B, et A puis ¬B', '¬A puis B seulement'], 'B apparaît au bout de deux chemins.'),
+    X('Calculer la probabilité de chacun de ces chemins.', f => [`P(A ∩ B) = ${f(a)} × ${f(b)} = ${f(K_[0])}`, `P(¬A ∩ B) = ${f(v4(1 - a))} × ${f(c)} = ${f(K_[2])}`], 'On multiplie le long de chaque chemin.'),
+    X('Calculer P(B).', f => [`P(B) = ${f(K_[0])} + ${f(K_[2])} = ${f(t)}`], 'On additionne les probabilités des chemins.'),
+    N('Calculer P(¬B).', v4(1 - t), `1 − ${nf(t)} = ${nf(v4(1 - t))}`)] }; }],
+  [1, () => { const p = pick([.4, .5, .6]), x = R(2, 4), y = R(5, 8); return { i: `On choisit un sac au hasard. Le sac rouge est choisi avec la probabilité ${nf(p)}, sinon on choisit le sac bleu. Le sac rouge contient ${x} bons d'achat sur 10 enveloppes. Le sac bleu en contient ${y} sur 10. On tire ensuite une enveloppe.<br>R : « le sac est rouge » ; G : « on gagne un bon »`, q: [
+    X('Traduire l\'énoncé.', f => [`P(R) = ${f(p)}`, `P[R](G) = ${f(x / 10)}`, `P[¬R](G) = ${f(y / 10)}`], 'Le contenu de chaque sac donne une probabilité conditionnelle.'),
+    N('Calculer P(R ∩ G).', v4(p * x / 10), `${nf(p)} × ${nf(x / 10)} = ${nf(v4(p * x / 10))}`),
+    N('Calculer P(¬R ∩ G).', v4((1 - p) * y / 10), `${nf(v4(1 - p))} × ${nf(y / 10)} = ${nf(v4((1 - p) * y / 10))}`),
+    N('Calculer la probabilité de gagner un bon.', v4((p * x + (1 - p) * y) / 10), `${nf(v4(p * x / 10))} + ${nf(v4((1 - p) * y / 10))} = ${nf(v4((p * x + (1 - p) * y) / 10))}`)] }; }],
+  [2, () => { const t = pick([.5, .4, .8]), q = pick([.25, .6, .75]), i = v4(t * q), j = v4(t - i); return { i: `Un arbre commence par A, puis se poursuit par B. On a déjà calculé :${dn(`P(A ∩ B) = ${nf(i)} et P(¬A ∩ B) = ${nf(j)}`)}`, q: [
+    X('Calculer P(B).', f => [`${f(i)} + ${f(j)} = ${f(t)}`], 'On additionne les chemins qui mènent à B.'),
+    X('Calculer P[B](A).', f => [`P[B](A) = ${q_(f, i, t)} = ${f(q)}`], 'B est connu : on divise par P(B).'),
+    N('Calculer P[B](¬A).', v4(1 - q), `1 − ${nf(q)} = ${nf(v4(1 - q))}`),
+    C('Que signifie P[B](A) ?', 'La probabilité de A quand B est réalisé', ['La probabilité de B quand A est réalisé', 'La probabilité de A et B', 'La probabilité de B'], 'L\'événement connu est écrit en petit.')] }; }]
+], 2: [
+  [2, () => { const [p, x, y, t] = pick([[.6, .5, .25, .4], [.5, .8, .2, .5], [.8, .5, .5, .5], [.4, .5, .5, .5], [.2, .6, .1, .2]].filter(z => Math.abs(z[0] * z[1] + (1 - z[0]) * z[2] - z[3]) < 1e-9)), i = v4(p * x); return { i: `Une radio diffuse des chansons françaises et étrangères. ${pct(p)} % des chansons sont françaises. ${pct(x)} % des chansons françaises sont récentes. ${pct(y)} % des chansons étrangères sont récentes. On écoute une chanson au hasard.<br>F : « la chanson est française » ; N : « la chanson est récente »`, q: [
+    X('Calculer la probabilité des chemins utiles.', f => [`P(F ∩ N) = ${f(i)}`, `P(¬F ∩ N) = ${f(v4((1 - p) * y))}`], br(`${nf(p)} × ${nf(x)} = ${nf(i)}`, `${nf(v4(1 - p))} × ${nf(y)} = ${nf(v4((1 - p) * y))}`)),
+    N('Calculer la probabilité que la chanson soit récente.', t, `${nf(i)} + ${nf(v4((1 - p) * y))} = ${nf(t)}`),
+    X('La chanson est récente. Calculer la probabilité qu\'elle soit française.', f => [`P[N](F) = ${q_(f, i, t)} = ${f(v4(i / t))}`], 'On divise P(F ∩ N) par P(N).'),
+    X('Comparer avec la probabilité de départ.', f => [`P(F) = ${f(p)}`, `Savoir que la chanson est récente ${ou(f, i / t > p + 1e-9 ? 'augmente' : i / t < p - 1e-9 ? 'diminue' : 'ne change pas', ['augmente', 'diminue', 'ne change pas'])} la probabilité qu'elle soit française.`], `${nf(p)} avant l'information, ${nf(v4(i / t))} après.`)] }; }],
+  [1, () => { const [a, b, c] = pr(), K_ = ch4(a, b, c), t = v4(K_[0] + K_[2]), n = 2000; return { i: `Une ville compte ${nf(n)} logements. ${pct(a)} % sont des appartements. ${pct(b)} % des appartements ont un balcon. ${pct(c)} % des autres logements ont un balcon.<br>A : « le logement est un appartement » ; B : « le logement a un balcon »`, q: [
+    X('Calculer les probabilités des chemins qui mènent à B.', f => [`P(A ∩ B) = ${f(K_[0])}`, `P(¬A ∩ B) = ${f(K_[2])}`], br(`${nf(a)} × ${nf(b)} = ${nf(K_[0])}`, `${nf(v4(1 - a))} × ${nf(c)} = ${nf(K_[2])}`)),
+    N('Calculer P(B).', t, `${nf(K_[0])} + ${nf(K_[2])} = ${nf(t)}`),
+    N('Prévoir le nombre de logements avec un balcon.', v4(t * n), `${nf(t)} × ${nf(n)} = ${nf(v4(t * n))}`),
+    N('Prévoir le nombre de logements sans balcon.', v4((1 - t) * n), `${nf(n)} − ${nf(v4(t * n))} = ${nf(v4((1 - t) * n))}`)] }; }],
+  [0, () => { const [a, b, c] = pr(), K_ = ch4(a, b, c); return { i: 'Cet arbre pondéré représente une expérience à deux étapes.', f: arb4(a, b, c), q: [
+    Y('Associer chaque probabilité aux chemins utiles. Les chemins sont numérotés de 1 à 4, de haut en bas.', [['P(B)', 'Chemins 1 et 3'], ['P(¬B)', 'Chemins 2 et 4'], ['P(A)', 'Chemins 1 et 2'], ['P(A ∩ B)', 'Chemin 1']], 'On cherche les chemins qui passent par l\'événement demandé.'),
+    X('Calculer P(¬B) avec les chemins.', f => [`Chemin 2 : ${f(K_[1])}`, `Chemin 4 : ${f(K_[3])}`, `P(¬B) = ${f(v4(K_[1] + K_[3]))}`], br(`${nf(a)} × ${nf(v4(1 - b))} = ${nf(K_[1])}`, `${nf(v4(1 - a))} × ${nf(v4(1 - c))} = ${nf(K_[3])}`)),
+    N('En déduire P(B).', v4(K_[0] + K_[2]), `1 − ${nf(v4(K_[1] + K_[3]))} = ${nf(v4(K_[0] + K_[2]))}`),
+    C(`Un élève écrit P(B) = ${nf(b)} + ${nf(c)}. Quelle est son erreur ?`, 'Il oublie les probabilités de la première étape', ['Il fallait multiplier ces deux nombres', 'Il a choisi les mauvais chemins', 'Il fallait soustraire ces deux nombres'], 'Il faut d\'abord multiplier le long de chaque chemin.')] }; }]
+], 3: [
+  [2, () => { const p = pick([.02, .05, .1]), s = pick([.9, .95]), e = pick([.05, .1]), i = v4(p * s), t = v4(i + (1 - p) * e), n = 10000; return { i: `Un test recherche une allergie. ${pct(p)} % de la population est allergique. Le test est positif pour ${pct(s)} % des personnes allergiques et pour ${pct(e)} % des personnes non allergiques.<br>A : « la personne est allergique » ; T : « le test est positif »`, q: [
+    X('Calculer P(A ∩ T) et P(¬A ∩ T).', f => [`P(A ∩ T) = ${f(i)}`, `P(¬A ∩ T) = ${f(v4((1 - p) * e))}`], br(`${nf(p)} × ${nf(s)} = ${nf(i)}`, `${nf(v4(1 - p))} × ${nf(e)} = ${nf(v4((1 - p) * e))}`)),
+    N('Calculer P(T).', t, `${nf(i)} + ${nf(v4((1 - p) * e))} = ${nf(t)}`),
+    X('Le test d\'une personne est positif. Calculer la probabilité qu\'elle soit allergique, arrondie au centième.', f => [`P[T](A) = ${q_(f, i, t)} ${env(i / t)} ${f(rnd(i / t, 2))}`], `{${nf(i)}|${nf(t)}} ${env(i / t)} ${nf(rnd(i / t, 2))}`),
+    X('Prévoir les résultats pour 10 000 personnes.', f => [`Tests positifs : ${f(v4(t * n))}`, `Personnes allergiques avec un test positif : ${f(v4(i * n))}`], br(`${nf(t)} × 10 000 = ${nf(v4(t * n))}`, `${nf(i)} × 10 000 = ${nf(v4(i * n))}`)),
+    C('Pourquoi un test positif ne suffit-il pas pour conclure ?', 'Beaucoup de tests positifs viennent de personnes non allergiques', ['Le test ne détecte jamais l\'allergie', 'La population est trop petite', 'Le test est positif pour tout le monde'], `Sur ${nf(v4(t * n))} tests positifs, ${nf(v4((1 - p) * e * n))} viennent de personnes non allergiques.`)] }; }],
+  [1, () => { const a = pick([.4, .5, .6]), b = pick([.3, .5]), c = pick([.8, .7]), t = v4(a * b + (1 - a) * c); return { i: `On sait que :${dn(`P(A) = ${nf(a)} ; P[A](B) = ${nf(b)} ; P(B) = ${nf(t)}`)}`, q: [
+    N('Calculer P(A ∩ B).', v4(a * b), `${nf(a)} × ${nf(b)} = ${nf(v4(a * b))}`),
+    X('En déduire P(¬A ∩ B).', f => [`${f(t)} − ${f(v4(a * b))} = ${f(v4((1 - a) * c))}`], 'P(B) = P(A ∩ B) + P(¬A ∩ B)'),
+    X('Calculer P[¬A](B).', f => [`P[¬A](B) = ${q_(f, v4((1 - a) * c), v4(1 - a))} = ${f(c)}`], `On divise par P(¬A) = ${nf(v4(1 - a))}.`),
+    X('Terminer l\'arbre.', f => [`P[A](¬B) = ${f(v4(1 - b))}`, `P[¬A](¬B) = ${f(v4(1 - c))}`], 'La somme des branches issues d\'un même nœud est égale à 1.')] }; }],
+  [2, () => { const p = pick([.3, .4]), x = pick([.05, .1]), y = pick([.02, .04]), i = v4(p * x), j = v4((1 - p) * y), t = v4(i + j); return { i: `Un traiteur commande ses plats à deux cuisines. La cuisine 1 fournit ${pct(p)} % des plats et ${pct(x)} % de ses plats arrivent en retard. La cuisine 2 fournit les autres plats et ${pct(y)} % de ses plats arrivent en retard.<br>U : « le plat vient de la cuisine 1 » ; R : « le plat arrive en retard »`, q: [
+    X('Calculer la probabilité de chaque chemin qui mène à R.', f => [`P(U ∩ R) = ${f(i)}`, `P(¬U ∩ R) = ${f(j)}`], br(`${nf(p)} × ${nf(x)} = ${nf(i)}`, `${nf(v4(1 - p))} × ${nf(y)} = ${nf(j)}`)),
+    N('Calculer la probabilité qu\'un plat arrive en retard.', t, `${nf(i)} + ${nf(j)} = ${nf(t)}`),
+    X('Un plat arrive en retard. Calculer la probabilité qu\'il vienne de chaque cuisine, arrondie au centième.', f => [`P[R](U) ${env(i / t)} ${f(rnd(i / t, 2))}`, `P[R](¬U) ${env(i / t)} ${f(rnd(1 - rnd(i / t, 2), 2))}`], br(`{${nf(i)}|${nf(t)}} ${env(i / t)} ${nf(rnd(i / t, 2))}`, `1 − ${nf(rnd(i / t, 2))} = ${nf(rnd(1 - rnd(i / t, 2), 2))}`)),
+    X('Trouver l\'origine la plus probable du retard.', f => [`C'est la cuisine ${ou(f, i > j ? '1' : '2', ['1', '2'])}.`], `${nf(Math.max(i, j))} &gt; ${nf(Math.min(i, j))}`)] }; }]
+] });
+acq('sqTc', ['Reconnaître des événements indépendants', 'Répéter des épreuves', 'Utiliser « au moins un »'], [0, -1, -1, 1, 2, 0, 2, 1, 1, 0, 0, 0, 2, 1, 1], { 1: [
+  [0, () => { const a = pick([.4, .5, .6]), b = pick([.2, .3, .7]), o = Math.random() < .5, i = o ? v4(a * b) : v4(a * b + .05); return { i: `Un musée étudie ses visiteurs. A : « le visiteur prend un audioguide » ; B : « le visiteur achète un souvenir ».${dn(`P(A) = ${nf(a)} ; P(B) = ${nf(b)} ; P(A ∩ B) = ${nf(i)}`)}`, q: [
+    X('Calculer le produit des probabilités.', f => [`P(A) × P(B) = ${f(a)} × ${f(b)} = ${f(v4(a * b))}`], `${nf(a)} × ${nf(b)} = ${nf(v4(a * b))}`),
+    X('Comparer avec P(A ∩ B), puis conclure.', f => [`P(A ∩ B) = ${f(i)}`, `A et B ${ou(f, o ? 'sont' : 'ne sont pas', ['sont', 'ne sont pas'])} indépendants.`], o ? 'Les deux nombres sont égaux.' : `${nf(v4(a * b))} est différent de ${nf(i)}.`),
+    X('Calculer P[A](B).', f => [`P[A](B) = ${q_(f, i, a)}`], 'On divise P(A ∩ B) par P(A).'),
+    C('Quelle égalité est vraie quand A et B sont indépendants ?', 'P[A](B) = P(B)', ['P[A](B) = P(A)', 'P(A ∩ B) = 0', 'P(A) = P(B)'], 'Savoir que A est réalisé ne change pas la probabilité de B.')] }; }],
+  [1, () => { const p = pick([.6, .7, .8, .9]), q = v4(1 - p); return { i: `Un joueur réussit un lancer franc avec la probabilité ${nf(p)}. Il tire deux fois. Les deux lancers sont indépendants. On note R : « réussi » et M : « manqué ».`, q: [
+    N('Calculer la probabilité de manquer un lancer.', q, `1 − ${nf(p)} = ${nf(q)}`),
+    X('Calculer la probabilité de réussir les deux lancers.', f => [`${f(p)} × ${f(p)} = ${f(v4(p * p))}`], 'Les épreuves sont indépendantes : on multiplie.'),
+    X('Calculer la probabilité de manquer les deux lancers.', f => [`${f(q)} × ${f(q)} = ${f(v4(q * q))}`], 'On multiplie le long du chemin M M.'),
+    N('Calculer la probabilité de réussir le premier et de manquer le deuxième.', v4(p * q), `${nf(p)} × ${nf(q)} = ${nf(v4(p * q))}`)] }; }],
+  [2, () => { const p = pick([.1, .2, .3]), q = v4(1 - p); return { i: `Deux ascenseurs fonctionnent de façon indépendante. Chaque jour, chacun tombe en panne avec la probabilité ${nf(p)}. On s'intéresse à l'événement « au moins un ascenseur est en panne ».`, q: [
+    C('Quel est l\'événement contraire ?', '« Aucun ascenseur n\'est en panne »', ['« Les deux ascenseurs sont en panne »', '« Un seul ascenseur est en panne »', '« Au plus un ascenseur est en panne »'], 'Le contraire de « au moins un » est « aucun ».'),
+    N('Calculer la probabilité qu\'un ascenseur fonctionne.', q, `1 − ${nf(p)} = ${nf(q)}`),
+    X('Calculer la probabilité qu\'aucun ascenseur ne soit en panne.', f => [`${f(q)} × ${f(q)} = ${f(v4(q * q))}`], 'Les deux ascenseurs fonctionnent.'),
+    X('Calculer la probabilité qu\'au moins un ascenseur soit en panne.', f => [`1 − ${f(v4(q * q))} = ${f(v4(1 - q * q))}`], 'On soustrait la probabilité de « aucun » à 1.')] }; }]
+], 2: [
+  [1, () => { const r = R(4, 7), n = 10; return { i: `Un paquet contient 10 bonbons : ${r} à la cerise et ${n - r} au citron. On prend un bonbon au hasard, on le mange, puis on en prend un deuxième. On note C : « cerise » et L : « citron ».`, q: [
+    C('Les deux tirages sont-ils indépendants ?', 'Non, car le contenu du paquet change après le premier tirage', ['Oui, car on tire au hasard', 'Oui, car les bonbons ont la même taille', 'Non, car il y a plus d\'un parfum'], 'Le tirage est sans remise.'),
+    X('Calculer les probabilités du premier tirage, puis du deuxième si le premier bonbon est à la cerise.', f => [`Premier bonbon à la cerise : ${q_(f, r, 10)}`, `Deuxième bonbon à la cerise : ${q_(f, r - 1, 9)}`], `Après une cerise, il reste ${r - 1} bonbons à la cerise sur 9.`),
+    X('Calculer la probabilité d\'obtenir deux bonbons à la cerise.', f => [`P = ${q_(f, r * (r - 1), 90)}`], `{${r}|10} × {${r - 1}|9} = {${r * (r - 1)}|90}`),
+    X('Calculer la probabilité d\'obtenir une cerise, puis un citron.', f => [`P = ${q_(f, r * (n - r), 90)}`], `{${r}|10} × {${n - r}|9} = {${r * (n - r)}|90}`),
+    X('Calculer la probabilité d\'obtenir deux citrons.', f => [`P = ${q_(f, (n - r) * (n - r - 1), 90)}`], `{${n - r}|10} × {${n - r - 1}|9} = {${(n - r) * (n - r - 1)}|90}`)] }; }],
+  [1, () => { const p = pick([.2, .3, .4]), q = v4(1 - p); return { i: `Un feu tricolore est rouge avec la probabilité ${nf(p)}. Une personne passe devant deux feux qui fonctionnent de façon indépendante, avec la même probabilité. On note R : « le feu est rouge ».`, q: [
+    X('Calculer la probabilité des quatre chemins.', f => [`R puis R : ${f(v4(p * p))}`, `R puis ¬R : ${f(v4(p * q))}`, `¬R puis R : ${f(v4(q * p))}`, `¬R puis ¬R : ${f(v4(q * q))}`], `P(¬R) = ${nf(q)}. On multiplie le long de chaque chemin.`),
+    X('Calculer la probabilité d\'avoir exactement un feu rouge.', f => [`${f(v4(p * q))} + ${f(v4(q * p))} = ${f(v4(2 * p * q))}`], 'Deux chemins conviennent.'),
+    N('Calculer la probabilité d\'avoir au moins un feu rouge.', v4(1 - q * q), `1 − ${nf(v4(q * q))} = ${nf(v4(1 - q * q))}`),
+    N('La personne fait ce trajet 200 fois dans l\'année. Prévoir le nombre de trajets sans feu rouge.', v4(200 * q * q), `${nf(v4(q * q))} × 200 = ${nf(v4(200 * q * q))}`)] }; }],
+  [0, () => { const n = 200, A = 80, o = Math.random() < .5, B_ = 50, i = o ? 20 : 30; return { i: `Un lycée interroge ${n} élèves. A : « l'élève vient en bus » ; B : « l'élève mange à la cantine ».${vtab('A', 'B', i, A - i, B_ - i, n - A - B_ + i)}`, q: [
+    X('Calculer P(A), P(B) et P(A ∩ B).', f => [`P(A) = ${f(.4)}`, `P(B) = ${f(.25)}`, `P(A ∩ B) = ${f(i / n)}`], br('{80|200} = 0,4', '{50|200} = 0,25', `{${i}|200} = ${nf(i / n)}`)),
+    X('Étudier l\'indépendance.', f => [`P(A) × P(B) = ${f(.1)}`, `A et B ${ou(f, o ? 'sont' : 'ne sont pas', ['sont', 'ne sont pas'])} indépendants.`], o ? '0,4 × 0,25 = 0,1 = P(A ∩ B)' : `0,4 × 0,25 = 0,1, qui est différent de ${nf(i / n)}.`),
+    X('Vérifier avec une probabilité conditionnelle.', f => [`P[A](B) = ${q_(f, i, 80)} = ${f(i / 80)}`], `On compare avec P(B) = 0,25 : les deux nombres sont ${o ? 'égaux' : 'différents'}.`),
+    C('A et B sont-ils incompatibles ?', `Non, car ${i} élèves réalisent les deux événements`, ['Oui, car ce sont deux événements différents', 'Oui, car P(A) n\'est pas égal à P(B)', 'Non, car il y a 200 élèves'], 'Des événements incompatibles ne peuvent pas se produire ensemble.')] }; }]
+], 3: [
+  [2, () => { const p = pick([.1, .2, .3, .4]), q = v4(1 - p); return { i: `Une graine germe avec la probabilité ${nf(p)}. On sème trois graines. Les germinations sont indépendantes.`, q: [
+    N('Calculer la probabilité qu\'une graine ne germe pas.', q, `1 − ${nf(p)} = ${nf(q)}`),
+    X('Calculer la probabilité qu\'aucune graine ne germe.', f => [`${f(q)} × ${f(q)} × ${f(q)} = ${f(v4(q ** 3))}`], 'On multiplie les trois probabilités.'),
+    N('Calculer la probabilité qu\'au moins une graine germe.', v4(1 - q ** 3), `1 − ${nf(v4(q ** 3))} = ${nf(v4(1 - q ** 3))}`),
+    N('Calculer la probabilité que les trois graines germent.', v4(p ** 3), `${nf(p)} × ${nf(p)} × ${nf(p)} = ${nf(v4(p ** 3))}`),
+    C('On sème une quatrième graine. Comment évolue la probabilité d\'obtenir au moins une plante ?', 'Elle augmente', ['Elle diminue', 'Elle ne change pas', 'Elle devient égale à 1'], `La probabilité de « aucune » est encore multipliée par ${nf(q)} : elle diminue, donc celle de « au moins une » augmente. Elle reste inférieure à 1.`)] }; }],
+  [0, () => { const a = pick([.4, .5, .8]), b = pick([.3, .6, .5]), i = v4(a * b); return { i: `A et B sont deux événements indépendants.${dn(`P(A) = ${nf(a)} et P(A ∩ B) = ${nf(i)}`)}`, q: [
+    X('Calculer P(B).', f => [`P(B) = ${q_(f, i, a)} = ${f(b)}`], 'P(A ∩ B) = P(A) × P(B), donc on divise par P(A).'),
+    N('Calculer P(A ∪ B).', v4(a + b - i), `${nf(a)} + ${nf(b)} − ${nf(i)} = ${nf(v4(a + b - i))}`),
+    N('Calculer la probabilité que ni A ni B ne se produise.', v4(1 - a - b + i), `1 − ${nf(v4(a + b - i))} = ${nf(v4(1 - a - b + i))}`),
+    X('Vérifier ce résultat avec P(¬A) et P(¬B).', f => [`${f(v4(1 - a))} × ${f(v4(1 - b))} = ${f(v4((1 - a) * (1 - b)))}`], 'Quand A et B sont indépendants, ¬A et ¬B le sont aussi.')] }; }],
+  [1, () => { const r = R(3, 6), n = 10, p = r / 10, av = v4(p * p), sa = r * (r - 1); return { i: `Une boîte contient 10 cartes postales, dont ${r} de montagne. On en tire deux. On compare deux méthodes : avec remise et sans remise.`, q: [
+    X('Calculer la probabilité d\'obtenir deux cartes de montagne, avec remise.', f => [`${f(p)} × ${f(p)} = ${f(av)}`], 'La boîte contient toujours les mêmes cartes.'),
+    X('Calculer la probabilité d\'obtenir deux cartes de montagne, sans remise. Arrondir au centième.', f => [`P = ${q_(f, sa, 90)} ${env(sa / 90)} ${f(rnd(sa / 90, 2))}`], `{${r}|10} × {${r - 1}|9} = {${sa}|90}`),
+    X('Comparer les deux méthodes.', f => [`La probabilité est plus grande ${ou(f, 'avec remise', ['avec remise', 'sans remise'])}.`], 'Sans remise, il reste moins de cartes de montagne pour le deuxième tirage.'),
+    X('Avec remise, calculer la probabilité d\'obtenir au moins une carte de montagne.', f => [`P(« aucune ») = ${f(v4((1 - p) ** 2))}`, `P(« au moins une ») = ${f(v4(1 - (1 - p) ** 2))}`], br(`${nf(v4(1 - p))} × ${nf(v4(1 - p))} = ${nf(v4((1 - p) ** 2))}`, `1 − ${nf(v4((1 - p) ** 2))} = ${nf(v4(1 - (1 - p) ** 2))}`))] }; }]
+] });
+/* ---------- quatrième petit exercice de chaque niveau ---------- */
+const plusMi = (id, mi) => { const m = fmtMi(mi); for (const n of [1, 2, 3]) SEQX[id].mi[n].push(...m[n]); };
+plusMi('sq2a', { 1: [
+  [1, () => { const n = pick([20, 25, 50]), a = R(3, 8), b = R(2, 6), c = n - a - b; return { i: `Une tombola vend ${n} billets. ${a} billets font gagner un livre et ${b} billets font gagner un jeu. Les autres billets sont perdants. Une personne achète un billet au hasard.`, q: [
+    X('Calculer la probabilité de gagner un livre, sous forme décimale.', f => [`{${f(a)}|${f(n)}} = ${f(a / n)}`], 'On divise le nombre de billets « livre » par le nombre total de billets.'),
+    X('Calculer la probabilité de gagner un lot.', f => [`Nombre de billets gagnants : ${f(a + b)}`, `P = ${f((a + b) / n)}`], `${a} + ${b} = ${a + b} et {${a + b}|${n}} = ${nf((a + b) / n)}`),
+    X('Calculer la probabilité de perdre.', f => [`Nombre de billets perdants : ${f(c)}`, `P = ${f(c / n)}`], `${n} − ${a + b} = ${c} et {${c}|${n}} = ${nf(c / n)}`),
+    C('Quel événement est certain ?', '« Obtenir un billet gagnant ou un billet perdant »', ['« Obtenir un billet gagnant »', '« Obtenir un livre et un jeu »', '« Obtenir un billet perdant »'], 'Chaque billet est gagnant ou perdant. La probabilité de cet événement est 1.')] }; }]
+], 2: [
+  [2, () => { const p = pick([.15, .2, .3]), q = pick([.25, .35, .4]), n = 40, r = v4(1 - p - q); return { i: `Un parking a trois niveaux. Une voiture choisie au hasard se trouve au niveau 1 avec la probabilité ${nf(p)} et au niveau 2 avec la probabilité ${nf(q)}. Sinon, elle est au niveau 3.`, q: [
+    N('Calculer la probabilité que la voiture ne soit pas au niveau 1.', v4(1 - p), `1 − ${nf(p)} = ${nf(v4(1 - p))}`),
+    N('Calculer la probabilité que la voiture soit au niveau 3.', r, `1 − ${nf(p)} − ${nf(q)} = ${nf(r)}`),
+    X(`Le parking contient ${n} voitures. Calculer le nombre de voitures à chaque niveau.`, f => [`Niveau 1 : ${f(v4(p * n))}`, `Niveau 2 : ${f(v4(q * n))}`, `Niveau 3 : ${f(v4(r * n))}`], br(`${nf(p)} × ${n} = ${nf(v4(p * n))}`, `${nf(q)} × ${n} = ${nf(v4(q * n))}`, `${nf(r)} × ${n} = ${nf(v4(r * n))}`)),
+    X('Vérifier ces trois nombres.', f => [`Somme : ${f(n)}`], 'On retrouve le nombre total de voitures.')] }; }]
+], 3: [
+  [1, () => { const t = 60, m = 24 + 2 * R(0, 3), l = R(8, 12), z = R(5, 9), am = m - l, az = t - m - z; return { i: `Un club compte ${t} membres : ${m} adultes et des jeunes. ${l} adultes et ${z} jeunes suivent le cours du samedi. Les autres viennent le mercredi. On choisit un membre au hasard.`, q: [
+    X('Compléter le tableau.', f => [croise(['Samedi', 'Mercredi', 'Total'], [['Adultes', l, f(am), m], ['Jeunes', z, f(az), f(t - m)], ['Total', f(l + z), f(am + az), t]])], 'On complète les lignes par soustraction, puis les totaux par addition.'),
+    X('Calculer la probabilité que le membre vienne le samedi.', f => [`P = ${q_(f, l + z, t)}`], 'On lit le total de la colonne « Samedi ».'),
+    X('Calculer la probabilité que le membre soit un jeune du mercredi.', f => [`P = ${q_(f, az, t)}`], 'Une seule case du tableau convient.'),
+    X('On choisit au hasard un membre parmi les adultes seulement. Calculer la probabilité qu\'il vienne le samedi.', f => [`P = ${q_(f, l, m)}`], `Il y a ${m} issues possibles : les adultes.`)] }; }]
+] });
+plusMi('sq2b', { 1: [
+  [0, () => { const a = R(14, 26), b = R(9, 13), c = 50 - a - b; return { i: `Une personne lance 50 fois une fléchette sur une cible. Elle touche le centre ${b} fois, le bord ${a} fois et manque la cible les autres fois.`, q: [
+    X('Calculer le nombre de fléchettes hors de la cible.', f => [`50 − ${a} − ${b} = ${f(c)}`], 'La somme des trois effectifs est 50.'),
+    X('Calculer les trois fréquences.', f => [`Centre : ${f(b / 50)}`, `Bord : ${f(a / 50)}`, `Hors de la cible : ${f(c / 50)}`], br(`{${b}|50} = ${nf(b / 50)}`, `{${a}|50} = ${nf(a / 50)}`, `{${c}|50} = ${nf(c / 50)}`)),
+    X('Vérifier les calculs.', f => [`Somme des fréquences : ${f(1)}`], 'La somme de toutes les fréquences est égale à 1.'),
+    N('Calculer la fréquence des fléchettes qui touchent la cible.', v4((a + b) / 50), `${nf(b / 50)} + ${nf(a / 50)} = ${nf(v4((a + b) / 50))}`)] }; }]
+], 2: [
+  [1, () => { const L = shuffle([R(12, 16), R(18, 21), R(22, 24), R(26, 29), R(31, 36)]), M = Math.max(...L), m = Math.min(...L), s = L.reduce((x, y) => x + y, 0); return { i: `On lance 5 fois de suite une série de 100 tirages. La probabilité de succès est 0,25. Le tableau donne le nombre de succès de chaque série.${croise([1, 2, 3, 4, 5], [['Succès', ...L]], 'Série')}`, q: [
+    X('Trouver la plus petite et la plus grande fréquence.', f => [`Plus petite fréquence : ${f(m / 100)}`, `Plus grande fréquence : ${f(M / 100)}`], br(`{${m}|100} = ${nf(m / 100)}`, `{${M}|100} = ${nf(M / 100)}`)),
+    N('Calculer l\'étendue des fréquences.', v4((M - m) / 100), `${nf(M / 100)} − ${nf(m / 100)} = ${nf(v4((M - m) / 100))}`),
+    X('Regrouper les cinq séries.', f => [`Nombre total de succès : ${f(s)}`, `Nombre total de tirages : ${f(500)}`, `Fréquence : ${f(s / 500)}`], `{${s}|500} = ${nf(s / 500)}`),
+    N('Calculer l\'écart entre cette fréquence et la probabilité.', v4(Math.abs(s / 500 - .25)), `Écart entre ${nf(s / 500)} et 0,25 : ${nf(v4(Math.abs(s / 500 - .25)))}`),
+    C('Pourquoi est-il utile de regrouper les séries ?', 'On obtient un échantillon plus grand, donc une fréquence plus stable', ['On obtient toujours exactement la probabilité', 'On supprime complètement le hasard', 'On augmente la probabilité de succès'], 'Plus l\'échantillon est grand, moins la fréquence fluctue.')] }; }]
+], 3: [
+  [2, () => { const n = 400, p = pick([.15, .25, .35]), k = v4(p * n), P_ = pick([2000, 3000]); return { i: `Avant une fête, une association interroge ${n} habitants choisis au hasard dans une ville de ${nf(P_)} habitants. ${k} personnes pensent venir.`, q: [
+    N('Calculer la fréquence des personnes qui pensent venir.', p, `{${k}|${n}} = ${nf(p)}`),
+    N('Estimer le nombre de visiteurs de la ville.', v4(p * P_), `${nf(p)} × ${nf(P_)} = ${nf(v4(p * P_))}`),
+    X('Chaque visiteur mangera 2 crêpes. Prévoir la quantité.', f => [`Nombre de crêpes : ${f(v4(2 * p * P_))}`, `Volume de pâte, avec 10 crêpes par litre : ${f(v4(p * P_ / 5))} L`], br(`${nf(v4(p * P_))} × 2 = ${nf(v4(2 * p * P_))}`, `{${nf(v4(2 * p * P_))}|10} = ${nf(v4(p * P_ / 5))}`)),
+    C('L\'association interroge un autre groupe de 400 habitants. Quel résultat est le plus vraisemblable ?', `Une fréquence proche de ${nf(p)}, mais pas forcément égale`, [`Exactement ${k} personnes`, 'Une fréquence égale à 0,5', 'Une fréquence deux fois plus grande'], 'La fréquence varie d\'un échantillon à l\'autre. Avec 400 personnes, elle varie peu.')] }; }]
+] });
+plusMi('sq2c', { 1: [
+  [0, () => { const a = R(2, 4), b = R(2, 3), c = R(2, 3); return { i: `Une glace se compose d'un contenant (${a} choix), d'un parfum (${b + 3} choix) et d'une garniture (${c} choix).`, q: [
+    N('Compter les façons de choisir un contenant et un parfum.', a * (b + 3), `${a} × ${b + 3} = ${a * (b + 3)}`),
+    X('Compter les glaces complètes.', f => [`${f(a * (b + 3))} × ${f(c)} = ${f(a * (b + 3) * c)}`], 'Pour chaque choix précédent, il y a encore le choix de la garniture.'),
+    N('Une personne veut du chocolat, un des parfums proposés. Compter les glaces au chocolat.', a * c, `Le parfum est fixé : ${a} × ${c} = ${a * c}`),
+    X('Une glace est choisie au hasard. Calculer la probabilité qu\'elle soit au chocolat.', f => [`P = ${q_(f, a * c, a * (b + 3) * c)}`], `On divise le nombre de glaces au chocolat par le nombre total. Cette fraction est égale à {1|${b + 3}}.`)] }; }]
+], 2: [
+  [1, () => { const n = R(3, 5), g = R(1, 2), t = n * n, u = n - g; return { i: `Une roue a ${n} secteurs de même taille : ${g} ${S1(g, 'gagnant')} et ${u} ${S1(u, 'perdant')}. On fait tourner la roue deux fois. On imagine que les secteurs sont numérotés.`, q: [
+    X('Compter les issues.', f => [`${f(n)} × ${f(n)} = ${f(t)}`], 'Les deux tours ont le même nombre d\'issues.'),
+    X('Calculer la probabilité de gagner deux fois.', f => [`Issues favorables : ${f(g)} × ${f(g)} = ${f(g * g)}`, `P = ${q_(f, g * g, t)}`], `Il y a ${g} choix gagnant${g > 1 ? 's' : ''} à chaque tour.`),
+    X('Calculer la probabilité de perdre deux fois.', f => [`Issues favorables : ${f(u)} × ${f(u)} = ${f(u * u)}`, `P = ${q_(f, u * u, t)}`], `Il y a ${u} choix ${S1(u, 'perdant')} à chaque tour.`),
+    X('Calculer la probabilité de gagner au moins une fois.', f => [`Issues favorables : ${f(t)} − ${f(u * u)} = ${f(t - u * u)}`, `P = ${q_(f, t - u * u, t)}`], 'C\'est le contraire de « perdre deux fois ».')] }; }]
+], 3: [
+  [0, () => { const a = R(3, 5), b = R(4, 6), v = 2; return { i: `Un magasin crée des étiquettes. Chaque étiquette porte une lettre parmi ${a}, puis un chiffre parmi ${b}. Parmi les lettres, il y a ${v} voyelles.`, q: [
+    X('Compter les étiquettes différentes.', f => [`${f(a)} × ${f(b)} = ${f(a * b)}`], 'On multiplie le nombre de lettres par le nombre de chiffres.'),
+    X('Calculer la probabilité qu\'une étiquette choisie au hasard porte une voyelle.', f => [`Étiquettes favorables : ${f(2 * b)}`, `P = ${q_(f, 2 * b, a * b)}`], `2 × ${b} = ${2 * b}`),
+    X('Le magasin doit étiqueter 100 produits avec des étiquettes différentes. Il ajoute un second chiffre, choisi dans la même liste.', f => [`Nombre d'étiquettes : ${f(a)} × ${f(b)} × ${f(b)} = ${f(a * b * b)}`, `Ce nombre est ${ou(f, a * b * b >= 100 ? 'suffisant' : 'insuffisant', ['suffisant', 'insuffisant'])}.`], `On compare ${a * b * b} avec 100.`),
+    X('Avec ces nouvelles étiquettes, calculer la probabilité d\'obtenir deux fois le même chiffre.', f => [`Étiquettes favorables : ${f(a)} × ${f(b)} = ${f(a * b)}`, `P = ${q_(f, a * b, a * b * b)}`], `Le second chiffre est imposé par le premier. Cette fraction est égale à {1|${b}}.`)] }; }]
+] });
+plusMi('sq1a', { 1: [
+  [0, () => { const L = pick([[.05, .15, .3, .5], [.1, .2, .3, .4], [.05, .25, .3, .4]]); return { i: `Un musicien publie des morceaux. Le tableau donne la note, de 1 à 4 étoiles, attribuée par un auditeur choisi au hasard.${croise([1, 2, 3, 4], [['Probabilité', ...L.map(z => nf(z))]], 'Étoiles')}`, q: [
+    N('Calculer la probabilité d\'obtenir 3 étoiles ou plus.', v4(L[2] + L[3]), `${nf(L[2])} + ${nf(L[3])} = ${nf(v4(L[2] + L[3]))}`),
+    N('Calculer la probabilité d\'obtenir moins de 3 étoiles.', v4(L[0] + L[1]), `${nf(L[0])} + ${nf(L[1])} = ${nf(v4(L[0] + L[1]))}`),
+    X('Comparer ces deux résultats.', f => [`Leur somme est ${f(1)}.`, `Les deux événements sont ${ou(f, 'contraires', ['contraires', 'impossibles', 'certains'])}.`], 'Une note est soit inférieure à 3, soit supérieure ou égale à 3.'),
+    X('Prévoir les notes de 300 auditeurs.', f => [`Nombre de notes « 4 étoiles » : ${f(v4(300 * L[3]))}`, `Nombre de notes « 1 étoile » : ${f(v4(300 * L[0]))}`], br(`${nf(L[3])} × 300 = ${v4(300 * L[3])}`, `${nf(L[0])} × 300 = ${v4(300 * L[0])}`))] }; }]
+], 2: [
+  [0, () => { const n = 20, a = R(3, 5), b = R(4, 6), c = n - a - b, d = R(1, 2); return { i: `Une boîte contient ${n} chocolats : ${a} pralinés, ${b} au caramel et des chocolats noirs. On prend un chocolat au hasard.`, q: [
+    X('Écrire la loi de probabilité.', f => [croise(['Praliné', 'Caramel', 'Noir'], [['Probabilité', f(a / n), f(b / n), f(c / n)]], 'Sorte')], `Nombre de chocolats noirs : ${n} − ${a} − ${b} = ${c}`),
+    N('Calculer la probabilité de ne pas prendre un chocolat noir.', v4(1 - c / n), `1 − ${nf(c / n)} = ${nf(v4(1 - c / n))}`),
+    X('Une personne mange 4 chocolats noirs. Écrire la nouvelle probabilité de chaque sorte, sous forme de fraction.', f => [`Praliné : ${q_(f, a, 16)}`, `Caramel : ${q_(f, b, 16)}`, `Noir : ${q_(f, c - 4, 16)}`], `Il reste 16 chocolats, dont ${c - 4} noirs.`),
+    C('Comment évolue la probabilité de prendre un praliné ?', 'Elle augmente, car le nombre total de chocolats diminue', ['Elle diminue, car il reste moins de chocolats', 'Elle ne change pas, car le nombre de pralinés est le même', 'Elle devient nulle'], `{${a}|16} est plus grand que {${a}|20}.`)] }; }]
+], 3: [
+  [1, () => { const x = pick([.05, .08, .1]), y = v4(3 * x), z = v4(1 - x - y), n = 50; return { i: `Une ligne de train peut être à l'heure, avec un petit retard ou avec un grand retard. La probabilité d'un petit retard est le triple de celle d'un grand retard. La probabilité d'être à l'heure est ${nf(z)}.`, q: [
+    X('Calculer la probabilité d\'un retard, petit ou grand.', f => [`1 − ${f(z)} = ${f(v4(1 - z))}`], 'C\'est l\'événement contraire de « à l\'heure ».'),
+    X('Trouver la probabilité de chaque retard. On note _x la probabilité d\'un grand retard.', f => [`_x + 3_x = ${f(v4(1 - z))}`, `Grand retard : _x = ${f(x)}`, `Petit retard : 3_x = ${f(y)}`], br(`4_x = ${nf(v4(1 - z))}`, `_x = {${nf(v4(1 - z))}|4} = ${nf(x)}`)),
+    N('Calculer la probabilité de ne pas avoir un grand retard.', v4(1 - x), `1 − ${nf(x)} = ${nf(v4(1 - x))}`),
+    X(`Prévoir les résultats pour 100 trajets.`, f => [`Grands retards : ${f(v4(100 * x))}`, `Petits retards : ${f(v4(100 * y))}`, `Trajets à l'heure : ${f(v4(100 * z))}`], 'On multiplie chaque probabilité par 100.')] }; }]
+] });
+plusMi('sq1b', { 1: [
+  [1, () => { const a = R(6, 9), i = R(3, 5), b = R(5, 8), d = 25 - a - i - b; return { i: `Dans une classe de 25 élèves, ${a} élèves jouent seulement d'un instrument, ${b} élèves font seulement du sport et ${i} élèves font les deux. On choisit un élève au hasard.<br>M : « l'élève joue d'un instrument » ; S : « l'élève fait du sport »`, q: [
+    X('Trouver les effectifs.', f => [`Nombre d'élèves dans M : ${f(a + i)}`, `Nombre d'élèves dans S : ${f(b + i)}`], br(`${a} + ${i} = ${a + i}`, `${b} + ${i} = ${b + i}`)),
+    X('Calculer P(M ∩ S) et P(M ∪ S), sous forme décimale.', f => [`P(M ∩ S) = ${f(i / 25)}`, `P(M ∪ S) = ${f((a + b + i) / 25)}`], br(`{${i}|25} = ${nf(i / 25)}`, `${a} + ${b} + ${i} = ${a + b + i} et {${a + b + i}|25} = ${nf((a + b + i) / 25)}`)),
+    N('Compter les élèves qui ne font ni musique ni sport.', d, `25 − ${a + b + i} = ${d}`),
+    C('Un élève fait seulement du sport. Quel événement est réalisé ?', '¬M ∩ S', ['M ∩ S', 'M ∩ ¬S', '¬M ∩ ¬S'], 'M n\'est pas réalisé et S est réalisé.')] }; }]
+], 2: [
+  [2, () => { const p = pick([.5, .55, .6]), q = pick([.3, .35, .4]), i = pick([.1, .15, .2]), u = v4(p + q - i), n = v4(1 - u), N_ = 200; return { i: `Une médiathèque étudie ses emprunts. L : « la personne emprunte un livre » ; F : « la personne emprunte un film ».${dn(`P(L) = ${nf(p)} ; P(F) = ${nf(q)} ; P(¬L ∩ ¬F) = ${nf(n)}`)}`, q: [
+    X('Calculer la probabilité d\'emprunter au moins un des deux.', f => [`P(L ∪ F) = 1 − ${f(n)} = ${f(u)}`], 'Le contraire de « aucun des deux » est « au moins un des deux ».'),
+    X('Calculer P(L ∩ F).', f => [`${f(p)} + ${f(q)} − ${f(u)} = ${f(i)}`], 'P(L ∩ F) = P(L) + P(F) − P(L ∪ F)'),
+    N('Calculer la probabilité d\'emprunter seulement un film.', v4(q - i), `${nf(q)} − ${nf(i)} = ${nf(v4(q - i))}`),
+    N('200 personnes viennent dans la journée. Prévoir le nombre de personnes qui empruntent un livre et un film.', v4(i * N_), `${nf(i)} × 200 = ${nf(v4(i * N_))}`)] }; }]
+], 3: [
+  [1, () => { const n = 400, a = R(20, 26) * 5, b = R(16, 22) * 5, i = R(6, 10) * 5, k = pick([20, 40]), u = a + b - i; return { i: `Un centre de vacances accueille ${n} enfants. ${a} enfants sont inscrits à la piscine. ${b} enfants sont inscrits à la randonnée. ${i} enfants sont inscrits aux deux activités. On choisit un enfant au hasard.`, q: [
+    X('Calculer la probabilité qu\'il soit inscrit à au moins une activité.', f => [`Nombre d'enfants : ${f(u)}`, `Probabilité : ${f(u / n)}`], `${a} + ${b} − ${i} = ${u} et {${u}|400} = ${nf(u / n)}`),
+    X('Calculer la probabilité qu\'il soit inscrit à une seule activité.', f => [`Nombre d'enfants : ${f(u - i)}`, `Probabilité : ${f((u - i) / n)}`], `${u} − ${i} = ${u - i} et {${u - i}|400} = ${nf((u - i) / n)}`),
+    X(`${k} enfants inscrits à la piscine et non à la randonnée s'inscrivent aussi à la randonnée. Mettre à jour les effectifs.`, f => [`Enfants inscrits aux deux activités : ${f(i + k)}`, `Enfants inscrits à au moins une activité : ${f(u)}`], `${i} + ${k} = ${i + k}. Ces enfants étaient déjà comptés dans la réunion : elle ne change pas.`),
+    N('Calculer la nouvelle probabilité d\'être inscrit aux deux activités.', (i + k) / n, `{${i + k}|400} = ${nf((i + k) / n)}`)] }; }]
+] });
+plusMi('sq1c', { 1: [
+  [1, () => { const A = 20, a = pick([5, 8, 12]), B_ = 30, c = pick([6, 12, 15]); return { i: `Un éleveur a ${A + B_} poules : ${A} rousses et ${B_} blanches. Un matin, ${a} poules rousses et ${c} poules blanches ont pondu. On choisit une poule au hasard.<br>R : « la poule est rousse » ; O : « la poule a pondu »`, q: [
+    X('Calculer P(R) et P(O), sous forme décimale.', f => [`P(R) = ${f(.4)}`, `P(O) = ${f((a + c) / 50)}`], br('{20|50} = 0,4', `{${a + c}|50} = ${nf((a + c) / 50)}`)),
+    N('La poule est rousse. Calculer la probabilité qu\'elle ait pondu.', a / A, `P[R](O) = {${a}|20} = ${nf(a / A)}`),
+    N('La poule est blanche. Calculer la probabilité qu\'elle ait pondu.', c / B_, `P[¬R](O) = {${c}|30} = ${nf(c / B_)}`),
+    X('La poule a pondu. Calculer la probabilité qu\'elle soit rousse.', f => [`P[O](R) = ${q_(f, a, a + c)}`], `On étudie seulement les ${a + c} poules qui ont pondu.`)] }; }]
+], 2: [
+  [2, () => { const p = pick([.4, .5, .8]), i = pick([.1, .2, .3]), x = v4(i / p), n = 200; return { i: `Un théâtre étudie ses réservations. E : « la réservation est faite en ligne » ; T : « la réservation concerne un tarif réduit ».${dn(`P(E) = ${nf(p)} et P(E ∩ T) = ${nf(i)}`)}`, q: [
+    X('Calculer la probabilité d\'un tarif réduit, sachant que la réservation est faite en ligne.', f => [`P[E](T) = ${q_(f, i, p)} = ${f(x)}`], 'P[E](T) = {P(E ∩ T)|P(E)}'),
+    X('Calculer la probabilité d\'une réservation en ligne sans tarif réduit.', f => [`P(E ∩ ¬T) = ${f(p)} − ${f(i)} = ${f(v4(p - i))}`], 'On enlève de E les réservations à tarif réduit.'),
+    X('Vérifier la probabilité conditionnelle avec 200 réservations.', f => [`Réservations en ligne : ${f(v4(p * n))}`, `Réservations en ligne à tarif réduit : ${f(v4(i * n))}`, `Quotient : ${q_(f, v4(i * n), v4(p * n))} = ${f(x)}`], 'On retrouve le même résultat avec les effectifs.'),
+    C(`Que signifie P[E](T) = ${nf(x)} ?`, `${nf(v4(100 * x))} % des réservations en ligne sont à tarif réduit`, [`${nf(v4(100 * x))} % des réservations sont en ligne et à tarif réduit`, `${nf(v4(100 * x))} % des tarifs réduits sont réservés en ligne`, `${nf(v4(100 * x))} % des réservations sont à tarif réduit`], 'Le groupe étudié est celui des réservations en ligne.')] }; }]
+], 3: [
+  [0, () => { const p = pick([.2, .25]), h = pick([.6, .8]), g = pick([.1, .2]), n = 1000, a = v4(p * n * h), c = v4((1 - p) * n * g); return { i: `Une application propose des alertes météo. On étudie ${nf(n)} journées. Il y a eu un orage pendant ${v4(p * n)} journées. L'application a envoyé une alerte pour ${nf(h * 100)} % des journées d'orage et pour ${nf(g * 100)} % des autres journées.<br>O : « il y a un orage » ; A : « l'application envoie une alerte »`, q: [
+    X('Compléter le tableau.', f => [croise(['A', '¬A', 'Total'], [['O', f(a), f(v4(p * n) - a), v4(p * n)], ['¬O', f(c), f(v4((1 - p) * n) - c), f(v4((1 - p) * n))], ['Total', f(a + c), f(n - a - c), nf(n)]])], br(`${nf(h)} × ${v4(p * n)} = ${a}`, `${nf(g)} × ${v4((1 - p) * n)} = ${c}`)),
+    X('Une alerte est envoyée. Calculer la probabilité d\'un orage.', f => [`P[A](O) = ${q_(f, a, a + c)}`], `On étudie les ${a + c} journées avec une alerte.`),
+    X('Aucune alerte n\'est envoyée. Calculer la probabilité d\'un orage.', f => [`P[¬A](O) = ${q_(f, v4(p * n) - a, n - a - c)}`], `On étudie les ${n - a - c} journées sans alerte.`),
+    C('Quelle probabilité mesure la confiance que l\'on peut accorder à une alerte ?', 'P[A](O)', ['P[O](A)', 'P(A ∩ O)', 'P(A)'], 'On sait que l\'alerte est envoyée et on cherche la probabilité de l\'orage.')] }; }]
+] });
+plusMi('sqTa', { 1: [
+  [1, () => { const p = pick([.3, .4, .6]), b = pick([.2, .5, .7]), c = pick([.1, .4, .8]), K_ = ch4(p, b, c); return { i: `Un élève choisit l'escalier avec la probabilité ${nf(p)}, sinon il prend l'ascenseur. Avec l'escalier, il arrive en avance avec la probabilité ${nf(b)}. Avec l'ascenseur, il arrive en avance avec la probabilité ${nf(c)}.<br>A : « il prend l'escalier » ; B : « il arrive en avance »`, f: arb4(p, b, c), q: [
+    N('Calculer la probabilité qu\'il prenne l\'escalier et arrive en avance.', K_[0], `P(A ∩ B) = ${nf(p)} × ${nf(b)} = ${nf(K_[0])}`),
+    N('Calculer la probabilité qu\'il prenne l\'ascenseur et arrive en avance.', K_[2], `P(¬A ∩ B) = ${nf(v4(1 - p))} × ${nf(c)} = ${nf(K_[2])}`),
+    N('Calculer la probabilité qu\'il prenne l\'ascenseur et n\'arrive pas en avance.', K_[3], `P(¬A ∩ ¬B) = ${nf(v4(1 - p))} × ${nf(v4(1 - c))} = ${nf(K_[3])}`),
+    C('Que représente le nombre écrit sur la branche qui va de A à B ?', 'La probabilité de B sachant que A est réalisé', ['La probabilité de A et B', 'La probabilité de B', 'La probabilité de A sachant que B est réalisé'], 'Sur la deuxième étape de l\'arbre, on écrit des probabilités conditionnelles.')] }; }]
+], 2: [
+  [2, () => { const p = pick([.3, .4, .6]), b = pick([.7, .8, .9]), c = pick([.2, .5]), K_ = ch4(p, b, c), n = 200; return { i: `Un cinéma étudie ses séances. ${pct(p)} % des séances ont lieu le week-end. La salle est complète pour ${pct(b)} % des séances du week-end et pour ${pct(c)} % des séances en semaine.<br>W : « la séance a lieu le week-end » ; C : « la salle est complète »`, q: [
+    X('Traduire l\'énoncé.', f => [`P(W) = ${f(p)}`, `P[W](C) = ${f(b)}`, `P[¬W](C) = ${f(c)}`], '« Des séances du week-end » indique que W est connu.'),
+    X('Calculer la probabilité de chaque chemin qui mène à une salle complète.', f => [`P(W ∩ C) = ${f(K_[0])}`, `P(¬W ∩ C) = ${f(K_[2])}`], br(`${nf(p)} × ${nf(b)} = ${nf(K_[0])}`, `${nf(v4(1 - p))} × ${nf(c)} = ${nf(K_[2])}`)),
+    C('Que signifie W ∩ ¬C ?', '« La séance a lieu le week-end et la salle n\'est pas complète »', ['« La séance a lieu en semaine et la salle est complète »', '« La séance a lieu en semaine et la salle n\'est pas complète »', '« La séance a lieu le week-end ou la salle est complète »'], 'W est réalisé et C n\'est pas réalisé.'),
+    N('Le cinéma programme 200 séances. Prévoir le nombre de séances du week-end avec une salle qui n\'est pas complète.', v4(K_[1] * n), `${nf(p)} × ${nf(v4(1 - b))} = ${nf(K_[1])} et ${nf(K_[1])} × 200 = ${nf(v4(K_[1] * n))}`)] }; }]
+], 3: [
+  [1, () => { const p = pick([.8, .9]), h = pick([.6, .7]), b = pick([.3, .5]), K_ = ch4(p, h, b), n = 500; return { i: `Un livreur passe à vélo avec la probabilité ${nf(p)}, sinon en camion. À vélo, il livre en moins de 30 minutes avec la probabilité ${nf(h)}. En camion, cette probabilité est ${nf(b)}.<br>V : « il passe à vélo » ; M : « il livre en moins de 30 minutes »`, q: [
+    X('Calculer les probabilités des deux chemins « livraison lente », de 30 minutes ou plus.', f => [`P(V ∩ ¬M) = ${f(K_[1])}`, `P(¬V ∩ ¬M) = ${f(K_[3])}`], br(`${nf(p)} × ${nf(v4(1 - h))} = ${nf(K_[1])}`, `${nf(v4(1 - p))} × ${nf(v4(1 - b))} = ${nf(K_[3])}`)),
+    X('Prévoir le nombre de livraisons lentes sur 500 livraisons.', f => [`À vélo : ${f(v4(K_[1] * n))}`, `En camion : ${f(v4(K_[3] * n))}`], br(`${nf(K_[1])} × 500 = ${nf(v4(K_[1] * n))}`, `${nf(K_[3])} × 500 = ${nf(v4(K_[3] * n))}`)),
+    C('Il y a plus de livraisons lentes à vélo qu\'en camion. Pourquoi ne peut-on pas dire que le vélo est plus lent ?', 'Le vélo est utilisé beaucoup plus souvent que le camion', ['Le camion est toujours plus rapide', 'Les deux probabilités sont égales', 'Le vélo ne livre jamais lentement'], `Il faut comparer les probabilités conditionnelles : ${nf(v4(1 - h))} à vélo et ${nf(v4(1 - b))} en camion.`),
+    X('Le livreur change son trajet à vélo : la probabilité de livrer en moins de 30 minutes devient 0,9. Calculer la nouvelle valeur de P(V ∩ M).', f => [`P(V ∩ M) = ${f(p)} × ${f(.9)} = ${f(v4(p * .9))}`], `On remplace ${nf(h)} par 0,9.`)] }; }]
+] });
+plusMi('sqTb', { 1: [
+  [0, () => { const p = pick([.3, .5, .6]), b = pick([.4, .8]), c = pick([.1, .2, .7]), K_ = ch4(p, b, c), t = v4(K_[0] + K_[2]); return { i: `Une boutique propose une livraison à domicile (probabilité ${nf(p)}) ou un retrait en magasin. La probabilité qu'un client laisse un avis est ${nf(b)} après une livraison à domicile et ${nf(c)} après un retrait.<br>A : « livraison à domicile » ; B : « le client laisse un avis »`, f: arb4(p, b, c), q: [
+    C('Quels chemins correspondent à « le client ne laisse pas d\'avis » ?', 'A puis ¬B, et ¬A puis ¬B', ['A puis ¬B seulement', 'A puis B, et ¬A puis B', '¬A puis B, et ¬A puis ¬B'], 'On garde tous les chemins qui se terminent par ¬B.'),
+    X('Calculer la probabilité de ces deux chemins.', f => [`P(A ∩ ¬B) = ${f(K_[1])}`, `P(¬A ∩ ¬B) = ${f(K_[3])}`], br(`${nf(p)} × ${nf(v4(1 - b))} = ${nf(K_[1])}`, `${nf(v4(1 - p))} × ${nf(v4(1 - c))} = ${nf(K_[3])}`)),
+    N('Calculer la probabilité qu\'un client ne laisse pas d\'avis.', v4(1 - t), `${nf(K_[1])} + ${nf(K_[3])} = ${nf(v4(1 - t))}`),
+    N('Calculer la probabilité qu\'un client laisse un avis.', t, `1 − ${nf(v4(1 - t))} = ${nf(t)}`)] }; }]
+], 2: [
+  [2, () => { const [p, x, y] = pick([[.4, .6, .1], [.5, .3, .1], [.2, .9, .4], [.6, .5, .5]]), i = v4(p * x), j = v4((1 - p) * y), t = v4(i + j); return { i: `Un centre d'appels reçoit des demandes techniques ou commerciales. ${pct(p)} % des demandes sont techniques. ${pct(x)} % des demandes techniques et ${pct(y)} % des demandes commerciales nécessitent un second appel.<br>T : « la demande est technique » ; S : « un second appel est nécessaire »`, q: [
+    N('Calculer P(T ∩ S).', i, `${nf(p)} × ${nf(x)} = ${nf(i)}`),
+    N('Calculer P(¬T ∩ S).', j, `${nf(v4(1 - p))} × ${nf(y)} = ${nf(j)}`),
+    N('Calculer P(S).', t, `${nf(i)} + ${nf(j)} = ${nf(t)}`),
+    X('Un second appel est nécessaire. Calculer la probabilité que la demande soit technique, arrondie au centième.', f => [`P[S](T) = ${q_(f, i, t)} ${env(i / t)} ${f(rnd(i / t, 2))}`], `On divise P(T ∩ S) par P(S) : {${nf(i)}|${nf(t)}} ${env(i / t)} ${nf(rnd(i / t, 2))}`),
+    N('Le centre reçoit 500 demandes. Prévoir le nombre de seconds appels.', v4(500 * t), `${nf(t)} × 500 = ${nf(v4(500 * t))}`)] }; }]
+], 3: [
+  [1, () => { const p = pick([.2, .4, .6]), x = pick([.9, .8]), y = pick([.5, .4]), t = v4(p * x + (1 - p) * y), m = v4(.75 * x + .25 * y); return { i: `Un magasin vend un produit après une démonstration ou sans démonstration. Il fait une démonstration à ${pct(p)} % des clients. Un client achète avec la probabilité ${nf(x)} après une démonstration et avec la probabilité ${nf(y)} sans démonstration.<br>D : « le client voit une démonstration » ; V : « le client achète »`, q: [
+    N('Calculer la probabilité qu\'un client achète.', t, `${nf(p)} × ${nf(x)} + ${nf(v4(1 - p))} × ${nf(y)} = ${nf(t)}`),
+    N('Prévoir le nombre de ventes pour 200 clients.', v4(200 * t), `${nf(t)} × 200 = ${nf(v4(200 * t))}`),
+    X('Le magasin décide de faire une démonstration à 75 % des clients. Reprendre les calculs.', f => [`P(D) = ${f(.75)}`, `P(V) = ${f(m)}`, `Ventes pour 200 clients : ${f(v4(200 * m))}`], br(`0,75 × ${nf(x)} + 0,25 × ${nf(y)} = ${nf(m)}`, `${nf(m)} × 200 = ${nf(v4(200 * m))}`)),
+    X('Calculer le nombre de ventes gagnées.', f => [`${f(v4(200 * m))} − ${f(v4(200 * t))} = ${f(v4(200 * (m - t)))}`], 'On compare les deux prévisions.'),
+    C('Quelle est la plus grande valeur possible de P(V), si le magasin change seulement la proportion de démonstrations ?', nf(x), [nf(v4(x + y)), '1', nf(m)], `Si tous les clients voient une démonstration, P(V) = ${nf(x)}. La probabilité ne peut pas dépasser cette valeur.`)] }; }]
+] });
+plusMi('sqTc', { 1: [
+  [1, () => { const a = pick([.6, .7, .9]), b = pick([.5, .8, .4]); return { i: `Une personne passe deux épreuves d'un concours, une écrite et une orale. Elle réussit l'écrit avec la probabilité ${nf(a)} et l'oral avec la probabilité ${nf(b)}. On suppose que ces deux résultats sont indépendants.<br>E : « elle réussit l'écrit » ; O : « elle réussit l'oral »`, q: [
+    X('Calculer la probabilité de réussir les deux épreuves.', f => [`P(E ∩ O) = ${f(a)} × ${f(b)} = ${f(v4(a * b))}`], 'Les événements sont indépendants : on multiplie leurs probabilités.'),
+    X('Calculer la probabilité d\'échouer aux deux épreuves.', f => [`P(¬E ∩ ¬O) = ${f(v4(1 - a))} × ${f(v4(1 - b))} = ${f(v4((1 - a) * (1 - b)))}`], br(`P(¬E) = 1 − ${nf(a)} = ${nf(v4(1 - a))}`, `P(¬O) = 1 − ${nf(b)} = ${nf(v4(1 - b))}`)),
+    N('Calculer la probabilité de réussir au moins une épreuve.', v4(1 - (1 - a) * (1 - b)), `1 − ${nf(v4((1 - a) * (1 - b)))} = ${nf(v4(1 - (1 - a) * (1 - b)))}`),
+    N('La personne a réussi l\'écrit. Donner la probabilité qu\'elle réussisse l\'oral.', b, `Les événements sont indépendants : P[E](O) = P(O) = ${nf(b)}`)] }; }]
+], 2: [
+  [2, () => { const p = pick([.1, .2, .4]), q = v4(1 - p); return { i: `Un site propose un tirage par jour. Chaque jour, une personne gagne avec la probabilité ${nf(p)}. Les tirages sont indépendants. Elle joue trois jours de suite.`, q: [
+    N('Calculer la probabilité de ne pas gagner un jour donné.', q, `1 − ${nf(p)} = ${nf(q)}`),
+    N('Calculer la probabilité de ne jamais gagner pendant les trois jours.', v4(q ** 3), `${nf(q)} × ${nf(q)} × ${nf(q)} = ${nf(v4(q ** 3))}`),
+    N('Calculer la probabilité de gagner au moins une fois.', v4(1 - q ** 3), `1 − ${nf(v4(q ** 3))} = ${nf(v4(1 - q ** 3))}`),
+    N('Calculer la probabilité de gagner seulement le premier jour.', v4(p * q * q), `${nf(p)} × ${nf(q)} × ${nf(q)} = ${nf(v4(p * q * q))}`),
+    C(`Un joueur affirme : « En trois jours, la probabilité de gagner au moins une fois est 3 × ${nf(p)}. » Quelle est son erreur ?`, 'Il compte plusieurs fois les cas où l\'on gagne plus d\'une fois', ['Il devait calculer ' + nf(p) + ' × ' + nf(p) + ' × ' + nf(p), 'Il devait diviser par 3', 'Les tirages ne sont pas indépendants'], `Il obtient ${nf(v4(3 * p))} au lieu de ${nf(v4(1 - q ** 3))}. On passe par l'événement contraire « ne jamais gagner ».`)] }; }]
+], 3: [
+  [2, () => { const p = pick([.7, .8, .9]), q = v4(1 - p); return { i: `Un refuge possède plusieurs lampes. Chaque lampe s'allume avec la probabilité ${nf(p)}, de façon indépendante. Le refuge est éclairé si au moins une lampe s'allume.`, q: [
+    X('Avec deux lampes, calculer la probabilité que le refuge soit éclairé.', f => [`P(« aucune lampe ») = ${f(v4(q * q))}`, `P(« au moins une lampe ») = ${f(v4(1 - q * q))}`], br(`${nf(q)} × ${nf(q)} = ${nf(v4(q * q))}`, `1 − ${nf(v4(q * q))} = ${nf(v4(1 - q * q))}`)),
+    X('Avec trois lampes, refaire le calcul.', f => [`P(« aucune lampe ») = ${f(v4(q ** 3))}`, `P(« au moins une lampe ») = ${f(v4(1 - q ** 3))}`], br(`${nf(v4(q * q))} × ${nf(q)} = ${nf(v4(q ** 3))}`, `1 − ${nf(v4(q ** 3))} = ${nf(v4(1 - q ** 3))}`)),
+    X('Le gardien veut une probabilité supérieure à 0,95. Trouver le plus petit nombre de lampes.', f => [`Il faut au moins ${f(1 - q * q > .95 ? 2 : 3)} lampes.`], `Avec deux lampes, la probabilité est ${nf(v4(1 - q * q))}. Avec trois lampes, elle est ${nf(v4(1 - q ** 3))}.`),
+    N('Avec deux lampes, calculer la probabilité qu\'exactement une lampe s\'allume.', v4(2 * p * q), `Deux chemins conviennent : ${nf(p)} × ${nf(q)} + ${nf(q)} × ${nf(p)} = ${nf(v4(2 * p * q))}`)] }; }]
+] });
+}
+
 })();
 
 /* ===== Maths en série : application ===== */
@@ -8969,7 +9793,7 @@ function learnView() {
   if (nav.no) return notionView(nav.no);
   if (nav.ch !== null) return chapView(nav.ch);
   const c = course(), all = c.units.flatMap(u => u.s.map(([id]) => id));
-  const msg = todayXp() >= S.goal ? `Objectif du jour atteint : ${todayXp()} XP. Bravo !` : todayXp() ? `Encore ${S.goal - todayXp()} XP pour ton objectif du jour.` : curStreak() ? `Ta série est de ${curStreak()} jour${curStreak() > 1 ? 's' : ''}. Fais une leçon aujourd'hui pour la garder !` : `Salut ${esc(S.profile.pseudo)} ! Une leçon dure environ 3 minutes.`;
+  const msg = todayXp() >= S.goal ? `Objectif du jour atteint : ${todayXp()} XP. Bravo !` : todayXp() ? `Encore ${S.goal - todayXp()} XP pour ton objectif du jour.` : curStreak() ? `Ta série est de ${curStreak()} jour${curStreak() > 1 ? 's' : ''}. Fais une leçon aujourd'hui pour la garder !` : `Salut ${esc(S.profile.pseudo)} ! Une leçon peut être interrompue, puis reprise plus tard.`;
   const st = suiteParcours(), started = all.some(id => sk(id).done > 0 || sk(id).stars > 0);
   const sujet = `<button class="exo big" id="qSuj"><span class="e">📝</span><b>Sujet d'automatismes<small>12 questions en 20 minutes, comme au brevet${S.sujetBest ? ` · record : ${nf(S.sujetBest / 2)} / 6` : ''}</small></b><span class="sc">›</span></button>`;
   return `${brevet() ? '<h1 style="margin:0 0 6px">🎓 Automatismes du brevet</h1><p class="muted" style="margin:0 0 12px">Les 42 automatismes de la liste officielle, rangés par thème.</p>' : `<div class="courseSel" aria-label="Niveau">${ORDER.map(k => `<button data-c="${k}" class="${k === S.course ? 'on' : ''}">${COURSES[k].short}</button>`).join('')}</div>`}
@@ -9097,12 +9921,24 @@ const remember = h => { S.rec.push(h); if (S.rec.length > 800) S.rec.splice(0, S
 const lvOf = id => Math.max(1, Math.min(3, sk(id).stars + (sk(id).stars < 3 ? 1 : 0)));
 function startLesson(spec) {
   if (spec.type === 'rev' && spec.bilan === undefined && spec.pre === undefined && !spec.serie) spec.pool = course().units.flatMap(u => u.s).filter(([id]) => sk(id).done > 0 || sk(id).stars > 0).map(([id]) => serieDe(id)).filter((id, k, t) => t.indexOf(id) === k);
-  const go = () => { const plan = spec.type === 'defi' ? null : planLecon(spec); L = { spec, n: 0, good: 0, first: 0, combo: 0, maxCombo: 0, retry: [], by: {}, seen: new Set(), vals: new Set(), plan, t0: Date.now(), total: plan ? plan.length : Infinity, deadline: spec.type === 'defi' ? Date.now() + 60000 : 0, answered: 0, k: 0, _rt: 0 }; nextQ(); };
+  const go = () => { const plan = spec.type === 'defi' ? null : planLecon(spec); L = { spec, n: 0, good: 0, first: 0, combo: 0, maxCombo: 0, retry: [], by: {}, seen: new Set(), vals: new Set(), plan, t0: Date.now(), total: plan ? plan.length : Infinity, cle: cleL(spec), deadline: spec.type === 'defi' ? Date.now() + 60000 : 0, answered: 0, k: 0, _rt: 0 }; reprise(); nextQ(); };
   if (spec.type === 'skill' && C[spec.id] && !sk(spec.id).rap) rappelScreen(spec.id, ok => { coursFait(spec.id, ok); go(); }); else go();
+}
+/* une série longue peut être interrompue : elle reprend à la même question, avec d'autres valeurs */
+const cleL = s => s.serie ? `${S.course}:${s.serie.join('-')}:${s.lvl}` : s.type === 'skill' && !s.replay ? `${s.id}:${s.lvl}:${sk(s.id).done}` : '';
+function reprise() {
+  if (!L.plan) return; L.plan.forEach((s, i) => { s.ix = i; });
+  const e = L.cle && (S.enCours || {})[L.cle]; if (!e || e.t !== L.total) return;
+  Object.assign(L, { n: e.n, first: e.f, good: e.g, by: e.by, answered: e.a, k: e.k, _rt: e.rt, t0: Date.now() - e.d }); L.retry = e.r.map(i => makeQ({ place: L.plan[i] }));
+  toast(e.n < L.total ? `Reprise à la question ${e.n + 1}` : 'Reprise des questions à refaire');
+}
+function garder() { // après chaque réponse
+  if (!L.cle) return; S.enCours = S.enCours || {};
+  S.enCours[L.cle] = { t: L.total, n: L.n, f: L.first, g: L.good, by: L.by, a: L.answered, k: L.k, rt: L._rt, d: Date.now() - L.t0, r: L.retry.map(q => q.place.ix) }; save();
 }
 function planLecon(spec) { // l'ordre des exercices est fixé à l'avance et ne change jamais
   if (spec.serie) return planSerie(spec);
-  if (spec.type === 'skill') { const k = sk(spec.id), v = spec.replay ? (k.rep = (k.rep || 0) + 1) : k.done; return planDe(spec.id, spec.lvl)[v % 2].map(s => ({ ...s, sid: spec.id, lv: spec.lvl })); }
+  if (spec.type === 'skill') { const k = sk(spec.id), v = spec.replay ? (k.rep = (k.rep || 0) + 1) : k.done; return leconDe(spec.id, spec.lvl, v % 2); }
   const P_ = spec.pool, N = spec.bilan !== undefined && seqDe(spec.bilan) ? nbBil(spec.bilan) : nbQ(P_.length), libre = spec.pre === undefined && spec.bilan === undefined, nb = {}, dec_ = libre && P_.length > 8 ? S.lessons : 0;
   return Array.from({ length: libre ? 8 : N }, (_, k) => libre && P_.length > 8 ? (k * Math.floor(P_.length / 8) + dec_) % P_.length : Math.floor(k * P_.length / (libre ? 8 : N))).sort((a, b) => a - b).map(i => { const id = P_[i], lv = spec.pre !== undefined ? 1 : spec.bilan !== undefined ? 2 : lvOf(id), z = nb[id] = (nb[id] ?? -1) + 1; return { ...(SEQX[id] && SEQX[id].ac ? placeX(id, lv, z) : placeDe(id, lv, z)), sid: id, lv }; });
 }
@@ -9113,7 +9949,7 @@ const DEFI = { // calcul mental adapté aux classes qui n'ont pas encore vu les 
 };
 function makeQ(prev) { // prev : question ratée, reposée sous la même forme avec d'autres valeurs
   if (L.spec.type === 'defi') { let q, t = 0; do q = DEFI[S.course] ? pick(DEFI[S.course])() : G.defi(); while (L.seen.has(q.q) && t++ < 30); L.seen.add(q.q); return q; }
-  const s = prev ? prev.place : L.plan[L.n], rec = new Set(S.rec), q = remplir(s, s.lv, L.seen, L.vals, k => rec.has(hash(k)));
+  const s = prev ? prev.place : L.plan[L.n], rec = new Set(S.rec), q = s.m ? miniQ(s, !!prev) : remplir(s, s.lv, L.seen, L.vals, k => rec.has(hash(k)));
   q.sid = s.sid; q.lv = s.lv; q.place = s; L.seen.add(keyOf(q)); L.vals.add(VAL(q)); remember(hash(keyOf(q))); return q;
 }
 function nextQ() {
@@ -9143,7 +9979,7 @@ function drawQ() {
   if (L.c.inputs && L.c.inputs[0]) L.c.inputs[0].focus({ preventScroll: true });
   chk.onclick = verify;
 }
-function confirmQuit() { return window.confirm('Quitter la leçon ? Les points de cette leçon seront perdus.'); }
+function confirmQuit() { return window.confirm(L && L.cle ? 'Quitter la série ? Les réponses sont gardées : la série reprendra à la même question.' : 'Quitter la leçon ? Les points de cette leçon seront perdus.'); }
 const PRAISE = ['Bravo !', 'Excellent !', 'Parfait !', 'Bien joué !', 'Super !', 'Exactement !'];
 const CHEER = ['Pas tout à fait. Regarde la correction.', 'Ce n\'est pas la bonne réponse.', 'Pas grave, on apprend de ses erreurs.'];
 function verify() {
@@ -9151,7 +9987,7 @@ function verify() {
   const q = L.q, r = L.c.judge(), defi = L.spec.type === 'defi'; L.c.lock(); if (L.c.show) L.c.show();
   L.answered++;
   if (r.ok) { L.good++; if (!L.isRetry) L.first++; L.combo++; L.maxCombo = Math.max(L.maxCombo, L.combo); beep('ok'); }
-  else { L.combo = 0; beep('ko'); if (!defi && !L.isRetry) { L.retry.push(makeQ(q)); L._rt++; } }
+  else { L.combo = 0; beep('ko'); if (!defi && !L.isRetry && !(q.place.m && q.place.m.startsWith('EX'))) { L.retry.push(makeQ(q)); L._rt++; } }
   if (!L.isRetry) { L.n++; if (!defi) { const c = q.place && q.place.ac !== undefined ? q.place.ac : q.sid, b = L.by[c] = L.by[c] || [0, 0]; b[1]++; if (r.ok) b[0]++; } }
   const f = $('#foot');
   if (defi) { if (!r.ok) { f.className = 'lfoot bad'; f.innerHTML = `<div class="fb"><div><h3>Réponse : ${solOf(q)}</h3></div></div><button class="btn ko" id="nx">Continuer</button>`; $('#nx').onclick = nextQ; $('#nx').focus(); } else { f.className = 'lfoot good'; setTimeout(() => { if (L) nextQ(); }, 350); } return; }
@@ -9159,7 +9995,7 @@ function verify() {
   f.className = 'lfoot ' + (r.ok ? 'good' : 'bad');
   f.innerHTML = `<div class="fb">${masc(r.ok ? (L.combo >= 3 ? 'wow' : 'happy') : 'sad')}<div style="flex:1;min-width:0"><h3>${r.ok ? pick(PRAISE) + (L.combo >= 3 ? ` ${L.combo} d'affilée !` : '') : r.near || pick(CHEER)}</h3>${r.ok || !sol ? '' : `<div><b>Bonne réponse : ${sol}</b></div>`}<div class="ex">${q.expl}</div></div></div><button class="btn ${r.ok ? 'ok' : 'ko'}" id="nx">Continuer</button>`;
   if (!r.ok) app.querySelector('.lbody').classList.add('shake');
-  L.k++; majCpt(L.first, L.total); const b = $('#pbar'); if (b) b.style.width = L.k / (L.total + L._rt) * 100 + '%';
+  L.k++; garder(); majCpt(L.first, L.total); const b = $('#pbar'); if (b) b.style.width = L.k / (L.total + L._rt) * 100 + '%';
   $('#nx').onclick = nextQ; $('#nx').focus({ preventScroll: true });
 }
 // XP, série de jours, badges et envoi au classement : commun aux leçons, exercices et sujets
@@ -9174,11 +10010,11 @@ function award(xp, skill, good, total) {
   return { goalHit, nb, html: `${goalHit ? `<p class="card" style="font-weight:800">🎯 Objectif du jour atteint ! Série : 🔥 ${S.streak}</p>` : was !== d ? `<p class="card" style="font-weight:800">🔥 Série : ${S.streak} jour${S.streak > 1 ? 's' : ''}</p>` : ''}${nb.map(b => `<p class="card" style="font-weight:800">Nouveau badge : ${b}</p>`).join('')}` };
 }
 function endLesson() {
-  clearInterval(L.timer);
+  clearInterval(L.timer); if (L.cle && S.enCours) delete S.enCours[L.cle];
   const defi = L.spec.type === 'defi', perfect = !defi && L.first === L.total;
   const xp = defi ? Math.min(30, L.good + (L.good >= 10 ? 5 : 0)) : 10 + L.first + (perfect ? 5 : 0);
   let starMsg = '';
-  if (L.spec.type === 'skill') { const k = sk(L.spec.id); if (!L.spec.replay && k.stars < 3) { if (L.first >= 5) { k.done++; if (k.done >= LESSONS_PER_STAR) { k.stars++; k.done = 0; starMsg = k.stars >= 3 ? '⭐ Niveau 3 réussi : place aux problèmes\u00a0!' : `⭐ Niveau ${k.stars} réussi\u00a0!`; } } else starMsg = 'Il faut au moins 5 réponses justes du premier coup pour valider la leçon. Réessaie !'; } k.good += L.first; k.total += L.total; }
+  if (L.spec.type === 'skill') { const k = sk(L.spec.id); if (!L.spec.replay && k.stars < 3) { if (L.first >= L.total * SEUIL_EX) { k.done++; if (k.done >= LESSONS_PER_STAR) { k.stars++; k.done = 0; starMsg = k.stars >= 3 ? '⭐ Niveau 3 réussi : place aux problèmes\u00a0!' : `⭐ Niveau ${k.stars} réussi\u00a0!`; } } else starMsg = 'Il faut au moins ' + Math.ceil(L.total * SEUIL_EX) + ' réponses justes du premier coup pour valider la leçon. Réessaie !'; } k.good += L.first; k.total += L.total; }
   if (L.spec.serie) starMsg = finSerie(L);
   if (L.spec.bilan !== undefined) { const b = chKey(L.spec.bilan); if (L.first >= L.total * .6) { S.bilans[b] = Math.max(S.bilans[b] || 0, L.first); starMsg = '🏁 Bilan du chapitre réussi\u00a0!'; } else starMsg = 'Il faut au moins ' + Math.ceil(L.total * .6) + ' réponses justes du premier coup pour valider le bilan.'; }
   if (L.spec.pre !== undefined) { const b = chKey(L.spec.pre); S.pres[b] = Math.max(S.pres[b] || 0, L.first); starMsg = Object.values(L.by).every(z => z[0] === z[1]) ? '🧰 Tous les prérequis sont acquis\u00a0!' : 'Revois les notions signalées ci-dessous avant de commencer.'; }
@@ -9751,14 +10587,28 @@ function seqRappel(id) { // le cours de la partie, pendant un exercice
 }
 const lanceSerie = (i, k, lvl) => startLesson({ type: 'rev', serie: [i, k], lvl, pool: poolDe(i, k) });
 const placeX = (id, lv, k) => { // bilan, révisions : une question par acquis à tour de rôle
-  const L_ = NIV[id].map((v, i) => v === lv ? i : -1).filter(i => i >= 0), ac = SEQX[id].ai, r = [];
+  const L_ = NIV[id].map((v, i) => v === lv && SEQX[id].ai[i] >= 0 ? i : -1).filter(i => i >= 0), ac = SEQX[id].ai, r = [];
   for (let t = 0; r.length < L_.length; t++) [...new Set(L_.map(i => ac[i]))].forEach(z => { const i = L_.filter(j => ac[j] === z)[t]; if (i !== undefined) r.push(i); });
   return { form: { id, i: r[k % r.length] }, tpl: null };
 };
+/* petits exercices à plusieurs questions : { m: identifiant, k: question, n: nombre de questions } ; m = 'série:niveau:rang' ou 'EX:problème' */
+const miniGen = m => { const [a, b, c] = m.split(':'); if (a === 'EX') { const e = EX[b].make(); return { m, i: uns(e.intro), q: e.parts }; } const e = SEQX[a].mi[b][c][1](); return { m, i: uns(e.i) + (e.f ? `<div class="fig">${e.f}</div>` : ''), q: e.q.map(z => z.q) }; };
+const nMini = {}, lgMini = m => nMini[m] || (nMini[m] = miniGen(m).q.length);
+const placesMini = (id, lv) => ((SEQX[id].mi || {})[lv] || []).flatMap(([ac], c) => { const m = `${id}:${lv}:${c}`, n = lgMini(m); return Array.from({ length: n }, (_, k) => ({ m, k, n, sid: id, lv, ac })); });
+const faite = q => { // réponse complète d'une question déjà traitée
+  if (q.kind !== 'multi') return solOf(q); const d = document.createElement('div'); d.innerHTML = q.body;
+  q.fields.forEach((f, i) => { const z = d.querySelector(`[data-f="${i}"]`); if (z) z.innerHTML = `<b>${f.opts ? f.a : nf(f.a)}</b>`; }); return d.innerHTML;
+};
+function miniQ(s, neuf) { // les questions d'un même exercice partagent les mêmes valeurs
+  const e = neuf || !L.mini || L.mini.m !== s.m ? miniGen(s.m) : L.mini; if (!neuf) L.mini = e;
+  const q = { ...e.q[s.k] }, u = t => uns(t).replace(/ ([=≈+−])\u00a0/g, '\u00a0$1\u00a0');
+  const av = e.q.slice(0, s.k).map(z => [z.q, faite(z)]).filter(z => z[1]), dj = av.length ? `<details class="dj"${av.length < (innerWidth > 959 ? 3 : 2) && !/<svg/.test(e.i) ? ' open' : ''}><summary>Résultats des questions précédentes</summary>${av.map(([t, r]) => `<div><small>${u(t)}</small>${u(r)}</div>`).join('')}</details>` : '';
+  q.q = `<div class="mi"><small>${neuf ? 'Exercice à reprendre' : `Exercice · question ${s.k + 1} sur ${s.n}`}</small><div>${e.i}</div>${dj}</div>` + u(q.q); q.expl = u(q.expl); if (q.body) q.body = u(q.body); return q;
+}
 const SEUIL_EX = .75; // part de réponses justes du premier coup pour valider un niveau
 function planSerie(spec) { // ordre fixe : les notions dans l'ordre du cours, seules les valeurs changent
   const n = spec.pool.length, cle = spec.serie.join('-') + '-' + spec.lvl, z = sqz(spec.serie[0]), v = (z.t = z.t || {})[cle] = (z.t[cle] || 0) + 1; save();
-  const X_ = SEQX[spec.pool[0]]; if (n === 1 && X_ && X_.ac) return NIV[spec.pool[0]].map((v, i) => v === spec.lvl && { form: { id: spec.pool[0], i }, tpl: null, sid: spec.pool[0], lv: spec.lvl, ac: X_.ai[i] }).filter(Boolean); // série complète : chaque question une seule fois
+  const X_ = SEQX[spec.pool[0]]; if (n === 1 && X_ && X_.ac) return NIV[spec.pool[0]].map((v, i) => v === spec.lvl && X_.ai[i] >= 0 && { form: { id: spec.pool[0], i }, tpl: null, sid: spec.pool[0], lv: spec.lvl, ac: X_.ai[i] }).filter(Boolean).concat(placesMini(spec.pool[0], spec.lvl)); // série complète : chaque question une seule fois
   if (n === 1) return planDe(spec.pool[0], spec.lvl)[v % 2].map(s => ({ ...s, sid: spec.pool[0], lv: spec.lvl }));
   const par = Math.max(2, Math.round(10 / n)), parties = spec.pool.map((id, m) => { const T_ = planDe(id, spec.lvl).flat(), c = T_.filter(s => !s.form.no), k = T_.filter(s => s.form.no); return [...c.slice(0, m % 2 ? par : par - 1), ...(m % 2 ? [] : k.slice(0, 1))].map(s => ({ ...s, sid: id, lv: spec.lvl })); });
   return parties.flat();
