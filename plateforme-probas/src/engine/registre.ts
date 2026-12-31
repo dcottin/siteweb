@@ -1,0 +1,87 @@
+/**
+ * Registres des contenus. Les fichiers de contenu s'y inscrivent ; le moteur ne connaît que ces types.
+ * Ajouter une séquence = écrire un fichier de contenu qui appelle `SEQ[...] = …` puis l'ajouter à content/index.ts.
+ */
+import type { Bloc, BlocQuestion } from './blocks';
+import type { Question } from './questions';
+
+export interface Rappel {
+  t: string;
+  an?: string;
+  /** encadré de rappel, puis exemples guidés */
+  b: () => Bloc[];
+}
+
+export interface PartieDef {
+  t: string;
+  ic: string;
+  b: () => Bloc[];
+  /** notions travaillées (clés historiques de Maths en série) */
+  ids: string[];
+  /** série d'exercices de la partie */
+  x: string;
+  /** numéro du premier exemple - 1 */
+  e0: number;
+}
+
+export interface SequenceDef {
+  rappels: Rappel[];
+  /** contrôle des prérequis : pour chaque rappel, plusieurs formes ; deux questions tirées par rappel, 2 points chacune */
+  controle: (() => BlocQuestion)[][];
+  /** note à dépasser (sur 20) */
+  seuil: number;
+  /** problèmes rattachés aux notions */
+  pb: Record<string, string>;
+  parties: PartieDef[];
+}
+
+/** Petit exercice à plusieurs questions sur une même situation. */
+export interface MiniExo {
+  i: string;
+  q: BlocQuestion[];
+  f?: string;
+}
+export type MiniGen = [number, () => MiniExo];
+
+export interface SerieMeta {
+  t: string;
+  /** acquis évalués */
+  ac?: string[];
+  /** acquis de chaque question (−1 : question retirée) */
+  ai?: number[];
+  /** petits exercices par niveau */
+  mi?: Record<string, MiniGen[]>;
+}
+
+export interface Probleme {
+  t: string;
+  ic: string;
+  courses: string[];
+  make: () => { intro: string; parts: Question[] };
+  dif?: number;
+}
+
+export interface Notions {
+  v: string[];
+  f: string[][];
+  r: string[][];
+  o: string[];
+}
+
+export const SEQ: Record<string, SequenceDef> = {};
+export const SEQX: Record<string, SerieMeta> = {};
+export const F: Record<string, (() => Question)[]> = {};
+export const NIV: Record<string, number[]> = {};
+export const G: Record<string, () => Question> = {};
+export const NO: Record<string, Notions> = {};
+export const EX: Record<string, Probleme> = {};
+export const PBS2: Record<string, string> = {};
+/** situations résumées, pour lire le cours sans l'activité (clé de séquence → une entrée par partie, ou par section) */
+export const SITU: Record<string, (string | string[])[]> = {};
+
+export const ex = (id: string, t: string, ic: string, courses: string[], make: Probleme['make']): void => {
+  EX[id] = { t, ic, courses, make };
+};
+
+/** Mise en forme des petits exercices (identité : les textes restent en écriture courte). */
+export const fmtMi = (mi: Record<string, MiniGen[]> | undefined): Record<string, MiniGen[]> => mi || {};

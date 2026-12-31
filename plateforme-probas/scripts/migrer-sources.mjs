@@ -1,0 +1,150 @@
+/**
+ * Migration des contenus de probabilités de « Maths en série » vers des modules TypeScript.
+ * Usage : node scripts/migrer-sources.mjs <dossier src de Maths en série>
+ * Le texte pédagogique n'est pas modifié ; seuls changent l'enveloppe (modules), le hasard (alea, reproductible)
+ * et les annotations de type nécessaires à la compilation.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import * as acorn from 'acorn';
+import { analyze } from 'eslint-scope';
+import * as prettier from 'prettier';
+
+const SRC = process.argv[2];
+if (!SRC) throw new Error('Indiquer le dossier src de Maths en série');
+const OUT = path.resolve('src/content/probas');
+fs.mkdirSync(OUT, { recursive: true });
+
+const RUNTIME = ['R', 'alea', 'nf', 'rnd', 'X', 'N', 'C', 'Y', 'Z', 'D', 'H', 'ACT_', 'SIT', 'EXO', 'AN', 'br', 'tk', 'FR', 'T', 'K', 'CL', 'VIO', 'fg', 'tt', 'rc', 'ci', 'ln', 'sect', 'repere', 'fle', 'svg', 'SEQ', 'SEQX', 'F', 'NIV', 'G', 'NO', 'EX', 'PBS2', 'SITU', 'ex', 'fmtMi', 'pick', 'shuffle'];
+const OUTILS = ['v4', 'pc_', 'an_', 'eg', 'barS', 'croise', 'bande', 'arbP', 'arbD', 'serie', 'pbSq', 'oN'];
+const GLOBALS = new Set(['Math', 'Array', 'Object', 'String', 'Number', 'Map', 'Set', 'JSON', 'undefined', 'Infinity', 'NaN', 'isFinite', 'parseInt', 'parseFloat']);
+
+/** annote `: any` les paramètres de toutes les fonctions, et les `[]` / `{}` vides */
+function annoter(code) {
+  const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'module', ranges: true });
+  const ins = [];
+  const visit = (n, parent) => {
+    if (!n || typeof n.type !== 'string') return;
+    const fn = n.type === 'ArrowFunctionExpression' || n.type === 'FunctionExpression' || n.type === 'FunctionDeclaration';
+    if (fn) {
+      {
+        const simple = (p) => p.type === 'Identifier' || p.type === 'AssignmentPattern' || p.type === 'RestElement';
+        n.params.forEach((p, i) => {
+          const opt = n.params.slice(i + 1).every(simple);
+          if (p.type === 'Identifier') ins.push([p.end, opt ? '?: any' : ': any']);
+          else if (p.type === 'AssignmentPattern') ins.push([p.left.end, ': any']);
+          else if (p.type === 'ArrayPattern' || p.type === 'ObjectPattern') ins.push([p.end, ': any']);
+          else if (p.type === 'RestElement') ins.push([p.end, ': any[]']);
+        });
+        if (n.type === 'ArrowFunctionExpression' && n.params.length === 1 && n.params[0].type === 'Identifier' && code[n.start] !== '(') {
+          ins.push([n.params[0].start, '(']);
+          ins.push([n.params[0].end, ')', 1]);
+        }
+      }
+    }
+    if (n.type === 'VariableDeclarator' && n.id.type === 'Identifier' && n.init) {
+      if (n.init.type === 'ArrayExpression') ins.push([n.id.end, ': any[]']);
+      if (n.init.type === 'ObjectExpression') ins.push([n.id.end, ': any']);
+      if (n.init.type === 'MemberExpression' && ['ArrayExpression', 'ObjectExpression'].includes(n.init.object.type)) ins.push([n.id.end, ': any']);
+    }
+    for (const k of Object.keys(n)) {
+      if (k === 'parent') continue;
+      const v = n[k];
+      if (Array.isArray(v)) v.forEach((c) => c && typeof c.type === 'string' && visit(c, n));
+      else if (v && typeof v.type === 'string') visit(v, n);
+    }
+  };
+  visit(ast, null);
+  // ordre : à position égale, la parenthèse fermante après le type
+  ins.sort((a, b) => b[0] - a[0] || (b[2] || 0) - (a[2] || 0));
+  let s = code;
+  for (const [p, t] of ins) s = s.slice(0, p) + t + s.slice(p);
+  return s;
+}
+
+function libres(code) {
+  const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script', ranges: true });
+  const sm = analyze(ast, { ecmaVersion: 2022 });
+  return new Set(sm.globalScope.through.map((r) => r.identifier.name));
+}
+
+async function ecrire(nom, entete, corps) {
+  const out = await prettier.format(entete + corps.replace(/SEQX\[id\]\.mi\[n\]/g, '(SEQX[id].mi as any)[n]'), { parser: 'typescript', printWidth: 150, singleQuote: true, trailingComma: 'none' });
+  fs.writeFileSync(path.join(OUT, nom), out);
+  console.log('écrit', nom, out.length);
+}
+
+/* Corrections pédagogiques : REPRISE.md interdit les contextes déjà pris (dont les cartes). Remplacements minimaux. */
+const CORRECTIONS = {
+  'probas_ex.js': [
+    ['10 cartes postales, dont', '10 photos, dont'],
+    ["d\\'obtenir deux cartes de montagne, avec remise", "d\\'obtenir deux photos de montagne, avec remise"],
+    ["d\\'obtenir deux cartes de montagne, sans remise", "d\\'obtenir deux photos de montagne, sans remise"],
+    ['toujours les mêmes cartes.', 'toujours les mêmes photos.'],
+    ['il reste moins de cartes de montagne', 'il reste moins de photos de montagne'],
+    ["au moins une carte de montagne", "au moins une photo de montagne"]
+  ],
+  'probas1.js': [
+    ["C('Les événements A et B sont-ils incompatibles ?', c.i ? 'Non' : 'Oui', [c.i ? 'Oui' : 'Non']", "C('Que peut-on dire des événements A et B ?', c.i ? 'Ils ne sont pas incompatibles : une issue réalise les deux' : 'Ils sont incompatibles : aucune issue ne les réalise en même temps', [c.i ? 'Ils sont incompatibles : aucune issue ne les réalise en même temps' : 'Ils ne sont pas incompatibles : une issue réalise les deux', 'Ils sont contraires l\\'un de l\\'autre']"],
+    ["C(`${e}. Y a-t-il équiprobabilité ?`, o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "C(`${e}. Que peut-on dire des issues de cette expérience ?`, o ? 'Elles ont toutes la même probabilité : il y a équiprobabilité' : 'Elles n\\'ont pas toutes la même probabilité : il n\\'y a pas équiprobabilité', [o ? 'Elles n\\'ont pas toutes la même probabilité : il n\\'y a pas équiprobabilité' : 'Elles ont toutes la même probabilité : il y a équiprobabilité', 'Il n\\'y a qu\\'une seule issue possible']"],
+    ["C('Le site affiche : « Plus d\\'une chance sur deux de gagner un lot ! » Est-ce vrai ?', z < .5 ? 'Oui' : 'Non', [z < .5 ? 'Non' : 'Oui']", "C('Le site affiche : « Plus d\\'une chance sur deux de gagner un lot ! » Que peut-on dire de cette annonce ?', z < .5 ? 'Elle est exacte : la probabilité de gagner un lot dépasse 0,5' : 'Elle est fausse : la probabilité de gagner un lot ne dépasse pas 0,5', [z < .5 ? 'Elle est fausse : la probabilité de gagner un lot ne dépasse pas 0,5' : 'Elle est exacte : la probabilité de gagner un lot dépasse 0,5', 'On ne peut pas le savoir sans faire tourner la roue']"],
+    ["() => { const [a, b, o, w] = pick([['obtenir un roi', 'obtenir une dame', 1, 'Une carte ne peut pas être un roi et une dame.'], ['obtenir un roi', 'obtenir un cœur', 0, 'Le roi de cœur réalise les deux événements.'], ['obtenir une carte noire', 'obtenir un cœur', 1, 'Tous les cœurs sont rouges.'], ['obtenir une carte rouge', 'obtenir un as', 0, 'L\\'as de cœur et l\\'as de carreau réalisent les deux événements.']]); return C(`On tire une seule carte dans un jeu de 32 cartes. Les événements « ${a} » et « ${b} » sont-ils incompatibles ?`, o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui'], w); }", "() => { const [a, b, o, w] = pick([['obtenir 2', 'obtenir 5', 1, 'Un seul nombre sort à chaque lancer : il ne peut pas être à la fois 2 et 5.'], ['obtenir un nombre pair', 'obtenir 4', 0, 'Le 4 est pair : l\\'issue 4 réalise les deux événements.'], ['obtenir un nombre impair', 'obtenir 6', 1, 'Le 6 n\\'est pas impair : aucune issue ne réalise les deux événements.'], ['obtenir un nombre supérieur à 4', 'obtenir un nombre pair', 0, 'Le 6 est supérieur à 4 et pair : il réalise les deux événements.']]); const I = 'Ils sont incompatibles : aucune issue ne les réalise en même temps', P_ = 'Ils ne sont pas incompatibles : une même issue peut réaliser les deux'; return C(`On lance un dé équilibré à 6 faces. Que peut-on dire des événements « ${a} » et « ${b} » ?`, o ? I : P_, [o ? P_ : I, 'Ils sont contraires l\\'un de l\\'autre'], w); }"],
+    ["'On tire une carte au hasard dans un jeu bien mélangé et on note la carte', 1, 'Toutes les cartes ont la même chance'", "'On tire au hasard un ticket dans une urne de 50 tickets numérotés et on note son numéro', 1, 'Tous les tickets ont la même chance'"]
+  ],
+  'probas2.js': [
+    ["On tire deux cartes, l'une après l'autre et sans remise, parmi ${n} cartes numérotées de 1 à ${n}. Calculer la probabilité que la carte 1 fasse partie des deux cartes tirées.", "On tire deux jetons, l'un après l'autre et sans remise, parmi ${n} jetons numérotés de 1 à ${n}. Calculer la probabilité que le jeton 1 fasse partie des deux jetons tirés."],
+    ['Carte 1 en premier', 'Jeton 1 en premier'],
+    ['Carte 1 en second', 'Jeton 1 en second'],
+    ["['tirent une carte dans un jeu, puis la remettent', 'de cartes rouges']", "['tirent un jeton dans un sac, puis le remettent', 'de jetons rouges']"]
+  ],
+  'probasT.js': [
+    ["C(`${t}. Les deux épreuves sont-elles indépendantes ?`, o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "C(`${t}. Que peut-on dire des deux épreuves ?`, o ? 'Elles sont indépendantes : la première ne change pas les probabilités de la seconde' : 'Elles ne sont pas indépendantes : la première change les probabilités de la seconde', [o ? 'Elles ne sont pas indépendantes : la première change les probabilités de la seconde' : 'Elles sont indépendantes : la première ne change pas les probabilités de la seconde', 'Elles donnent forcément le même résultat']"],
+    ["C('Les événements A et B sont-ils indépendants ?', o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "C('Que peut-on conclure ?', o ? 'A et B sont indépendants, car P(A ∩ B) = P(A) × P(B)' : 'A et B ne sont pas indépendants, car P(A ∩ B) ≠ P(A) × P(B)', [o ? 'A et B ne sont pas indépendants, car P(A ∩ B) ≠ P(A) × P(B)' : 'A et B sont indépendants, car P(A ∩ B) = P(A) × P(B)', 'A et B sont incompatibles, car P(A ∩ B) = 0']"],
+    ["Les événements A et B sont-ils indépendants ?`, o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "Que peut-on conclure sur les événements A et B ?`, o ? 'Ils sont indépendants, car P[A](B) = P(B)' : 'Ils ne sont pas indépendants, car P[A](B) ≠ P(B)', [o ? 'Ils ne sont pas indépendants, car P[A](B) ≠ P(B)' : 'Ils sont indépendants, car P[A](B) = P(B)', 'Ils sont incompatibles, car P[A](B) = 0']"],
+    ["'On tire une carte, on la garde, puis on tire une deuxième carte dans le même jeu', 0, 'Il manque une carte au deuxième tirage.'", "'On tire un jeton dans un sac, on le garde, puis on tire un deuxième jeton dans le même sac', 0, 'Il manque un jeton au deuxième tirage.'"],
+    ["['Un paquet contient', 'cartes', 'rouges', 'On tire une première carte, on la garde, puis on en tire une deuxième.', 'deux cartes rouges']", "['Un sachet contient', 'bonbons', 'à la fraise', 'On prend un premier bonbon au hasard et on le mange, puis on en prend un deuxième.', 'deux bonbons à la fraise']"]
+  ]
+};
+const corrige = (f, s) => {
+  for (const [a, b] of CORRECTIONS[f] || []) {
+    if (!s.includes(a)) throw new Error(`correction introuvable dans ${f} : ${a}`);
+    s = s.split(a).join(b);
+  }
+  return s;
+};
+const lit = (f) => corrige(f, fs.readFileSync(path.join(SRC, f), 'utf8')).replace(/Math\.random\(\)/g, 'alea()');
+const SOURCE = (f) => `/* Contenu migré depuis Maths en série (src/${f}) par scripts/migrer-sources.mjs. Textes pédagogiques inchangés. */\n`;
+
+function imports(code, autres = []) {
+  const L = libres(code);
+  const inconnus = [...L].filter((x) => !RUNTIME.includes(x) && !OUTILS.includes(x) && !GLOBALS.has(x) && !autres.includes(x));
+  if (inconnus.length) throw new Error('identifiants inconnus : ' + inconnus.join(', '));
+  const rt = RUNTIME.filter((x) => L.has(x));
+  const ou = OUTILS.filter((x) => L.has(x));
+  return `import { ${rt.join(', ')} } from '../runtime';\n` + (ou.length ? `import { ${ou.join(', ')} } from './outils';\n` : '');
+}
+
+/* outils communs */
+{
+  const c = lit('probas0.js');
+  const corps = c.replace(/^const /gm, 'export const ');
+  await ecrire('outils.ts', SOURCE('probas0.js') + '/* eslint-disable @typescript-eslint/no-explicit-any */\n' + imports(c), annoter(corps));
+}
+/* séquences */
+for (const [f, nom, fn] of [
+  ['probas2.js', 'seconde.ts', 'chargerSeconde'],
+  ['probas1.js', 'premiere.ts', 'chargerPremiere'],
+  ['probasT.js', 'terminale.ts', 'chargerTerminale']
+]) {
+  const c = lit(f).trim();
+  const m = c.match(/^([\s\S]*?)\(\(\) => \{\n([\s\S]*)\n\}\)\(\);?\s*$/);
+  if (!m) throw new Error('enveloppe inattendue : ' + f);
+  const corps = `${m[1]}\nexport function ${fn}() {\n${m[2]}\n}\n`;
+  await ecrire(nom, SOURCE(f) + '/* eslint-disable @typescript-eslint/no-explicit-any */\n' + imports(c), annoter(corps).replace(`export function ${fn}() {`, `export function ${fn}(): void {`));
+}
+/* séries d'exercices et petits exercices */
+{
+  const c = lit('probas_ex.js').trim();
+  const corps = `export function chargerExercices() {\n${c}\n}\n`;
+  await ecrire('exercices.ts', SOURCE('probas_ex.js') + '/* eslint-disable @typescript-eslint/no-explicit-any */\n' + imports(c, ['acq']), annoter(corps).replace('export function chargerExercices() {', 'export function chargerExercices(): void {'));
+}
