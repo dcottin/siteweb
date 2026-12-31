@@ -390,6 +390,8 @@ sup .frc{font-size:.86em}
 .qc{font-weight:600;font-size:.92em}.qz{margin:12px 0 0;font-weight:800}.qz+.qz{margin-top:4px}.q .mi+.qz{margin-top:14px}
 .don.pg{text-align:left;font-size:17px;font-weight:700;line-height:1.5}.don.pg>div{padding:2px 0}.don.pg .et{position:relative;padding-left:22px;font-weight:600}.don.pg .et::before{content:"";position:absolute;left:6px;top:.75em;width:7px;height:7px;border-radius:50%;background:var(--pri)}
 
+.rt-b{border-radius:14px;padding:11px 15px;margin:20px 0 0;background:#E03131;color:#fff}.rt-b.ap{background:#1864AB}.rt-b>b{display:block;font-size:19px;font-weight:900;line-height:1.3}.rt-b>span{font-size:15.5px;font-weight:700}.bilr{text-align:left}.bilr h2{margin-top:0}.fs .rt-b{background:none;color:#C92A2A;border-left:5px solid #C92A2A;padding:3px 10px;margin:14px 0 8px;border-radius:0;break-after:avoid}.fs .rt-b.ap{color:#1864AB;border-color:#1864AB}
+
 /* =====================================================================
    Affichage selon l'écran. Téléphone : une colonne (style.css).
    Tablette (640 px et plus) : deux colonnes de cartes.
@@ -518,7 +520,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="7e89149372";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="ddb5bcfcda";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -7696,7 +7698,7 @@ const p1v2 = () => {
     ACT_('Écrire plus vite', 'La phrase « le nombre de points du niveau 2 est 40 » est longue à écrire. Pour aller plus vite, on choisit une lettre, par exemple _u, et on écrit le rang en bas, à droite de cette lettre.'),
     AN('v_rang'),
     D('nota', 'Écrire les termes d\'une suite', ['Le terme de rang _n se note {{u~n}}. On lit « _u indice _n ».', 'Le *premier terme* est {{u~1}}, le deuxième est u~2, et ainsi de suite.', 'La suite entière se note (u~n), avec des parenthèses.'], { lg: 'Suite des points : u~1 = 10, u~2 = 40, u~3 = 90 et u~4 = 160.' }),
-    X('On note (u~n) la suite des durées de sport : 20 ; 35 ; 15 ; 20 ; 45. Compléter.', f => [`u~2 = ${f(35)}`, `u~3 = ${f(15)}`, `Le terme 45 a pour rang ${f(5)}.`], br('u~2 est le terme de rang 2 : 35.', 'u~3 est le terme de rang 3 : 15.', '45 est le cinquième nombre de la liste : u~5 = 45.'), ['L\'indice donne la place dans la liste.']),
+    Object.assign(X('On note (u~n) la suite des durées de sport : 20 ; 35 ; 15 ; 20 ; 45. Compléter.', f => [`u~2 = ${f(35)}`, `u~3 = ${f(15)}`, `Le terme 45 a pour rang ${f(5)}.`], br('u~2 est le terme de rang 2 : 35.', 'u~3 est le terme de rang 3 : 15.', '45 est le cinquième nombre de la liste : u~5 = 45.'), ['L\'indice donne la place dans la liste.']), { ap: 1 }),
     AN('v_indice'),
     D('att', 'Deux écritures à ne pas confondre', ['u~[_n + 1] est {{le terme qui suit}} u~n.', 'u~n + 1 est la valeur de u~n, {{augmentée de 1}}.']));
   { const c = pick([
@@ -7724,7 +7726,7 @@ const p1v2 = () => {
     C('Faut-il relier les points du graphique ?', 'Non, car il n\'y a aucun niveau entre le niveau 2 et le niveau 3', ['Oui, car le nombre de points augmente', 'Oui, pour lire le nombre de points du niveau 2,5'], 'Le numéro d\'un niveau est un nombre entier. Entre deux points du graphique, il n\'y a donc rien à lire.', ['Chercher ce que représenterait un point placé entre le niveau 2 et le niveau 3.']),
     D('def', 'Représentation graphique', ['Une suite est représentée par {{un nuage de points}} de coordonnées (_n ; u~n).', 'On ne relie pas les points, car le rang est {{un nombre entier}}.'], { film: 'v_nuage', f: nuage2, lg: 'Il faut 160 points pour le niveau 4 : on place le point (4 ; 160).' }),
     ACT_('Suite de l\'activité', 'Sur le même graphique, on trace la courbe de la fonction _f définie par _f(_x) = 10_x^{2}. Cette fonction a la même formule que la suite : u~n = 10_n^{2}.'),
-    C('Que peut-on remarquer sur ce graphique ?', 'La courbe passe par tous les points et elle monte, comme les termes de la suite', ['La courbe passe par tous les points, mais elle descend', 'La courbe ne passe par aucun point de la suite'], 'Pour _x = 1, _x = 2, _x = 3 et _x = 4, la fonction _f donne les termes de la suite. Elle est croissante pour _x ⩾ 1, et la suite est croissante aussi.', ['Suivre la courbe de la gauche vers la droite et regarder où sont les croix.'], { fig: courbe2() }),
+    C('Que peut-on remarquer sur ce graphique ?', 'La courbe passe par tous les points et elle monte, comme les termes de la suite', ['La courbe passe par tous les points, mais elle descend', 'La courbe ne passe par aucun point de la suite'], 'Pour _x = 1, _x = 2, _x = 3 et _x = 4, la fonction _f donne les termes de la suite. Elle est croissante pour _x ⩾ 1, et les termes de la suite augmentent aussi.', ['Suivre la courbe de la gauche vers la droite et regarder où sont les croix.'], { fig: courbe2() }),
     D('prop', 'Suite et fonction', ['On considère une suite définie par u~n = _f(_n). Si la fonction _f est croissante pour _x ⩾ 1, la suite est {{croissante}}. Si la fonction _f est décroissante pour _x ⩾ 1, la suite est {{décroissante}}.'], { lg: 'Dans l\'activité : la fonction _f est croissante pour _x ⩾ 1, donc la suite (u~n) est croissante.' }));
   { const c = pick([
       { l: 'Une vidéo est mise en ligne. Le nombre total de vues à la fin du jour _n est modélisé par la suite (u~n) définie par :', A: () => R(3, 9) * 10, b: () => R(2, 5), s: (v, n) => `La vidéo a ${nf(v)} vues à la fin du jour ${n}`, x: (v, n) => `La vidéo a ${n} vues à la fin du jour ${nf(v)}` },
@@ -7813,9 +7815,9 @@ const p3v2 = () => {
   B.push(H('1. Calculer une somme plus rapidement'),
     SIT('On reprend le programme d\'entraînement : la séance 1 dure 15 minutes, puis chaque séance dure 4 minutes de plus que la précédente. La séance 10 dure 51 minutes. On cherche la durée totale des 10 premières séances.', { t: 'La durée totale du programme' }),
     X('Commencer par calculer la durée totale des 4 premières séances.', f => [`u~1 + u~2 = 15 + 19 = ${f(34)}`, `u~1 + u~2 + u~3 = ${f(34)} + 23 = ${f(57)}`, `u~1 + u~2 + u~3 + u~4 = ${f(57)} + 27 = ${f(84)}`], br('15 + 19 = 34', '34 + 23 = 57', '57 + 27 = 84', 'Les 4 premières séances durent 84 minutes en tout.'), ['À chaque ligne, on ajoute la durée d\'une séance de plus.']),
-    ACT_('Vers une méthode plus rapide', 'Ce calcul serait long pour 10 séances, et encore plus pour 50. On donne d\'abord un nom à ce total, puis on cherche une méthode plus rapide.'),
-    D('def', 'Somme des termes', ['La *somme* _S des _n premiers termes est {{le résultat de leur addition}} :', '<span class="form">_S = u~1 + u~2 + … + u~n</span>', 'De u~1 à u~n, il y a {{_n termes}}.'], { lg: 'Pour le programme : _S = 15 + 19 + 23 + … + 51. Cette somme a 10 termes.' }),
+    ACT_('Vers une méthode plus rapide', 'Ce calcul serait long pour 10 séances, et encore plus pour 50. On note _S la durée totale des 10 séances. On cherche une méthode plus rapide.'),
     X('On associe les séances deux par deux : la première et la dernière, la deuxième et l\'avant-dernière, et ainsi de suite. Compléter les calculs.', f => [`u~1 + u~10 = 15 + 51 = ${f(66)}`, `u~2 + u~9 = 19 + 47 = ${f(66)}`, `u~3 + u~8 = 23 + 43 = ${f(66)}`, `Avec 10 séances, on forme ${f(5)} paires.`, `_S = ${f(5)} × 66 = ${f(330)} minutes`], br('Quand un terme augmente de 4, l\'autre diminue de 4 : chaque paire dure 66 minutes.', '{10|2} = 5 paires', '_S = 5 × 66 = 330 minutes, soit 5 h 30 min'), ['Additionner les deux durées de chaque paire.', 'Il y a 2 séances dans chaque paire. Toutes les paires ont la même durée.'], { fig: paires2(1) }),
+    D('def', 'Somme des termes', ['La *somme* _S des _n premiers termes est {{le résultat de leur addition}} :', '<span class="form">_S = u~1 + u~2 + … + u~n</span>', 'De u~1 à u~n, il y a {{_n termes}}.'], { lg: 'Pour le programme : _S = 15 + 19 + 23 + … + 51. Cette somme a 10 termes.' }),
     AN('v_paires'),
     D('prop', 'Somme des termes d\'une suite arithmétique', [`<span class="form fx"><span class="nw">_S =</span>${FR('{{nombre de termes}} × (premier terme + {{dernier terme}})', '2')}</span>`, 'Pour les _n premiers termes :<span class="form fx"><span class="nw">_S =</span>{_n × (u~1 + u~n)|2}</span>', 'Cette formule est valable seulement pour {{une suite arithmétique}}.'], { film: 'v_paires', f: () => paires2(), lg: 'Pour le programme : _S = {10 × (15 + 51)|2} = {660|2} = 330 minutes.' }));
   const calc = (c, titre, choix) => { const a = c.u(), r = c.r(), n = c.n, z = a + (n - 1) * r, S_ = n * (a + z) / 2;
@@ -8551,7 +8553,7 @@ const p2 = () => {
     ACT_('Donner un nom à chaque groupe', 'Les 40 visiteurs placés dans la partie commune réalisent G et R en même temps : ils forment l\'*intersection*. Les 170 visiteurs placés dans au moins un cercle forment la *réunion*.'),
     D('def', 'Intersection', ['L\'*intersection* de A et de B est l\'événement formé des issues qui réalisent {{A et B à la fois}}.', 'Elle se note A ∩ B et se lit {{« A inter B »}}.'], { f: () => venn(['', 40, '', ''], [1]), lg: 'G ∩ R : le visiteur a fait le grand huit et la rivière.' }),
     D('def', 'Réunion', ['La *réunion* de A et de B est l\'événement formé des issues qui réalisent {{au moins un des deux}} événements.', 'Elle se note A ∪ B et se lit {{« A union B »}}.'], { f: () => venn([80, 40, 50, ''], [0, 1, 2]), lg: 'G ∪ R : le visiteur a fait le grand huit, ou la rivière, ou les deux.' }),
-    X('Les mêmes résultats peuvent être rangés dans un tableau croisé. Compléter le tableau.', f => [tabG([f(40), f(80), 120], [f(50), f(30), f(80)], [90, f(110), 200])], br('Case G et R : 40 visiteurs', 'Case G et ¬R : 80 visiteurs', 'Case ¬G et R : 50 visiteurs', 'Case ¬G et ¬R : 30 visiteurs', 'Totaux : 50 + 30 = 80 et 80 + 30 = 110'), ['La ligne ¬G contient les visiteurs qui n\'ont pas fait le grand huit.', 'La case au croisement de la ligne G et de la colonne R correspond à G ∩ R.']));
+    X('Les mêmes résultats peuvent être rangés dans un tableau croisé. Compléter le tableau.', f => [tabG([f(40), f(80), 120], [f(50), f(30), f(80)], [90, f(110), 200])], br('Case G et R : 40 visiteurs', 'Case G et ¬R : 80 visiteurs', 'Case ¬G et R : 50 visiteurs', 'Case ¬G et ¬R : 30 visiteurs', 'Totaux : 50 + 30 = 80 et 80 + 30 = 110'), ['La ligne ¬G contient les visiteurs qui n\'ont pas fait le grand huit.', 'La case au croisement de la ligne G et de la colonne R contient les visiteurs qui ont fait les deux attractions.']));
 
   B.push(H('2. Calculer la probabilité d\'une réunion'),
     ACT_('Suite de l\'activité', 'On tire au sort un visiteur parmi les 200.'),
@@ -8807,7 +8809,7 @@ const t1 = () => {
     X('Suivre le trajet orange dans l\'arbre, puis chercher l\'opération qui donne le même résultat.', f => [`0,3 ${oN(f, '×', ['+', '×', '−'])} 0,9 = ${f(.27)}`], br('0,3 + 0,9 = 1,2, ce qui est impossible pour une probabilité.', '0,3 × 0,9 = 0,27'), ['Essayer les opérations proposées et comparer avec le résultat du tableau.'], { fig: arbM({ g: [0] }) }),
     AN('t_chemin'),
     D('prop', 'Probabilité d\'un chemin', ['Un *chemin* est une suite de branches, du départ jusqu\'à une extrémité. Il représente {{l\'intersection}} des événements rencontrés.', 'La probabilité d\'un chemin est {{le produit des probabilités}} de ses branches.', '<span class="form">P(A ∩ B) = {{P(A) × P[A](B)}}</span>'], { f: () => arbM({ g: [0], fin: ['0,27'] }), lg: 'P(E ∩ N) = 0,3 × 0,9 = 0,27' }),
-    X('Calculer les probabilités des trois autres chemins, puis vérifier.', f => [`P(E ∩ ¬N) = 0,3 × 0,1 = ${f(.03)}`, `P(¬E ∩ N) = 0,7 × ${f(.2)} = ${f(.14)}`, `P(¬E ∩ ¬N) = 0,7 × ${f(.8)} = ${f(.56)}`, `Somme des quatre chemins : 0,27 + 0,03 + 0,14 + 0,56 = ${f(1)}`], br('0,3 × 0,1 = 0,03', '0,7 × 0,2 = 0,14', '0,7 × 0,8 = 0,56', 'Les quatre chemins représentent tous les cas : la somme est 1.'), ['Multiplier les deux probabilités rencontrées le long du chemin.'], { fig: arbM() }));
+    Object.assign(X('Calculer les probabilités des trois autres chemins, puis vérifier.', f => [`P(E ∩ ¬N) = 0,3 × 0,1 = ${f(.03)}`, `P(¬E ∩ N) = 0,7 × ${f(.2)} = ${f(.14)}`, `P(¬E ∩ ¬N) = 0,7 × ${f(.8)} = ${f(.56)}`, `Somme des quatre chemins : 0,27 + 0,03 + 0,14 + 0,56 = ${f(1)}`], br('0,3 × 0,1 = 0,03', '0,7 × 0,2 = 0,14', '0,7 × 0,8 = 0,56', 'Les quatre chemins représentent tous les cas : la somme est 1.'), ['Multiplier les deux probabilités rencontrées le long du chemin.'], { fig: arbM() }), { ap: 1 }));
   { const z = lot(), k = R(0, 3), nom = ['A ∩ B', 'A ∩ ¬B', '¬A ∩ B', '¬A ∩ ¬B'], u = [z.p, z.p, rnd(1 - z.p, 2), rnd(1 - z.p, 2)], v = [z.q, rnd(1 - z.q, 2), z.r, rnd(1 - z.r, 2)], j = (k + 2) % 4;
     B.push(EXO('Utiliser un arbre pondéré', 'Cet arbre représente une expérience aléatoire à deux étapes.', { an_: 't_chemin', f: () => arbAB(z.p, z.q, z.r) }),
       ...[k, j].map(m => X(`Calculer P(${nom[m]}).`, f => [`P(${nom[m]}) = ${f(u[m])} × ${f(v[m])} = ${f(v4(u[m] * v[m]))}`], `${nf(u[m])} × ${nf(v[m])} = ${nf(u[m] * v[m])}`, ['Repérer le chemin qui passe par ces deux événements.', 'Écrire les probabilités dans l\'ordre du chemin, puis les multiplier.']))); }
@@ -8855,7 +8857,7 @@ const t3 = () => {
     AN('t_indep'),
     ACT_('Bilan de l\'activité', 'La parité du jour n\'apporte aucune information sur la pluie : on dit que les événements J et E sont *indépendants*. Les événements H et E ne sont pas indépendants.'),
     D('def', 'Événements indépendants', ['Deux événements A et B sont *indépendants* quand la réalisation de l\'un {{ne change pas la probabilité}} de l\'autre.', '<span class="form">P[A](B) = {{P(B)}}</span>']),
-    X('Comparer P(A ∩ B) et le produit P(A) × P(B) dans les deux cas.', f => [`Jours pairs : P(J ∩ E) = {30|200} = ${f(.15)}`, `P(J) × P(E) = 0,5 × 0,3 = ${f(.15)}`, `Jours d'hiver : P(H ∩ E) = {25|200} = ${f(.125)}`, `P(H) × P(E) = 0,25 × 0,3 = ${f(.075)}`, `Les deux résultats sont égaux quand les événements sont ${oN(f, 'indépendants', ['indépendants', 'incompatibles'])}.`], br('{30|200} = 0,15 et 0,5 × 0,3 = 0,15', '{25|200} = 0,125 et 0,25 × 0,3 = 0,075'), ['Calculer séparément le quotient et le produit, puis comparer.']),
+    X('Comparer P(A ∩ B) et le produit P(A) × P(B) dans les deux cas.', f => [`Jours pairs : P(J ∩ E) = {30|200} = ${f(.15)}`, `P(J) × P(E) = 0,5 × 0,3 = ${f(.15)}`, `Jours d'hiver : P(H ∩ E) = {25|200} = ${f(.125)}`, `P(H) × P(E) = 0,25 × 0,3 = ${f(.075)}`, `Les deux résultats sont égaux quand l'information ${oN(f, 'ne change pas', ['ne change pas', 'change'])} la probabilité de pluie.`], br('{30|200} = 0,15 et 0,5 × 0,3 = 0,15', '{25|200} = 0,125 et 0,25 × 0,3 = 0,075'), ['Calculer séparément le quotient et le produit, puis comparer.']),
     D('prop', 'Reconnaître l\'indépendance', ['A et B sont indépendants si, et seulement si :', '<span class="form">P(A ∩ B) = {{P(A) × P(B)}}</span>'], { lg: 'J et E sont indépendants : 0,5 × 0,3 = 0,15 = P(J ∩ E).' }));
   { const o = R(0, 1), [a, b, i] = o ? pick([[80, 50, 20], [120, 60, 36], [100, 70, 35], [40, 100, 20]]) : pick([[80, 50, 30], [120, 60, 30], [100, 70, 45], [40, 100, 30]]), t = 200, c = pick([['Un lycée interroge 200 élèves.', 'l\'élève porte des lunettes', 'l\'élève est gaucher'], ['Un cinéma interroge 200 spectateurs.', 'le spectateur a moins de 25 ans', 'le spectateur achète du popcorn']]);
     B.push(EXO('Tester l\'indépendance', `${c[0]} A : « ${c[1]} » ; B : « ${c[2]} ».` + croise(['B', '¬B', 'Total'], [['A', i, a - i, a], ['¬A', b - i, t - a - b + i, t - a], ['Total', b, t - b, t]]), { an_: 't_indep' }),
@@ -13043,10 +13045,11 @@ const htmlDe = f => f && f.html ? f.html : f || '';
 const lignesDe = (b, w) => b.d === 'meth' ? `<ol>${b.l.map(l => `<li>${w(l)}</li>`).join('')}</ol>` : b.l.map(l => `<p>${w(l)}</p>`).join('');
 const cleHTML = (b, n) => encadre(b, lignesDe(b, l => l.replace(/\{\{(.+?)\}\}/g, '<b class="cle">$1</b>')), n);
 const marque = q => { const g = q.geo, x = g.ml + (q.a[0] - g.x0) / g.sx * g.u, y = g.mt + (g.y1 - q.a[1]) / g.sy * g.u; return q.fig.replace('<g class="mark"></g>', `<g class="mark"><circle cx="${x}" cy="${y}" r="7" fill="#12A150" fill-opacity=".25" stroke="#12A150" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="2.6" fill="#12A150"/></g>`); };
-const fixeHTML = b => b.an !== undefined ? `<div class="anim" data-an="${b.an}"></div>` : b.h !== undefined ? `<h2 class="cours-h">${b.h}</h2>`
+const fixeHTML = b => b.r !== undefined ? `<div class="rt-b ${b.r}"><b>${b.r === 'ap' ? '✏️ J\'applique' : titreR}</b><span>${b.r === 'ap' ? 'Utiliser le cours pour répondre.' : 'Le cours qui correspond à l\'activité.'}</span></div>` : b.an !== undefined ? `<div class="anim" data-an="${b.an}"></div>` : b.h !== undefined ? `<h2 class="cours-h">${b.h}</h2>`
   : b.act !== undefined ? `<div class="act-b"><b>🔎 ${b.act}</b>${b.l ? `<div class="enc">${aere(b.l)}</div>` : ''}</div>`
   : b.s !== undefined ? `<div class="act-b"><b>🔎 Activité · ${b.t}</b><div class="enc">${aere(b.s)}</div>${b.f ? htmlDe(b.f()) : ''}</div>`
   : b.ex !== undefined ? `<div class="exo-b"><b>✏️ Exemple ${b.no} · ${b.ex}</b><div class="enc">${aere(b.l)}</div>${b.f ? htmlDe(b.f()) : ''}</div>` : '';
+const titreR = '🧠 Ce que je retiens';
 const actif = b => b.q !== undefined || b.d !== undefined;
 function numerote(B, e0 = 0) { let e = e0, n = 0, an = ''; B.forEach((b, k) => { if (b.h !== undefined) an = ''; if (b.an) an = b.an; if (b.an_) an = b.an_; if (b.q) b.film = an; if (b.d) { const v = B[k - 1] && B[k - 1].an; if (v) b.film = v; else if (B[k + 1] && B[k + 1].an) b.film = B[k + 1].an; } if (b.h !== undefined || b.ex !== undefined) n = 0; if (b.ex !== undefined) { e++; b.no = e; } if (b.q) { if (b.ex === undefined) n++; b.n = n; } }); return B; }
 /* réponse remise dans l'énoncé, pour les blocs déjà faits */
@@ -13064,7 +13067,7 @@ function flot(o) { // { tag, titre, blocs, b : indice de départ, note(b, juste,
   /* bandeau du haut, sur ordinateur : le plan de la partie, et l'énoncé quand il n'est plus à l'écran */
   const TI = B.map((b, k) => b.h !== undefined ? k : -1).filter(k => k >= 0), large = matchMedia('(min-width:960px)'), haut = () => fl.children.length - 1; let vuE = -1;
   const plan = () => { const p = $('#plan'); if (!p) return; const n = haut(), c = TI.filter(k => k <= Math.max(n, 0)).pop(); p.innerHTML = TI.map((k, z) => `<button type="button" class="${k === c && i < B.length ? 'on' : k <= n ? 'ok' : ''}" data-h="${k}" ${k <= n ? '' : 'disabled'}>${B[k].h}</button>`).join(''); p.querySelectorAll('[data-h]').forEach(z => { z.onclick = () => fl.children[z.dataset.h].scrollIntoView({ behavior: lent() ? 'auto' : 'smooth' }); }); enonce(); };
-  const enonce = () => { const z = $('#enon'); if (!z || !large.matches) return; let k = Math.min(haut(), i); while (k >= 0 && B[k].h === undefined && B[k].s === undefined && B[k].act === undefined && B[k].ex === undefined) k--; const cache = k >= 0 && B[k].h === undefined && fl.children[k] && fl.children[k].getBoundingClientRect().bottom < 170 ? k : -1; if (cache === vuE) return; vuE = cache; z.innerHTML = cache < 0 ? '' : `<details><summary>📌 Énoncé</summary>${fixeHTML(B[cache])}</details>`; };
+  const enonce = () => { const z = $('#enon'); if (!z || !large.matches) return; let k = Math.min(haut(), i); while (k >= 0 && B[k].h === undefined && B[k].s === undefined && B[k].act === undefined && B[k].ex === undefined && B[k].r === undefined) k--; const cache = k >= 0 && B[k].h === undefined && B[k].r === undefined && fl.children[k] && fl.children[k].getBoundingClientRect().bottom < 170 ? k : -1; if (cache === vuE) return; vuE = cache; z.innerHTML = cache < 0 ? '' : `<details><summary>📌 Énoncé</summary>${fixeHTML(B[cache])}</details>`; };
   const surDefil = () => { if (!fl.isConnected) return removeEventListener('scroll', surDefil); enonce(); }; addEventListener('scroll', surDefil, { passive: true });
   const ajoute = h => { const d = document.createElement('div'); d.className = 'blc'; d.innerHTML = h; fl.appendChild(d); d.querySelectorAll('[data-film]').forEach(z => { z.onclick = () => film(z.dataset.film); }); d.querySelectorAll('.anim').forEach(animIci); return d; };
   const vers = (d, haut) => { const y = d.getBoundingClientRect().top + scrollY - (haut ? (matchMedia('(min-width:960px)').matches ? 156 : 74) : innerHeight * .42); scrollTo({ top: Math.max(scrollY, y), behavior: lent() ? 'auto' : 'smooth' }); };
@@ -13149,18 +13152,41 @@ function seqControle(i) {
 }
 
 /* ----- 2. cours-activité ----- */
-const blocsDe = (i, k) => { const p = sqz(i).p[k] || {}; return graine('seq' + (V1_ ? '' : seqDe(i).ver || '') + i + k + (p.g || 1), seqDe(i).parties[k].b); };
+/* dans chaque section : les questions de découverte, puis « Ce que je retiens » (tout le cours), puis les questions d'application (ap) et les exemples */
+function ordonne(B) {
+  const S_ = []; B.forEach(b => { if (b.h !== undefined || !S_.length) S_.push([]); S_[S_.length - 1].push(b); });
+  return S_.flatMap(s => {
+    const tete = [], dec = [], ret = [], app_ = [], att = []; let ex = false;
+    s.forEach(b => {
+      if (b.h !== undefined) return tete.push(b);
+      if (b.ex !== undefined) { (ret.length ? ret : dec).push(...att.splice(0)); ex = true; app_.push(b); return; }
+      if (b.d && b.d !== 'rap') { ex = false; ret.push(...att.splice(0), b); return; }
+      if (b.act !== undefined || b.s !== undefined) ex = false;
+      if (actif(b)) { (ex || b.ap ? app_ : dec).push(...att.splice(0), b); return; }
+      att.push(b); // un texte ou une animation suit le bloc qu'il prépare
+    });
+    (ret.length ? ret : dec).push(...att);
+    return [...tete, ...dec, ...(ret.length ? [{ r: 'cours' }, ...ret] : []), ...(ret.length && app_.length ? [{ r: 'ap' }] : []), ...app_];
+  });
+}
+const partieB = (i, k) => V1_ ? seqDe(i).parties[k].b : () => ordonne(seqDe(i).parties[k].b());
+const blocsDe = (i, k) => { const p = sqz(i).p[k] || {}; return graine('seq' + (V1_ ? '' : seqDe(i).ver || '') + i + k + (p.g || 1), partieB(i, k)); };
 function seqPartie(i, k, refaire) {
   const P_ = seqDe(i).parties[k], z = sqz(i).p[k] || (sqz(i).p[k] = { b: 0, g: R(1, 1e6), un: 0, tot: 0, s: 0, st: 0 });
-  if (refaire) Object.assign(z, { b: 0, g: R(1, 1e6), un: 0, tot: 0, s: 0, st: 0 }); save();
+  if (refaire) Object.assign(z, { b: 0, g: R(1, 1e6), un: 0, tot: 0, s: 0, st: 0 });
+  if (!V1_ && z.o !== 2) { // l'ordre des blocs a changé : reprendre au début de la section en cours
+    if (z.fin) z.b = blocsDe(i, k).length; else if (z.b) { const n = seqDe(i).parties[k].b().slice(0, z.b + 1).filter(b => b.h !== undefined).length; z.b = Math.max(0, blocsDe(i, k).map((b, m) => b.h !== undefined ? m : -1).filter(m => m >= 0)[n - 1] || 0); }
+    z.o = 2;
+  }
+  save();
   flot({
     tag: `Activité ${k + 1}`, titre: P_.t, e0: P_.e0, blocs: blocsDe(i, k), b: z.b, graine: z.g, quitter: () => retourSeq(i),
     note: (n, b, ok, un) => { z.b = n; z.st++; if (un) z.s++; if (b.q) { z.tot++; if (un) z.un++; } save(); },
     section: () => { if (!z.st) return; const xp = z.fin ? 5 : Math.min(40, 5 + z.s * 2), a = award(xp, 'coursact', Math.min(30, z.s), Math.min(30, z.st)); z.s = z.st = 0; save(); toast(`+${xp} XP${a.goalHit ? ' · 🎯 objectif du jour atteint' : ''}`); },
     fin: e => {
       const neuf = !z.fin; z.fin = 1; save(); if (neuf) { beep('end'); confetti(); }
-      e.innerHTML = `<div class="card" style="text-align:center">${masc('wow', 'endm')}<h2>Activité ${k + 1} terminée</h2><p>${z.un} question${z.un > 1 ? 's' : ''} juste${z.un > 1 ? 's' : ''} du premier coup sur ${z.tot}.</p><button class="btn" id="ex1">Faire les exercices de la partie ${k + 1}</button>${k + 1 < seqDe(i).parties.length ? `<button class="btn sec" id="ps">Continuer avec l'activité ${k + 2}</button>` : ''}<button class="btn sec" id="rf">Refaire cette activité avec d'autres nombres</button><button class="btn sec" id="rt">Retour au chapitre</button></div>`;
-      $('#ex1').onclick = () => lanceSerie(i, k, serieSuiv(i, k) || 1); if ($('#ps')) $('#ps').onclick = () => seqPartie(i, k + 1); $('#rf').onclick = () => { if (window.confirm('Refaire cette activité depuis le début ?')) seqPartie(i, k, true); }; $('#rt').onclick = () => retourSeq(i);
+      e.innerHTML = `<div class="card" style="text-align:center">${masc('wow', 'endm')}<h2>Activité ${k + 1} terminée</h2><p>${z.un} question${z.un > 1 ? 's' : ''} juste${z.un > 1 ? 's' : ''} du premier coup sur ${z.tot}.</p></div><div class="card bilr"><h2>${titreR} de l'activité ${k + 1}</h2><p class="muted small">${CLIC} une notion pour la relire.</p>${voletsDe(i, k)}</div><div class="card" style="text-align:center"><button class="btn" id="ex1">Faire les exercices de la partie ${k + 1}</button>${k + 1 < seqDe(i).parties.length ? `<button class="btn sec" id="ps">Continuer avec l'activité ${k + 2}</button>` : ''}<button class="btn sec" id="rf">Refaire cette activité avec d'autres nombres</button><button class="btn sec" id="rt">Retour au chapitre</button></div>`;
+      volets(e); $('#ex1').onclick = () => lanceSerie(i, k, serieSuiv(i, k) || 1); if ($('#ps')) $('#ps').onclick = () => seqPartie(i, k + 1); $('#rf').onclick = () => { if (window.confirm('Refaire cette activité depuis le début ?')) seqPartie(i, k, true); }; $('#rt').onclick = () => retourSeq(i);
     }
   });
 }
@@ -13236,11 +13262,13 @@ const serieSuiv = (i, k) => LEVELS_.find(n => !(sqz(i).ex[k + '-' + n] >= SEUIL_
 /* une partie peut avoir sa propre série d'exercices (clé x) ; sinon, ce sont ceux de ses notions */
 const poolDe = (i, k) => { const p = seqDe(i).parties[k]; return p.x ? [p.x] : p.ids; };
 const serieDe = id => { const i = course().units.findIndex((u, k) => seqDe(k) && u.s.some(z => z[0] === id)); if (i < 0) return id; const k = partieDe(i, id); return k < 0 ? id : seqDe(i).parties[k].x || id; };
+const voletsDe = (i, k) => blocsDe(i, k).filter(b => b.d && b.d !== 'rap').map(b => `<details class="rn"><summary><span>${LAB[b.d]}</span>${sansTitre(b.t)}</summary>${cleHTML(b, 1)}</details>`).join('');
+const volets = p => { const D_ = [...p.querySelectorAll('.rn')]; D_.forEach(d => { d.ontoggle = () => { if (d.open) D_.forEach(z => { if (z !== d) z.open = false; }); }; }); };
 function seqRappel(id) { // le cours de la partie, pendant un exercice
   const i = course().units.findIndex((u, k) => seqDe(k) && seqDe(k).parties.some(p => p.x === id)), k = seqDe(i).parties.findIndex(p => p.x === id), p = document.createElement('div'); p.className = 'pop';
-  p.innerHTML = `<div class="sheet"><h2>📖 ${seqDe(i).parties[k].t}</h2><p class="muted small" style="margin:0 0 10px">Ouvrir seulement la notion utile.</p>${blocsDe(i, k).filter(b => b.d && b.d !== 'rap').map(b => `<details class="rn"><summary><span>${LAB[b.d]}</span>${sansTitre(b.t)}</summary>${cleHTML(b, 1)}</details>`).join('')}<button class="btn sec" id="cl" style="margin-top:14px">Fermer</button></div>`;
+  p.innerHTML = `<div class="sheet"><h2>📖 ${seqDe(i).parties[k].t}</h2><p class="muted small" style="margin:0 0 10px">Ouvrir seulement la notion utile.</p>${voletsDe(i, k)}<button class="btn sec" id="cl" style="margin-top:14px">Fermer</button></div>`;
   document.body.appendChild(p); p.onclick = e => { if (e.target === p || e.target.id === 'cl') p.remove(); };
-  const D_ = [...p.querySelectorAll('.rn')]; D_.forEach(d => { d.ontoggle = () => { if (d.open) D_.forEach(z => { if (z !== d) z.open = false; }); }; });
+  volets(p);
 }
 const lanceSerie = (i, k, lvl) => startLesson({ type: 'rev', serie: [i, k], lvl, pool: poolDe(i, k) });
 const placeX = (id, lv, k) => { // bilan, révisions : une question par acquis à tour de rôle
@@ -13299,7 +13327,7 @@ function seqView(i) {
   ${PROF ? '<p class="note"><b>Aperçu professeur</b> : tout est ouvert, sans passer le contrôle.' + (SEQ1[chKey(i)] ? V1_ ? ' Version 1, longue. <a href="?prof">Revenir à la version 2</a>' : ' Version 2, courte. <a href="?prof&v1">Voir la version 1, longue</a>' : '') + '</p>' : ''}
   ${st ? `<button class="btn go2" id="sgo"><small>Étape suivante</small>${st.t}</button>` : '<p class="card" style="font-weight:800">👑 Séquence terminée. Chaque activité peut être refaite avec d\'autres nombres.</p>'}
   <h2 class="dif">1. Avant de commencer</h2>${row('data-q="rap"', '🧭', 'Rappels guidés', q.rappels.map(r => r.t).join(' · '), nr >= q.rappels.length ? '✅' : `${nr} / ${q.rappels.length}`, !ouv && nr < q.rappels.length)}${row('data-q="ctl"', '📝', 'Contrôle des prérequis', `10 questions, noté sur 20. La séquence s'ouvre avec plus de ${q.seuil}.`, z.best !== undefined ? `${nf(z.best)} / 20` : '›', !ouv && nr >= q.rappels.length, !PROF && !z.ok && nr < q.rappels.length ? 'Il faut d\'abord terminer les rappels guidés.' : '')}
-  <h2 class="dif">2. Activités et cours</h2><p class="muted small acn">L'activité fait découvrir le cours pas à pas. Le cours seul suffit pour revoir les notions, ou si le temps manque.</p>${q.parties.map((p, k) => { const y = z.p[k], pc = y ? (y.fin ? 1 : y.b / y_len(i, k)) : 0, cv = coursVu(i, k), el = ouv && !partieFinie(i, k) && (!k || partieFinie(i, k - 1)), lk = ouv ? '' : `data-lock="${L1}"`; return `<div class="ser ac ${ouv ? '' : 'lock'}"><b>${ouv ? '' : '🔒 '}Partie ${k + 1} · ${p.t}</b><button class="exo ${el || pc && pc < 1 && !cv ? 'now' : ''}" data-q="p${k}" ${lk}><span class="e">🔎</span><b>Activité ${k + 1}<small>Découvrir le cours, avec des exemples à faire</small>${ouv && pc && pc < 1 ? barHTML(pc) : ''}</b><span class="sc">${pc === 1 ? '✅' : ouv ? '›' : ''}</span></button><button class="exo" data-q="m${k}" ${lk}><span class="e">📖</span><b>Cours ${k + 1}<small>Les notions seules, une par écran</small></b><span class="sc">${cv ? '✅' : ouv ? '›' : ''}</span></button></div>`; }).join('')}
+  <h2 class="dif">2. Activités et cours</h2><p class="muted small acn">Chaque activité commence par des questions de découverte. Le cours vient ensuite, dans « Ce que je retiens ». Le cours seul suffit pour revoir les notions, ou si le temps manque.</p>${q.parties.map((p, k) => { const y = z.p[k], pc = y ? (y.fin ? 1 : y.b / y_len(i, k)) : 0, cv = coursVu(i, k), el = ouv && !partieFinie(i, k) && (!k || partieFinie(i, k - 1)), lk = ouv ? '' : `data-lock="${L1}"`; return `<div class="ser ac ${ouv ? '' : 'lock'}"><b>${ouv ? '' : '🔒 '}Partie ${k + 1} · ${p.t}</b><button class="exo ${el || pc && pc < 1 && !cv ? 'now' : ''}" data-q="p${k}" ${lk}><span class="e">🔎</span><b>Activité ${k + 1}<small>Chercher, retenir le cours, puis l'appliquer</small>${ouv && pc && pc < 1 ? barHTML(pc) : ''}</b><span class="sc">${pc === 1 ? '✅' : ouv ? '›' : ''}</span></button><button class="exo" data-q="m${k}" ${lk}><span class="e">📖</span><b>Cours ${k + 1}<small>Les notions seules, une par écran</small></b><span class="sc">${cv ? '✅' : ouv ? '›' : ''}</span></button></div>`; }).join('')}
   <h2 class="dif">3. Exercices</h2>${q.parties.map((p, k) => { const o = ouv && partieFinie(i, k); return `<div class="ser ${o ? '' : 'lock'}"><b>${o ? '' : '🔒 '}Partie ${k + 1} · ${p.t}</b><div class="nvs">${LEVELS_.map(n => { const v = z.ex[k + '-' + n], ok = v >= SEUIL_EX; return `<button class="nv n${n}" data-q="e${k}-${n}" ${o ? '' : `data-lock="${ouv ? `Il faut d'abord terminer l'activité ${k + 1} ou le cours ${k + 1}.` : L1}"`}><i>${n}</i><span><b>Niveau ${n}</b></span><em class="${ok ? 'ok' : ''}">${v === undefined ? '›' : (ok ? '⭐ ' : '') + Math.round(v * 100) + ' %'}</em></button>`; }).join('')}</div></div>`; }).join('')}
   <h2 class="dif">4. Problèmes</h2>${pbSeq(i).map(([x, k]) => { const o = ouv && partieFinie(i, k); return row(`data-q="x${x}"`, EX[x].ic, EX[x].t, `Partie ${k + 1} · ${['', 'facile', 'moyen', 'difficile'][EX[x].dif]}`, exScore(x), false, o ? '' : ouv ? `Il faut d'abord terminer l'activité ${k + 1} ou le cours ${k + 1}.` : L1); }).join('')}
   <h2 class="dif">5. Vocabulaire et bilan</h2><div class="quick ${ouv ? '' : 'lock'}">${Object.entries(JX).map(([j, [ic, t, d]]) => `<button data-q="j${j}" ${ouv ? '' : `data-lock="${L1}"`}><span class="e">${ic}</span>${jeuxFaits(i).includes(j) ? ' ✅' : ''}<b>${t}</b><span>${d}</span></button>`).join('')}</div><div style="height:10px"></div>${row('data-q="bil"', '🏁', 'Bilan du chapitre', `${nbBil(i)} questions sur toute la séquence`, S.bilans[chKey(i)] ? S.bilans[chKey(i)] + ' / ' + nbBil(i) : '›', false, ouv && tous ? '' : ouv ? 'Il faut d\'abord terminer toutes les parties du cours.' : L1)}
@@ -13334,7 +13362,7 @@ function seqFiche(i, cor) {
   const bloc = b => b.an ? '' : b.q ? `<div class="fq"><p><b>${b.n}.</b> ${b.q.q}</p>${figOf(b.q)}<div class="mbody">${rep(b.q)}</div>${cor ? `<p class="rep">${b.q.expl}</p>` : ''}</div>` : b.d ? encadre(cor || !b.muet ? b : { ...b, lg: 0, f: () => htmlDe(b.f()).replace(/<text[^>]*>la raison est ajoutée.*?<\/text>/, '') }, lignesDe(b, l => l.replace(/\{\{(.+?)\}\}/g, (_, w) => cor ? `<b class="rep">${w}</b>` : vide(Math.max(5, Math.min(15, w.replace(/<[^>]+>/g, '').length * .75 + 1.5))))), 1) : fixeHTML(b);
   const lot = (t, B, e0) => `<h2>${t}</h2>${numerote(B, e0).map(bloc).join('')}`;
   return graine('fiche' + chKey(i), () => {
-    const R_ = lot('Avant de commencer', q.rappels.flatMap((r, k) => [{ h: `Rappel ${k + 1} · ${r.t}` }, ...r.b()])), P_ = q.parties.map((p, k) => lot(`Partie ${k + 1} · ${p.t}`, p.b(), p.e0)); // tout est tiré, pour garder les mêmes nombres dans chaque morceau
+    const R_ = lot('Avant de commencer', q.rappels.flatMap((r, k) => [{ h: `Rappel ${k + 1} · ${r.t}` }, ...r.b()])), P_ = q.parties.map((p, k) => lot(`Partie ${k + 1} · ${p.t}`, partieB(i, k)(), p.e0)); // tout est tiré, pour garder les mêmes nombres dans chaque morceau
     return `<div class="fs">${(ficheMorceau === '' ? [R_, ...P_] : [ficheMorceau === 'r' ? R_ : P_[ficheMorceau]]).map((h, k) => k ? `<div class="saut">${h}</div>` : h).join('')}</div>`; });
 }
 
