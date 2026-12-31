@@ -95,3 +95,29 @@ describe('décalage des références', () => {
     expect(decalerFormule('=LOG10(A1)', 0, 1)).toBe('=LOG10(A2)');
   });
 });
+
+describe('exercices tableur', async () => {
+  const { EXOS_TABLEUR } = await import('../src/tableur/exercices');
+  const { juger, bonneReponse } = await import('../src/engine/answer');
+  const { avecGraine } = await import('../src/engine/random');
+  it('chaque exercice charge des données et accepte sa bonne réponse', () => {
+    for (const e of EXOS_TABLEUR)
+      for (const f of ['commun', 'commerce', 'industrie', 'sanitaire'])
+        for (const lv of [1, 2, 3]) {
+          const q = avecGraine(`${e.id}${f}${lv}`, () => e.gen(lv, f));
+          expect(q.feuille?.length).toBeGreaterThan(5);
+          expect(juger(q, bonneReponse(q)).ok).toBe(true);
+        }
+  });
+  it('la réponse attendue est celle que donne le tableur (NB.SI)', () => {
+    const e = EXOS_TABLEUR.find((x) => x.id === 't2-simulation')!;
+    for (let g = 0; g < 10; g++) {
+      const q = avecGraine(`sim${g}`, () => e.gen(2, 'commun'));
+      if (q.kind !== 'multi') throw new Error('multi attendu');
+      const face = Number(q.body.match(/affiche (\d)/)![1]);
+      c = new Classeur(q.feuille!);
+      expect(c.calculer(`=NB.SI(B2:B${q.feuille!.length};${face})`)).toBe(q.fields[0].a);
+      c.detruire();
+    }
+  });
+});

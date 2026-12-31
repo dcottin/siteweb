@@ -1,0 +1,87 @@
+import { test, expect } from '@playwright/test';
+import { connecter, sansDebordement, surveillerErreurs } from './outils';
+
+test.describe('parcours élève (mode démo)', () => {
+  test('séquence verrouillée par le contrôle des prérequis, exerciseur, DM', async ({ page }) => {
+    const E = surveillerErreurs(page);
+    await connecter(page, 'Élève de Seconde (commerce)');
+    await expect(page.getByRole('heading', { name: /Bonjour/ })).toBeVisible();
+    await page.getByRole('link', { name: /Probabilités et fluctuation/ }).click();
+    await expect(page.getByTestId('plan')).toBeVisible();
+    await sansDebordement(page);
+
+    // les rappels guidés et le contrôle sont accessibles, l'activité 1 est fermée avant le contrôle
+    await expect(page.getByTestId('plan').getByRole('link', { name: /🔒 Activité 1/ })).toBeVisible();
+    await page.goto('/#/sequence/probas-2de/controle');
+    await page.getByRole('button', { name: 'Commencer le contrôle' }).click();
+    await expect(page.getByText(/Question 1/i).first()).toBeVisible();
+    await sansDebordement(page);
+
+    // exerciseur : seulement les chapitres de la classe
+    await page.goto('/#/exerciseur');
+    await expect(page.getByText(/Arbres pondérés/)).toHaveCount(0);
+    await sansDebordement(page);
+
+    // devoirs maison
+    await page.goto('/#/dm');
+    const dm = page.getByTestId('dm-eleve').first();
+    await expect(dm).toBeVisible();
+    await dm.click();
+    await expect(page.getByText(/Question 1/i).first()).toBeVisible();
+    await sansDebordement(page);
+    expect(E).toEqual([]);
+  });
+
+  test('tableur : formule française et recopie', async ({ page }) => {
+    await connecter(page, 'Élève de Première (industrie)');
+    await page.goto('/#/tableur');
+    const t = page.getByTestId('tableur');
+    await expect(t).toBeVisible({ timeout: 20_000 });
+    const fx = page.getByTestId('barre-formule');
+    await t.locator('[data-cell="A1"]').click();
+    await fx.fill('2,5');
+    await fx.press('Enter');
+    await t.locator('[data-cell="B1"]').click();
+    await fx.fill('=SOMME(A1;4)');
+    await fx.press('Enter');
+    await expect(t.locator('[data-cell="B1"]')).toHaveText('6,5');
+    await sansDebordement(page);
+  });
+});
+
+test.describe('parcours professeur (mode démo)', () => {
+  test('classes, activation, DM, suivi et export Pronote', async ({ page }) => {
+    const E = surveillerErreurs(page);
+    await connecter(page, 'Professeur');
+    await expect(page.getByTestId('carte-classe')).toHaveCount(3);
+
+    await page.goto('/#/prof/classes');
+    await expect(page.getByText('2PRO MRC').first()).toBeVisible();
+    await sansDebordement(page);
+
+    await page.goto('/#/prof/activation');
+    const m = page.getByTestId('matrice');
+    await expect(m).toBeVisible();
+    const sw = m.getByRole('switch').first();
+    const avant = await sw.getAttribute('aria-checked');
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-checked', avant === 'true' ? 'false' : 'true');
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-checked', avant!);
+
+    await page.goto('/#/prof/dm');
+    await page.locator('[data-testid^="dm-"] a').first().click();
+    await expect(page.getByTestId('suivi-dm')).toBeVisible();
+    await expect(page.getByTestId('suivi-dm').getByText(/Rendu|En cours|Non commencé|En retard/).first()).toBeVisible();
+    const tel = page.waitForEvent('download');
+    await page.getByRole('button', { name: /CSV Pronote/ }).first().click();
+    const f = await tel;
+    expect(f.suggestedFilename()).toMatch(/\.csv$/);
+    await sansDebordement(page);
+
+    await page.goto('/#/prof/dm/nouveau');
+    await expect(page.getByText(/individualis/i).first()).toBeVisible();
+    await sansDebordement(page);
+    expect(E).toEqual([]);
+  });
+});

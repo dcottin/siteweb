@@ -41,9 +41,9 @@ export default function Layout({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 text-sm">
-            {a.demo && <span className="rounded-md bg-amber-100 px-2 py-0.5 font-bold text-amber-800">Mode démo</span>}
+            {a.demo && <span className="rounded-md bg-amber-100 px-2 py-0.5 font-bold whitespace-nowrap text-amber-800">Démo</span>}
             {p?.role === 'teacher' && (
-              <select aria-label="Filière de l'aperçu" className="rounded-md border border-indigo-200 px-1 py-1 text-sm" value={a.filiere} onChange={(e) => a.setFiliereApercu(e.target.value as never)}>
+              <select aria-label="Filière de l'aperçu" className="max-w-[9rem] rounded-md border border-indigo-200 px-1 py-1 text-sm" value={a.filiere} onChange={(e) => a.setFiliereApercu(e.target.value as never)}>
                 {FILIERES.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.ic} {f.court}
@@ -54,13 +54,13 @@ export default function Layout({ children }: { children: ReactNode }) {
             {p && (
               <button
                 type="button"
-                className="btn sec petit"
+                className="btn sec petit whitespace-nowrap"
                 onClick={async () => {
                   await a.deconnecter();
                   nav('/connexion');
                 }}
               >
-                Se déconnecter
+                Déconnexion
               </button>
             )}
           </div>

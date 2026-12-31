@@ -172,14 +172,27 @@ begin
 end;
 $$;
 
--- séquences de chaque niveau (même liste que CATALOGUE dans src/content/index.ts)
+-- catalogue des séquences (même liste que CATALOGUE dans src/content/index.ts).
+-- Ajouter une séquence = ajouter une ligne ici ; les fonctions et politiques ne changent pas.
+create table if not exists public.sequences (
+  id text primary key,
+  niveau text not null check (niveau in ('2de', '1re', 'Tle')),
+  parties int not null default 3 check (parties between 1 and 10)
+);
+insert into public.sequences (id, niveau, parties) values
+  ('probas-2de', '2de', 3),
+  ('probas-1re', '1re', 3),
+  ('probas-tle', 'Tle', 3)
+on conflict (id) do nothing;
+
+-- clés ouvertes par défaut pour une nouvelle classe : toutes les séquences de son niveau
 create or replace function public.activations_defaut(p_niveau text) returns text[]
-language sql immutable as $$
-  select array_agg(c) from (
-    select unnest(array['seq:' || s, 'exo:' || s]) as c from (select case p_niveau when '2de' then 'probas-2de' when '1re' then 'probas-1re' else 'probas-tle' end as s) x
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(c), '{}') from (
+    select unnest(array['seq:' || s.id, 'exo:' || s.id]) as c from sequences s where s.niveau = p_niveau
     union all
-    select unnest(array['partie:' || s || ':' || k, 'act:' || s || ':' || k, 'cours:' || s || ':' || k, 'ex:' || s || ':' || k])
-    from (select case p_niveau when '2de' then 'probas-2de' when '1re' then 'probas-1re' else 'probas-tle' end as s) x, generate_series(0, 2) k
+    select unnest(array['partie:' || s.id || ':' || k, 'act:' || s.id || ':' || k, 'cours:' || s.id || ':' || k, 'ex:' || s.id || ':' || k])
+    from sequences s, generate_series(0, s.parties - 1) k where s.niveau = p_niveau
   ) y;
 $$;
 
@@ -350,6 +363,11 @@ alter table public.tentatives enable row level security;
 alter table public.devoirs enable row level security;
 alter table public.devoirs_classes enable row level security;
 alter table public.copies enable row level security;
+alter table public.sequences enable row level security;
+
+-- catalogue : lecture seule pour tous les comptes ; modifiable seulement depuis l'éditeur SQL (service)
+drop policy if exists sequences_lire on public.sequences;
+create policy sequences_lire on public.sequences for select to authenticated using (true);
 
 drop policy if exists profil_lire on public.profiles;
 create policy profil_lire on public.profiles for select to authenticated

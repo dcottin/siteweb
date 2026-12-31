@@ -27,7 +27,10 @@ export function telecharger(nom: string, contenu: string, type = 'text/csv;chars
   const b = new Blob([contenu], { type });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(b);
-  a.download = nom;
+  // nom de fichier en ASCII : certains navigateurs ignorent un nom accentué pour un fichier blob
+  a.download = nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-');
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

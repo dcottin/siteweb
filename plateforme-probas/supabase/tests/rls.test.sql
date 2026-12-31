@@ -150,6 +150,21 @@ do $$ declare a text; b text; begin
   if not (select archivee from classes where nom = '2PRO A') then raise exception 'classe non archivée'; end if;
 end $$;
 
+-- catalogue des séquences : lisible, non modifiable par un professeur ou un élève
+set role authenticated;
+select pg_temp.en('00000000-0000-0000-0000-00000000000a');
+do $$
+begin
+  if (select count(*) from sequences) <> 3 then raise exception 'catalogue illisible'; end if;
+  begin
+    insert into sequences values ('pirate', '2de', 3);
+    raise exception 'catalogue modifiable par un compte';
+  exception when insufficient_privilege then null; end;
+  if array_length(public.activations_defaut('1re'), 1) <> 14 then raise exception 'activations_defaut 1re : 14 clés attendues'; end if;
+  if not ('ex:probas-tle:2' = any(public.activations_defaut('Tle'))) then raise exception 'activations_defaut Tle incomplet'; end if;
+end $$;
+reset role;
+
 -- anon ne lit rien et ne peut que vérifier un code
 set role anon;
 do $$ begin

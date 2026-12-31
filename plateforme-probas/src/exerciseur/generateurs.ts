@@ -116,8 +116,8 @@ export const GENERATEURS: Generateur[] = [
         p = rnd(k / n, 2),
         m = pick([200, 300, 500]);
       if (lv === 1)
-        return qcm(`${E.phrase(n, k)} Quelle est la meilleure estimation de la probabilité de cet événement ?`, `Environ ${nf(p)}`, ['Exactement 0,5', `Environ ${nf(rnd(1 - p, 2))}`, `Environ ${nf(rnd(p / 10, 3))}`], 'Sur un très grand échantillon, la fréquence est proche de la probabilité.');
-      return num(`${E.phrase(n, k)} Avec la probabilité estimée, arrondie au centième, combien de cas faut-il prévoir sur ${m} ${E.unite} ?`, rnd(p * m, 2), `${nf(p)} × ${m} = ${nf(p * m)}`, { hint: 'Multiplier la probabilité estimée par le nombre de cas.' });
+        return qcm(`${E.phrase(n, k)} Choisir la meilleure estimation de la probabilité de cet événement.`, `Environ ${nf(p)}`, ['Exactement 0,5', `Environ ${nf(rnd(1 - p, 2))}`, `Environ ${nf(rnd(p / 10, 3))}`], 'Sur un très grand échantillon, la fréquence est proche de la probabilité.');
+      return num(`${E.phrase(n, k)} Calculer le nombre de cas à prévoir sur ${m} ${E.unite}, avec la probabilité estimée arrondie au centième.`, rnd(p * m, 2), `${nf(p)} × ${m} = ${nf(p * m)}`, { hint: 'Multiplier la probabilité estimée par le nombre de cas.' });
     }
   },
   {
@@ -189,7 +189,7 @@ export const GENERATEURS: Generateur[] = [
         ['A ∩ ¬B', `${l1} et ${c2}`]
       ];
       const k = lv === 1 ? R(0, 1) : R(0, 3);
-      return qcm(`On choisit ${c.croise.individu} au hasard. On note A : « ${A} » et B : « ${B} ». Quelle phrase traduit l'événement ${L[k][0]} ?`, L[k][1], L.filter((_, i) => i !== k).map((x) => x[1]), '« ∩ » se lit « et », « ∪ » se lit « ou », « ¬A » est le contraire de A.');
+      return qcm(`On choisit ${c.croise.individu} au hasard. On note A : « ${A} » et B : « ${B} ». Choisir la phrase qui traduit l'événement ${L[k][0]}.`, L[k][1], L.filter((_, i) => i !== k).map((x) => x[1]), '« ∩ » se lit « et », « ∪ » se lit « ou », « ¬A » est le contraire de A.');
     }
   },
   {

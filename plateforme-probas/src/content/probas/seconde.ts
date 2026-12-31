@@ -980,8 +980,8 @@ export function chargerSeconde(): void {
     B.push(
       H('1. Avec un tableau'),
       SIT(
-        "Avant un duel, l'application donne au hasard un avatar à chacun des deux joueurs. Il y a 4 avatars : chat, lion, ours et panda. Les deux joueurs peuvent recevoir le même avatar. Quelle est la probabilité que cela arrive ?",
-        { t: 'Le duel', f: avatars }
+        "Avant une partie en ligne, l'application donne au hasard un avatar à chacun des deux joueurs. Il y a 4 avatars : chat, lion, ours et panda. Les deux joueurs peuvent recevoir le même avatar. Quelle est la probabilité que cela arrive ?",
+        { t: 'La partie en ligne', f: avatars }
       ),
       X(
         'Compter toutes les possibilités.',
@@ -1062,7 +1062,7 @@ export function chargerSeconde(): void {
       H('2. Avec un arbre'),
       ACT_(
         "Suite de l'activité",
-        "À la fin du duel, le joueur doit dire si trois affirmations sont vraies ou fausses. Il ne connaît pas les réponses et répond au hasard. Il gagne un bonus s'il a au moins deux réponses justes sur trois."
+        "À la fin de la partie, le joueur doit dire si trois affirmations sont vraies ou fausses. Il ne connaît pas les réponses et répond au hasard. Il gagne un bonus s'il a au moins deux réponses justes sur trois."
       ),
       C(
         'Pourquoi un tableau à double entrée ne suffit-il plus ?',

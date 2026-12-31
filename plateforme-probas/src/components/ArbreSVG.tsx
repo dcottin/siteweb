@@ -57,7 +57,7 @@ export default function ArbreSVG({ spec, champs, valeurs, onChange, etats, desac
   const coul = (chemin: boolean) => (chemin ? '#E8590C' : '#5B4BDB');
   return (
     <div className="relative mx-auto w-full" style={{ maxWidth: 560 }} data-arbre="interactif">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Arbre pondéré">
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Arbre pondéré" data-testid="arbre-svg">
         <defs>
           {['v', 'o'].map((c) => (
             <marker key={c} id={`fl-${c}`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">

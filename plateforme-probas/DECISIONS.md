@@ -1,0 +1,79 @@
+# Décisions techniques, ergonomiques et pédagogiques
+
+Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
+
+## Dépôt, dossier, branche
+- **Dépôt** : `dcottin/siteweb`, le seul dépôt du projet. La demande ne le précisait pas.
+- **Dossier** : `plateforme-probas/`, un dossier neuf. Aucun autre dossier du dépôt n'est modifié, en particulier `entrainement/` (« Maths en série »).
+- **Branche** : `feat/react-probas-plateforme`. Aucune fusion dans `main` : c'est à décider après relecture.
+- **Sources de référence** : `APPLI-ENTRAINEMENT/src/*.js` et `reprise/reprise-maths-en-serie.md` (le « REPRISE.md » de la demande). Elles sont lues, jamais modifiées.
+
+## Pile technique
+- **Socle** : React 19, TypeScript strict, Vite 8, Tailwind CSS 4, react-router 7.
+- **Routeur** : `HashRouter`. Les adresses en `#/…` marchent sur GitHub Pages sans règle de réécriture. Le build utilise `base: './'`, donc le même `dist/` sert sur Pages (sous-dossier) et sur Vercel (racine).
+- **Polices** : Nunito pour le texte, STIX Two Text pour les variables. Elles sont **auto-hébergées** (`@fontsource`), sans Google Fonts : aucune requête vers un tiers, ce qui compte pour le RGPD des mineurs.
+- **Découpage du code** : moteur tableur, Supabase, contenus et pages professeur sont chargés à la demande. Le moteur tableur pèse 785 kB et n'est téléchargé qu'à l'ouverture d'un tableur.
+- **Tableur : HyperFormula 3.5 (licence GPL v3, `licenseKey: 'gpl-v3'`)**. La version 4 n'est plus open source : elle affiche `#LIC!` sans clé commerciale.
+  - Langue `frFR` : séparateur `;` et virgule décimale.
+  - `FREQUENCE`, `ORDONNEE.ORIGINE`, `PREVISION` et `PREVISION.LINEAIRE` sont ajoutées par un greffon, car elles manquent à HyperFormula.
+  - La recopie décale les références relatives et garde les `$`.
+  - Annuler et rétablir passent par la pile du moteur.
+  - Le copier-coller utilise du texte tabulé, comme Calc et Excel.
+  - Les graphiques sont en SVG (barres, courbe, nuage).
+- **GPL** : le code de l'application est public dans `dcottin/siteweb`, ce qui est compatible avec la GPL d'HyperFormula.
+
+## Contenus
+- **Migration automatique** : `scripts/migrer-sources.mjs` convertit `probas0/2/1/T.js`, `probas_ex.js` et `sequence.js` en modules TypeScript (`src/content/probas/`). Ces modules sont générés : ne pas les modifier à la main. Pour corriger un énoncé, ajouter une entrée à la liste `CORRECTIONS` du script, puis relancer :
+  `node scripts/migrer-sources.mjs /chemin/APPLI-ENTRAINEMENT/src`.
+- **Corrections appliquées pendant la migration**, pour respecter les règles de REPRISE.md :
+  - les contextes déjà pris sont remplacés : cartes → photos ou jetons, et « duel » → « partie en ligne » dans l'activité de dénombrement de Seconde ;
+  - les questions oui/non devinables deviennent des QCM à 3 ou 4 réponses argumentées ;
+  - les arbres pondérés portent un marqueur `data-arbre="pondere"`. Les tests vérifient qu'aucun n'apparaît en Seconde ni en Première.
+- **Animations** : les films de Maths en série (`film8.js`) ne sont pas portés. Chaque animation est remplacée, au même endroit, par un **schéma interactif** de la même famille, pour les 21 animations : roue, simulateur, tableau de dénombrement, tableau croisé, diagramme, arbre (Terminale seulement).
+- **Filières** :
+  - `src/data/filieres.ts` liste le tronc commun et 5 filières : Industrie/Maintenance, Commerce/Vente, Gestion/Administration, Hôtellerie/Restauration, Sanitaire et social.
+  - `src/content/filieres/` fournit, pour chaque filière et chaque niveau, des contextes pour l'exerciseur, un petit exercice ajouté à chaque série, une séance d'approfondissement « Ma filière » et un problème métier.
+  - Tout s'active selon la filière de la classe. Le professeur choisit la filière d'aperçu dans l'en-tête.
+- **Formulation de l'exerciseur** : les consignes sont à l'infinitif (« Calculer le nombre de cas à prévoir… »), jamais à la forme interrogative.
+
+## Pédagogie et affichage
+- **Format séquence** :
+  - rappels guidés, puis contrôle des prérequis de 10 questions sur 20 (la suite s'ouvre au-dessus de 15) ;
+  - pour chaque partie : Activité k (découverte, « Ce que je retiens », « J'applique »), puis Cours k (une notion par écran) ;
+  - exercices sur 3 niveaux, ouverts après l'activité **ou** le cours, validés à 75 % du premier coup ;
+  - puis simulation (Seconde), problèmes, séance de filière, jeux, bilan de 15 questions et fiche A4.
+- **Aucun taux de réussite affiché aux élèves** (règle de Dc pour Maths en série). L'exerciseur montre une étiquette de maîtrise : « À travailler », « En voie de maîtrise », « Maîtrisé ». Le professeur voit les taux.
+- **Maîtrise d'une compétence** : réussite du premier coup sur les 20 dernières tentatives, pondérée par la difficulté (0,75 + 0,25 × niveau). Il faut au moins 3 réponses pour afficher une étiquette.
+- **Validation des réponses** :
+  - virgule ou point, espaces, fraction équivalente (`1/4` = `0,25`), pourcentage quand la question le permet ;
+  - tolérance par défaut de 5 × 10⁻⁵, pour qu'une valeur exacte arrondie au dix-millième soit acceptée ;
+  - pour une question « arrondir », la fraction exacte est aussi acceptée ;
+  - un DM peut imposer une tolérance plus large.
+- **Disposition** :
+  - à partir de 1080 px : une colonne de gauche d'un tiers (au moins 340 px, collante) pour la situation et les données, et deux tiers à droite pour la question, la réponse, l'aide et la correction ;
+  - en dessous de 1080 px, la situation est reprise au-dessus de la question ;
+  - le plan de séquence est toujours une barre en haut, qui défile horizontalement.
+- **Pas de mot ni de case isolés sur une ligne** : portage de `soigne` et `colle_`. Sur téléphone, l'en-tête est raccourci (« Démo », « Déconnexion »).
+
+## Comptes, sécurité, DM
+- **Mode démo** : il s'active dès qu'une variable `VITE_SUPABASE_*` manque. Les données restent dans le `localStorage` du navigateur. Comptes : `prof@demo.fr`, `eleve2de@demo.fr`, `eleve1re@demo.fr`, `eleveTle@demo.fr`, tous avec le mot de passe `demo`. Le service démo applique les mêmes règles que la base : rôles, activations, copies verrouillées.
+- **Rôle `teacher`** : personne ne peut se l'attribuer. Le déclencheur `verrou_profil` refuse tout changement de rôle, de classe ou d'e-mail par un client. Le compte de Dc devient professeur par `seed.sql`, exécuté dans l'éditeur SQL de Supabase.
+- **Activations** : une clé n'est ouverte que si elle et ses parents le sont. La règle est la même en TypeScript (`cleOuverte`) et en SQL (`cle_ouverte`). Une progression ou une tentative sur un chapitre fermé est refusée par la base.
+- **Catalogue SQL** : la table `sequences` donne les séquences de chaque niveau. Ajouter une séquence revient à ajouter une ligne, sans toucher aux fonctions ni aux politiques.
+- **Mot de passe oublié** : avec Supabase, l'élève reçoit un e-mail de réinitialisation (bouton du professeur ou lien de connexion). En démo, le professeur obtient un mot de passe provisoire.
+- **Sujets individualisés** : la graine est `hash(dm_id + student_id)` (FNV-1a 32 bits). Le professeur régénère exactement la copie de chaque élève. Les copies sont **recorrigées à partir des saisies** et jamais à partir des verdicts enregistrés.
+- **Note** : points × meilleure part juste, ramenés sur 20 et arrondis au dixième. La note ajustée par le professeur remplace la note automatique.
+- **Export Pronote** :
+  - CSV en UTF-8 avec BOM, séparateur `;`, virgule décimale, fins de ligne CRLF ;
+  - colonnes Nom, Prénom, Note, Appréciation, élèves triés par nom ;
+  - un devoir non rendu est noté `N.Rdu` ;
+  - les noms de fichiers sont en ASCII, car certains navigateurs ignorent un nom accentué.
+- **Export PDF** : impression du navigateur, avec une feuille de style A4 dédiée. Elle sert pour la fiche de séquence et pour le relevé du professeur.
+- **RGPD** :
+  - la base est hébergée dans l'UE (à choisir à la création du projet) ;
+  - la purge de fin d'année supprime progressions, tentatives et copies, détache les élèves et archive la classe ;
+  - le professeur doit retaper le nom de la classe pour confirmer.
+
+## Limites connues
+- Les contenus migrés reprennent les questions de Maths en série telles quelles, à part les corrections listées plus haut. Une relecture par Dc reste nécessaire avant d'utiliser l'application en classe.
+- `noUnusedLocals` est désactivé : les modules générés gardent des variables utilitaires communes à tous les fichiers sources.

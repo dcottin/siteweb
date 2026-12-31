@@ -94,6 +94,9 @@ const CORRECTIONS = {
   'probas2.js': [
     ["On tire deux cartes, l'une après l'autre et sans remise, parmi ${n} cartes numérotées de 1 à ${n}. Calculer la probabilité que la carte 1 fasse partie des deux cartes tirées.", "On tire deux jetons, l'un après l'autre et sans remise, parmi ${n} jetons numérotés de 1 à ${n}. Calculer la probabilité que le jeton 1 fasse partie des deux jetons tirés."],
     ['Carte 1 en premier', 'Jeton 1 en premier'],
+    ["SIT('Avant un duel, l\\'application", "SIT('Avant une partie en ligne, l\\'application"],
+    ["{ t: 'Le duel'", "{ t: 'La partie en ligne'"],
+    ["À la fin du duel, le joueur", "À la fin de la partie, le joueur"],
     ['Carte 1 en second', 'Jeton 1 en second'],
     ["['tirent une carte dans un jeu, puis la remettent', 'de cartes rouges']", "['tirent un jeton dans un sac, puis le remettent', 'de jetons rouges']"]
   ],
