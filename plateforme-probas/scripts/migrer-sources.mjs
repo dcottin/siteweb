@@ -97,6 +97,9 @@ const CORRECTIONS = {
     ['Carte 1 en second', 'Jeton 1 en second'],
     ["['tirent une carte dans un jeu, puis la remettent', 'de cartes rouges']", "['tirent un jeton dans un sac, puis le remettent', 'de jetons rouges']"]
   ],
+  'probas0.js': [
+    ["o.t || 'Arbre pondéré')", "o.t || 'Arbre pondéré').replace('<svg', '<svg data-arbre=\"pondere\"')"]
+  ],
   'probasT.js': [
     ["C(`${t}. Les deux épreuves sont-elles indépendantes ?`, o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "C(`${t}. Que peut-on dire des deux épreuves ?`, o ? 'Elles sont indépendantes : la première ne change pas les probabilités de la seconde' : 'Elles ne sont pas indépendantes : la première change les probabilités de la seconde', [o ? 'Elles ne sont pas indépendantes : la première change les probabilités de la seconde' : 'Elles sont indépendantes : la première ne change pas les probabilités de la seconde', 'Elles donnent forcément le même résultat']"],
     ["C('Les événements A et B sont-ils indépendants ?', o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "C('Que peut-on conclure ?', o ? 'A et B sont indépendants, car P(A ∩ B) = P(A) × P(B)' : 'A et B ne sont pas indépendants, car P(A ∩ B) ≠ P(A) × P(B)', [o ? 'A et B ne sont pas indépendants, car P(A ∩ B) ≠ P(A) × P(B)' : 'A et B sont indépendants, car P(A ∩ B) = P(A) × P(B)', 'A et B sont incompatibles, car P(A ∩ B) = 0']"],

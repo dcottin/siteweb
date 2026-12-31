@@ -54,9 +54,18 @@ export type Reponse = string | string[] | [number, number] | Record<string, stri
 const champJuste = (f: Champ, saisie: string, o: OptionsLecture, tol = 0): boolean =>
   f.opts || typeof f.a === 'string' ? String(saisie) === String(f.a) : memeNombre(lireNombre(saisie, o), f.a as number, f.tol ?? tol);
 
+/** Tolérance par défaut : une valeur exacte arrondie au dix-millième est acceptée (1/3 ≈ 0,3333). */
+export const TOL_DEFAUT = 5e-5;
+
+export interface OptionsJuge {
+  /** tolérance absolue imposée (réglage du professeur dans un DM) */
+  tolerance?: number;
+}
+
 /** Juge une réponse. Ne renvoie jamais la valeur attendue. */
-export function juger(q: Question, r: Reponse): Verdict {
+export function juger(q: Question, r: Reponse, oj: OptionsJuge = {}): Verdict {
   const o: OptionsLecture = { pct: q.pct };
+  const tolQ = Math.max(q.tol ?? 0, oj.tolerance ?? TOL_DEFAUT);
   switch (q.kind) {
     case 'num': {
       const v = lireNombre(String(r), o);
@@ -64,7 +73,8 @@ export function juger(q: Question, r: Reponse): Verdict {
         if (/%\s*$/.test(String(r)) && !q.pct) return { ok: false, part: 0, near: 'Écrire la réponse sous forme décimale ou de fraction, sans le signe %.' };
         return { ok: false, part: 0, near: 'Écrire seulement un nombre, par exemple 0,25 ou 1/4.' };
       }
-      const ok = memeNombre(v, q.a, q.tol);
+      const fraction = /\d\s*\/\s*\(?-?\d/.test(String(r));
+      const ok = memeNombre(v, q.a, tolQ) || (fraction && q.round !== undefined && memeNombre(Math.round(v * 10 ** q.round) / 10 ** q.round, q.a));
       if (ok) return { ok, part: 1 };
       if (q.round !== undefined && Math.abs(v - q.a) <= 0.5 * 10 ** -q.round + 1e-9) return { ok, part: 0, near: 'Presque : vérifier l\u2019arrondi.' };
       if (q.unit === '%' && memeNombre(v * 100, q.a)) return { ok, part: 0, near: 'C\u2019est l\u2019écriture décimale : la réponse est attendue en pourcentage.' };
@@ -90,9 +100,9 @@ export function juger(q: Question, r: Reponse): Verdict {
       const exp = q.fields.slice();
       if (q.kind === 'multi')
         (q.swap || []).forEach(([a, b]) => {
-          if (!champJuste(exp[a], s[a], o, q.tol) && champJuste(exp[b], s[a], o, q.tol)) [exp[a], exp[b]] = [exp[b], exp[a]];
+          if (!champJuste(exp[a], s[a], o, tolQ) && champJuste(exp[b], s[a], o, tolQ)) [exp[a], exp[b]] = [exp[b], exp[a]];
         });
-      const cases = exp.map((f, i) => champJuste(f, s[i] ?? '', o, q.tol));
+      const cases = exp.map((f, i) => champJuste(f, s[i] ?? '', o, tolQ));
       const bons = cases.filter(Boolean).length;
       const ok = bons === cases.length;
       return {
@@ -128,3 +138,27 @@ export function juger(q: Question, r: Reponse): Verdict {
 
 /** Écriture française d'une réponse numérique attendue (corrigés). */
 export const ecrireReponse = (f: Champ): string => (typeof f.a === 'number' ? nf(f.a) : f.a);
+
+const ecrit = (a: number | string): string => (typeof a === 'number' ? String(a).replace('.', ',') : a);
+
+/** Réponse juste, sous la forme que saisirait un élève (tests, démonstration, corrigés). */
+export function bonneReponse(q: Question): Reponse {
+  switch (q.kind) {
+    case 'num':
+      return ecrit(q.a);
+    case 'qcm':
+      return q.a;
+    case 'frac':
+      return [String(q.a[0]), String(q.a[1])];
+    case 'multi':
+    case 'arbre':
+      return q.fields.map((f) => ecrit(f.a));
+    case 'match':
+      return Object.fromEntries(q.pairs);
+    case 'place':
+      return [q.a[0], q.a[1]];
+    case 'order':
+    case 'check':
+      return q.a.slice();
+  }
+}

@@ -27,6 +27,8 @@ interface Base {
   tol?: number;
   /** accepter un pourcentage pour une proportion (25 % = 0,25) */
   pct?: boolean;
+  /** données à charger dans le tableur intégré (lignes de cellules) */
+  feuille?: (string | number)[][];
 }
 
 export interface QNum extends Base { kind: 'num'; a: number }

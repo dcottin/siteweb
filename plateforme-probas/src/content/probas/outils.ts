@@ -50,7 +50,7 @@ export const arbP = (n1?: any, p1?: any, n2?: any, p2?: any, o: any = {}) => {
         )
         .join(''),
     o.t || 'Arbre pondéré'
-  );
+  ).replace('<svg', '<svg data-arbre="pondere"');
 };
 /* arbre de dénombrement : N = liste des étiquettes à chaque étape (fonction du chemin déjà fait) */
 export const arbD = (N?: any, o: any = {}) => {
