@@ -380,6 +380,12 @@ sup .frc{font-size:.86em}
 .mi .dj b{color:#0E8A4D}.mi .dj .fld,.mi .dj [data-f]{display:inline}
 .mi .dj div div,.mi .dj p{margin:0!important;padding:0!important;min-height:0!important;line-height:1.6;gap:4px}
 
+.pas-m{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:var(--soft);margin:0 0 12px}.pas-m span{display:flex;gap:6px}.pas-m i{width:26px;height:7px;border-radius:4px;background:var(--line)}.pas-m i.ok{background:#B9B0F5}.pas-m i.on{background:var(--pri)}
+.act-m{margin:12px 0 0}.memo #hidt{margin:6px 0 0}.memo #tst{margin-top:16px}.memo .two .btn:disabled{opacity:.4}
+.mc{color:transparent!important;background:#E4E0FB;border-radius:6px;cursor:pointer;-webkit-user-select:none;user-select:none}.mc *{visibility:hidden}
+.rn{border:2px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}.rn>summary{padding:12px 14px;font-weight:800;cursor:pointer}.rn>summary span{display:inline-block;margin-right:8px;font-size:12.5px;color:#C92A2A;font-weight:900}.rn .cle-b{margin:0 8px 8px}
+.mc{display:inline-block;min-width:48px}.memo>.link{display:table}
+
 /* =====================================================================
    Affichage selon l'écran. Téléphone : une colonne (style.css).
    Tablette (640 px et plus) : deux colonnes de cartes.
@@ -508,7 +514,7 @@ sup .frc{font-size:.86em}
   .flot .blc{scroll-margin-top:160px}
 }
 </style></head>
-<body><script>(()=>{const V="9f8a6020f8";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
+<body><script>(()=>{const V="14b8b3305b";if(!location.protocol.startsWith('http'))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(v=>{v=v.trim();if(!/^[0-9a-f]{10}$/.test(v)||v===V||sessionStorage.mes_maj===v)return;sessionStorage.mes_maj=v;const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}).catch(()=>{})})()</script><div id="app" class="app"></div>
 <script>window.MES_API = '';</script>
 <script>/* ===== Banque d'exercices de « Maths en série » =====
    Chaque compétence a un générateur gen(niveau) avec niveau = 1, 2 ou 3.
@@ -13105,11 +13111,43 @@ function seqPartie(i, k, refaire) {
     }
   });
 }
-function seqMemo(i) { // tous les encadrés du cours déjà rencontrés
-  const L_ = seqDe(i).parties.map((p, k) => { const z = sqz(i).p[k], B = numerote(blocsDe(i, k)); return [p.t, B.filter((b, n) => (b.d && b.d !== 'rap' || b.h !== undefined) && (PROF || z && (z.fin || n < z.b)))]; }).filter(x => x[1].some(b => b.d));
+/* « Mon cours » : un sommaire, puis une seule notion par écran, et les exemples du cours refaits avec d'autres nombres */
+const memoSect = i => seqDe(i).parties.map((p, k) => { // [{ h, d : encadrés, vu, ex }] pour chaque partie
+  const z = sqz(i).p[k], L_ = []; let c;
+  numerote(blocsDe(i, k)).forEach((b, n) => { const vu = PROF || !!z && (!!z.fin || n < z.b); if (b.h !== undefined) L_.push(c = { h: b.h, k, s: L_.length, d: [], ex: false, fin: true }); if (!c) return; if (b.d && b.d !== 'rap') c.d.push({ b, vu }); if (b.ex !== undefined) c.ex = true; if (!vu) c.fin = false; });
+  return L_.filter(x => x.d.length);
+});
+const memoPages = i => memoSect(i).flat().flatMap(c => c.d.filter(x => x.vu).map((x, n) => ({ c, b: x.b, der: n === c.d.length - 1 })));
+let motsCaches = false;
+function seqMemo(i) {
+  const M = memoSect(i), P_ = memoPages(i), fait = sqz(i).mem || {};
   app.className = 'app'; window.scrollTo(0, 0);
-  app.innerHTML = `<main class="flot"><button class="link" id="up">← ${course().units[i].t}</button><h1>📖 Mon cours</h1>${L_.length ? L_.map(([t, B], k) => `<h2 class="dif">Partie ${k + 1} · ${t}</h2>${B.filter((b, n) => b.d || (B[n + 1] && B[n + 1].d)).map(b => b.d ? cleHTML(b) : `<h3>${b.h}</h3>`).join('')}`).join('') : say('Ton cours se remplit au fur et à mesure des parties. Commence la partie 1 !', 'think')}</main>`;
-  $('#up').onclick = () => retourSeq(i); app.querySelectorAll('[data-film]').forEach(z => { z.onclick = () => film(z.dataset.film); });
+  app.innerHTML = `<main class="flot"><button class="link" id="up">← ${course().units[i].t}</button><h1>📖 Mon cours</h1>${P_.length ? `<p class="muted" style="margin:0">Choisir une notion à revoir.</p>${M.map((L_, k) => `<h2 class="dif">Partie ${k + 1} · ${seqDe(i).parties[k].t}</h2><div class="somm">${L_.map((c, n) => { const o = c.d[0].vu, d = P_.findIndex(x => x.c.k === k && x.c.s === c.s); return `<button class="exo ${o ? '' : 'lock'}" data-m="${o ? d : ''}"><span class="nb">${o ? n + 1 : '🔒'}</span><b>${c.h.replace(/^\d+\. /, '')}<small>${o ? c.d.filter(x => x.vu).map(x => sansTitre(x.b.t)).join(' · ') : 'Pas encore vu dans le cours-activité'}</small></b><span class="sc">${fait[k + '-' + c.s] ? '✅' : o ? '›' : ''}</span></button>`; }).join('')}</div>`).join('')}` : say('Ton cours se remplit au fur et à mesure des parties. Commence la partie 1 !', 'think')}</main>`;
+  $('#up').onclick = () => retourSeq(i);
+  app.querySelectorAll('[data-m]').forEach(z => { z.onclick = () => z.dataset.m === '' ? toast('🔒 Cette notion s\'ouvre quand elle a été vue dans le cours-activité.') : seqNotion(i, +z.dataset.m); });
+}
+function seqNotion(i, n) {
+  const P_ = memoPages(i), x = P_[n], c = x.c, S_ = P_.filter(y => y.c.k === c.k && y.c.s === c.s), r = S_.indexOf(x), ex = x.der && c.ex && c.fin, suiv = n + 1 < P_.length;
+  app.className = 'app'; window.scrollTo(0, 0);
+  app.innerHTML = `<main class="flot memo"><button class="link" id="up">← Mon cours</button><span class="tag">Partie ${c.k + 1} · ${seqDe(i).parties[c.k].t}</span><h1>${c.h.replace(/^\d+\. /, '')}</h1>${S_.length > 1 ? `<div class="pas-m"><span>${S_.map((_, z) => `<i class="${z === r ? 'on' : z < r ? 'ok' : ''}"></i>`).join('')}</span>${r + 1} sur ${S_.length}</div>` : ''}${cleHTML(x.b)}
+  <div class="act-m"><button class="btn sec mini" id="hid"></button></div><p class="muted small" id="hidt"></p>
+  ${ex ? '<button class="btn" id="tst">✏️ M\'entraîner sur cette notion</button>' : ''}<div class="two"><button class="btn sec" id="pr" ${n ? '' : 'disabled'}>‹ Précédent</button><button class="btn ${ex ? 'sec' : ''}" id="sv">${suiv ? 'Suivant ›' : 'Terminer'}</button></div></main>`;
+  const mots = [...app.querySelectorAll('b.cle')], maj = () => { mots.forEach(m => m.classList.toggle('mc', motsCaches)); $('#hid').textContent = motsCaches ? '👁️ Afficher les mots importants' : '🙈 Cacher les mots importants'; $('#hidt').textContent = motsCaches ? 'Retrouver chaque mot caché, puis appuyer sur la case pour vérifier.' : ''; };
+  if (mots.length) { maj(); mots.forEach(m => { m.onclick = () => m.classList.remove('mc'); }); $('#hid').onclick = () => { motsCaches = !motsCaches; maj(); }; } else { app.querySelector('.act-m').remove(); $('#hidt').remove(); }
+  app.querySelectorAll('[data-film]').forEach(z => { z.onclick = () => film(z.dataset.film); });
+  const apres = () => suiv ? seqNotion(i, n + 1) : seqMemo(i);
+  $('#up').onclick = () => seqMemo(i); $('#pr').onclick = () => seqNotion(i, n - 1); $('#sv').onclick = apres; if (ex) $('#tst').onclick = () => memoTest(i, n, apres, suiv);
+}
+function memoTest(i, n, apres, suiv) { // les exemples de cette notion, avec de nouvelles valeurs
+  const c = memoPages(i)[n].c, g = R(1, 1e6), B = numerote(graine('memo' + g, seqDe(i).parties[c.k].b)), T = []; let s = -1, dans = false, un = 0, tot = 0;
+  B.forEach((b, z) => { if (b.h !== undefined) { s++; dans = false; } if (s !== c.s) return; if (b.ex !== undefined) { dans = true; b.an_ = (B[z + 1] || {}).film; } else if (b.d || b.act !== undefined || b.s !== undefined) dans = false; if (dans && (b.ex !== undefined || b.q)) T.push(b); });
+  flot({ tag: 'Mon cours · entraînement', titre: c.h.replace(/^\d+\. /, ''), blocs: T, e0: T[0].no - 1, b: 0, graine: g, quitter: () => seqNotion(i, n), section: () => {},
+    note: (_, b, ok, p) => { if (b.q) { tot++; if (p) un++; } },
+    fin: e => {
+      const z = sqz(i); (z.mem = z.mem || {})[c.k + '-' + c.s] = 1; save(); beep('end');
+      e.innerHTML = `<div class="card" style="text-align:center"><h2>Entraînement terminé</h2><p>${un} question${un > 1 ? 's' : ''} juste${un > 1 ? 's' : ''} du premier coup sur ${tot}.</p><button class="btn" id="ns">${suiv ? 'Notion suivante' : 'Retour au sommaire du cours'}</button><button class="btn sec" id="re">Recommencer avec d'autres nombres</button><button class="btn sec" id="rn">Relire cette notion</button></div>`;
+      $('#ns').onclick = apres; $('#re').onclick = () => memoTest(i, n, apres, suiv); $('#rn').onclick = () => seqNotion(i, n);
+    } });
 }
 
 /* ----- 3. séries d'exercices ----- */
@@ -13119,8 +13157,9 @@ const poolDe = (i, k) => { const p = seqDe(i).parties[k]; return p.x ? [p.x] : p
 const serieDe = id => { const i = course().units.findIndex((u, k) => seqDe(k) && u.s.some(z => z[0] === id)); if (i < 0) return id; const k = partieDe(i, id); return k < 0 ? id : seqDe(i).parties[k].x || id; };
 function seqRappel(id) { // le cours de la partie, pendant un exercice
   const i = course().units.findIndex((u, k) => seqDe(k) && seqDe(k).parties.some(p => p.x === id)), k = seqDe(i).parties.findIndex(p => p.x === id), p = document.createElement('div'); p.className = 'pop';
-  p.innerHTML = `<div class="sheet"><h2>📖 ${seqDe(i).parties[k].t}</h2>${blocsDe(i, k).filter(b => b.d && b.d !== 'rap').map(b => cleHTML(b, 1)).join('')}<button class="btn sec" id="cl" style="margin-top:14px">Fermer</button></div>`;
+  p.innerHTML = `<div class="sheet"><h2>📖 ${seqDe(i).parties[k].t}</h2><p class="muted small" style="margin:0 0 10px">Ouvrir seulement la notion utile.</p>${blocsDe(i, k).filter(b => b.d && b.d !== 'rap').map(b => `<details class="rn"><summary><span>${LAB[b.d]}</span>${sansTitre(b.t)}</summary>${cleHTML(b, 1)}</details>`).join('')}<button class="btn sec" id="cl" style="margin-top:14px">Fermer</button></div>`;
   document.body.appendChild(p); p.onclick = e => { if (e.target === p || e.target.id === 'cl') p.remove(); };
+  const D_ = [...p.querySelectorAll('.rn')]; D_.forEach(d => { d.ontoggle = () => { if (d.open) D_.forEach(z => { if (z !== d) z.open = false; }); }; });
 }
 const lanceSerie = (i, k, lvl) => startLesson({ type: 'rev', serie: [i, k], lvl, pool: poolDe(i, k) });
 const placeX = (id, lv, k) => { // bilan, révisions : une question par acquis à tour de rôle
@@ -13179,7 +13218,7 @@ function seqView(i) {
   ${PROF ? '<p class="note"><b>Aperçu professeur</b> : tout est ouvert, sans passer le contrôle.' + (SEQ1[chKey(i)] ? V1_ ? ' Version 1, longue. <a href="?prof">Revenir à la version 2</a>' : ' Version 2, courte. <a href="?prof&v1">Voir la version 1, longue</a>' : '') + '</p>' : ''}
   ${st ? `<button class="btn go2" id="sgo"><small>Étape suivante</small>${st.t}</button>` : '<p class="card" style="font-weight:800">👑 Séquence terminée. Chaque partie peut être refaite avec d\'autres nombres.</p>'}
   <h2 class="dif">1. Avant de commencer</h2>${row('data-q="rap"', '🧭', 'Rappels guidés', q.rappels.map(r => r.t).join(' · '), nr >= q.rappels.length ? '✅' : `${nr} / ${q.rappels.length}`, !ouv && nr < q.rappels.length)}${row('data-q="ctl"', '📝', 'Contrôle des prérequis', `10 questions, noté sur 20. La séquence s'ouvre avec plus de ${q.seuil}.`, z.best !== undefined ? `${nf(z.best)} / 20` : '›', !ouv && nr >= q.rappels.length, !PROF && !z.ok && nr < q.rappels.length ? 'Il faut d\'abord terminer les rappels guidés.' : '')}
-  <h2 class="dif">2. Cours-activité</h2>${q.parties.map((p, k) => { const y = z.p[k], pc = y ? (y.fin ? 1 : y.b / y_len(i, k)) : 0; return `<button class="exo ${ouv && !pc && (!k || partieFinie(i, k - 1)) || pc && pc < 1 ? 'now' : ''} ${ouv ? '' : 'lock'}" data-q="p${k}" ${ouv ? '' : `data-lock="${L1}"`}><span class="nb">${ouv ? k + 1 : '🔒'}</span><b>${p.t}<small>Activité, cours et exemples à faire</small>${ouv ? barHTML(pc) : ''}</b><span class="sc">${pc === 1 ? '✅' : ouv ? '›' : ''}</span></button>`; }).join('')}${row('data-q="memo"', '📖', 'Mon cours', 'Les définitions, les propriétés et les méthodes déjà vues', '›', false, ouv ? '' : L1)}
+  <h2 class="dif">2. Cours-activité</h2>${q.parties.map((p, k) => { const y = z.p[k], pc = y ? (y.fin ? 1 : y.b / y_len(i, k)) : 0; return `<button class="exo ${ouv && !pc && (!k || partieFinie(i, k - 1)) || pc && pc < 1 ? 'now' : ''} ${ouv ? '' : 'lock'}" data-q="p${k}" ${ouv ? '' : `data-lock="${L1}"`}><span class="nb">${ouv ? k + 1 : '🔒'}</span><b>${p.t}<small>Activité, cours et exemples à faire</small>${ouv ? barHTML(pc) : ''}</b><span class="sc">${pc === 1 ? '✅' : ouv ? '›' : ''}</span></button>`; }).join('')}${row('data-q="memo"', '📖', 'Mon cours', 'Une notion à la fois, avec un entraînement', '›', false, ouv ? '' : L1)}
   <h2 class="dif">3. Exercices</h2>${q.parties.map((p, k) => { const o = ouv && partieFinie(i, k); return `<div class="ser ${o ? '' : 'lock'}"><b>${o ? '' : '🔒 '}Partie ${k + 1} · ${p.t}</b><div class="nvs">${LEVELS_.map(n => { const v = z.ex[k + '-' + n], ok = v >= SEUIL_EX; return `<button class="nv n${n}" data-q="e${k}-${n}" ${o ? '' : `data-lock="${ouv ? `Il faut d'abord terminer la partie ${k + 1} du cours.` : L1}"`}><i>${n}</i><span><b>Niveau ${n}</b></span><em class="${ok ? 'ok' : ''}">${v === undefined ? '›' : (ok ? '⭐ ' : '') + Math.round(v * 100) + ' %'}</em></button>`; }).join('')}</div></div>`; }).join('')}
   <h2 class="dif">4. Problèmes</h2>${pbSeq(i).map(([x, k]) => { const o = ouv && partieFinie(i, k); return row(`data-q="x${x}"`, EX[x].ic, EX[x].t, `Partie ${k + 1} · ${['', 'facile', 'moyen', 'difficile'][EX[x].dif]}`, exScore(x), false, o ? '' : ouv ? `Il faut d'abord terminer la partie ${k + 1} du cours.` : L1); }).join('')}
   <h2 class="dif">5. Vocabulaire et bilan</h2><div class="quick ${ouv ? '' : 'lock'}">${Object.entries(JX).map(([j, [ic, t, d]]) => `<button data-q="j${j}" ${ouv ? '' : `data-lock="${L1}"`}><span class="e">${ic}</span>${jeuxFaits(i).includes(j) ? ' ✅' : ''}<b>${t}</b><span>${d}</span></button>`).join('')}</div><div style="height:10px"></div>${row('data-q="bil"', '🏁', 'Bilan du chapitre', `${nbBil(i)} questions sur toute la séquence`, S.bilans[chKey(i)] ? S.bilans[chKey(i)] + ' / ' + nbBil(i) : '›', false, ouv && tous ? '' : ouv ? 'Il faut d\'abord terminer toutes les parties du cours.' : L1)}
