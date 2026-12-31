@@ -37,16 +37,16 @@ export default function MesDM() {
           return (
             <section key={t} className="mt-4">
               <h2 className="mb-2 text-lg font-black">{t}</h2>
-              <div className="grid gap-2">
+              <div className="liste">
                 {G.map(({ d, c }) => {
                   const st = statutSuivi(d, c || undefined, now);
                   return (
-                    <Link key={d.id} to={`/dm/${d.id}`} className="carte flex flex-wrap items-center justify-between gap-2 no-underline" data-testid="dm-eleve">
+                    <Link key={d.id} to={`/dm/${d.id}`} className="ligne" data-testid="dm-eleve">
                       <span>
                         <b className="block text-indigo-900">{d.titre}</b>
                         <span className="text-sm text-slate-600">À rendre avant le {date(d.limite)}</span>
                       </span>
-                      <span className={`rounded-md px-2 py-0.5 text-sm font-bold ${st === 'en-retard' ? 'bg-red-100 text-red-800' : st === 'rendu' ? 'bg-green-100 text-green-800' : 'bg-indigo-100 text-indigo-800'}`}>{LIBELLE_STATUT[st]}</span>
+                      <span className={`font-bold ${st === 'en-retard' ? 'text-red-700' : st === 'rendu' ? 'text-green-700' : 'text-slate-600'}`}>{LIBELLE_STATUT[st]}</span>
                     </Link>
                   );
                 })}

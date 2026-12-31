@@ -37,7 +37,7 @@ export default function Rappels() {
           return (
             <div>
               <button type="button" className="btn sec petit mb-3" onClick={() => setK(null)}>
-                ← Tous les rappels
+                Tous les rappels
               </button>
               <h2 className="mb-2 text-xl font-black">{c.seq.rappels[k].t}</h2>
               <Rappel
@@ -53,14 +53,14 @@ export default function Rappels() {
           );
         return (
           <div className="colonne">
-            <ol className="grid gap-2">
+            <ol className="liste">
               {c.seq.rappels.map((r, i) => (
                 <li key={i}>
-                  <button type="button" className="flex w-full items-center justify-between rounded-xl border-2 border-indigo-100 bg-white px-3 py-3 text-left font-bold" onClick={() => setK(i)}>
+                  <button type="button" className="ligne" onClick={() => setK(i)}>
                     <span>
                       {i + 1}. {r.t}
                     </span>
-                    <span className={vus.includes(i) ? 'text-green-700' : 'text-indigo-500'}>{vus.includes(i) ? '✓' : '→'}</span>
+                    {vus.includes(i) && <span className="etat">fait</span>}
                   </button>
                 </li>
               ))}

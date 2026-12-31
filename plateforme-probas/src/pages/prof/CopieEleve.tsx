@@ -28,8 +28,8 @@ export default function CopieEleve() {
   return (
     <div className="colonne">
       <div className="no-print flex justify-between">
-        <Link to={`/prof/dm/${d.dm.id}`} className="text-sm font-bold">
-          ← Suivi du DM
+        <Link to={`/prof/dm/${d.dm.id}`} className="retour">
+          Suivi du DM
         </Link>
         <button type="button" className="btn sec petit" onClick={() => window.print()}>
           Imprimer ou PDF
@@ -37,11 +37,11 @@ export default function CopieEleve() {
       </div>
       <h1 className="text-2xl font-black">{d.dm.titre}</h1>
       <p className="font-bold">
-        {d.e.prenom} {d.e.nom} · {d.c.nom} · {LIBELLE_STATUT[statutSuivi(d.dm, copie, new Date().toISOString())]}
+        {d.e.prenom} {d.e.nom}, {d.c.nom}, {LIBELLE_STATUT[statutSuivi(d.dm, copie, new Date().toISOString())]}
         {copie?.renduLe ? ` le ${dateFr(copie.renduLe)}` : ''}
       </p>
       <p className="text-xl font-black">
-        {nf(r.total)} / {r.max} points · {nf(r.note)} / 20{copie?.noteFinale != null ? ' (note ajustée)' : ''}
+        {nf(r.total)} / {r.max} points, soit {nf(r.note)} / 20{copie?.noteFinale != null ? ' (note ajustée)' : ''}
       </p>
       {copie?.appreciation && <p>Appréciation : {copie.appreciation}</p>}
       <ol className="mt-3 grid gap-3">
@@ -50,7 +50,7 @@ export default function CopieEleve() {
           return (
             <li key={q.k} className="carte" style={{ breakInside: 'avoid' }}>
               <p className="font-black">
-                {q.k + 1}. {q.titre} · {nf(r.points[q.k])} / {q.item.points} pt{q.item.points > 1 ? 's' : ''}
+                {q.k + 1}. {q.titre}, {nf(r.points[q.k])} / {q.item.points} pt{q.item.points > 1 ? 's' : ''}
               </p>
               <MathText src={q.question.q} mode="question" />
               {q.question.kind === 'multi' && <MathText src={q.question.body.replace(/<span data-f="\d+"><\/span>/g, '…')} />}

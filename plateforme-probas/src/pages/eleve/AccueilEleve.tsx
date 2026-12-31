@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { CATALOGUE } from '../../content/index';
 import { filiere } from '../../data/filieres';
+import { construireSequence } from '../sequence/commun';
+import MathText from '../../components/MathText';
 import { regularite, xp } from './stats';
 
 export default function AccueilEleve() {
@@ -15,50 +17,57 @@ export default function AccueilEleve() {
     );
   const seqs = CATALOGUE.filter((s) => a.ouvert(`seq:${s.id}`));
   const r = regularite(a.tentatives);
-  const f = filiere(a.classe.filiere);
+  const points = xp(a.tentatives);
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-extrabold text-indigo-700 uppercase">
-            {a.classe.nom} · {f.ic} {f.nom}
-          </p>
-          <h1 className="text-3xl font-black">Bonjour {a.profil?.prenom} !</h1>
-        </div>
-        <div className="flex gap-2">
-          <div className="carte !py-2 text-center">
-            <div className="text-xs font-bold text-slate-600">XP</div>
-            <div className="text-xl font-black">{xp(a.tentatives)}</div>
-          </div>
-          <div className="carte !py-2 text-center">
-            <div className="text-xs font-bold text-slate-600">Jours de suite</div>
-            <div className="text-xl font-black">{r.serie} 🔥</div>
-          </div>
-        </div>
+    <div className="page">
+      <div className="tete">
+        <h1>Bonjour {a.profil?.prenom}</h1>
+        <p>
+          {a.classe.nom}, {filiere(a.classe.filiere).nom.toLowerCase()}
+        </p>
       </div>
-      <h2 className="mb-2 text-xl font-black">Mes séquences</h2>
-      {seqs.length ? (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {seqs.map((s) => (
-            <Link key={s.id} to={`/sequence/${s.id}`} className="carte block no-underline hover:ring-2 hover:ring-indigo-300" data-testid={`seq-${s.id}`}>
-              <span className="text-3xl">{s.ic}</span>
-              <h3 className="mt-1 text-lg font-black text-indigo-900">{s.titre}</h3>
-              <p className="text-[15px] text-slate-700">{s.resume}</p>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <p className="carte">Aucune séquence n&apos;est ouverte pour la classe pour le moment.</p>
-      )}
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <Link to="/exerciseur" className="carte block font-black no-underline">
-          🎯 Exerciseur : s&apos;entraîner sur une compétence
+      {!seqs.length && <p>Aucune séquence n&apos;est ouverte pour la classe pour le moment.</p>}
+      {seqs.map((s) => {
+        const c = construireSequence(a, s.id);
+        const suite = c?.plan.find((e) => e.ouvert && !e.fait);
+        const faites = c?.plan.filter((e) => e.fait).length || 0;
+        return (
+          <section key={s.id} className="chapitre" data-testid={`seq-${s.id}`}>
+            <h2>
+              <Link to={`/sequence/${s.id}`}>{s.titre}</Link>
+            </h2>
+            <MathText className="mt-2 max-w-[60ch]" src={s.resume} />
+            <div className="actions">
+              {suite && (
+                <Link to={suite.to} className="btn">
+                  {faites ? 'Continuer' : 'Commencer'} : {suite.t.toLowerCase()}
+                </Link>
+              )}
+              <Link to={`/sequence/${s.id}`} className="sommaire">
+                Voir le sommaire
+              </Link>
+            </div>
+          </section>
+        );
+      })}
+      <div className="liste mt-8">
+        <Link to="/dm" className="ligne">
+          <span>
+            Devoirs maison
+            <span className="detail">À faire, en cours et rendus</span>
+          </span>
         </Link>
-        <Link to="/dm" className="carte block font-black no-underline">
-          📝 Mes devoirs maison
+        <Link to="/exerciseur" className="ligne">
+          <span>
+            Exerciseur
+            <span className="detail">S&apos;entraîner sur une seule compétence, autant que voulu</span>
+          </span>
         </Link>
-        <Link to="/tableur" className="carte block font-black no-underline">
-          📊 Tableur : feuille libre
+        <Link to="/acquis" className="ligne">
+          <span>
+            Mes acquis
+            <span className="detail">{points ? `${points} points, ${r.serie} jour${r.serie > 1 ? 's' : ''} de suite` : 'Se remplit au fil des exercices'}</span>
+          </span>
         </Link>
       </div>
     </div>

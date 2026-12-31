@@ -21,9 +21,7 @@ function Seance({ c }: { c: CtxSequence }) {
   const [justes, setJustes] = useState(0);
   return (
     <>
-      <p className="-mt-2 mb-3 font-bold text-slate-600">
-        {filiere(a.filiere).ic} {s.titre}
-      </p>
+      <p className="sous-titre">{s.titre}</p>
       <Flux
         key={graine}
         blocs={blocs}

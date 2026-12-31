@@ -11,7 +11,7 @@ test.describe('parcours élève (mode démo)', () => {
     await sansDebordement(page);
 
     // les rappels guidés et le contrôle sont accessibles, l'activité 1 est fermée avant le contrôle
-    await expect(page.getByTestId('plan').getByRole('link', { name: /🔒 Activité 1/ })).toBeVisible();
+    await expect(page.getByTestId('plan').getByRole('link', { name: 'Activité 1' })).toHaveAttribute('aria-disabled', 'true');
     await page.goto('/#/sequence/probas-2de/controle');
     await page.getByRole('button', { name: 'Commencer le contrôle' }).click();
     await expect(page.getByText(/Question 1/i).first()).toBeVisible();

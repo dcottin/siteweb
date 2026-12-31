@@ -7,14 +7,14 @@ export default function FeuilleLibre() {
   const a = useApp();
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-black">Tableur · feuille libre</h1>
+      <h1 className="mb-2 text-2xl font-black">Tableur</h1>
       <Tableur stockage={`plateforme-probas:feuille:${a.profil?.id || 'invite'}`} hauteur={560} />
       <details className="carte mt-3">
         <summary className="cursor-pointer font-black">Fonctions disponibles (en français)</summary>
         <ul className="mt-2 grid gap-1 text-[15px] sm:grid-cols-2">
           {AIDE_FONCTIONS.map((f) => (
             <li key={f.nom}>
-              <b className="font-mono">{f.syntaxe}</b> · {f.role}
+              <b className="font-mono">{f.syntaxe}</b> : {f.role}
             </li>
           ))}
         </ul>

@@ -27,34 +27,34 @@ export default function FicheEleve() {
   return (
     <div className="colonne">
       <Link to={`/prof/suivi/${d.c.id}`} className="no-print text-sm font-bold">
-        ← Suivi de {d.c.nom}
+        Suivi de {d.c.nom}
       </Link>
       <h1 className="text-2xl font-black">
         {d.e.prenom} {d.e.nom}
       </h1>
       <p className="text-slate-600">
-        {d.c.nom} · {d.e.email} · dernière activité : {dateFr(r.derniere)}
+        {d.c.nom}, {d.e.email}, dernière activité : {dateFr(r.derniere)}
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-3 chiffres">
         {[
           ['XP', xp(d.T)],
           ['Jours actifs (14 j)', r.jours14],
           ['Série en cours', `${r.serie} j`],
           ['Réponses', d.T.length]
         ].map(([t, v]) => (
-          <div key={t} className="carte !py-2 text-center">
-            <div className="text-xs font-bold text-slate-600">{t}</div>
+          <div key={t} className="chiffre">
+            <div className="text-sm text-slate-600">{t}</div>
             <div className="text-2xl font-black">{v}</div>
           </div>
         ))}
       </div>
       <section className="carte mt-3">
         <h2 className="font-black">Parcours</h2>
-        <p>Contrôle des prérequis : {ctrl?.meilleure !== undefined ? `${nf(ctrl.meilleure)} / 20` : 'non fait'} · Bilan : {bilan?.meilleure !== undefined ? `${nf(bilan.meilleure)} / 20` : 'non fait'}</p>
+        <p>Contrôle des prérequis : {ctrl?.meilleure !== undefined ? `${nf(ctrl.meilleure)} / 20` : 'non fait'}. Bilan : {bilan?.meilleure !== undefined ? `${nf(bilan.meilleure)} / 20` : 'non fait'}</p>
         <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[14px]">
           {series.map(({ k, lv, p }) => (
             <div key={`${k}-${lv}`} className={`rounded-lg px-2 py-1 ${p?.valide ? 'bg-green-50 text-green-800' : p ? 'bg-amber-50' : 'bg-slate-50 text-slate-400'}`}>
-              Partie {k + 1} · niveau {lv}
+              Partie {k + 1}, niveau {lv}
               <b className="block">{p?.valide ? 'validé' : p ? `${Math.round((p.meilleur || 0) * 100)} %` : '—'}</b>
             </div>
           ))}
@@ -68,9 +68,9 @@ export default function FicheEleve() {
             return (
               <li key={c.id} className="flex justify-between gap-2 text-[15px]">
                 <span>
-                  P{c.partie + 1} · {c.titre}
+                  Partie {c.partie + 1} : {c.titre}
                 </span>
-                <span className="shrink-0 rounded px-1.5 text-xs font-bold text-white" style={{ background: e.couleur }}>
+                <span className="shrink-0 text-sm font-bold" style={{ color: e.couleur }}>
                   {m.n >= 3 ? `${Math.round(m.taux * 100)} % (${m.n})` : e.nom}
                 </span>
               </li>

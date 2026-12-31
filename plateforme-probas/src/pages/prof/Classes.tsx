@@ -19,18 +19,18 @@ export default function Classes() {
         <label className="mt-1 flex items-center gap-2 text-sm font-bold">
           <input type="checkbox" checked={archivees} onChange={(e) => setArchivees(e.target.checked)} /> Afficher les classes archivées
         </label>
-        <div className="mt-3 grid gap-2">
+        <div className="liste mt-3">
           {(d || [])
             .filter((c) => archivees || !c.archivee)
             .map((c) => (
-              <Link key={c.id} to={`/prof/classes/${c.id}`} className="carte flex flex-wrap items-center justify-between gap-2 no-underline">
+              <Link key={c.id} to={`/prof/classes/${c.id}`} className="ligne">
                 <span>
                   <b className="text-indigo-900">{c.nom}</b> {c.archivee && <span className="rounded bg-slate-200 px-1.5 text-xs">archivée</span>}
                   <span className="block text-sm text-slate-600">
-                    {NIVEAUX.find((n) => n.id === c.niveau)?.nom} · {filiere(c.filiere).nom} · {c.annee}
+                    {NIVEAUX.find((n) => n.id === c.niveau)?.nom}, {filiere(c.filiere).nom}, {c.annee}
                   </span>
                 </span>
-                <span className="rounded-md bg-indigo-50 px-2 py-1 font-mono font-bold">{c.code}</span>
+                <b className="code">{c.code}</b>
               </Link>
             ))}
         </div>
@@ -69,7 +69,7 @@ export default function Classes() {
         <select id="fil" className="champ-form" value={f.filiere} onChange={(e) => setF({ ...f, filiere: e.target.value as FiliereId })}>
           {FILIERES.map((x) => (
             <option key={x.id} value={x.id}>
-              {x.ic} {x.nom}
+              {x.nom}
             </option>
           ))}
         </select>

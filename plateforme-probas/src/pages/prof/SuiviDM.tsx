@@ -48,15 +48,15 @@ export default function SuiviDM() {
   return (
     <div>
       <div className="no-print">
-        <Link to="/prof/dm" className="text-sm font-bold">
-          ← Devoirs maison
+        <Link to="/prof/dm" className="retour">
+          Devoirs maison
         </Link>
       </div>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-black">{dm.titre}</h1>
           <p className="text-slate-600">
-            {C.map((c) => c.nom).join(', ')} · du {dateFr(dm.ouverture)} au {dateFr(dm.limite)} · {dm.items.length} exercices · {dm.individualise ? 'sujets individualisés' : 'sujet commun'}
+            {C.map((c) => c.nom).join(', ')}, du {dateFr(dm.ouverture)} au {dateFr(dm.limite)}. {dm.items.length} exercices, {dm.individualise ? 'sujets individualisés' : 'sujet commun'}
           </p>
         </div>
         <div className="no-print flex flex-wrap gap-2">
@@ -83,19 +83,19 @@ export default function SuiviDM() {
           </button>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="mt-3 chiffres">
         {(['non-commence', 'en-cours', 'rendu', 'en-retard'] as const).map((s) => (
-          <div key={s} className="carte !py-2 text-center">
-            <div className="text-xs font-bold text-slate-600">{LIBELLE_STATUT[s]}</div>
+          <div key={s} className="chiffre">
+            <div className="text-sm text-slate-600">{LIBELLE_STATUT[s]}</div>
             <div className="text-2xl font-black">{lignes.filter((l) => l.st === s).length}</div>
           </div>
         ))}
-        <div className="carte !py-2 text-center">
-          <div className="text-xs font-bold text-slate-600">Moyenne des rendus</div>
+        <div className="chiffre">
+          <div className="text-sm text-slate-600">Moyenne des rendus</div>
           <div className="text-2xl font-black">{moyenne === null ? '—' : nf(Math.round(moyenne * 10) / 10)}</div>
         </div>
       </div>
-      <div className="carte mt-3 overflow-x-auto">
+      <div className="mt-5 overflow-x-auto">
         <table className="w-full text-left text-[15px]" data-testid="suivi-dm">
           <thead>
             <tr className="border-b border-slate-200">
@@ -120,7 +120,7 @@ export default function SuiviDM() {
                       {C.length > 1 && <span className="block text-xs text-slate-500">{l.c.nom}</span>}
                     </td>
                     <td>
-                      <span className={`rounded px-1.5 text-sm font-bold ${l.st === 'rendu' ? 'bg-green-100 text-green-800' : l.st === 'en-retard' ? 'bg-red-100 text-red-800' : l.st === 'en-cours' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100'}`}>{LIBELLE_STATUT[l.st]}</span>
+                      <span className={`${l.st === 'rendu' ? 'text-green-700' : l.st === 'en-retard' ? 'font-bold text-red-700' : l.st === 'en-cours' ? 'text-amber-800' : 'text-slate-600'}`}>{LIBELLE_STATUT[l.st]}</span>
                     </td>
                     <td>
                       {nf(l.r.total)} / {l.r.max}

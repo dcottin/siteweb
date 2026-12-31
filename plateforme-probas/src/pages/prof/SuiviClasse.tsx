@@ -34,16 +34,16 @@ export default function SuiviClasse() {
   return (
     <div>
       <Link to={`/prof/classes/${d.c.id}`} className="no-print text-sm font-bold">
-        ← {d.c.nom}
+        {d.c.nom}
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-2xl font-black">Suivi · {d.c.nom}</h1>
+        <h1 className="text-2xl font-black">Suivi de {d.c.nom}</h1>
         <button type="button" className="btn sec petit no-print" onClick={() => window.print()}>
           PDF
         </button>
       </div>
       <p className="text-slate-600">
-        {seq.ic} {seq.titre} · {d.E.length} élèves
+        {seq.titre}, {d.E.length} élèves
       </p>
       <section className="carte mt-3 overflow-x-auto">
         <h2 className="font-black">Avancement</h2>
@@ -98,10 +98,10 @@ export default function SuiviClasse() {
               return (
                 <tr key={c.id} className="border-b border-slate-100">
                   <td className="py-1">
-                    P{c.partie + 1} · {c.titre}
+                    Partie {c.partie + 1} : {c.titre}
                   </td>
                   <td>
-                    <span className="rounded px-1.5 text-xs font-bold text-white" style={{ background: et.couleur }}>
+                    <span className="shrink-0 text-sm font-bold" style={{ color: et.couleur }}>
                       {M.length ? `${Math.round(moy * 100)} %` : '—'}
                     </span>
                   </td>

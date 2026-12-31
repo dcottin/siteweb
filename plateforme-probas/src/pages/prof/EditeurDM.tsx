@@ -44,7 +44,7 @@ function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
   );
   const c = comp || comps[0]?.id;
   return (
-    <div className="rounded-xl border-2 border-dashed border-indigo-200 p-3">
+    <div className="rounded border border-dashed border-indigo-200 p-3">
       <div className="flex flex-wrap gap-2">
         {(
           [
@@ -65,7 +65,7 @@ function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
             <select className="champ-form" value={sid} onChange={(e) => (setSid(e.target.value), setComp(''), setQi(null))}>
               {CATALOGUE.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.niveau} · {s.titre}
+                  {s.niveau}, {s.titre}
                 </option>
               ))}
             </select>
@@ -77,7 +77,7 @@ function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
             <select className="champ-form" value={c} onChange={(e) => setComp(e.target.value)}>
               {comps.map((k) => (
                 <option key={k.id} value={k.id}>
-                  P{k.partie + 1} · {k.titre}
+                  Partie {k.partie + 1} : {k.titre}
                 </option>
               ))}
             </select>
@@ -101,7 +101,7 @@ function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
             <select className="champ-form" value={exo} onChange={(e) => setExo(e.target.value)}>
               {EXOS_TABLEUR.map((e) => (
                 <option key={e.id} value={e.id}>
-                  {e.niveau} · {e.titre}
+                  {e.niveau}, {e.titre}
                 </option>
               ))}
             </select>
@@ -149,10 +149,10 @@ function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
 
 const libelle = (it: ItemDm) =>
   it.type === 'competence'
-    ? `Exerciseur · ${competence(it.competence)?.titre || it.competence} · difficulté ${it.lv}`
+    ? `Exerciseur : ${competence(it.competence)?.titre || it.competence}, difficulté ${it.lv}`
     : it.type === 'tableur'
-      ? `Tableur · ${EXOS_TABLEUR.find((e) => e.id === it.exo)?.titre} · difficulté ${it.lv}`
-      : `Séance · ${SEQX[it.serie]?.t || it.serie} · question ${it.i + 1}`;
+      ? `Tableur : ${EXOS_TABLEUR.find((e) => e.id === it.exo)?.titre}, difficulté ${it.lv}`
+      : `Séance : ${SEQX[it.serie]?.t || it.serie}, question ${it.i + 1}`;
 
 export default function EditeurDM() {
   const { id } = useParams();
@@ -254,7 +254,7 @@ export default function EditeurDM() {
           <input type="checkbox" checked={courant.individualise} onChange={(e) => set({ individualise: e.target.checked })} /> Sujets individualisés (mêmes compétences, valeurs différentes pour chaque élève)
         </label>
         <h2 className="mt-4 font-black">
-          Exercices ({courant.items.length}) · total {total} points, ramené sur 20
+          Exercices ({courant.items.length}) : total {total} points, ramené sur 20
         </h2>
         <ol className="mt-1 grid gap-1">
           {courant.items.map((it, k) => (

@@ -33,15 +33,18 @@ export default function Connexion() {
     }
   };
   return (
-    <div className="mx-auto max-w-md">
-      <h1 className="mb-3 text-2xl font-black">Se connecter</h1>
+    <div className="connexion">
+      <div className="ouverture">
+        <p>Seconde, première et terminale</p>
+        <h1>Probabilités en bac pro</h1>
+      </div>
       <form
-        className="carte"
         onSubmit={(e) => {
           e.preventDefault();
           go(email, mdp);
         }}
       >
+        <h2>Se connecter</h2>
         <label className="lbl" htmlFor="email">
           Adresse e-mail
         </label>
@@ -63,12 +66,12 @@ export default function Connexion() {
         </p>
       </form>
       {a.demo && (
-        <div className="carte mt-4" data-testid="comptes-demo">
-          <h2 className="font-black">Mode démo : comptes prêts à l&apos;emploi</h2>
-          <p className="text-sm text-slate-600">Les données restent dans ce navigateur. Mot de passe de tous les comptes : « {MOT_DE_PASSE_DEMO} ».</p>
-          <div className="mt-2 grid gap-2">
+        <div data-testid="comptes-demo">
+          <h2>Essayer sans compte</h2>
+          <p>Choisir un profil. Le travail reste sur cet appareil.</p>
+          <div className="liste mt-3">
             {COMPTES_DEMO.map(([e, t]) => (
-              <button key={e} type="button" className="btn sec" onClick={() => go(e, MOT_DE_PASSE_DEMO)} disabled={occupe}>
+              <button key={e} type="button" className="ligne" onClick={() => go(e, MOT_DE_PASSE_DEMO)} disabled={occupe}>
                 {t}
               </button>
             ))}

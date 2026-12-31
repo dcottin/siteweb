@@ -12,29 +12,29 @@ export default function MesAcquis() {
       <h1 className="text-2xl font-black">Mes acquis</h1>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {[
-          ['XP', xp(a.tentatives)],
-          ['Jours actifs (14 j)', r.jours14],
-          ['Série en cours', `${r.serie} j`]
+          ['Points (XP)', xp(a.tentatives)],
+          ['Jours actifs sur 14', r.jours14],
+          ['Jours de suite', r.serie]
         ].map(([t, v]) => (
-          <div key={t} className="carte text-center">
-            <div className="text-xs font-bold text-slate-600">{t}</div>
+          <div key={t} className="chiffre">
+            <div className="text-sm text-slate-600">{t}</div>
             <div className="text-2xl font-black">{v}</div>
           </div>
         ))}
       </div>
       {seqs.map((s) => (
-        <section key={s.id} className="carte mt-4">
-          <h2 className="font-black">
-            {s.ic} {s.titre}
+        <section key={s.id} className="mt-6">
+          <h2 className="text-xl font-bold">
+            {s.titre}
           </h2>
-          <ul className="mt-2 grid gap-1.5">
+          <ul className="liste mt-2">
             {competencesSequence(s.id).map((c) => {
               const m = maitrise(a.tentatives, c.id);
               const e = etiquetteMaitrise(m.taux, m.n);
               return (
-                <li key={c.id} className="flex items-center justify-between gap-2">
-                  <span>{c.titre}</span>
-                  <span className="shrink-0 rounded-md px-2 py-0.5 text-xs font-bold text-white" style={{ background: e.couleur }}>
+                <li key={c.id} className="ligne">
+                  <span className="font-normal">{c.titre}</span>
+                  <span className="shrink-0 text-sm font-bold" style={{ color: e.couleur }}>
                     {e.nom}
                   </span>
                 </li>

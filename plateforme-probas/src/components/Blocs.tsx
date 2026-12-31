@@ -16,16 +16,16 @@ export function Encadre({ b, situation }: { b: BlocCours; situation?: string }) 
         <MathText as="span" src={sansTitre(b.t)} />
       </div>
       {situation && (
-        <div className="mb-2 rounded-lg bg-indigo-50 px-3 py-2 text-[15.5px]">
-          <b>📌 Situation de l&apos;exemple</b>
+        <div className="document mb-2">
+          <h3 className="titre-doc">Situation de l&apos;exemple</h3>
           <MathText src={situation} mode="situation" />
         </div>
       )}
       {b.p && <MathText src={b.p} />}
       <CorpsEncadre b={b} />
       {b.t2 && (
-        <div className="mt-2 rounded-lg bg-slate-50 px-3 py-2">
-          <b className="text-indigo-800">Exemple rédigé</b>
+        <div className="mt-3 border-t border-slate-300 pt-2">
+          <b>Exemple rédigé</b>
           {b.t2.split('<br>').map((l, i) => (
             <MathText key={i} src={l} />
           ))}
@@ -136,35 +136,32 @@ export function EncadreACompleter({ b, graine, onFini }: { b: BlocCours; graine:
 
 /** Blocs sans réponse attendue. */
 export function BlocFixe({ b }: { b: Bloc }) {
-  if (estTitre(b)) return <h2 className="mt-6 text-xl font-black text-indigo-900">{b.h}</h2>;
+  if (estTitre(b)) return <h2 className="titre-section">{b.h}</h2>;
   if (estRepere(b))
     return (
-      <div className={`mt-4 rounded-xl px-3 py-2 ${b.r === 'ap' ? 'bg-amber-50' : 'bg-emerald-50'}`}>
-        <b>{b.r === 'ap' ? '✏️ J\u2019applique' : '🧠 Ce que je retiens'}</b>
-        <span className="ml-2 text-slate-600">{b.r === 'ap' ? 'Utiliser le cours pour répondre.' : 'Le cours qui correspond à l\u2019activité.'}</span>
-      </div>
+      <h3 className="titre-etape">{b.r === 'ap' ? 'J\u2019applique' : 'Ce que je retiens'}</h3>
     );
   if (estActivite(b))
     return (
-      <div className="carte border-l-4 border-indigo-500">
-        <b>🔎 {b.act}</b>
+      <div className="document">
+        <h3 className="titre-doc">{b.act}</h3>
         {b.l && <MathText src={b.l} mode="situation" />}
       </div>
     );
   if (estSituation(b))
     return (
-      <div className="carte border-l-4 border-indigo-500" data-situation>
-        <b>🔎 Activité{b.t ? ` · ${b.t}` : ''}</b>
+      <div className="document" data-situation>
+        <h3 className="titre-doc">{b.t || 'Situation'}</h3>
         <MathText src={b.s} mode="situation" />
         {b.f && <Figure html={htmlFigure(b.f)} />}
       </div>
     );
   if (estExemple(b))
     return (
-      <div className="carte border-l-4 border-amber-500">
-        <b>
-          ✏️ Exemple {b.no} · {b.ex}
-        </b>
+      <div className="document">
+        <h3 className="titre-doc">
+          Exemple {b.no} : {b.ex}
+        </h3>
         <MathText src={b.l} mode="situation" />
         {b.f && <Figure html={htmlFigure(b.f)} />}
       </div>

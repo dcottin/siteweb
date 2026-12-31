@@ -9,7 +9,7 @@ export default function Duo({ gauche, children, className = '' }: { gauche?: Rea
   if (!gauche) return <div className={`colonne ${className}`}>{children}</div>;
   return (
     <div className={`duo actif ${className}`} data-disposition="duo">
-      <aside className="duo-g carte" aria-label="Situation et données">
+      <aside className="duo-g document" aria-label="Situation et données">
         {gauche}
       </aside>
       <div className="duo-d">{children}</div>

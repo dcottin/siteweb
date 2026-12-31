@@ -24,7 +24,7 @@ function Probleme({ id, onFini }: { id: string; onFini: () => void }) {
   return (
     <div>
       {fin ? (
-        <div className="carte colonne">
+        <div className="colonne">
           <p className="text-xl font-black">Problème terminé !</p>
           <button type="button" className="btn mt-3" onClick={onFini}>
             Choisir un autre problème
@@ -57,10 +57,10 @@ export default function Problemes() {
           return (
             <div>
               <button type="button" className="btn sec petit mb-3" onClick={() => setSel(null)}>
-                ← Tous les problèmes
+                Tous les problèmes
               </button>
               <h2 className="mb-2 text-xl font-black">
-                {EX[sel].ic} {EX[sel].t}
+                {EX[sel].t}
               </h2>
               <Probleme
                 id={sel}
@@ -72,14 +72,14 @@ export default function Problemes() {
             </div>
           );
         return (
-          <div className="colonne grid gap-2">
+          <div className="colonne liste">
             {problemesDe(c, a.filiere).map((id) => (
-              <button key={id} type="button" className="flex items-center justify-between rounded-xl border-2 border-indigo-100 bg-white px-3 py-3 text-left font-bold" onClick={() => setSel(id)}>
+              <button key={id} type="button" className="ligne" onClick={() => setSel(id)}>
                 <span>
-                  {EX[id].ic} {EX[id].t}
-                  {id.startsWith('pf_') && <span className="ml-2 rounded bg-amber-100 px-1.5 text-sm text-amber-800">ma filière</span>}
+                  {EX[id].t}
+                  {id.startsWith('pf_') && <span className="block text-sm font-normal text-slate-600">Problème de la filière</span>}
                 </span>
-                <span className={faits.includes(id) ? 'text-green-700' : 'text-indigo-500'}>{faits.includes(id) ? '✓' : '→'}</span>
+                {faits.includes(id) && <span className="etat">fait</span>}
               </button>
             ))}
           </div>

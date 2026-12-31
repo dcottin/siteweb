@@ -53,21 +53,22 @@ export default function FaireDM() {
   return (
     <div>
       <div className="colonne mb-3">
-        <Link to="/dm" className="text-sm font-bold">
-          ← Mes DM
+        <Link to="/dm" className="retour">
+          Mes DM
         </Link>
         <h1 className="text-2xl font-black">{dm.titre}</h1>
         {dm.consignes && <MathText className="text-slate-700" src={dm.consignes} />}
-        <p className="mt-1 text-sm font-bold text-slate-600">
-          À rendre avant le {new Date(dm.limite).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })} · {dm.essais} essai{dm.essais > 1 ? 's' : ''} par question · travail enregistré automatiquement
+        <p className="mt-1 text-slate-600">
+          À rendre avant le {new Date(dm.limite).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })} ({dm.essais} essai{dm.essais > 1 ? 's' : ''} par question). Le travail est enregistré automatiquement.
         </p>
       </div>
       <nav className="plan colonne" aria-label="Questions du devoir">
         {sujet.map((x, i) => {
           const r = copie.reponses[i];
           return (
-            <button key={i} type="button" onClick={() => (setK(i), setTab(false))} className={k === i ? '!border-indigo-600 !bg-indigo-600 !text-white' : r ? '!border-indigo-300' : ''}>
-              {i + 1}. {x.item.points} pt{x.item.points > 1 ? 's' : ''} {r ? (corrige ? (r.ok ? '✓' : '✗') : '•') : ''}
+            <button key={i} type="button" onClick={() => (setK(i), setTab(false))} className={k === i ? 'actif' : ''}>
+              Question {i + 1}
+              <span className="block text-sm font-normal">{r ? (corrige ? (r.ok ? 'juste' : r.part ? 'en partie juste' : 'faux') : 'répondu') : `${x.item.points} pt${x.item.points > 1 ? 's' : ''}`}</span>
             </button>
           );
         })}
@@ -76,7 +77,7 @@ export default function FaireDM() {
         <QuestionView
           key={`${k}:${copie.devoirId}`}
           q={q.question}
-          numero={`Question ${k + 1} · ${q.titre}`}
+          numero={`Question ${k + 1} : ${q.titre}`}
           essais={dm.essais}
           lectureSeule={rendue || essaisRestants(dm, copie, k) <= 0}
           deja={copie.reponses[k]?.essais}
@@ -95,7 +96,7 @@ export default function FaireDM() {
                 </Suspense>
               ) : (
                 <button type="button" className="btn sec mt-2" onClick={() => setTab(true)}>
-                  📊 Ouvrir les données dans le tableur
+                  Ouvrir les données dans le tableur
                 </button>
               )
             ) : undefined
@@ -104,7 +105,7 @@ export default function FaireDM() {
           labelSuivant="Question suivante"
         />
       )}
-      <div className="colonne mt-4">
+      <div className="colonne mt-6 border-t border-slate-300 pt-5">
         {rendue ? (
           <div className="carte border-2 border-green-200" data-testid="dm-rendu">
             <p className="font-black">Devoir rendu le {new Date(copie.renduLe!).toLocaleString('fr-FR')}.</p>
@@ -120,7 +121,7 @@ export default function FaireDM() {
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             {!confirmer ? (
-              <button type="button" className="btn ok" onClick={() => setConfirmer(true)}>
+              <button type="button" className="btn sec" onClick={() => setConfirmer(true)}>
                 Rendre le devoir
               </button>
             ) : (

@@ -12,7 +12,7 @@ export default function Simulation() {
     <EcranSequence etape="simulation" titre="Simuler une expérience aléatoire" sous="Observer la stabilisation de la fréquence, puis la fluctuation d'un échantillon à l'autre.">
       {() => (
         <div className="grid gap-4">
-          <div className="carte colonne">
+          <div className="colonne">
             <Simulateur />
           </div>
           <div className="carte">

@@ -23,12 +23,12 @@ function Entrainement({ comp, lv, onQuitter }: { comp: Competence; lv: number; o
     <div>
       <div className="colonne mb-3 flex flex-wrap items-center gap-2">
         <button type="button" className="btn sec petit" onClick={onQuitter}>
-          ← Changer de compétence
+          Changer de compétence
         </button>
         <span className="font-bold">
-          {comp.titre} · difficulté {lv}
+          {comp.titre}, difficulté {lv}
         </span>
-        <span className="ml-auto rounded-lg px-2 py-0.5 text-sm font-bold text-white" style={{ background: e.couleur }} data-testid="maitrise">
+        <span className="ml-auto shrink-0 text-sm font-bold" style={{ color: e.couleur }} data-testid="maitrise">
           {e.nom}
         </span>
       </div>
@@ -71,14 +71,14 @@ export default function Exerciseur() {
       {!ouvertes.length ? (
         <p className="carte mt-3">L&apos;exerciseur n&apos;est pas encore ouvert pour la classe.</p>
       ) : (
-        <div className="carte mt-3">
+        <div className="mt-3">
           <label className="lbl" htmlFor="seq">
             Niveau et chapitre
           </label>
           <select id="seq" className="champ-form" value={sid} onChange={(e) => setSid(e.target.value)}>
             {ouvertes.map((s) => (
               <option key={s.id} value={s.id}>
-                {NIVEAUX.find((n) => n.id === s.niveau)?.nom} · {s.titre}
+                {NIVEAUX.find((n) => n.id === s.niveau)?.nom} : {s.titre}
               </option>
             ))}
           </select>
@@ -91,19 +91,19 @@ export default function Exerciseur() {
             ))}
           </div>
           <p className="lbl">Compétence</p>
-          <div className="grid gap-2">
+          <div className="liste">
             {comps.map((c) => {
               const m = maitrise(a.tentatives, c.id);
               const e = etiquetteMaitrise(m.taux, m.n);
               return (
-                <button key={c.id} type="button" className="flex items-center justify-between gap-2 rounded-xl border-2 border-indigo-100 bg-white px-3 py-2 text-left font-bold hover:border-indigo-400" onClick={() => setComp(c)} data-competence={c.id}>
+                <button key={c.id} type="button" className="ligne" onClick={() => setComp(c)} data-competence={c.id}>
                   <span>
                     {c.titre}
-                    <span className="block text-sm font-semibold text-slate-500">Partie {c.partie + 1} · {c.partieTitre}</span>
+                    <span className="block text-sm font-normal text-slate-600">Partie {c.partie + 1} : {c.partieTitre}</span>
                   </span>
-                  <span className="shrink-0 rounded-md px-2 py-0.5 text-xs text-white" style={{ background: e.couleur }}>
+                  {m.n >= 3 && (<span className="shrink-0 text-sm font-bold" style={{ color: e.couleur }}>
                     {e.nom}
-                  </span>
+                  </span>)}
                 </button>
               );
             })}

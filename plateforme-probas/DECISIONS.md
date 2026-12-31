@@ -11,7 +11,7 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 ## Pile technique
 - **Socle** : React 19, TypeScript strict, Vite 8, Tailwind CSS 4, react-router 7.
 - **Routeur** : `HashRouter`. Les adresses en `#/…` marchent sur GitHub Pages sans règle de réécriture. Le build utilise `base: './'`, donc le même `dist/` sert sur Pages (sous-dossier) et sur Vercel (racine).
-- **Polices** : Nunito pour le texte, STIX Two Text pour les variables. Elles sont **auto-hébergées** (`@fontsource`), sans Google Fonts : aucune requête vers un tiers, ce qui compte pour le RGPD des mineurs.
+- **Polices** : DM Sans pour le texte (comme les séquences de maths de Dc), STIX Two Text pour les variables. Elles sont **auto-hébergées** (`@fontsource`), sans Google Fonts : aucune requête vers un tiers, ce qui compte pour le RGPD des mineurs.
 - **Découpage du code** : moteur tableur, Supabase, contenus et pages professeur sont chargés à la demande. Le moteur tableur pèse 785 kB et n'est téléchargé qu'à l'ouverture d'un tableur.
 - **Tableur : HyperFormula 3.5 (licence GPL v3, `licenseKey: 'gpl-v3'`)**. La version 4 n'est plus open source : elle affiche `#LIC!` sans clé commerciale.
   - Langue `frFR` : séparateur `;` et virgule décimale.
@@ -37,6 +37,10 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Formulation de l'exerciseur** : les consignes sont à l'infinitif (« Calculer le nombre de cas à prévoir… »), jamais à la forme interrogative.
 
 ## Pédagogie et affichage
+- **Style graphique** (refait le 31/12/2026, la première version faisait « trop IA ») : celui d'un manuel scolaire.
+  - Page blanche, encre bleue, encadrés de cours à cadre et étiquette rouges, jaune surligneur pour l'étape en cours.
+  - Des filets et des listes à la place des cartes ; ni ombre, ni dégradé, ni pastille, ni émoji.
+  - Le sommaire se lit comme une table des matières ; le plan en haut regroupe les étapes par partie.
 - **Format séquence** :
   - rappels guidés, puis contrôle des prérequis de 10 questions sur 20 (la suite s'ouvre au-dessus de 15) ;
   - pour chaque partie : Activité k (découverte, « Ce que je retiens », « J'applique »), puis Cours k (une notion par écran) ;
@@ -53,7 +57,7 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
   - à partir de 1080 px : une colonne de gauche d'un tiers (au moins 340 px, collante) pour la situation et les données, et deux tiers à droite pour la question, la réponse, l'aide et la correction ;
   - en dessous de 1080 px, la situation est reprise au-dessus de la question ;
   - le plan de séquence est toujours une barre en haut, qui défile horizontalement.
-- **Pas de mot ni de case isolés sur une ligne** : portage de `soigne` et `colle_`. Sur téléphone, l'en-tête est raccourci (« Démo », « Déconnexion »).
+- **Pas de mot ni de case isolés sur une ligne** : portage de `soigne` et `colle_`. Un tableau trop étroit s'élargit et défile dans son cadre plutôt que de couper un mot.
 
 ## Comptes, sécurité, DM
 - **Mode démo** : il s'active dès qu'une variable `VITE_SUPABASE_*` manque. Les données restent dans le `localStorage` du navigateur. Comptes : `prof@demo.fr`, `eleve2de@demo.fr`, `eleve1re@demo.fr`, `eleveTle@demo.fr`, tous avec le mot de passe `demo`. Le service démo applique les mêmes règles que la base : rôles, activations, copies verrouillées.

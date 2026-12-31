@@ -1,10 +1,10 @@
 /** Petits outils de dessin SVG (portage de figures.js et film.js). Ils renvoient du balisage SVG statique. */
 import { nf, rnd } from './format';
 
-export const K = ['#2B2A6B', '#1C7ED6', '#E8590C', '#2B8A3E', '#C2255C', '#8E8BB0'] as const;
-export const CL = ['#EEF0FF', '#D0EBFF', '#FFE3CC', '#D3F9D8', '#FFDEEB', '#EDECF5'] as const;
-export const INK = '#2B2A6B';
-export const VIO = '#5B4BDB';
+export const K = ['#1A2433', '#1C7ED6', '#E8590C', '#2B8A3E', '#C2255C', '#7C8794'] as const;
+export const CL = ['#EAF0F7', '#D0EBFF', '#FFE3CC', '#D3F9D8', '#FFDEEB', '#E6EAEE'] as const;
+export const INK = '#1A2433';
+export const VIO = '#1B4B8F';
 export const ORA = '#D9480F';
 
 const f1 = (v: number) => v.toFixed(1);
@@ -107,8 +107,8 @@ export function repere(opt: RepereOptions): { html: string; geo: Geo } {
     W = ml + nx * o.u + mr,
     H = mt + ny * o.u + mb;
   let b = '';
-  for (let i = 0; i <= nx; i++) b += ln(ml + i * o.u, mt, ml + i * o.u, mt + ny * o.u, '#D6D3EE', 1);
-  for (let j = 0; j <= ny; j++) b += ln(ml, mt + j * o.u, ml + nx * o.u, mt + j * o.u, '#D6D3EE', 1);
+  for (let i = 0; i <= nx; i++) b += ln(ml + i * o.u, mt, ml + i * o.u, mt + ny * o.u, '#C3CBD4', 1);
+  for (let j = 0; j <= ny; j++) b += ln(ml, mt + j * o.u, ml + nx * o.u, mt + j * o.u, '#C3CBD4', 1);
   const ax = Y(Math.max(o.y0, 0)),
     ay = X(Math.max(o.x0, 0)),
     xe = ml + nx * o.u + 9,

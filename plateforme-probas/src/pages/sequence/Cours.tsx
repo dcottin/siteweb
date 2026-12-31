@@ -28,37 +28,33 @@ function Notions({ c, k }: { c: CtxSequence; k: number }) {
   };
   const gauche = situation ? (
     <div>
-      <b>📌 Situation de l&apos;exemple</b>
+      <h2 className="titre-doc">Situation de l&apos;exemple</h2>
       <MathText src={situation} mode="situation" />
     </div>
   ) : undefined;
   return (
     <Duo gauche={gauche}>
-      <div className="carte">
-        <p className="text-sm font-extrabold text-indigo-700 uppercase">
-          {e.s.h.replace(/^\d+\. /, '')} · notion {e.j + 1} sur {e.n}
-        </p>
-        <div className="my-2 flex gap-1" aria-hidden>
-          {ecrans.map((_, z) => (
-            <span key={z} className={`h-1.5 flex-1 rounded ${z < i ? 'bg-green-500' : z === i ? 'bg-indigo-600' : 'bg-indigo-100'}`} />
-          ))}
-        </div>
+      <div>
+        <h2 className="titre-section !mt-0">{e.s.h}</h2>
         {situation && (
-          <div className="seul-mobile mb-2 rounded-lg bg-indigo-50 px-3 py-2">
-            <b>📌 Situation de l&apos;exemple</b>
+          <div className="seul-mobile document mb-3">
+            <h2 className="titre-doc">Situation de l&apos;exemple</h2>
             <MathText src={situation} mode="situation" />
           </div>
         )}
         <Encadre b={{ ...e.b, lg: e.b.lg && e.b.lg.replace(/Dans l'activité(?=\s*:)/, 'Dans l\u2019exemple') }} />
         <div className="mt-4 flex flex-wrap gap-2">
+          <span className="order-last ml-auto self-center text-slate-600">
+            {i + 1} sur {ecrans.length}
+          </span>
           {i > 0 && (
             <button type="button" className="btn sec" onClick={() => aller(i - 1)}>
-              ← Notion précédente
+              Notion précédente
             </button>
           )}
           {i + 1 < ecrans.length ? (
             <button type="button" className="btn" onClick={() => aller(i + 1)}>
-              Notion suivante →
+              Notion suivante
             </button>
           ) : (
             <Link
@@ -78,10 +74,9 @@ function Notions({ c, k }: { c: CtxSequence; k: number }) {
 export default function Cours() {
   const k = Number(useParams().k || 0);
   return (
-    <EcranSequence etape={`cours${k}`} titre={`Cours ${k + 1}`}>
+    <EcranSequence etape={`cours${k}`} titre={`Cours ${k + 1}`} sous={(c) => c.seq.parties[k]?.t}>
       {(c) => (
         <>
-          <p className="-mt-2 mb-3 font-bold text-slate-600">{c.seq.parties[k]?.t}</p>
           <Notions key={k} c={c} k={k} />
         </>
       )}

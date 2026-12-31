@@ -120,4 +120,4 @@ export const NIVEAUX_MAITRISE = [
   { min: 0.6, nom: 'En voie de maîtrise', couleur: '#E67700' },
   { min: 0, nom: 'À travailler', couleur: '#C92A2A' }
 ];
-export const etiquetteMaitrise = (taux: number, n: number) => (n < 3 ? { nom: 'Pas assez de réponses', couleur: '#868E96' } : NIVEAUX_MAITRISE.find((x) => taux >= x.min)!);
+export const etiquetteMaitrise = (taux: number, n: number) => (n < 3 ? { nom: 'Pas encore évalué', couleur: '#6B7583' } : NIVEAUX_MAITRISE.find((x) => taux >= x.min)!);

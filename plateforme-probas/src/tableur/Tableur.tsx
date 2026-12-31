@@ -300,27 +300,27 @@ export default function Tableur({ initial = [], hauteur = 460, compact = false, 
   return (
     <div className="tableur rounded-xl border border-slate-300 bg-white text-[14px]" data-testid="tableur">
       <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1">
-        <button type="button" className="rounded px-2 py-1 font-bold hover:bg-slate-200" title="Annuler (Ctrl+Z)" onClick={() => classeur.annuler() && maj()}>
-          ↶ Annuler
+        <button type="button" className="rounded px-2 py-1 hover:bg-slate-200" title="Annuler (Ctrl+Z)" onClick={() => classeur.annuler() && maj()}>
+          Annuler
         </button>
-        <button type="button" className="rounded px-2 py-1 font-bold hover:bg-slate-200" title="Rétablir (Ctrl+Y)" onClick={() => classeur.retablir() && maj()}>
-          ↷ Rétablir
+        <button type="button" className="rounded px-2 py-1 hover:bg-slate-200" title="Rétablir (Ctrl+Y)" onClick={() => classeur.retablir() && maj()}>
+          Rétablir
         </button>
-        <button type="button" className="rounded px-2 py-1 font-bold hover:bg-slate-200" title="Nouveau tirage des ALEA (F9)" onClick={() => (classeur.recalculer(), maj())}>
-          ⟳ Recalculer
+        <button type="button" className="rounded px-2 py-1 hover:bg-slate-200" title="Nouveau tirage des ALEA (F9)" onClick={() => (classeur.recalculer(), maj())}>
+          Recalculer
         </button>
-        <button type="button" className="rounded px-2 py-1 font-bold hover:bg-slate-200" title="Recopier la première ligne vers le bas (Ctrl+D)" onClick={() => sel.r2 > sel.r1 && (classeur.recopierPlage({ ...sel, r2: sel.r1 }, sel), maj())}>
-          ⇩ Recopier
+        <button type="button" className="rounded px-2 py-1 hover:bg-slate-200" title="Recopier la première ligne vers le bas (Ctrl+D)" onClick={() => sel.r2 > sel.r1 && (classeur.recopierPlage({ ...sel, r2: sel.r1 }, sel), maj())}>
+          Recopier
         </button>
         <span className="mx-1 h-5 w-px bg-slate-300" />
         {(['barres', 'courbe', 'nuage'] as TypeGraphique[]).map((t) => (
-          <button key={t} type="button" className="rounded px-2 py-1 font-bold hover:bg-slate-200" onClick={() => setGraphe({ p: sel, type: t })}>
-            {t === 'barres' ? '📊 Barres' : t === 'courbe' ? '📈 Courbe' : '⁘ Nuage'}
+          <button key={t} type="button" className="rounded px-2 py-1 hover:bg-slate-200" onClick={() => setGraphe({ p: sel, type: t })}>
+            {t === 'barres' ? 'Barres' : t === 'courbe' ? 'Courbe' : 'Nuage de points'}
           </button>
         ))}
         {!compact && (
-          <button type="button" className="rounded px-2 py-1 font-bold hover:bg-slate-200" onClick={exporterCSV}>
-            ⬇ CSV
+          <button type="button" className="rounded px-2 py-1 hover:bg-slate-200" onClick={exporterCSV}>
+            Exporter en CSV
           </button>
         )}
         {message && <span className="ml-auto text-xs text-slate-500">{message}</span>}

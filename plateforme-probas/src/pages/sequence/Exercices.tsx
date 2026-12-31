@@ -10,13 +10,13 @@ import QuestionView from '../../components/QuestionView';
 function Niveaux({ c, k }: { c: CtxSequence; k: number }) {
   const a = useApp();
   return (
-    <div className="colonne grid gap-3 sm:grid-cols-3">
+    <div className="niveaux">
       {[1, 2, 3].map((lv) => {
         const p = a.prog<ProgSerie>(cleProgression.serie(c.sid, k, lv));
         return (
-          <Link key={lv} to={`/sequence/${c.sid}/exercices/${k}/${lv}`} className="carte block text-center no-underline hover:ring-2 hover:ring-indigo-300" data-niveau={lv}>
-            <span className="block text-2xl font-black text-indigo-800">Niveau {lv}</span>
-            {p?.valide && <span className="mt-1 block font-bold text-green-700">✓ validé</span>}
+          <Link key={lv} to={`/sequence/${c.sid}/exercices/${k}/${lv}`} className="niveau" data-niveau={lv}>
+            <span>Niveau {lv}</span>
+            {p?.valide && <span className="text-base text-green-700">validé</span>}
           </Link>
         );
       })}
@@ -58,7 +58,7 @@ function Serie({ c, k, lv }: { c: CtxSequence; k: number; lv: number }) {
       return { t, n: L.length, j: L.filter(({ j }) => premiers[j]).length };
     });
     return (
-      <div className="carte colonne" data-testid="fin-serie">
+      <div className="colonne" data-testid="fin-serie">
         <p className="text-2xl font-black">
           {justes} réponses justes du premier coup sur {Q.length}
         </p>
@@ -102,14 +102,7 @@ function Serie({ c, k, lv }: { c: CtxSequence; k: number; lv: number }) {
   const q = Q[i];
   return (
     <div>
-      <div className="colonne mb-2 flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-indigo-100">
-          <div className="h-full bg-indigo-600" style={{ width: `${(100 * i) / Q.length}%` }} />
-        </div>
-        <span className="text-sm font-bold whitespace-nowrap">
-          {i + 1} / {Q.length}
-        </span>
-      </div>
+      <progress className="avance" max={Q.length} value={i} aria-label={`Question ${i + 1} sur ${Q.length}`} />
       <QuestionView
         key={`${graine}:${i}`}
         q={q.question}
@@ -117,7 +110,7 @@ function Serie({ c, k, lv }: { c: CtxSequence; k: number; lv: number }) {
         intro={q.intro}
         introFig={q.introFig}
         precedentes={q.precedentes}
-        numero={q.item.t === 'mi' ? `Exercice · question ${q.item.k + 1} sur ${q.item.n}` : `Question ${i + 1}`}
+        numero={q.item.t === 'mi' ? `Question ${i + 1} sur ${Q.length} (exercice, ${q.item.k + 1} sur ${q.item.n})` : `Question ${i + 1} sur ${Q.length}`}
         onFini={(r) => {
           a.tenter({ competence: `${x}:${q.item.ac}`, ok: r.ok, premier: r.premier, lv, origine: 'serie' }, `ex:${c.sid}:${k}`);
         }}
@@ -138,10 +131,9 @@ export default function Exercices() {
   const k = Number(ks);
   const lv = lvs ? Number(lvs) : null;
   return (
-    <EcranSequence etape={`ex${k}`} titre={lv ? `Exercices ${k + 1} · Niveau ${lv}` : `Exercices ${k + 1}`}>
+    <EcranSequence etape={`ex${k}`} titre={lv ? `Exercices ${k + 1}, niveau ${lv}` : `Exercices ${k + 1}`} sous={(c) => c.seq.parties[k]?.t}>
       {(c) => (
         <>
-          <p className="-mt-2 mb-3 font-bold text-slate-600">{c.seq.parties[k]?.t}</p>
           {lv && [1, 2, 3].includes(lv) ? <Serie key={`${k}-${lv}`} c={c} k={k} lv={lv} /> : <Niveaux c={c} k={k} />}
         </>
       )}

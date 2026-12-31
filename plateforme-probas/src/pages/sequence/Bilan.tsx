@@ -16,13 +16,12 @@ function Passation({ c, onFin }: { c: CtxSequence; onFin: (n: number, sur: numbe
   const q = Q[i];
   return (
     <div>
-      <p className="colonne mb-2 font-bold text-indigo-800">
-        Question {i + 1} sur {Q.length} · {c.seq.parties[q.partie].t}
-      </p>
+      <progress className="avance" max={Q.length} value={i} aria-label={`Question ${i + 1} sur ${Q.length}`} />
       <QuestionView
         key={i}
         q={q.question}
         essais={1}
+        numero={`Question ${i + 1} sur ${Q.length}`}
         onFini={(r) => a.tenter({ competence: `${q.serie}:${q.ac}`, ok: r.ok, premier: r.premier, lv: q.lv, origine: 'bilan' }, `seq:${c.sid}`)}
         onSuivant={(r) => {
           const jj = j + (r.ok ? 1 : 0);
@@ -58,7 +57,7 @@ export default function Bilan() {
             />
           );
         return (
-          <div className="carte colonne">
+          <div className="colonne">
             {etat === 'fini' && (
               <p className="text-2xl font-black">
                 {res[0]} réponses justes sur {res[1]}, soit {nf(Math.round((res[0] / res[1]) * 200) / 10)} / 20

@@ -43,12 +43,12 @@ export default function Activation() {
       <p className="text-slate-700">Ce qui est fermé est invisible pour les élèves de la classe et refusé par la base de données. Une case grisée dépend d&apos;une case parente fermée.</p>
       <div className="plan mt-3">
         {CATALOGUE.map((s) => (
-          <button key={s.id} type="button" onClick={() => setSid(s.id)} className={sid === s.id ? '!border-indigo-600 !bg-indigo-600 !text-white' : ''}>
-            {s.ic} {s.titre}
+          <button key={s.id} type="button" onClick={() => setSid(s.id)} className={sid === s.id ? 'actif' : ''}>
+            {s.titre}
           </button>
         ))}
       </div>
-      <div className="carte mt-2 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-center text-[14px]" data-testid="matrice">
           <thead>
             <tr>
@@ -56,7 +56,7 @@ export default function Activation() {
               {colonnes.map((c, i) =>
                 c.groupe && colonnes[i - 1]?.groupe !== c.groupe ? (
                   <th key={c.cle} colSpan={4} className="border-b border-indigo-100 px-1 font-black text-indigo-800">
-                    {c.groupe} · {seq.parties[Number(c.cle.split(':')[2])].t}
+                    {c.groupe} : {seq.parties[Number(c.cle.split(':')[2])].t}
                   </th>
                 ) : c.groupe ? null : <th key={c.cle} />
               )}
@@ -92,7 +92,7 @@ export default function Activation() {
                           aria-label={`${cl.nom} · ${c.groupe} ${c.t}`}
                           disabled={occupe}
                           onClick={() => basculer(cl.id, [c.cle], !actif)}
-                          className={`relative h-6 w-11 rounded-full transition ${actif ? (effectif ? 'bg-green-600' : 'bg-green-300') : 'bg-slate-300'}`}
+                          className={`relative h-6 w-11 rounded-full transition ${actif ? (effectif ? 'bg-indigo-600' : 'bg-indigo-300') : 'bg-slate-300'}`}
                         >
                           <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${actif ? 'left-[22px]' : 'left-0.5'}`} />
                         </button>

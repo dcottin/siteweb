@@ -17,14 +17,12 @@ function Passation({ c, onFin }: { c: CtxSequence; onFin: (note: number, cles: s
   const q = Q[i];
   return (
     <div>
-      <p className="colonne mb-2 font-bold text-indigo-800">
-        Question {i + 1} sur {Q.length} · une seule réponse possible par question, 2 points chacune
-      </p>
+      <progress className="avance" max={Q.length} value={i} aria-label={`Question ${i + 1} sur ${Q.length}`} />
       <QuestionView
         key={i}
         q={q.bloc.q}
         essais={1}
-        numero={`Question ${i + 1}`}
+        numero={`Question ${i + 1} sur ${Q.length} (2 points, un seul essai)`}
         onSuivant={(r) => {
           const P = [...pts, pointsControle(r.part, r.ok)];
           setPts(P);
@@ -59,7 +57,7 @@ export default function Controle() {
           );
         const reussi = etat === 'fini' && prerequisAcquis(note, c.seq);
         return (
-          <div className="carte colonne">
+          <div className="colonne">
             {etat === 'fini' ? (
               <>
                 <p className="text-3xl font-black" data-testid="note-controle">

@@ -150,7 +150,7 @@ export default function QuestionView(p: Props) {
     case 'qcm':
       zone = (
         <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup">
-          {q.choices.map((c) => {
+          {q.choices.map((c, i) => {
             const choisi = rep === c;
             const etat = fini && c === q.a && p.correction !== false ? 'ok' : choisi && dernier && !dernier.ok ? 'ko' : '';
             return (
@@ -161,8 +161,11 @@ export default function QuestionView(p: Props) {
                 aria-checked={choisi}
                 disabled={fini}
                 onClick={() => setRep(c)}
-                className={`rounded-xl border-2 px-3 py-2 text-left font-bold ${choisi ? 'border-indigo-600 bg-indigo-50' : 'border-indigo-100 bg-white'} ${etat === 'ok' ? '!border-green-700 !bg-green-50' : ''} ${etat === 'ko' ? '!border-red-700 !bg-red-50' : ''}`}
+                className={`choix ${choisi ? 'choisi' : ''} ${etat === 'ok' ? '!border-green-700 !bg-green-50' : ''} ${etat === 'ko' ? '!border-red-700 !bg-red-50' : ''}`}
               >
+                <span className="lettre" aria-hidden>
+                  {'abcdefgh'[i]}.
+                </span>
                 <MathText as="span" src={c} />
               </button>
             );
@@ -202,7 +205,7 @@ export default function QuestionView(p: Props) {
         <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-4">
           <div className="grid gap-2">
             {q.pairs.map(([g]) => (
-              <button key={g} type="button" disabled={fini} onClick={() => setSelG(g)} className={`rounded-xl border-2 px-2 py-2 text-left font-bold ${selG === g ? 'border-indigo-600 bg-indigo-50' : 'border-indigo-100 bg-white'}`}>
+              <button key={g} type="button" disabled={fini} onClick={() => setSelG(g)} className={`rounded border px-2 py-2 text-left font-bold ${selG === g ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white'}`}>
                 <MathText as="span" src={g} />
                 {m[g] && <span className="mt-1 block text-sm font-semibold text-indigo-700">→ <MathText as="span" src={m[g]} /></span>}
               </button>
@@ -221,7 +224,7 @@ export default function QuestionView(p: Props) {
                   setRep(n);
                   setSelG(null);
                 }}
-                className={`rounded-xl border-2 px-2 py-2 text-left font-bold ${Object.values(m).includes(d) ? 'border-indigo-300 bg-indigo-50' : 'border-indigo-100 bg-white'}`}
+                className={`rounded border px-2 py-2 text-left font-bold ${Object.values(m).includes(d) ? 'border-indigo-300 bg-indigo-50' : 'border-slate-400 bg-white'}`}
               >
                 <MathText as="span" src={d} />
               </button>
@@ -236,7 +239,7 @@ export default function QuestionView(p: Props) {
       const r = rep as string[];
       zone = (
         <div className="mt-3">
-          <div className="flex min-h-12 flex-wrap gap-2 rounded-xl border-2 border-dashed border-indigo-200 p-2">
+          <div className="flex min-h-12 flex-wrap gap-2 rounded border border-dashed border-indigo-200 p-2">
             {r.map((x, i) => (
               <span key={x} className="rounded-lg bg-indigo-600 px-2 py-1 font-bold text-white">
                 {i + 1}. <MathText as="span" src={x} />
@@ -266,7 +269,7 @@ export default function QuestionView(p: Props) {
       zone = (
         <div className="mt-3 grid gap-2">
           {q.choices.map((c) => (
-            <label key={c} className="flex items-center gap-2 rounded-xl border-2 border-indigo-100 bg-white px-3 py-2 font-bold">
+            <label key={c} className="flex items-center gap-2 rounded border border-slate-400 bg-white px-3 py-2 font-bold">
               <input type="checkbox" disabled={fini} checked={r.includes(c)} onChange={(e) => setRep(e.target.checked ? [...r, c] : r.filter((x) => x !== c))} />
               <MathText as="span" src={c} />
             </label>
@@ -329,9 +332,9 @@ export default function QuestionView(p: Props) {
   const aGauche = !!(p.intro || p.introFig || contexte || (q.fig && q.kind !== 'place') || p.precedentes?.length || p.outil);
 
   const droite = (
-    <div className="carte" data-question={q.kind}>
-      {p.numero && <div className="mb-1 text-sm font-extrabold tracking-wide text-indigo-700 uppercase">{p.numero}</div>}
-      {aGauche && <div className={`${p.sansDuo ? '' : 'seul-mobile'} mb-2 border-b border-indigo-100 pb-2`}>{gaucheHtml}</div>}
+    <div className="question" data-question={q.kind}>
+      {p.numero && <div className="numero">{p.numero}</div>}
+      {aGauche && <div className={`${p.sansDuo ? '' : 'seul-mobile'} document mb-3`}>{gaucheHtml}</div>}
       <div className="question-texte">{rendreHtml(consigne)}</div>
       {zone}
       {!fini && (
@@ -349,6 +352,7 @@ export default function QuestionView(p: Props) {
       )}
       {aides.slice(0, nbAides).map((a, i) => (
         <div key={i} className="aide">
+          <b>Aide</b>
           <MathText src={a} />
         </div>
       ))}

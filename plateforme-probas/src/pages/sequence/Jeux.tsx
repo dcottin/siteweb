@@ -14,11 +14,11 @@ function MotsCroises({ lex, onGagne }: { lex: Mot[]; onGagne: () => void }) {
   return (
     <div>
       <div className="tw">
-        <div className="mx-auto grid w-max gap-[2px]" style={{ gridTemplateColumns: `repeat(${G.w}, 2.1rem)` }} role="grid" aria-label="Grille de mots croisés">
+        <div className="mx-auto grid w-max gap-[2px]" style={{ gridTemplateColumns: `repeat(${G.w}, min(2.1rem, calc((100vw - 56px) / ${G.w})))` }} role="grid" aria-label="Grille de mots croisés">
           {Array.from({ length: G.h }).flatMap((_, y) =>
             Array.from({ length: G.w }).map((__, x) => {
               const k = `${x},${y}`;
-              if (!G.let[k]) return <span key={k} className="h-[2.1rem]" />;
+              if (!G.let[k]) return <span key={k} className="aspect-square" />;
               const ok = verif ? L[k] === G.let[k] : undefined;
               return (
                 <span key={k} className="relative">
@@ -26,7 +26,7 @@ function MotsCroises({ lex, onGagne }: { lex: Mot[]; onGagne: () => void }) {
                   <input
                     aria-label={`Case ${k}`}
                     maxLength={1}
-                    className={`h-[2.1rem] w-[2.1rem] rounded border-2 text-center font-black uppercase ${ok === true ? 'border-green-600 bg-green-50' : ok === false ? 'border-red-500 bg-red-50' : 'border-indigo-200'}`}
+                    className={`aspect-square w-full rounded border-2 text-center font-black uppercase ${ok === true ? 'border-green-600 bg-green-50' : ok === false ? 'border-red-500 bg-red-50' : 'border-indigo-200'}`}
                     value={L[k] || ''}
                     onChange={(e) => {
                       setVerif(false);
@@ -85,13 +85,13 @@ function MotsMeles({ lex, onGagne }: { lex: Mot[]; onGagne: () => void }) {
     <div>
       <p className="text-[15px] text-slate-600">Cliquer sur la première lettre d&apos;un mot, puis sur sa dernière lettre. Les mots se lisent de gauche à droite, de haut en bas ou en diagonale.</p>
       <div className="tw">
-        <div className="mx-auto mt-2 grid w-max gap-[2px]" style={{ gridTemplateColumns: `repeat(${G.N}, 2.1rem)` }}>
+        <div className="mx-auto mt-2 grid w-max gap-[2px]" style={{ gridTemplateColumns: `repeat(${G.N}, min(2.1rem, calc((100vw - 56px) / ${G.N})))` }}>
           {G.g.flatMap((r, y) =>
             r.map((c, x) => (
               <button
                 key={`${x},${y}`}
                 type="button"
-                className={`h-[2.1rem] w-[2.1rem] rounded font-black ${cases.has(`${x},${y}`) ? 'bg-green-200' : debut && debut[0] === x && debut[1] === y ? 'bg-indigo-300' : 'bg-indigo-50'}`}
+                className={`aspect-square w-full rounded font-black ${cases.has(`${x},${y}`) ? 'bg-green-200' : debut && debut[0] === x && debut[1] === y ? 'bg-indigo-300' : 'bg-indigo-50'}`}
                 onClick={() => {
                   if (!debut) return setDebut([x, y]);
                   const m = motEntre(G, debut, [x, y]);
@@ -136,7 +136,7 @@ function Association({ lex, onGagne }: { lex: Mot[]; onGagne: () => void }) {
       <div className="mt-2 grid grid-cols-2 gap-2">
         <div className="grid content-start gap-2">
           {A.mots.map((m) => (
-            <button key={m.k} type="button" disabled={ok.includes(m.k)} onClick={() => setSel(m.k)} className={`rounded-xl border-2 px-2 py-2 font-black ${ok.includes(m.k) ? 'border-green-300 bg-green-50 text-green-800' : sel === m.k ? 'border-indigo-600 bg-indigo-50' : 'border-indigo-100 bg-white'}`}>
+            <button key={m.k} type="button" disabled={ok.includes(m.k)} onClick={() => setSel(m.k)} className={`rounded border px-2 py-2 font-black ${ok.includes(m.k) ? 'border-green-300 bg-green-50 text-green-800' : sel === m.k ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white'}`}>
               {m.m}
             </button>
           ))}
@@ -159,7 +159,7 @@ function Association({ lex, onGagne }: { lex: Mot[]; onGagne: () => void }) {
                   } else setRate(d);
                   setSel(null);
                 }}
-                className={`rounded-xl border-2 px-2 py-2 text-left text-[15px] font-bold ${ok.includes(m.k) ? 'border-green-300 bg-green-50' : rate === d ? 'border-red-400 bg-red-50' : 'border-indigo-100 bg-white'}`}
+                className={`rounded border px-2 py-2 text-left text-[15px] font-bold ${ok.includes(m.k) ? 'border-green-300 bg-green-50' : rate === d ? 'border-red-400 bg-red-50' : 'border-slate-400 bg-white'}`}
               >
                 {d}
               </button>
@@ -185,17 +185,18 @@ export default function Jeux() {
         const p = a.prog<ProgJeux>(cle) || {};
         const gagne = () => a.sauver(cle, { ...p, [jeu]: (p[jeu] || 0) + 1 } satisfies ProgJeux);
         return (
-          <div className="carte colonne">
-            <div className="mb-3 flex flex-wrap gap-2">
+          <div className="colonne">
+            <div className="plan mb-4">
               {(
                 [
                   ['croises', 'Mots croisés'],
                   ['meles', 'Mots mêlés'],
-                  ['association', 'Mot et définition']
+                  ['association', 'Définitions']
                 ] as const
               ).map(([j, t]) => (
-                <button key={j} type="button" className={`btn petit ${jeu === j ? '' : 'sec'}`} onClick={() => setJeu(j)}>
-                  {t} {p[j] ? `✓ ${p[j]}` : ''}
+                <button key={j} type="button" className={jeu === j ? 'actif' : ''} onClick={() => setJeu(j)}>
+                  {t}
+                  {p[j] ? ` (réussi ${p[j]} fois)` : ''}
                 </button>
               ))}
             </div>

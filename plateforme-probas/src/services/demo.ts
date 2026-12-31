@@ -117,7 +117,7 @@ export function baseDemo(maintenant = Date.now()): Base {
     return {
       id: `dm-demo-${c.niveau}`,
       enseignantId: prof.id,
-      titre: `DM — ${seq.titre}`,
+      titre: `DM : ${seq.titre}`,
       consignes: 'Faire les exercices dans l\u2019ordre. Le travail est enregistré automatiquement : il est possible de reprendre plus tard.',
       items: [
         { type: 'competence', competence: comps[0].id, lv: 1, points: 4 },

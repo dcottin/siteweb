@@ -8,6 +8,8 @@ export async function connecter(page: Page, compte: string) {
   await page.reload();
   await page.getByTestId('comptes-demo').getByRole('button', { name: compte }).click();
   await expect(page.getByRole('button', { name: /Déconnexion/ })).toBeVisible();
+  // attendre la redirection d'après connexion : sinon elle peut annuler la navigation suivante du test
+  await expect(page).toHaveURL(/#\/(prof|eleve)$/);
 }
 
 /** Aucun débordement horizontal de la page. */

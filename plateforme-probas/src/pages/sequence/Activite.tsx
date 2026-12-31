@@ -73,10 +73,9 @@ function Deroule({ c, k }: { c: CtxSequence; k: number }) {
 export default function Activite() {
   const k = Number(useParams().k || 0);
   return (
-    <EcranSequence etape={`act${k}`} titre={`Activité ${k + 1}`}>
+    <EcranSequence etape={`act${k}`} titre={`Activité ${k + 1}`} sous={(c) => c.seq.parties[k]?.t}>
       {(c) => (
         <>
-          <p className="-mt-2 mb-3 font-bold text-slate-600">{c.seq.parties[k]?.t}</p>
           <Deroule key={k} c={c} k={k} />
         </>
       )}

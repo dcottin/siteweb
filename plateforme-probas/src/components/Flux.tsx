@@ -33,7 +33,7 @@ export default function Flux({ blocs, graine, pos, onAvance, fin }: Props) {
   const derniereSit = [...visibles].reverse().find(({ b }) => estSituation(b) || (estActivite(b) && !!b.l))?.b as BlocSituation | BlocActivite | undefined;
   const gauche = derniereSit ? (
     <div>
-      <b>🔎 {'s' in derniereSit ? `Activité${derniereSit.t ? ' · ' + derniereSit.t : ''}` : derniereSit.act}</b>
+      <h2 className="titre-doc">{'s' in derniereSit ? derniereSit.t || 'Situation' : derniereSit.act}</h2>
       <MathText src={'s' in derniereSit ? derniereSit.s : derniereSit.l || ''} mode="situation" />
       {'s' in derniereSit && derniereSit.f && <Figure html={htmlFigure(derniereSit.f)} />}
     </div>
@@ -41,9 +41,7 @@ export default function Flux({ blocs, graine, pos, onAvance, fin }: Props) {
 
   return (
     <Duo gauche={gauche}>
-      <div className="mb-3 h-2 overflow-hidden rounded-full bg-indigo-100" aria-label={`Avancement : ${Math.min(pos, total)} sur ${total}`}>
-        <div className="h-full bg-indigo-600 transition-all" style={{ width: `${(100 * Math.min(pos, total)) / Math.max(1, total)}%` }} />
-      </div>
+      <progress className="avance" max={Math.max(1, total)} value={Math.min(pos, total)} aria-label={`Avancement : ${Math.min(pos, total)} sur ${total}`} />
       <div className="grid gap-3">
         {visibles.map(({ b, i }) => {
           const r = rangs[i];
@@ -60,9 +58,9 @@ export default function Flux({ blocs, graine, pos, onAvance, fin }: Props) {
             return (
               <div key={`${i}-${graine}`} data-bloc="question">
                 {fait ? (
-                  <details className="carte opacity-80">
+                  <details className="faite">
                     <summary className="cursor-pointer font-bold">
-                      Question {b.n} · <span className="font-normal">revoir la correction</span>
+                      Question {b.n} <span className="font-normal text-slate-600">revoir la correction</span>
                     </summary>
                     <MathText src={b.q.q} mode="question" />
                     <div className="correction">

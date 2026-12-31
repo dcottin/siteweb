@@ -27,8 +27,8 @@ export default function ClasseDetail() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
       <div>
-        <Link to="/prof/classes" className="text-sm font-bold">
-          ← Classes
+        <Link to="/prof/classes" className="retour">
+          Classes
         </Link>
         <h1 className="text-2xl font-black">{c.nom}</h1>
         {msg && (
@@ -121,7 +121,7 @@ export default function ClasseDetail() {
           <select id="filiere" name="filiere" className="champ-form" defaultValue={c.filiere}>
             {FILIERES.map((f) => (
               <option key={f.id} value={f.id}>
-                {f.ic} {f.nom}
+                {f.nom}
               </option>
             ))}
           </select>
