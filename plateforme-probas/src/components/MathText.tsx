@@ -45,7 +45,7 @@ export function rendreHtml(h: string, champ?: Props['champ'], trou?: Props['trou
       if (!(node instanceof Element)) return undefined;
       if (node.name === 'span' && node.attribs['data-f'] !== undefined && champ) return <Fragment>{champ(Number(node.attribs['data-f']))}</Fragment>;
       if (node.name === 'span' && node.attribs.class === 'trou' && trou) return <Fragment>{trou(node.attribs['data-mot'] || '', n++)}</Fragment>;
-      if (node.name === 'svg') return <span className="figure-html" dangerouslySetInnerHTML={{ __html: svgOuter(node) }} />;
+      if (node.name === 'svg') return <span className="figure-html" dangerouslySetInnerHTML={{ __html: surligne(svgOuter(node)) }} />;
       return undefined;
     }
   };
@@ -77,10 +77,21 @@ export default function MathText({ src, mode = 'texte', champ, trou, className, 
   return <T className={className}>{rendreHtml(h, champ, trou)}</T>;
 }
 
+/** ¬A dans une figure → A surligné : <tspan> dans un dessin (une balise HTML le couperait), <span> ailleurs */
+const coordonnees = (balise: string): string =>
+  balise.replace(/ (d|viewBox|points|transform|x|y|x1|x2|y1|y2|cx|cy|r|width|height|style)="[^"]*"/g, (a) => a.replace(/[\u00a0\u202f]|&nbsp;/g, ' ').replace(/−/g, '-'));
+export const surligne = (html: string): string =>
+  html
+    // la typographie (espaces insécables, signe −) n'a pas sa place dans les coordonnées d'un dessin
+    .replace(/<[a-z][^>]*>/gi, coordonnees)
+    .split(/(<svg[^]*?<\/svg>)/)
+    .map((z, k) => z.replace(/¬([A-Z])(?=[^<>]*<)/g, k % 2 ? '<tspan text-decoration="overline">$1</tspan>' : '<span class="ovl">$1</span>'))
+    .join('');
+
 /** Figure (SVG ou HTML déjà prêt). */
 export function Figure({ html, className = '' }: { html?: string; className?: string }) {
   if (!html) return null;
-  return <div className={`figure-html ${className}`} dangerouslySetInnerHTML={{ __html: html.replace(/¬([A-Z])(?=[^<>]*<)/g, '<span class="ovl">$1</span>') }} />;
+  return <div className={`figure-html ${className}`} dangerouslySetInnerHTML={{ __html: surligne(html) }} />;
 }
 
 export { domToReact };

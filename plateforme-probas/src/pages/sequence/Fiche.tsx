@@ -1,132 +1,140 @@
-import { useMemo } from 'react';
-import { EcranSequence } from './commun';
-import { coursPartie, exempleCours, situationEncadre } from '../../engine/sequence';
-import { estQuestion, estSituation, htmlFigure, type Bloc, type BlocCours } from '../../engine/blocks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import '../../styles/fiche.css';
+import { EcranSequence, type CtxSequence } from './commun';
 import { useApp } from '../../app/contexte';
-import { Encadre } from '../../components/Blocs';
-import MathText, { Figure } from '../../components/MathText';
-import { LEXIQUE } from '../../data/lexique';
-import { croises } from '../../jeux/jeux';
+import FeuillesA4 from '../../pdf/FeuillesA4';
+import { choixDocuments, construire, type SourceA4 } from '../../pdf/documents';
 
-/** Fiche A4 à imprimer : le cours complet de la séquence, le vocabulaire et une grille de mots croisés. */
+/** Fiche à imprimer : on choisit les documents, l'aperçu suit, le PDF se télécharge directement. */
 export default function Fiche() {
-  const { filiere } = useApp();
   return (
-    <EcranSequence etape="fiche" titre="Fiche de cours à imprimer">
-      {(c) => (
-        <FicheA4
-          sid={c.sid}
-          titre={c.info.titre}
-          lexique={c.info.lexique}
-          parties={c.seq.parties.map((p, k) => {
-            let avant = '';
-            const B = coursPartie(c.seq, k, filiere).flatMap((s, si) =>
-              s.encadres.map((b) => {
-                const z = situationEncadre(c.info.cle, k, si, b), neuve = z && z.s !== avant ? z : undefined;
-                if (z) avant = z.s;
-                return { b, situ: neuve };
-              })
-            );
-            return { t: p.t, B, metier: exempleCours(c.seq, k, filiere) };
-          })}
-        />
-      )}
+    <EcranSequence etape="fiche" titre="Fiche à imprimer">
+      {(c) => <Atelier key={c.sid} c={c} />}
     </EcranSequence>
   );
 }
 
-interface PartieFiche {
-  t: string;
-  B: { b: BlocCours; situ?: { s: string; f?: string } }[];
-  metier: Bloc[];
-}
+type Version = 'eleve' | 'corrige' | 'deux';
+const VERSIONS: [Version, string][] = [
+  ['eleve', 'Élève, à compléter'],
+  ['corrige', 'Corrigé'],
+  ['deux', 'Les deux']
+];
 
-/** exemple du métier rédigé : situation, questions et corrections (les questions au tableur restent sur l'écran) */
-function MetierRedige({ blocs }: { blocs: Bloc[] }) {
-  const sit = blocs.find(estSituation), Q = blocs.filter(estQuestion).filter((b) => !b.q.feuille);
-  if (!sit || !Q.length) return null;
-  return (
-    <div className="document">
-      <h4 className="titre-doc">Exemple</h4>
-      <MathText src={sit.s} mode="situation" />
-      {sit.f && <Figure html={htmlFigure(sit.f)} />}
-      {Q.map((b, i) => (
-        <div key={i} className="mt-2">
-          <MathText src={`${i + 1}. ${b.q.q}`} mode="question" />
-          {b.q.kind === 'qcm' && <MathText src={b.q.a} />}
-          <MathText src={b.q.expl} />
-        </div>
-      ))}
-    </div>
+/** nom de fichier sans accent ni espace */
+const nomFichier = (t: string) => `${t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.pdf`;
+
+function Atelier({ c }: { c: CtxSequence }) {
+  const { filiere, apercu } = useApp();
+  const [tirage, setTirage] = useState(1);
+  const S = useMemo<SourceA4>(() => ({ sid: c.sid, info: c.info, seq: c.seq, filiere, tirage }), [c.sid, c.info, c.seq, filiere, tirage]);
+  const etapes = c.plan.filter((e) => e.ouvert).map((e) => e.id).join(' ');
+  const choix = useMemo(() => choixDocuments(S, (e) => etapes.split(' ').includes(e)).filter((d) => apercu || !d.prof), [S, etapes, apercu]);
+  const [sel, setSel] = useState<string[]>(() => choix.filter((d) => d.cle.startsWith('cours')).slice(0, 3).map((d) => d.cle));
+  const [version, setVersion] = useState<Version>(apercu ? 'eleve' : 'corrige');
+  const pris = useMemo(() => choix.filter((d) => sel.includes(d.cle)), [choix, sel]);
+  const docs = useMemo(
+    () => (version === 'deux' ? [false, true] : [version === 'corrige']).flatMap((cor) => pris.map((d) => construire(S, d.cle, cor))),
+    [S, pris, version]
   );
-}
+  const [n, setN] = useState(0);
+  const pages = useRef<HTMLDivElement>(null);
+  const [etat, setEtat] = useState<'' | 'encours' | 'erreur'>('');
+  const [pdf, setPdf] = useState<{ url: string; fichier: File } | null>(null);
+  // un choix modifié : le PDF précédent ne correspond plus
+  useEffect(() => {
+    setPdf(null);
+    setEtat('');
+  }, [docs]);
+  useEffect(() => () => void (pdf && URL.revokeObjectURL(pdf.url)), [pdf]);
+  const onPages = useCallback((x: number) => setN(x), []);
+  const basculer = (L: string[], oui: boolean) => setSel((s) => (oui ? [...new Set([...s, ...L])] : s.filter((x) => !L.includes(x))));
 
-function FicheA4({ sid, titre, lexique, parties }: { sid: string; titre: string; lexique: string; parties: PartieFiche[] }) {
-  const lex = LEXIQUE[lexique] || [];
-  const G = useMemo(() => croises(lex, `fiche:${sid}`), [lex, sid]);
+  const partageable = (f: File) => window.matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [f] });
+  const partager = (f: File) => navigator.share({ files: [f], title: f.name }).catch(() => undefined);
+  const creer = async () => {
+    const zone = pages.current;
+    if (!zone) return;
+    setEtat('encours');
+    try {
+      const { versPdf } = await import('../../pdf/versPdf');
+      // les pages sont relues à leur taille réelle, même si l'aperçu est réduit
+      zone.classList.add('reel');
+      let octets: Uint8Array, manquants: string[];
+      try {
+        ({ octets, manquants } = await versPdf([...zone.querySelectorAll<HTMLElement>('.page')], c.info.titre));
+      } finally {
+        zone.classList.remove('reel');
+      }
+      if (manquants.length) console.error(`Signes absents du PDF : ${manquants.join(' ')}`);
+      const fichier = new File([octets as BlobPart], nomFichier(pris.length === 1 ? `${c.info.titre} ${pris[0].t}` : c.info.titre), { type: 'application/pdf' });
+      const url = URL.createObjectURL(fichier);
+      setPdf({ url, fichier });
+      setEtat('');
+      if (!partageable(fichier)) Object.assign(document.createElement('a'), { href: url, download: fichier.name }).click();
+    } catch (e) {
+      console.error(e);
+      setEtat('erreur');
+    }
+  };
+
+  const groupes = [...new Set(choix.map((d) => d.groupe))];
   return (
-    <div className="fiche mx-auto max-w-[210mm]">
-      <div className="no-print mb-3 flex gap-2">
-        <button type="button" className="btn" onClick={() => window.print()}>
-          Imprimer ou enregistrer en PDF
-        </button>
-      </div>
-      <article className="carte page-a4 print:p-0">
-        <h2 className="text-2xl font-black">{titre}</h2>
-        {parties.map((p, k) => (
-          <section key={k} className="mt-4">
-            <h3 className="mb-2 text-xl font-black text-indigo-900">
-              {k + 1}. {p.t}
-            </h3>
-            <div className="grid gap-3">
-              {p.B.map(({ b, situ }, i) => (
-                <div key={i} style={{ breakInside: 'avoid' }}>
-                  {situ && (
-                    <div className="document mb-2">
-                      <h4 className="titre-doc">Situation de l&apos;exemple</h4>
-                      <MathText src={situ.s} mode="situation" />
-                      {situ.f && <Figure html={situ.f} />}
-                    </div>
-                  )}
-                  <Encadre b={b} />
-                </div>
-              ))}
-              <MetierRedige blocs={p.metier} />
-            </div>
-          </section>
-        ))}
-      </article>
-      <article className="carte mt-4 print:p-0">
-        <h3 className="text-xl font-black">Mots croisés du vocabulaire</h3>
-        <div className="tw">
-          <div className="mx-auto mt-2 grid w-max" style={{ gridTemplateColumns: `repeat(${G.w}, 7mm)` }}>
-            {Array.from({ length: G.h }).flatMap((_, y) =>
-              Array.from({ length: G.w }).map((__, x) => {
-                const k = `${x},${y}`;
-                return (
-                  <span key={k} className={`relative h-[7mm] w-[7mm] ${G.let[k] ? 'border border-slate-700' : ''}`}>
-                    {G.num[k] && <span className="absolute top-0 left-0.5 text-[8px] font-bold">{G.num[k]}</span>}
-                  </span>
-                );
-              })
-            )}
-          </div>
-        </div>
-        <div className="mt-2 grid gap-2 text-[14px] sm:grid-cols-2">
-          {[false, true].map((v) => (
-            <ul key={String(v)}>
-              <li className="font-black">{v ? 'Verticalement' : 'Horizontalement'}</li>
-              {G.pl
-                .filter((p) => p.v === v)
-                .map((p) => (
-                  <li key={p.k}>
-                    {p.n}. {p.d}
-                  </li>
+    <>
+      <div className="carte atelier no-print">
+        <div className="groupes">
+          {groupes.map((g) => {
+            const D = choix.filter((d) => d.groupe === g), tous = D.every((d) => sel.includes(d.cle));
+            return (
+              <fieldset key={g}>
+                <legend>{g}</legend>
+                {D.map((d) => (
+                  <label key={d.cle}>
+                    <input type="checkbox" checked={sel.includes(d.cle)} onChange={(e) => basculer([d.cle], e.target.checked)} /> {d.t}
+                  </label>
                 ))}
-            </ul>
-          ))}
+                {D.length > 1 && (
+                  <button type="button" className="lien" onClick={() => basculer(D.map((d) => d.cle), !tous)}>
+                    {tous ? 'Tout décocher' : 'Tout cocher'}
+                  </button>
+                )}
+              </fieldset>
+            );
+          })}
         </div>
-      </article>
-    </div>
+        {apercu && (
+          <div className="version" role="radiogroup" aria-label="Version">
+            {VERSIONS.map(([v, t]) => (
+              <label key={v}>
+                <input type="radio" name="version" checked={version === v} onChange={() => setVersion(v)} /> {t}
+              </label>
+            ))}
+            <button type="button" className="lien" onClick={() => setTirage((t) => t + 1)}>
+              Changer les valeurs
+            </button>
+          </div>
+        )}
+        <div className="actions">
+          <button type="button" className="btn" disabled={!n || !pris.length || etat === 'encours'} onClick={creer}>
+            {etat === 'encours' ? 'Préparation du PDF…' : `Créer le PDF${pris.length && n ? ` (${n} page${n > 1 ? 's' : ''})` : ''}`}
+          </button>
+          {pdf && (
+            <>
+              {partageable(pdf.fichier) && (
+                <button type="button" className="btn sec" onClick={() => partager(pdf.fichier)}>
+                  Enregistrer ou imprimer
+                </button>
+              )}
+              <a className="btn sec" href={pdf.url} target="_blank" rel="noreferrer" data-testid="ouvrir-pdf">
+                Ouvrir le PDF
+              </a>
+            </>
+          )}
+        </div>
+        {!pris.length && <p className="text-sm">Cocher au moins un document.</p>}
+        {etat === 'erreur' && <p className="verdict ko">Le PDF n’a pas pu être créé. Vérifier la connexion, puis recommencer.</p>}
+      </div>
+      <FeuillesA4 docs={docs} chapitre={c.info.titre} refPages={pages} onPages={onPages} />
+    </>
   );
 }

@@ -10,7 +10,7 @@ import Film from './Film';
 
 /** ligne du cours qui contient une formule : seule sur sa ligne, et cachée tant que l'encadré n'est pas complété */
 export const FORMULE = '=> ';
-const sansTitre = (s: string) => s.replace(/^Rappel · /, '');
+export const sansTitre = (s: string) => s.replace(/^Rappel · /, '');
 
 export function Encadre({ b, situation }: { b: BlocCours; situation?: string }) {
   return (
@@ -35,7 +35,7 @@ export function Encadre({ b, situation }: { b: BlocCours; situation?: string }) 
 }
 
 /** « phrase : calcul » → la phrase, puis le calcul sur sa propre ligne, pour qu'une égalité ne soit pas coupée */
-const couperCalcul = (l: string): string[] => {
+export const couperCalcul = (l: string): string[] => {
   const m = l.match(/^([^:=]{16,}) : ([^;]*[=≤≥][^;]*)$/);
   return m && !/^\d/.test(m[1]) && (m[2].includes('|') || l.length > 44) ? [`${m[1]} :`, m[2]] : [l];
 };

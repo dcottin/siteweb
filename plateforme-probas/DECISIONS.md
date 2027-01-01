@@ -76,7 +76,7 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
   - colonnes Nom, Prénom, Note, Appréciation, élèves triés par nom ;
   - un devoir non rendu est noté `N.Rdu` ;
   - les noms de fichiers sont en ASCII, car certains navigateurs ignorent un nom accentué.
-- **Export PDF** : impression du navigateur, avec une feuille de style A4 dédiée. Elle sert pour la fiche de séquence et pour le relevé du professeur.
+- **Export PDF** : impression du navigateur pour le relevé du professeur. La fiche de séquence a son propre PDF (voir « Fiche à imprimer et PDF »).
 - **RGPD** :
   - la base est hébergée dans l'UE (à choisir à la création du projet) ;
   - la purge de fin d'année supprime progressions, tentatives et copies, détache les élèves et archive la classe ;
@@ -137,3 +137,15 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Problèmes** : leurs figures d'origine étaient perdues depuis la migration. Elles s'affichent de nouveau, DM compris.
 - **Sans figure** : les exercices de calcul pur, où un dessin n'apporterait rien.
 - **Contrôle** : `tests/schemas.test.ts` dessine chaque schéma sur 25 tirages.
+
+## Fiche à imprimer et PDF (1er janvier 2027, demande de Dc)
+
+- **Plus de fenêtre d'impression** : l'ancien bouton appelait `window.print()`, qui peut ne rien faire sur iPhone. Le PDF est maintenant fabriqué dans le navigateur, sans serveur.
+- **PDF net** : chaque page A4 affichée est relue (textes, traits, figures) et réécrite en vectoriel avec `pdf-lib`. Le texte reste sélectionnable. Jamais de page en image.
+- **Choix** : on coche les documents, partie par partie. Version élève, corrigé, ou les deux. « Changer les valeurs » donne un autre tirage.
+- **Mise en page** : celle des séquences papier (pastille, titre, encadrés, onglet, pied de page avec logo). Aucun plan de séquence. Ni le niveau ni la filière n'y sont écrits.
+- **Élèves** : ils n'impriment que le cours et les mots croisés, pour que les exercices et les corrigés ne circulent pas.
+- **Questions de tableur** : absentes du papier. **Figures à régler** : imprimées dans la position obtenue.
+- **Dernière page presque vide** : les espaces sont resserrés quand cela supprime la page.
+- **Polices du PDF** (`public/pdf/`) : DM Sans et STIX Two Text (licence OFL), DejaVu Sans pour quelques signes (licence libre).
+- **Restent en impression du navigateur** : relevé d'un DM, copie d'un élève et suivi de classe.

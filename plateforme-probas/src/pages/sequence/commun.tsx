@@ -63,9 +63,9 @@ export function construireSequence(a: ReturnType<typeof useApp>, sid: string): C
     { id: 'problemes', to: `${base}/problemes`, t: 'Problèmes', ouvert: controleReussi, fait: false },
     ...(estCollege(info.niveau) ? [] : [{ id: 'filiere', to: `${base}/filiere`, t: 'Ma filière', ouvert: controleReussi, fait: !!(P(cleProgression.filiere(sid)) as { fini?: boolean } | undefined)?.fini }]),
     { id: 'jeux', to: `${base}/jeux`, t: 'Jeux de mots', ouvert: controleReussi, fait: false },
-    { id: 'bilan', to: `${base}/bilan`, t: 'Bilan', ouvert: controleReussi, fait: !!(P(cleProgression.bilan(sid)) as { meilleure?: number } | undefined)?.meilleure },
-    { id: 'fiche', to: `${base}/fiche`, t: 'Fiche à imprimer', ouvert: controleReussi, fait: false }
+    { id: 'bilan', to: `${base}/bilan`, t: 'Bilan', ouvert: controleReussi, fait: !!(P(cleProgression.bilan(sid)) as { meilleure?: number } | undefined)?.meilleure }
   );
+  plan.push({ id: 'fiche', to: `${base}/fiche`, t: 'Fiche à imprimer', ouvert: controleReussi, fait: false });
   if (a.ouvert(`exo:${sid}`)) plan.push({ id: 'exerciseur', to: `/exerciseur?sequence=${sid}`, t: 'Exerciseur', ouvert: controleReussi, fait: false });
   const LIBRES = ['simulation', 'problemes', 'jeux', 'fiche', 'exerciseur'];
   plan.forEach((e) => (e.suivi = !LIBRES.includes(e.id)));

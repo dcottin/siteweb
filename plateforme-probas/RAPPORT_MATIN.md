@@ -94,3 +94,11 @@ Comptes de démo (mot de passe « demo ») : `prof@demo.fr`, puis `eleve6e@demo.
 - Figures d'origine des problèmes rétablies.
 - Vitest : 993 tests au vert, 6 non applicables au brevet. Playwright : 288 tests au vert sur les 4 largeurs.
 - Chaque schéma a été regardé sur un tirage et contrôlé automatiquement sur 25.
+
+## Fiche à imprimer et PDF (1er janvier, nuit)
+
+- Le PDF se crée et se télécharge directement, avec les seuls documents cochés (élève, corrigé ou les deux).
+- PDF générés pour les 69 séquences, tous documents cochés, élève puis corrigé : aucun contenu coupé, aucun signe absent.
+- Réparé au passage, à l'écran aussi : des figures dont les coordonnées étaient abîmées (fonctions de Seconde, trigonométrie de Première et de Terminale), les figures avec un événement contraire, et six pictogrammes.
+- Le brevet a aussi sa fiche.
+- Vitest : 1 002 tests au vert, 6 non applicables au brevet. Playwright : 296 tests au vert sur les 4 largeurs.

@@ -36,6 +36,8 @@
 | l'écriture mathématique et les coupures de ligne | `src/engine/mathText.ts` |
 | la mise en forme des énoncés | `src/engine/enonces.ts` |
 | le style | `src/styles/index.css` |
+| la fiche à imprimer : contenu, mise en pages, écriture du PDF, apparence | `src/pdf/documents.tsx`, `FeuillesA4.tsx`, `versPdf.ts`, `src/styles/fiche.css` |
+| les polices et le logo du PDF | `public/pdf/`, `scripts/polices-pdf.py` |
 
 Ne jamais modifier à la main `src/content/maths/` ni `src/content/probas/` : ces fichiers sont générés.
 
