@@ -17,3 +17,11 @@ Branche : `feat/react-tous-chapitres` (dossier `plateforme-probas/`). `main` et 
 - Repères et courbes à régler avec des curseurs ; factures, résultat et tableau d'amortissement dans le tableur.
 - À savoir : l'activité « Retrouver le prix hors taxes » est commune à la Seconde (k=5) et à la Première (k=2), comme dans « Maths en série ».
 - Contrôles : Vitest et build au vert ; écrans relus à 360 et 1280 px.
+
+## Lot 3 : géométrie, vecteurs, trigonométrie, algorithmique (bac pro)
+
+- Seconde k=4 (géométrie), k=8 (algorithmique et programmation).
+- Première k=4 (vecteurs et trigonométrie), k=7 (géométrie dans l'espace), k=8 (algorithmique et programmation).
+- Terminale k=6 (vecteurs du plan et de l'espace), k=7 (trigonométrie), k=8 (algorithmique et programmation).
+- Figures à régler : cercle trigonométrique, vecteurs, solides, traces de programmes Python. Les programmes sont lus et complétés, ils ne sont pas exécutés.
+- Contrôles : Vitest et build au vert ; écrans relus à 360 et 1280 px.
