@@ -1647,7 +1647,7 @@ import { PB } from './problemes';
         `A${c3(...A)} et B${c3(...B)}. Calculer la distance AB.`,
         [
           s(`Première coordonnée du vecteur AB : [[${nf(B[0])}]] − ${P(A[0])} = §`, 'Quelle est la première coordonnée ?', a, 'Arrivée − départ'),
-          s(`Vecteur AB : ([[${a}]] ; ${b} ; §)`, `Quelle est la troisième coordonnée ? On calcule ${nf(B[2])} − ${P(A[2])}.`, c, 'Arrivée − départ'),
+          s(`Vecteur AB : ([[${a}]] ; ${b} ; §)`, `Quelle est la troisième coordonnée ?`, c, 'Arrivée − départ'),
           s(`[[${a}]]^{2} + ${b}^{2} + [[${c}]]^{2} = §`, 'Quelle est la somme des carrés ?', n * n, 'Calculer chaque carré, puis additionner.'),
           s(`AB = √[[${n * n}]] = §`, 'Quelle est la distance ?', n, 'Prendre la racine carrée.')
         ]

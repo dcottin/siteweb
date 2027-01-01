@@ -3,7 +3,7 @@ import { R, pick, shuffle } from '../../engine/random';
 import { nf, rnd } from '../../engine/format';
 import { fg, fle, ln, repere, tt, K } from '../../engine/svg';
 import { py } from '../notions/nouvelles';
-import { C, DEC, enU, N, QC, X, affine, eur, maj, ou, pc, tableauQ, type Theme } from './outils';
+import { C, DEC, enU, N, QC, X, affine, eur, maj, ou, pc, tableauQ, type Theme, unSeul, de } from './outils';
 
 const triangleThales = (): string =>
   fg(
@@ -39,10 +39,10 @@ export const fractions: Theme = (c) => {
   return {
     i: `${c.lieu} possède un stock de ${T} ${c.a.des}. Une première commande demande {${a}|${b}} du stock. Une deuxième commande demande {${d}|${e}} du stock.`,
     q: [
-      N(`Calculer le nombre de ${c.a.des} de la première commande.`, r, `{${a}|${b}} × ${T} = {${a * T}|${b}} = ${r}`, `Diviser ${T} par ${b}, puis multiplier par ${a}.`),
-      N(`Calculer le nombre de ${c.a.des} de la deuxième commande.`, s, `{${d}|${e}} × ${T} = ${s}`, `Diviser ${T} par ${e}.`),
+      N(`Calculer le nombre ${de(c.a.des)} de la première commande.`, r, `{${a}|${b}} × ${T} = {${a * T}|${b}} = ${r}`, `Diviser ${T} par ${b}, puis multiplier par ${a}.`),
+      N(`Calculer le nombre ${de(c.a.des)} de la deuxième commande.`, s, `{${d}|${e}} × ${T} = ${s}`, `Diviser ${T} par ${e}.`),
       X('Calculer la fraction du stock demandée par les deux commandes réunies.', (f) => [`{${a}|${b}} + {${d}|${e}} = {${f((24 * a) / b)}|24} + {${f((24 * d) / e)}|24} = {${f(num)}|24}`], `{${a}|${b}} = {${(24 * a) / b}|24} et {${d}|${e}} = {${(24 * d) / e}|24}, donc la somme est {${num}|24}.`, 'Mettre les deux fractions au dénominateur 24.'),
-      N(`Calculer le nombre de ${c.a.des} qui restent après les deux commandes.`, T - r - s, `${T} − ${r} − ${s} = ${T - r - s}`, 'Calculer les deux quantités demandées, puis les retirer du stock.'),
+      N(`Calculer le nombre ${de(c.a.des)} qui restent après les deux commandes.`, T - r - s, `${T} − ${r} − ${s} = ${T - r - s}`, 'Calculer les deux quantités demandées, puis les retirer du stock.'),
       QC('Quelle fraction du stock reste-t-il après les deux commandes ?', `{${24 - num}|24}`, [`{${num}|24}`, `{${24 - num}|${b + e}}`, `{${a + d}|${b + e}}`], `Le stock entier est {24|24} : {24|24} − {${num}|24} = {${24 - num}|24}.`, 'Le stock entier correspond à une fraction égale à 1.')
     ]
   };
@@ -57,7 +57,7 @@ export const puissances: Theme = (c) => {
       N(`Écrire ${nf(A)} × 10^{${E}} sous forme décimale.`, A * 10 ** E, `${nf(A)} × 10^{${E}} = ${nf(A * 10 ** E)}`, `L’exposant ${E} décale la virgule de ${E} rangs vers la droite.`, { unit: c.enorme.u }),
       X(`Calculer la longueur obtenue avec ${nf(n)} ${c.infime.n}.`, (f) => [`10^{${z}} × ${a} × 10^{${e}} = ${a} × 10`.concat(`<sup>${f(z + e, { w: 2 })}</sup> ${c.infime.u}`)], `On ajoute les exposants : ${z} + (${nf(e)}) = ${nf(z + e)}.`, `${nf(n)} = 10^{${z}}. Pour multiplier des puissances de 10, ajouter les exposants.`),
       QC(`Quelle est l’écriture scientifique de ${nf(A * 10 ** (E + 1))} ?`, `${nf(A)} × 10^{${E + 1}}`, [`${nf(A * 10)} × 10^{${E}}`, `${nf(A)} × 10^{${E}}`, `${nf(A / 10)} × 10^{${E + 2}}`], 'Le premier facteur est compris entre 1 et 10 (10 exclu).', 'Le premier facteur a un seul chiffre non nul avant la virgule.'),
-      X('Écrire la moitié de la grande quantité en notation scientifique.', (f) => { const h = A / 2 >= 1 ? A / 2 : A * 5, x = A / 2 >= 1 ? E : E - 1; return [`{${nf(A)} × 10^{${E}}|2} = ${f(h)} × 10<sup>${f(x, { w: 2 })}</sup>`]; }, `${nf(A)} : 2 = ${nf(A / 2)}${A / 2 >= 1 ? '' : `, et ${nf(A / 2)} × 10^{${E}} = ${nf(A * 5)} × 10^{${E - 1}}`}`, 'Diviser le premier facteur par 2, puis vérifier qu’il est compris entre 1 et 10.')
+      X('Écrire la moitié de la grande quantité en notation scientifique.', (f) => { const h = A / 2 >= 1 ? A / 2 : A * 5, x = A / 2 >= 1 ? E : E - 1; return [`{${nf(A)} × 10^{${E}}|2} = ${f(h)} × 10<sup>${f(x, { w: 2 })}</sup>`]; }, `{${nf(A)}|2} = ${nf(A / 2)}${A / 2 >= 1 ? '' : `, et ${nf(A / 2)} × 10^{${E}} = ${nf(A * 5)} × 10^{${E - 1}}`}`, 'Diviser le premier facteur par 2, puis vérifier qu’il est compris entre 1 et 10.')
     ]
   };
 };
@@ -68,8 +68,8 @@ export const proportion: Theme = (c) => {
   return {
     i: `${r.verbe} ${a} ${r.X}, il faut ${nf(y(a))} ${r.Y}. Les deux quantités sont proportionnelles.`,
     q: [
-      N(`Calculer la quantité nécessaire pour une seule unité, en ${r.u}.`, k, `{${nf(y(a))}|${a}} = ${nf(k)}`, `Diviser la quantité totale par ${a}.`, { unit: r.u }),
-      N(`Calculer la quantité nécessaire pour ${b} ${r.X}.`, y(b), `{${nf(y(a))} × ${b}|${a}} = ${nf(y(b))}`, 'Utiliser un tableau de proportionnalité ou passer par une unité.', { unit: r.u }),
+      N(`Calculer la quantité nécessaire pour ${unSeul(r.X)}.`, k, `{${nf(y(a))}|${a}} = ${nf(k)}`, `Diviser la quantité totale par ${a}.`, { unit: r.u }),
+      N(`Calculer la quantité nécessaire pour ${b} ${r.X}.`, y(b), `{${nf(y(a))} × ${b}|${a}} = ${nf(y(b))}`, 'Utiliser un tableau de proportionnalité ou passer par ${unSeul(r.X)}.', { unit: r.u }),
       N(`On dispose de ${nf(y(d))} ${r.Y}. Calculer le nombre de ${r.X} que l’on peut réaliser.`, d, `{${nf(y(d))} × ${a}|${nf(y(a))}} = ${d}`, 'La quantité connue est maintenant celle de la deuxième ligne du tableau.'),
       X('Compléter le tableau de proportionnalité.', (f) => [tableauQ([[maj(r.X), [a, b, f(d)]], [`Quantité (${r.u})`, [y(a), f(y(b)), y(d)]]])], `Le coefficient est ${nf(k)}.<br>${b} × ${nf(k)} = ${nf(y(b))} et {${nf(y(d))}|${nf(k)}} = ${d}.`, 'Chercher le nombre qui fait passer de la première ligne à la deuxième.'),
       QC(`Une personne calcule la quantité pour ${b} ${r.X} en ajoutant ${b - a} à ${nf(y(a))}. Quelle est son erreur ?`, 'Il faut multiplier par un même nombre, et non ajouter un même nombre', [`Il fallait ajouter ${b} à ${nf(y(a))}`, `Il fallait diviser ${nf(y(a))} par ${b - a}`, `Il fallait multiplier ${nf(y(a))} par ${b - a}`], `De ${a} à ${b}, on multiplie par ${nf(b / a)}. La quantité est donc aussi multipliée par ${nf(b / a)}.`, 'Une situation de proportionnalité se traduit par une multiplication.')
@@ -80,7 +80,7 @@ export const proportion: Theme = (c) => {
 export const coef: Theme = (c) => {
   const p = R(...c.a.prix) * 2, t = pick([4, 5, 10, 15]), s = pick([20, 25, 30, 40]), u = pick([12, 18, 35, 8]);
   return {
-    i: `${c.lieu} suit le prix de deux articles. Le prix d’${c.a.un}, fixé à ${p} €, augmente de ${t} %. Le prix d’un lot de ${c.b.des}, fixé à ${2 * p} €, baisse de ${s} %.`,
+    i: `${c.lieu} suit le prix de deux articles. Le prix d’${c.a.un}, fixé à ${p} €, augmente de ${t} %. Le prix d’un lot ${de(c.b.des)}, fixé à ${2 * p} €, baisse de ${s} %.`,
     q: [
       N(`Calculer le coefficient multiplicateur associé à une hausse de ${t} %.`, rnd(1 + t / 100, 4), `1 + {${t}|100} = ${nf(1 + t / 100)}`, 'Ajouter le taux, écrit sous forme décimale, à 1.'),
       N(`Calculer le nouveau prix de l’article qui augmente.`, rnd(p * (1 + t / 100), 2), `${p} × ${nf(1 + t / 100)} = ${nf(p * (1 + t / 100))}`, 'Multiplier le prix de départ par le coefficient multiplicateur.', { unit: '€' }),
@@ -114,7 +114,7 @@ export const tva: Theme = (c) => {
       N('Calculer le montant de la TVA.', T, `${nf(h)} × {${nf(t)}|100} = ${nf(T)}`, `La TVA est égale à ${nf(t)} % du prix hors taxes.`, { unit: '€' }),
       N('Calculer le prix toutes taxes comprises.', rnd(h + T, 2), `${nf(h)} + ${nf(T)} = ${nf(h + T)}`, 'Ajouter la TVA au prix hors taxes.', { unit: '€' }),
       N('Calculer le coefficient multiplicateur qui permet de passer du prix hors taxes au prix toutes taxes comprises.', rnd(1 + t / 100, 4), `1 + {${nf(t)}|100} = ${nf(1 + t / 100)}`, 'C’est le coefficient d’une augmentation au taux de TVA.'),
-      N(`Un lot de ${c.b.des} coûte ${nf(rnd(pb * (1 + t / 100), 2))} € toutes taxes comprises, au même taux de TVA. Calculer son prix hors taxes.`, pb, `{${nf(rnd(pb * (1 + t / 100), 2))}|${nf(1 + t / 100)}} = ${pb}`, 'Diviser le prix TTC par le coefficient multiplicateur.', { unit: '€' }),
+      N(`Un lot ${de(c.b.des)} coûte ${nf(rnd(pb * (1 + t / 100), 2))} € toutes taxes comprises, au même taux de TVA. Calculer son prix hors taxes.`, pb, `{${nf(rnd(pb * (1 + t / 100), 2))}|${nf(1 + t / 100)}} = ${pb}`, 'Diviser le prix TTC par le coefficient multiplicateur.', { unit: '€' }),
       QC(`Une personne retire ${nf(t)} % au prix TTC pour retrouver le prix hors taxes. Quelle est son erreur ?`, `Les ${nf(t)} % ont été calculés sur le prix hors taxes, et non sur le prix TTC`, [`Il faut retirer ${nf(2 * t)} %`, `Il faut ajouter ${nf(t)} % au prix TTC`, 'Il faut multiplier le prix TTC par 100'], `On divise le prix TTC par ${nf(1 + t / 100)}.`, 'Chercher sur quel prix la TVA est calculée.')
     ]
   };
@@ -155,7 +155,7 @@ export const equation: Theme = (c) => {
     i: `${s.un} coûte ${F} € ${s.fixe}, puis ${v} € ${s.par}. On note _x ${s.x}.`,
     q: [
       N(`Calculer le prix à payer pour ${n} ${s.u}.`, F + n * v, `${F} + ${n} × ${v} = ${F + n * v}`, 'Ajouter la part fixe et la part qui dépend de la quantité.', { unit: '€' }),
-      QC('Quelle expression donne le prix à payer, en euros ?', affine(v, F), [affine(F, v), `${F + v}_x`, `${v}(_x + ${F})`], `On paie ${v} € pour chaque unité et ${F} € une seule fois.`, 'La part fixe n’est pas multipliée par _x.'),
+      QC('Quelle expression donne le prix à payer, en euros ?', affine(v, F), [affine(F, v), `${F + v}_x`, `${v}(_x + ${F})`], `On paie ${v} € ${c.service.par} et ${F} € une seule fois.`, 'La part fixe n’est pas multipliée par _x.'),
       X(`Le prix payé est de ${F + d * v} €. Résoudre l’équation.`, (g) => [`${affine(v, F)} = ${F + d * v}`, `${v}_x = ${g(d * v)}`, `_x = ${g(d)}`], `${F + d * v} − ${F} = ${d * v}<br>{${d * v}|${v}} = ${d}`, `Retirer ${F} aux deux membres, puis diviser par ${v}.`),
       N(`Le montant à payer est de ${F + (n + 2) * v} €. Calculer _x.`, n + 2, `${v}_x = ${F + (n + 2) * v} − ${F} = ${(n + 2) * v}<br>_x = {${(n + 2) * v}|${v}} = ${n + 2}`, 'Écrire l’équation, puis isoler _x.'),
       N(`${maj(s.autre)} demande ${v2} € ${s.par}${f2 === 0 ? ', sans part fixe' : `, avec une part fixe de ${f2} €`}. Calculer la valeur de _x pour laquelle les deux prix sont égaux.`, d, `${affine(v, F)} = ${affine(v2, f2)}<br>${F}${f2 ? ` − ${f2}` : ''} = ${terme2(v2 - v)}<br>_x = ${d}`, 'Écrire que les deux expressions sont égales, puis regrouper les termes en _x.')
@@ -181,11 +181,11 @@ export const inequation: Theme = (c) => {
 export const systeme: Theme = (c) => {
   const x = R(...c.a.prix), y = R(...c.b.prix), a = R(2, 4), b = R(2, 5), d = a, e = b + R(1, 3), S = a * x + b * y, T = d * x + e * y;
   return {
-    i: `Une première commande de ${a} ${c.a.des} et ${b} ${c.b.des} coûte ${S} €. Une deuxième commande de ${d} ${c.a.des} et ${e} ${c.b.des} coûte ${T} €. On note _x le prix d’un article de la première sorte et _y le prix d’un article de la deuxième sorte.`,
+    i: `Une première commande de ${a} ${c.a.des} et ${b} ${c.b.des} coûte ${S} €. Une deuxième commande de ${d} ${c.a.des} et ${e} ${c.b.des} coûte ${T} €. On note _x le prix d’${c.a.un} et _y le prix d’${c.b.un}.`,
     q: [
       QC('Quelle équation traduit la première commande ?', `${a}_x + ${b}_y = ${S}`, [`${b}_x + ${a}_y = ${S}`, `${a + b}(_x + _y) = ${S}`, `_x + _y = ${S}`], 'Chaque quantité multiplie le prix correspondant.', 'Traduire chaque quantité, puis additionner.'),
-      N('Les deux commandes contiennent le même nombre d’articles de la première sorte. Calculer la différence entre les deux montants.', T - S, `${T} − ${S} = ${T - S}`, 'Soustraire le plus petit montant au plus grand.', { unit: '€' }),
-      N('Calculer _y, le prix d’un article de la deuxième sorte.', y, `La différence vient de ${e - b} article${e - b > 1 ? 's' : ''} de la deuxième sorte :<br>{${T - S}|${e - b}} = ${y}`, 'Soustraire les deux équations pour faire disparaître _x.', { unit: '€' }),
+      N(`Les deux commandes contiennent le même nombre ${de(c.a.des)}. Calculer la différence entre les deux montants.`, T - S, `${T} − ${S} = ${T - S}`, 'Soustraire le plus petit montant au plus grand.', { unit: '€' }),
+      N(`Calculer _y, le prix d’${c.b.un}.`, y, `La différence vient de ${e - b > 1 ? `${e - b} ${c.b.des}` : c.b.un} en plus :<br>{${T - S}|${e - b}} = ${y}`, 'Soustraire les deux équations pour faire disparaître _x.', { unit: '€' }),
       X('Calculer les deux prix.', (f) => [`_y = ${f(y)} €`, `_x = ${f(x)} €`], `_y = {${T} − ${S}|${e - b}} = ${y}<br>${a}_x = ${S} − ${b} × ${y} = ${S - b * y}, donc _x = ${x}`, 'Trouver d’abord _y par soustraction, puis le remplacer dans une équation.'),
       N(`Calculer le prix d’une commande de 3 ${c.a.des} et 2 ${c.b.des}.`, 3 * x + 2 * y, `_x = ${x} et _y = ${y}<br>3 × ${x} + 2 × ${y} = ${3 * x + 2 * y}`, 'Résoudre d’abord le système.', { unit: '€' })
     ]
@@ -202,7 +202,7 @@ export const fonction: Theme = (c) => {
       QC(`Que signifie l’égalité _f(${m}) = ${v * m + f} ?`, `Pour ${m} ${s.u}, le prix est de ${v * m + f} €`, [`Pour ${v * m + f} ${s.u}, le prix est de ${m} €`, `Le prix augmente de ${v * m + f} € ${s.par}`, `La part fixe est de ${m} €`], `${m} est le nombre de départ et ${v * m + f} est son image.`, 'Le nombre entre parenthèses est une valeur de _x.'),
       N(`Calculer l’antécédent de ${v * m + f} par la fonction _f.`, m, `${affine(v, f)} = ${v * m + f}<br>${v}_x = ${v * m}<br>_x = ${m}`, 'Chercher la valeur de _x dont l’image est connue.'),
       X('Compléter le tableau de valeurs.', (g) => [tableauQ([['_x', [0, 5, 10, 20]], ['_f(_x)', [f, g(5 * v + f), g(10 * v + f), g(20 * v + f)]]])], `_f(5) = ${5 * v + f} ; _f(10) = ${10 * v + f} ; _f(20) = ${20 * v + f}`, 'Remplacer _x par chaque valeur de la première ligne.'),
-      N(`Calculer _f(${n + 1}) − _f(${n}).`, v, `${v * (n + 1) + f} − ${v * n + f} = ${v}<br>C’est le prix d’une unité de plus.`, 'Calculer les deux images, puis leur différence.')
+      N(`Calculer _f(${n + 1}) − _f(${n}).`, v, `${v * (n + 1) + f} − ${v * n + f} = ${v}<br>C’est le prix à payer pour ${unSeul(c.service.u)} de plus.`, 'Calculer les deux images, puis leur différence.')
     ]
   };
 };
@@ -234,7 +234,7 @@ export const affineT: Theme = (c) => {
     i: `Le prix ${/^Une? /.test(s.un) ? 'd’' : 'de '}${s.un.charAt(0).toLowerCase() + s.un.slice(1)} est une fonction affine du nombre _x de ${s.u}. Pour ${a} ${s.u}, le prix est de ${f + a * v} €. Pour ${b} ${s.u}, le prix est de ${f + b * v} €.`,
     q: [
       X('Calculer le coefficient directeur de la fonction affine.', (g) => [`_a = {${f + b * v} − ${f + a * v}|${b} − ${a}} = {${g(v * (b - a))}|${g(b - a)}} = ${g(v)}`], `{${v * (b - a)}|${b - a}} = ${v}`, 'Diviser l’écart entre les prix par l’écart entre les valeurs de _x.'),
-      N('Calculer le prix d’une unité supplémentaire.', v, `{${f + b * v} − ${f + a * v}|${b} − ${a}} = ${v}`, 'C’est le coefficient directeur de la fonction affine.', { unit: '€' }),
+      N(`Calculer le prix à payer pour ${unSeul(c.service.u)} de plus.`, v, `{${f + b * v} − ${f + a * v}|${b} − ${a}} = ${v}`, 'C’est le coefficient directeur de la fonction affine.', { unit: '€' }),
       N('Calculer l’ordonnée à l’origine, c’est-à-dire la part fixe du prix.', f, `${f + a * v} − ${a} × ${v} = ${f}`, 'Calculer d’abord le coefficient directeur, puis retirer la part qui dépend de _x.', { unit: '€' }),
       QC('Quelle est l’expression de la fonction affine ?', `_f(_x) = ${affine(v, f)}`, [`_f(_x) = ${affine(f, v)}`, `_f(_x) = ${affine(v, -f)}`, `_f(_x) = ${affine(-v, f)}`], `Le coefficient directeur est ${v} et l’ordonnée à l’origine est ${f}.`, 'Une fonction affine s’écrit _f(_x) = _a_x + _b.'),
       N(`Calculer le prix pour ${m} ${s.u}.`, f + m * v, `_f(${m}) = ${v} × ${m} + ${f} = ${f + m * v}`, 'Déterminer d’abord l’expression de la fonction.', { unit: '€' })

@@ -13,6 +13,8 @@ export interface Situation {
 export type Theme = (c: Metier, lv: number) => Situation;
 
 export { C, N, X };
+/** « de vis », « d’équerres » */
+export const de = (s: string): string => (/^[aeiouéèêh]/i.test(s) ? `d\u2019${s}` : `de ${s}`);
 export const maj = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** montant en euros, avec deux décimales si nécessaire */
 export const eur = (v: number): string => (Number.isInteger(rnd(v, 2)) ? nf(rnd(v, 2)) : nf(v, 2)) + '\u00a0€';
@@ -45,3 +47,9 @@ const tableauDebout = (L: [string, (string | number)[]][]): string =>
   `<div class="tw"><table class="qt debout"><tr>${L.map(([t]) => `<th>${t}</th>`).join('')}</tr>${L[0][1].map((_, k) => `<tr>${L.map(([, v]) => cellule(v[k])).join('')}</tr>`).join('')}</table></div>`;
 const tableauCouche = (L: [string, (string | number)[]][]): string =>
   `<div class="tw"><table class="qt">${L.map(([t, v]) => `<tr><th>${t}</th>${v.map((z) => `<td>${typeof z === 'number' ? nf(z) : z}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/** « colis » → « un colis », « portions » → « une portion » */
+export const unSeul = (pluriel: string): string => {
+  const s = pluriel.replace(/^colis/, 'coliss').replace(/^(\S+?)(?:(?<=eau)x|s)(?= |$)/, '$1');
+  return `${/^(heure|gourde|portion|semaine|personne|pièce)/.test(s) ? 'une' : 'un'} ${s}`;
+};

@@ -862,14 +862,14 @@ export function chargerSuites(): void {
     B.push(
       H("1. Une liste dans l'ordre"),
       SIT(
-        'Une application aide à reprendre le sport. Chaque séance rapporte des points. Pour réussir un niveau, il faut obtenir le nombre de points écrit sur sa carte.',
+        'Une application aide à reprendre le sport. Chaque séance rapporte des points. Pour réussir un niveau, il faut obtenir le nombre de points écrit sur sa fiche.',
         { t: 'Reprendre le sport', f: niveaux }
       ),
       X(
-        'Lire les cartes, puis compléter.',
+        'Lire les fiches, puis compléter.',
         (f?: any) => [`Pour réussir le niveau 3, il faut ${f(90)} points.`, `Avec 160 points, on réussit le niveau ${f(4)}.`],
         br('Au niveau 3, on lit 90 points.', 'Le nombre 160 est écrit au niveau 4.'),
-        ['Chaque carte donne le numéro du niveau, puis le nombre de points.']
+        ['Chaque fiche donne le numéro du niveau, puis le nombre de points.']
       ),
       X(
         "Écrire ces quatre nombres de points dans l'ordre, du niveau 1 au niveau 4.",
@@ -878,11 +878,11 @@ export function chargerSuites(): void {
         ['Commencer par le niveau 1, puis avancer niveau par niveau.']
       ),
       C(
-        'Une personne recopie ces nombres dans un autre ordre : 90 ; 10 ; 160 ; 40. Sans regarder les cartes, peut-on encore retrouver le nombre de points du niveau 2 ?',
+        'Une personne recopie ces nombres dans un autre ordre : 90 ; 10 ; 160 ; 40. Sans regarder les fiches, peut-on encore retrouver le nombre de points du niveau 2 ?',
         'Non, car les nombres ont changé de place',
         ['Oui, car ce sont les mêmes nombres', "Oui, c'est toujours le deuxième nombre"],
         "Le deuxième nombre est maintenant 10, alors qu'il faut 40 points pour le niveau 2. L'ordre des nombres est donc important.",
-        ['Lire le deuxième nombre de la nouvelle liste. Le comparer avec la carte du niveau 2.']
+        ['Lire le deuxième nombre de la nouvelle liste. Le comparer avec la fiche du niveau 2.']
       ),
       SIT("L'application enregistre aussi la durée de sport de chaque jour, en minutes.", { t: 'Une deuxième liste', f: jours }),
       X(
@@ -907,7 +907,7 @@ export function chargerSuites(): void {
           `Dans les deux listes, chaque nombre a ${f.s('une place précise', ['une place précise', "n'importe quelle place"], 1)}.`
         ],
         'Les deux listes ne donnent pas la même information, mais elles sont construites de la même façon : à chaque numéro correspond un nombre.',
-        ['Relire ce qui est écrit en haut des cartes.']
+        ['Relire ce qui est écrit en haut des fiches.']
       ),
       ACT_(
         "Bilan de l'activité",
@@ -995,7 +995,7 @@ export function chargerSuites(): void {
 
     B.push(
       H('2. Calculer avec une formule'),
-      ACT_("Suite de l'activité", "L'application annonce un niveau 8, mais elle n'affiche pas le nombre de points à obtenir."),
+      ACT_('Et pour le niveau 8 ?', "L'application annonce un niveau 8, mais elle n'affiche pas le nombre de points à obtenir."),
       X(
         'Observer les calculs des niveaux 1 et 2, puis appliquer la même règle.',
         (f?: any) => [
@@ -1080,7 +1080,7 @@ export function chargerSuites(): void {
         { f: nuage2, lg: 'Il faut 160 points pour le niveau 4 : on place le point (4 ; 160).' }
       ),
       ACT_(
-        "Suite de l'activité",
+        'Une courbe qui passe par les points',
         'Sur le même graphique, on trace la courbe de la fonction _f définie par _f(_x) = 10_x^{2}. Cette fonction a la même formule que la suite : u~n = 10_n^{2}.'
       ),
       C(
@@ -1245,7 +1245,7 @@ export function chargerSuites(): void {
 
     B.push(
       H('2. Calculer un terme de rang donné'),
-      ACT_("Suite de l'activité", 'On cherche la durée de la séance 10, sans calculer la durée de toutes les séances précédentes.'),
+      ACT_('Aller directement à la séance 10', 'On cherche la durée de la séance 10, sans calculer la durée de toutes les séances précédentes.'),
       X(
         "Compter le nombre de fois où l'on ajoute 4.",
         (f?: any) => [
@@ -1368,7 +1368,7 @@ export function chargerSuites(): void {
     }
     B.push(
       ACT_(
-        "Suite de l'activité",
+        'Retrouver le nombre ajouté',
         "Un autre programme commence par une séance de 20 minutes. La séance 7 dure 50 minutes. D'une séance à la suivante, la durée augmente toujours du même nombre de minutes."
       ),
       X(
@@ -1390,7 +1390,7 @@ export function chargerSuites(): void {
 
     B.push(
       H('3. Variation et représentation'),
-      ACT_("Suite de l'activité", 'On représente la durée des quatre premières séances du premier programme.'),
+      ACT_('Le programme en image', 'On représente la durée des quatre premières séances du premier programme.'),
       X(
         'Observer le graphique, puis compléter.',
         (f?: any) => [
@@ -1422,7 +1422,7 @@ export function chargerSuites(): void {
         ],
         { f: sensR }
       ),
-      ACT_("Suite de l'activité", 'On cherche le lien entre la suite des durées et les fonctions affines.'),
+      ACT_('Une suite qui ressemble à une fonction', 'On cherche le lien entre la suite des durées et les fonctions affines.'),
       X(
         "Développer l'expression de u~n, puis compléter.",
         (f?: any) => [
@@ -1480,7 +1480,7 @@ export function chargerSuites(): void {
     B.push(
       H('4. Trouver quand un seuil est dépassé'),
       ACT_(
-        "Suite de l'activité",
+        'Quand dépasser 90 minutes ?',
         'On revient au premier programme : la séance 1 dure 15 minutes, puis chaque séance dure 4 minutes de plus que la précédente. À partir de quelle séance la durée dépasse-t-elle 90 minutes ?'
       ),
       X(

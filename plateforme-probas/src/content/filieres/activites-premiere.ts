@@ -263,7 +263,7 @@ export const PREMIERE: Record<string, Activite> = {
       t: 'Plus long, mais avec le même angle',
       s: `${o} de 2 m fait un angle de 30° avec le sol et monte de 1 m. On en veut ${/^Une/.test(o) ? 'une plus longue' : 'un plus long'}, avec le même angle, pour atteindre ${but} à ${nf(H)} m de haut.`,
       q: [
-        M(`Régler la longueur pour atteindre ${nf(H)} m de haut.`, [S('Longueur', 1, 9, 1, 2, 'm')], { h: 180, d: (x) => { const k = 29, X = 20 + x * k * Math.cos(Math.PI / 6), Y = 160 - x * k * 0.5; return ln(20, 160, 320, 160, K[0], 2.5) + ln(20, 160 - H * k, 320, 160 - H * k, K[3], 2, '6 5') + ln(20, 160, X, Y, K[1], 5) + ln(X, Y, X, 160, K[2], 2.5, '5 4') + tt(62, 154, '30°', K[4], 13); }, b: (x) => `Longueur : <b>${x} m</b>. Hauteur : <b>${nf(x / 2)} m</b>` }, (x) => x === L, `Une longueur de ${L} m permet de monter de ${nf(H)} m.`, 'La hauteur n’est pas la bonne.'),
+        M(`Régler la longueur pour atteindre ${nf(H)} m de haut.`, [S('Longueur', 1, 9, 1, 2, 'm')], { h: 180, d: (x) => { const k = 29, X = 20 + x * k * Math.cos(Math.PI / 6), Y = 160 - x * k * 0.5; return ln(20, 160, 320, 160, K[0], 2.5) + ln(20, 160 - H * k, 320, 160 - H * k, K[3], 2, '6 5') + ln(20, 160, X, Y, K[1], 5) + ln(X, Y, X, 160, K[2], 2.5, '5 4') + tt(30, 173, '30°', K[4], 13); }, b: (x) => `Longueur : <b>${x} m</b>. Hauteur : <b>${nf(x / 2)} m</b>` }, (x) => x === L, `Une longueur de ${L} m permet de monter de ${nf(H)} m.`, 'La hauteur n’est pas la bonne.'),
         N('Premier modèle : diviser la hauteur par la longueur.', 0.5, '{1|2} = 0,5', 'La hauteur se place en haut du quotient.'),
         N('Second modèle : faire le même calcul.', 0.5, `{${nf(H)}|${L}} = 0,5`, 'Utiliser la hauteur et la longueur trouvées.'),
         C('Que peut-on dire du quotient de la hauteur par la longueur quand l’angle reste de 30° ?', 'Il ne change pas', ['Il augmente avec la longueur', 'Il diminue avec la longueur', 'Il est toujours égal à la hauteur'], 'Les deux quotients sont égaux à 0,5. Ce nombre dépend seulement de l’angle.', 'Comparer les deux résultats.')
@@ -280,7 +280,7 @@ export const PREMIERE: Record<string, Activite> = {
       q: [
         origine('l_cercle', { c: `Trouver l'autre angle pour lequel ${P} est à 0,5 m au-dessus du centre.`, oui: 'À 150°, le point M est à la même hauteur qu’à 30°, de l’autre côté.' }),
         N('Quelle est la plus grande hauteur possible ?', 1, 'Tout en haut, la hauteur est égale au rayon : 1 m.', 'Placer le point M tout en haut, à 90°.', { unit: 'm' }),
-        N('Quelle est la hauteur pour un angle de 210° ? Sous le centre, elle est négative.', -0.5, 'Le point est à 0,5 m sous le centre.', 'Régler l’angle sur 210°.', { unit: 'm' }),
+        N('Sous le centre, la hauteur est négative. Quelle est la hauteur pour un angle de 210° ?', -0.5, 'Le point est à 0,5 m sous le centre.', 'Régler l’angle sur 210°.', { unit: 'm' }),
         C('À quel angle le point M est-il le plus à gauche ?', '180°', ['90°', '270°', '0°'], 'Après un demi-tour, le point est à l’opposé de son départ.', 'Partir de la droite et faire un demi-tour.')
       ]
     };

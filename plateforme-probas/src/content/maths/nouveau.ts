@@ -1628,9 +1628,14 @@ NF_('n_deux', '1111222333', [
       n: any = a + b,
       m: any = c + d;
     return M(
-      `Un premier sac contient ${a} ${a > 1 ? 'boules rouges' : 'boule rouge'} sur ${n}. Un second sac contient ${c} ${c > 1 ? 'boules rouges' : 'boule rouge'} sur ${m}. On tire une boule dans chaque sac. Compléter pour obtenir deux boules rouges.`,
-      (f?: any) => row(`${f.fr(a, n)} × ${f.fr(c, m)}`, `= ${f.fr(a * c, n * m)}`),
-      `Le long d'un chemin de l'arbre, on multiplie : ${FR(a, n)} × ${FR(c, m)} = ${FR(a * c, n * m)}`
+      `Un premier sac contient ${a} ${a > 1 ? 'boules rouges' : 'boule rouge'} et ${b} boules bleues. Un second sac contient ${c} ${c > 1 ? 'boules rouges' : 'boule rouge'} et ${d} boules bleues. On tire une boule dans chaque sac. Compléter pour obtenir deux boules rouges.`,
+      (f?: any) =>
+        row(
+          `tirages possibles : ${n} × ${m} = ${f(n * m)}`,
+          `tirages favorables : ${a} × ${c} = ${f(a * c)}`,
+          `probabilité : ${FR(f(a * c, { w: 3 }), f(n * m, { w: 3 }))}`
+        ),
+      `Chaque boule du premier sac peut être suivie de chaque boule du second : ${n} × ${m} = ${n * m} tirages possibles.<br>Chaque boule rouge du premier sac peut être suivie de chaque boule rouge du second : ${a} × ${c} = ${a * c} ${a * c > 1 ? 'tirages favorables' : 'tirage favorable'}.`
     );
   },
   (l?: any) => {
@@ -1644,19 +1649,22 @@ NF_('n_deux', '1111222333', [
     );
   },
   (l?: any) => {
-    const p: any = pick([0.2, 0.3, 0.4, 0.6, 0.7, 0.8]);
-    return num(
-      `Au tir à l'arc, la probabilité de toucher le centre est ${nf(p)}. Les deux tirs sont indépendants. Quelle est la probabilité de toucher le centre deux fois ?`,
-      rnd(p * p, 2),
-      `${nf(p)} × ${nf(p)} = ${nf(p * p)}`
+    const s: any = pick([2, 3, 4, 5, 6, 7, 8]),
+      k: any = 4 - Math.abs(s - 5);
+    return frac(
+      `On lance deux dés équilibrés à quatre faces, numérotées de 1 à 4. Quelle est la probabilité que la somme soit égale à ${s} ?`,
+      k,
+      16,
+      `4 × 4 = 16 résultats possibles.<br>${k} ${k > 1 ? 'résultats donnent' : 'résultat donne'} la somme ${s}.`
     );
   },
   (l?: any) => {
-    const p: any = pick([0.1, 0.2, 0.5, 0.3]);
+    const n: any = pick([3, 4, 5, 6]);
     return M(
-      `Une machine tombe en panne avec la probabilité ${nf(p)} chaque semaine, de façon indépendante. Compléter pour deux semaines.`,
-      (f?: any) => row(`aucune panne : ${f(rnd((1 - p) ** 2, 2))}`, `au moins une panne : ${f(rnd(1 - (1 - p) ** 2, 2))}`),
-      `Aucune panne : ${nf(1 - p)} × ${nf(1 - p)} = ${nf((1 - p) ** 2)}<br>Au moins une : 1 − ${nf((1 - p) ** 2)} = ${nf(1 - (1 - p) ** 2)}`
+      `Un cadenas a un code de deux chiffres. Chaque chiffre va de 1 à ${n}. On compose un code au hasard. Compléter.`,
+      (f?: any) =>
+        row(`codes possibles : ${f(n * n)}`, `codes avec deux chiffres identiques : ${f(n)}`, `codes avec deux chiffres différents : ${f(n * n - n)}`),
+      `${n} × ${n} = ${n * n} codes possibles<br>Chiffres identiques : 11, 22… jusqu'à ${n}${n}, soit ${n} codes<br>${n * n} − ${n} = ${n * n - n}`
     );
   },
   (l?: any) => {
@@ -1809,14 +1817,14 @@ Object.assign(C, {
   n_deux: {
     r: [
       'Pour une expérience à deux épreuves, on compte les résultats avec {{un arbre ou un tableau}}.',
-      "Le long d'un chemin de l'arbre, on {{multiplie les probabilités}}.",
+      'Quand tous les résultats ont la même chance, on compte {{les résultats favorables}}, puis on divise par le nombre total de résultats.',
       "La probabilité de l'événement contraire est égale à {{1 moins la probabilité}} de l'événement."
     ],
     ex: [
       "On lance deux fois une pièce. Calculer la probabilité d'obtenir deux fois pile.",
-      `Premier lancer : ${FR(1, 2)}`,
-      `Second lancer : ${FR(1, 2)}`,
-      `${FR(1, 2)} × ${FR(1, 2)} = ${FR(1, 4)}`
+      'Résultats possibles : PP, PF, FP et FF, soit 4 résultats',
+      'Résultat favorable : PP, soit 1 résultat',
+      `Probabilité : ${FR(1, 4)}`
     ]
   }
 });
@@ -2343,10 +2351,19 @@ Object.assign(C, {
         return [
           `Un premier sac contient ${a} ${a > 1 ? 'boules rouges' : 'boule rouge'} sur ${n}, un second en contient ${c} sur ${m}. On tire une boule dans chaque sac. Calculer la probabilité d'obtenir deux boules rouges.`,
           [
-            s(`Premier sac : ${FR('§', n)}`, 'Quel est le numérateur de cette probabilité ?', a, 'Le nombre de boules rouges du premier sac'),
-            s(`Second sac : ${FR('§', m)}`, 'Quel est le numérateur de cette probabilité ?', c, 'Le nombre de boules rouges du second sac'),
-            s('Le long du chemin, on §', 'Que fait-on des deux probabilités ?', ['multiplie', 'additionne'], "On prend une fraction d'une fraction."),
-            s(`${FR(`[[${a}]]`, n)} × ${FR(`[[${c}]]`, m)} = ${FR('§', n * m)}`, 'Quel est le numérateur du résultat ?', a * c, 'On multiplie les numérateurs.')
+            s(
+              `[[${n}]] × [[${m}]] = § tirages possibles`,
+              'Chaque boule du premier sac peut être suivie de chaque boule du second. Combien de tirages sont possibles ?',
+              n * m,
+              'Multiplier le nombre de boules du premier sac par celui du second.'
+            ),
+            s(
+              `[[${a}]] × [[${c}]] = § ${a * c > 1 ? 'tirages favorables' : 'tirage favorable'}`,
+              'Combien de tirages donnent deux boules rouges ?',
+              a * c,
+              'Chaque boule rouge du premier sac peut être suivie de chaque boule rouge du second.'
+            ),
+            s(`Probabilité : ${FR(`[[${a * c}]]`, '§')}`, 'Quel est le dénominateur de la probabilité ?', n * m, "C'est le nombre de tirages possibles.")
           ]
         ];
       },
@@ -2358,7 +2375,7 @@ Object.assign(C, {
       f: [
         ['Avec deux pièces, il y a 3 résultats de même probabilité.', '(pile ; face) et (face ; pile) sont deux résultats différents.'],
         ['Avec deux dés, toutes les sommes ont la même probabilité.', "7 s'obtient de 6 façons, 2 d'une seule façon."],
-        ["Le long d'un chemin, on additionne les probabilités.", 'On les multiplie.']
+        ['Avec une pièce et un dé à six faces, il y a 8 résultats possibles.', 'Chaque côté de la pièce peut être suivi de 6 nombres : 2 × 6 = 12.']
       ],
       r: [
         ['deux fois pile', FR(1, 4)],
@@ -2367,10 +2384,10 @@ Object.assign(C, {
         ['deux fois 6 avec un dé', FR(1, 36)]
       ],
       o: [
-        "Dessiner l'arbre des deux épreuves",
-        'Écrire une probabilité sur chaque branche',
-        'Repérer le chemin qui convient',
-        'Multiplier les probabilités du chemin'
+        "Dessiner l'arbre ou le tableau des deux épreuves",
+        'Compter tous les résultats possibles',
+        'Compter les résultats favorables',
+        'Écrire la fraction : résultats favorables sur résultats possibles'
       ]
     }
   });

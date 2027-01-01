@@ -1854,7 +1854,7 @@ export const C6: any = {}; // dessins partagés avec les schémas
             Qq(
               'Pourrait-on fabriquer un fanion avec une base de ' + (2 * c + 5) + ' cm et les mêmes côtés ?',
               'Non, la base serait trop longue',
-              ['Oui', 'Oui, il serait équilatéral'],
+              ['Oui, car les deux côtés sont égaux', 'Oui, il serait équilatéral'],
               `${c} + ${c} = ${2 * c}, plus petit que ${2 * c + 5}.`
             ),
             'Comparer la base avec la somme des deux autres côtés.'

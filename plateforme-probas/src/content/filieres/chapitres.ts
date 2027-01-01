@@ -93,6 +93,10 @@ export function declinerChapitre(id: string, f: FiliereId, ic: string) {
     }
   };
   return {
+    exemples: Object.fromEntries(seq.parties.map((p, k) => [p.x, () => {
+      const z = situation(th.p[k], f, 1);
+      return [SIT(z.i, { t: 'Situation', ...(z.f ? { f: () => z.f! } : {}) }), ...z.q.slice(0, 3)];
+    }])) as Record<string, () => Bloc[]>,
     series,
     seance: {
       titre: th.titre,

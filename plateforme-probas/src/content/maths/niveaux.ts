@@ -2783,8 +2783,8 @@ add(
       d: any = 5;
     return qcm(
       `${pr()} court 1 km en 5 minutes et 10 km en ${pick([55, 58, 60])} minutes. La durée est-elle proportionnelle à la distance ?`,
-      'non',
-      ['oui', 'on ne peut pas savoir'],
+      'Non, car 10 km demandent plus de 10 fois 5 minutes.',
+      ['Oui, car la durée augmente avec la distance.', 'Oui, car la vitesse reste la même.'],
       'À la même vitesse, 10 km demanderaient 10 × 5 = 50 minutes.'
     );
   },

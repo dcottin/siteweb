@@ -29,6 +29,8 @@ export interface PlanChapitre {
   parties: PlanPartie[];
   /** cinq notions des années ou chapitres précédents : rappels guidés, puis contrôle (deux questions par notion) */
   pre: string[];
+  /** mots des jeux de vocabulaire, quand le chapitre n'existe pas dans Maths en série */
+  lex?: string;
   /** contenu écrit à la main (séquences migrées de Maths en série) : le moteur ne le recompose pas */
   ecrit?: boolean;
 }
@@ -166,10 +168,14 @@ export const PARCOURS: Record<Classe, PlanChapitre[]> = {
       ['Image et antécédent', 'n_fonction b_fgraph'],
       ['Calculer avec une fonction', 'fonctions'],
       ['Fonctions linéaires et affines', 'n_lin affine_coef']),
-    ch(3, 'Thalès et trigonométrie', '📐', 'pythagore b_cos c_racine propor b_prop',
+    { ...ch(3, 'Thalès', '📐', 'propor b_prop frac_simpl n_parall b_ecritures',
       ['Le théorème de Thalès', 'b_thales'],
-      ['La réciproque de Thalès', 'c_threc'],
-      ['Cosinus, sinus et tangente', 'trigo']),
+      ['La configuration papillon', 'thales_pap'],
+      ['La réciproque de Thalès', 'c_threc']), lex: 'thales3' },
+    { ...ch(9, 'Trigonométrie', '🔺', 'pythagore b_cos c_racine propor b_prop',
+      ['Cosinus, sinus et tangente', 'trigo'],
+      ['Calculer une longueur', 'trigo_long'],
+      ['Calculer un angle', 'trigo_angle']), lex: 'trigo3' },
     ch(5, 'Triangles semblables et homothétie', '🔍', 'b_somang b_thales b_transfo c_symc propor',
       ['Triangles semblables', 'c_sembl'],
       ['Agrandir et réduire', 'n_agr'],

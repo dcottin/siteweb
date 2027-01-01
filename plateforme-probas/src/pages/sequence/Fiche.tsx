@@ -1,20 +1,67 @@
 import { useMemo } from 'react';
 import { EcranSequence } from './commun';
-import { coursPartie } from '../../engine/sequence';
+import { coursPartie, exempleCours, situationEncadre } from '../../engine/sequence';
+import { estQuestion, estSituation, htmlFigure, type Bloc, type BlocCours } from '../../engine/blocks';
+import { useApp } from '../../app/contexte';
 import { Encadre } from '../../components/Blocs';
+import MathText, { Figure } from '../../components/MathText';
 import { LEXIQUE } from '../../data/lexique';
 import { croises } from '../../jeux/jeux';
 
 /** Fiche A4 à imprimer : le cours complet de la séquence, le vocabulaire et une grille de mots croisés. */
 export default function Fiche() {
+  const { filiere } = useApp();
   return (
     <EcranSequence etape="fiche" titre="Fiche de cours à imprimer">
-      {(c) => <FicheA4 sid={c.sid} titre={c.info.titre} lexique={c.info.lexique} parties={c.seq.parties.map((p, k) => ({ t: p.t, S: coursPartie(c.seq, k) }))} />}
+      {(c) => (
+        <FicheA4
+          sid={c.sid}
+          titre={c.info.titre}
+          lexique={c.info.lexique}
+          parties={c.seq.parties.map((p, k) => {
+            let avant = '';
+            const B = coursPartie(c.seq, k, filiere).flatMap((s, si) =>
+              s.encadres.map((b) => {
+                const z = situationEncadre(c.info.cle, k, si, b), neuve = z && z.s !== avant ? z : undefined;
+                if (z) avant = z.s;
+                return { b, situ: neuve };
+              })
+            );
+            return { t: p.t, B, metier: exempleCours(c.seq, k, filiere) };
+          })}
+        />
+      )}
     </EcranSequence>
   );
 }
 
-function FicheA4({ sid, titre, lexique, parties }: { sid: string; titre: string; lexique: string; parties: { t: string; S: ReturnType<typeof coursPartie> }[] }) {
+interface PartieFiche {
+  t: string;
+  B: { b: BlocCours; situ?: { s: string; f?: string } }[];
+  metier: Bloc[];
+}
+
+/** exemple du métier rédigé : situation, questions et corrections (les questions au tableur restent sur l'écran) */
+function MetierRedige({ blocs }: { blocs: Bloc[] }) {
+  const sit = blocs.find(estSituation), Q = blocs.filter(estQuestion).filter((b) => !b.q.feuille);
+  if (!sit || !Q.length) return null;
+  return (
+    <div className="document">
+      <h4 className="titre-doc">Exemple</h4>
+      <MathText src={sit.s} mode="situation" />
+      {sit.f && <Figure html={htmlFigure(sit.f)} />}
+      {Q.map((b, i) => (
+        <div key={i} className="mt-2">
+          <MathText src={`${i + 1}. ${b.q.q}`} mode="question" />
+          {b.q.kind === 'qcm' && <MathText src={b.q.a} />}
+          <MathText src={b.q.expl} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FicheA4({ sid, titre, lexique, parties }: { sid: string; titre: string; lexique: string; parties: PartieFiche[] }) {
   const lex = LEXIQUE[lexique] || [];
   const G = useMemo(() => croises(lex, `fiche:${sid}`), [lex, sid]);
   return (
@@ -32,11 +79,19 @@ function FicheA4({ sid, titre, lexique, parties }: { sid: string; titre: string;
               {k + 1}. {p.t}
             </h3>
             <div className="grid gap-3">
-              {p.S.flatMap((s) => s.encadres).map((b, i) => (
+              {p.B.map(({ b, situ }, i) => (
                 <div key={i} style={{ breakInside: 'avoid' }}>
+                  {situ && (
+                    <div className="document mb-2">
+                      <h4 className="titre-doc">Situation de l&apos;exemple</h4>
+                      <MathText src={situ.s} mode="situation" />
+                      {situ.f && <Figure html={situ.f} />}
+                    </div>
+                  )}
                   <Encadre b={b} />
                 </div>
               ))}
+              <MetierRedige blocs={p.metier} />
             </div>
           </section>
         ))}

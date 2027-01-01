@@ -949,18 +949,18 @@ export const D_: any = (id?: any, o?: any) => {
     m: ["Calculer le coefficient : {longueur d'arrivée|longueur de départ}.", 'Choisir _k, _k^{2} ou _k^{3} selon la grandeur.', 'Multiplier.']
   });
   D_('n_deux', {
-    l: "L'arbre de deux lancers d'une pièce.",
+    l: "L'arbre des résultats de deux lancers d'une pièce.",
     d: [
       'Une expérience *à deux épreuves* est formée de {{deux expériences à la suite}} : lancer deux fois une pièce, par exemple.',
       'Un *arbre* est un schéma qui montre {{tous les résultats possibles}}. Chaque suite de branches est un *chemin*.',
-      'Deux épreuves sont *indépendantes* quand la première {{ne change pas}} les chances de la seconde.',
+      "L'ordre compte : (pile ; face) et (face ; pile) sont {{deux résultats différents}}.",
       "L'*événement contraire* de A est réalisé {{quand A ne l'est pas}}."
     ],
     r: [
-      "La probabilité d'un chemin est {{le produit des probabilités}} de ses branches.",
+      "Quand tous les résultats ont la même chance, la probabilité d'un événement est {{le nombre de résultats favorables}} divisé par le nombre total de résultats.",
       "La probabilité de l'événement contraire est égale à {{1 moins la probabilité}} de l'événement."
     ],
-    m: ["Dessiner l'arbre ou le tableau.", 'Repérer les chemins favorables.', 'Multiplier le long de chaque chemin, puis ajouter les chemins.']
+    m: ['Écrire tous les résultats dans un arbre ou un tableau.', 'Compter les résultats favorables.', 'Diviser par le nombre total de résultats.']
   });
 
   /* ---------- lycée ---------- */

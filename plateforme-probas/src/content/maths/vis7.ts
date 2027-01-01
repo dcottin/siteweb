@@ -527,7 +527,7 @@ import { C3 } from './col3';
       q: 'Combien doit mesurer le côté de 6 cm sur la grande pièce ?',
       av: ['9 cm', '8 cm', '12 cm'],
       m: {
-        c: 'Régler ce côté pour que les deux pièces aient les mêmes angles. Les deux autres côtés mesurent 6 cm et 7,5 cm.',
+        c: 'Deux côtés de la grande pièce mesurent 6 cm et 7,5 cm. Régler le troisième côté pour que les deux pièces aient les mêmes angles.',
         s: [['Troisième côté', 6, 12, 0.5, 8, 'cm']],
         h: 134,
         d: (v?: any) => {
@@ -805,7 +805,7 @@ import { C3 } from './col3';
       q: 'Cette information suffit-elle pour trouver le voilier ?',
       av: ['Non, il peut être sur tout un cercle', "Oui, il n'y a qu'un seul point", 'Non, elle ne sert à rien'],
       m: {
-        c: 'Le message complet arrive : 30° Nord et 30° Ouest. Placer le voilier. Une longitude Ouest est notée avec un signe moins.',
+        c: 'Le message complet arrive : 30° Nord et 30° Ouest. Une longitude Ouest est notée avec un signe moins. Placer le voilier.',
         s: [
           ['Latitude', -60, 60, 15, 0, '°'],
           ['Longitude', -60, 60, 15, 15, '°']

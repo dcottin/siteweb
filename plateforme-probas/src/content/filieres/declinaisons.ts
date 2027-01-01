@@ -4,6 +4,7 @@
  * une séance d'approfondissement contextualisée et un problème métier.
  * Règles : définir avant d'utiliser, pas de oui/non, la réponse n'est jamais dans l'énoncé, « = » ou « ≈ ».
  */
+import { de } from './outils';
 import { C, D, H, N, SIT, X, br, type Bloc, type BlocQuestion } from '../../engine/blocks';
 import { arbre } from '../../engine/questions';
 import { R, pick, avecGraine } from '../../engine/random';
@@ -45,7 +46,7 @@ export const mini2de = (c: CtxFiliere, partie: number, lv: number): MiniExo => {
       return {
         i,
         q: [
-          X(`Calculer le nombre de ${L.noms[2]}.`, (f) => [`${N_} − ${a} − ${b} = ${f(z)}`], `${N_} − ${a} − ${b} = ${z}`, ['Enlever du total les deux catégories connues.']),
+          X(`Calculer le nombre ${de(L.noms[2])}.`, (f) => [`${N_} − ${a} − ${b} = ${f(z)}`], `${N_} − ${a} − ${b} = ${z}`, ['Enlever du total les deux catégories connues.']),
           X(`On note A l'événement « ${L.evt[0]} ». Calculer P(A).`, (f) => [`P(A) = ${fq(f, a, N_)} = ${f(v4(a / N_))}`], `P(A) = {${a}|${N_}} = ${nf(a / N_)}`, [
             'Placer le nombre d\u2019issues favorables en haut, le nombre total en bas.'
           ]),
@@ -165,7 +166,7 @@ export const mini2de = (c: CtxFiliere, partie: number, lv: number): MiniExo => {
     return {
       i: intro,
       q: [
-        X(`Calculer le nombre de ${Ch.objet}.`, (f) => [`${f(s[0])} × ${f(s[1])} × ${f(s[2])} = ${f(prod)}`], `${s[0]} × ${s[1]} × ${s[2]} = ${prod}`, ['Multiplier le nombre de choix de chaque étape.']),
+        X(`Calculer le nombre ${de(Ch.objet)}.`, (f) => [`${f(s[0])} × ${f(s[1])} × ${f(s[2])} = ${f(prod)}`], `${s[0]} × ${s[1]} × ${s[2]} = ${prod}`, ['Multiplier le nombre de choix de chaque étape.']),
         X(`Calculer la probabilité d'obtenir exactement : ${Ch.etapes.map((e) => e[1][0]).join(', ')}.`, (f) => [`P = ${fq(f, 1, prod)}`], `Un seul choix convient sur ${prod}.`, ['Compter les chemins de l\u2019arbre qui conviennent.']),
         N(`Combien de chemins de l'arbre commencent par « ${Ch.etapes[0][1][0]} » ?`, s[1] * s[2], `${s[1]} × ${s[2]} = ${s[1] * s[2]}`, ['La première étape est fixée : compter les choix des deux autres étapes.'])
       ]
@@ -193,7 +194,7 @@ export const mini2de = (c: CtxFiliere, partie: number, lv: number): MiniExo => {
   return {
     i: intro,
     q: [
-      N(`On ajoute un choix à l'étape « ${Ch.etapes[1][0]} ». Combien y a-t-il maintenant de ${Ch.objet} ?`, s[0] * (s[1] + 1) * s[2], `${s[0]} × ${s[1] + 1} × ${s[2]} = ${s[0] * (s[1] + 1) * s[2]}`, [
+      N(`On ajoute un choix à l'étape « ${Ch.etapes[1][0]} ». Combien y a-t-il maintenant ${de(Ch.objet)} ?`, s[0] * (s[1] + 1) * s[2], `${s[0]} × ${s[1] + 1} × ${s[2]} = ${s[0] * (s[1] + 1) * s[2]}`, [
         'Une étape a un choix de plus : refaire le produit.'
       ]),
       N(
@@ -340,7 +341,7 @@ export const mini1re = (c: CtxFiliere, partie: number, lv: number): MiniExo => {
       q: [
         X(`Parmi les cas où ${Cr.A}, calculer la proportion de cas où ${Cr.B}.`, (f) => [`P[A](B) = ${fq(f, z.i, z.a)}`], `On reste dans la ligne A : {${z.i}|${z.a}}.`, ['Le dénominateur est l\u2019effectif de A, pas l\u2019effectif total.']),
         N(`Calculer P[A](B), arrondie au centième.`, rnd(qA, 2), `{${z.i}|${z.a}} ${egal(qA)} ${nf(rnd(qA, 2))}`, ['Diviser, puis arrondir au centième.'], { round: 2 }),
-        C('Que signifie P[A](B) ?', `La probabilité que ${Cr.B}, sachant que ${Cr.A}`, [`La probabilité que ${Cr.A}, sachant que ${Cr.B}`, `La probabilité que ${Cr.A} et que ${Cr.B}`, `La probabilité que ${Cr.A} ou que ${Cr.B}`], 'L\u2019événement placé en indice est celui que l\u2019on sait réalisé.', [
+        C('Que signifie P[A](B) ?', `La probabilité ${que(Cr.B)}, sachant ${que(Cr.A)}`, [`La probabilité ${que(Cr.A)}, sachant ${que(Cr.B)}`, `La probabilité ${que(Cr.A)} et ${que(Cr.B)}`, `La probabilité ${que(Cr.A)} ou ${que(Cr.B)}`], 'L\u2019événement placé en indice est celui que l\u2019on sait réalisé.', [
           'Lire « P de B sachant A ».'
         ])
       ]
@@ -353,7 +354,7 @@ export const mini1re = (c: CtxFiliere, partie: number, lv: number): MiniExo => {
           'Pour P[¬A](B), rester dans la ligne ¬A.'
         ]),
         C(
-          `Dans quel groupe est-il le plus probable que ${Cr.B} ?`,
+          `Dans quel groupe est-il le plus probable ${que(Cr.B)} ?`,
           qA > qN ? c.croise.lignes[0] : c.croise.lignes[1],
           [qA > qN ? c.croise.lignes[1] : c.croise.lignes[0], 'Dans les deux groupes de la même façon', 'On ne peut pas comparer'],
           'On compare les deux probabilités conditionnelles calculées.',
@@ -366,7 +367,7 @@ export const mini1re = (c: CtxFiliere, partie: number, lv: number): MiniExo => {
   return {
     i: intro + tab(c, z),
     q: [
-      N(`Parmi les cas où ${Cr.B}, calculer la probabilité que ${Cr.A}. Arrondir au centième.`, rnd(qB, 2), `P[B](A) = {${z.i}|${z.b}} ${egal(qB)} ${nf(rnd(qB, 2))}`, ['On reste dans la colonne B.'], { round: 2 }),
+      N(`Parmi les cas où ${Cr.B}, calculer la probabilité ${que(Cr.A)}. Arrondir au centième.`, rnd(qB, 2), `P[B](A) = {${z.i}|${z.b}} ${egal(qB)} ${nf(rnd(qB, 2))}`, ['On reste dans la colonne B.'], { round: 2 }),
       X(
         `Une personne écrit : « P[A](B) = {${z.i}|${z.t}} ». Corriger.`,
         (f) => [`P[A](B) = ${fq(f, z.i, z.a)}`],

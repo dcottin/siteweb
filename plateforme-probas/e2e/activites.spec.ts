@@ -68,3 +68,50 @@ test('figure à manipuler : toucher les objets change le prix, et le but de l’
   expect(await prix()).toBe(deux);
   await sansDebordement(page);
 });
+
+/** Place l'élève connecté à une question précise d'une activité, prérequis validés. */
+async function placer(page: import('@playwright/test').Page, seq: string, k: number, pos: number) {
+  await page.evaluate(
+    ([seq, k, pos]) => {
+      const K = 'plateforme-probas:demo:v2', d = JSON.parse(localStorage.getItem(K)!), m = localStorage.getItem('plateforme-probas:demo:session');
+      d.progressions = d.progressions.filter((x: { eleveId: string }) => x.eleveId !== m);
+      const P = (cle: string, donnees: unknown) => d.progressions.push({ eleveId: m, cle, donnees, maj: new Date().toISOString() });
+      P(`${seq}:controle`, { notes: [20], meilleure: 20, dernieres: [] });
+      P(`${seq}:act:${k}`, { graine: 'g1', pos, justes: 0, total: 40, fini: false });
+      localStorage.setItem(K, JSON.stringify(d));
+      location.hash = `#/sequence/${seq}/activite/${k}`;
+    },
+    [seq, k, pos] as const
+  );
+  await page.reload();
+  await expect(page.locator('progress.avance')).toBeVisible();
+}
+
+test('explication animée : elle avance seule, et on peut revenir en arrière', async ({ page }) => {
+  test.setTimeout(60_000);
+  await connecter(page, 'Élève de Première');
+  const film = page.locator('.film').last();
+  for (let pos = 2; pos < 30 && !(await film.count()); pos++) await placer(page, 'premiere-k0', 0, pos);
+  await film.scrollIntoViewIfNeeded();
+  await expect(film).toHaveAttribute('data-etape', '1');
+  const dessin = () => film.locator('svg').first().innerHTML();
+  const avant = await dessin();
+  await expect.poll(dessin, { timeout: 10_000 }).not.toBe(avant);
+  await expect(film).toHaveAttribute('data-etape', '2', { timeout: 20_000 });
+  await film.getByRole('button', { name: 'Précédent' }).click();
+  await expect(film).toHaveAttribute('data-etape', '1');
+  await sansDebordement(page);
+});
+
+test('la figure manipulée reste affichée à chaque question suivante', async ({ page }) => {
+  await connecter(page, 'Élève de Troisième');
+  let gardees = 0;
+  for (let pos = 0; pos < 9; pos++) {
+    await placer(page, 'troisieme-k3', 0, pos);
+    const question = page.locator('[data-bloc]').last();
+    await expect(question.locator('.reglable svg').first()).toBeVisible();
+    gardees += await question.locator('[data-memoire]').count();
+    await sansDebordement(page);
+  }
+  expect(gardees).toBeGreaterThan(3);
+});

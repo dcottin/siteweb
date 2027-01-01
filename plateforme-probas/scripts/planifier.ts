@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import '../src/content/maths/index';
 import '../src/content/notions/nouvelles';
+import '../src/content/notions/triangle';
 import { F, NIV, COURSES } from '../src/content/maths/index';
 import { formsCalc, coursOf, build, modele } from '../src/content/maths/vary';
 import { acceptable, adapter, ecrireForme, empreinte } from '../src/content/notions/formes';

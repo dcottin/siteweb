@@ -12,6 +12,7 @@ import { AN, C, D, EXO, H, N, SIT, X, type Bloc, type BlocQuestion } from '../..
 import { BUTS, EX, F, FILMS, NIV, SEQ, SEQX, type MiniGen, type Probleme } from '../../engine/registre';
 import { nf, rnd } from '../../engine/format';
 import { avecGraine } from '../../engine/random';
+import { vignette } from '../../engine/scenes';
 import type { Manip } from '../../engine/questions';
 import { LEXIQUE } from '../../data/lexique';
 import { acceptable, adapter, propre, tirer } from './formes';
@@ -19,6 +20,7 @@ import { TITRES } from './nouvelles';
 import { TEXTES_BUTS } from './buts';
 import { RICHES } from './manipulations';
 import { PETITS } from './petits';
+import { retoucher, retoucheDe } from './retouches';
 import { BREVET, CLASSES, PARCOURS, type Classe, type PlanChapitre } from './parcours';
 import PLANS_ from './plans.json';
 
@@ -76,6 +78,7 @@ function etapes(E: Etape[]): BlocQuestion[] {
     return { l: l.includes('§') ? l : `${l} : §`, sansCase: !l.includes('§'), q: propre(e.q), h: propre(e.h), choix, a: choix ? e.a.map((z: any) => propre(texte(z))) : e.a };
   });
   const rendu = (e: (typeof L)[number]) => e.l.replace('§', `<b class="rep">${e.choix ? e.a[0] : nf(e.a)}</b>`);
+  const seule = (l: string): boolean => l.replace(/<[^>]+>/g, '').replace(/[§\s.:]/g, '').length < 2;
   const groupes: (typeof L)[] = [];
   for (const e of L) {
     const faible = e.choix && e.a.length < 3;
@@ -86,7 +89,7 @@ function etapes(E: Etape[]): BlocQuestion[] {
   return groupes.map((g) => {
     if (g.length === 1) {
       const e = g[0];
-      if (e.choix && e.a.length >= 3) return C(e.q, e.a[0], e.a.slice(1), rendu(e), e.h);
+      if (e.choix && e.a.length >= 3) return C(e.q, e.a[0], e.a.slice(1), rendu(e), e.h, seule(e.l) ? {} : { phrase: (/^[a-zà-ü]/.test(e.l) ? e.l[0].toUpperCase() + e.l.slice(1) : e.l).replace('§', '<b class="rep">…</b>') });
       if (e.choix) return X(e.q, (f) => [e.l.replace('§', f.s(e.a[0], e.a))], rendu(e), e.h);
       if (e.sansCase) return N(e.q, e.a, rendu(e), e.h);
       return X(e.q, (f) => [e.l.replace('§', f(e.a))], rendu(e), e.h);
@@ -100,29 +103,42 @@ function etapes(E: Etape[]): BlocQuestion[] {
   });
 }
 
-function tableau(id: string): BlocQuestion[] {
+/**
+ * Relevé de mesures sur la figure, suivi d'une comparaison. Il n'existe que si chaque valeur attendue se lit vraiment
+ * sur la figure réglée : sinon l'élève chercherait un nombre qui n'y est pas.
+ */
+export function releve(id: string): BlocQuestion[] {
   const [l1, l2, col, f, qu, rep] = AP[id].o;
-  const M = ACT[id].m;
+  const m = enrichir(manipDe(ACT[id].m), id);
   const V: [number, number][] = col.map((e: any) => (Array.isArray(e) ? e[0] : e)).map((x: number) => [x, rnd(f(x), 4)]);
+  const lisible = (x: number, y: number): boolean => {
+    const c = m.s[0];
+    if (m.s.length > 1 || x < c.min || x > c.max || Math.abs((x - c.min) / c.pas - Math.round((x - c.min) / c.pas)) > 1e-6) return false;
+    const t = (m.d(x, 0) + ' ' + (m.b ? m.b(x, 0) : '')).replace(/<[^>]+>/g, ' ').replace(/[\s\u00a0\u202f]+/g, ' ');
+    const n = nf(y).replace(/[\s\u00a0\u202f]+/g, ' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^\\d,])${n}(?![\\d]|,\\d)`).test(t);
+  };
+  if (retoucheDe(id)?.tab === false || !V.every(([x, y]) => lisible(x, y))) return [];
   const t = X(
-    'Régler la figure pour relever les mesures, puis compléter le tableau. La première colonne est un exemple.',
+    'Régler la figure sur chaque valeur de la première ligne, puis compléter le tableau.',
     (c) => [`<div class="tw"><table class="qt"><tr><th>${jo(l1)}</th>${V.map((v) => `<td>${nf(v[0])}</td>`).join('')}</tr><tr><th>${jo(l2)}</th>${V.map((v, k) => `<td>${k ? c(v[1]) : nf(v[1])}</td>`).join('')}</tr></table></div>`],
     V.map((v) => `${nf(v[0])} → ${nf(v[1])}`).join(' ; '),
-    'Placer le curseur sur chaque valeur de la première ligne, puis lire la figure.',
-    { manip: enrichir(manipDe(M), id) }
+    'La première colonne est un exemple. Placer le curseur sur la valeur suivante, puis lire la figure.',
+    { manip: m }
   );
-  return [t, ...(new Set(rep).size >= 3 ? [C(jo(qu), jo(rep[0]), rep.slice(1).map(jo), jo(rep[0]) + '.', 'Comparer les colonnes du tableau deux à deux.')] : [])];
+  return [t, ...(qu && new Set(rep).size >= 3 ? [C(jo(qu), jo(rep[0]), rep.slice(1).map(jo), jo(rep[0]) + '.', 'Comparer les colonnes du tableau deux à deux.')] : [])];
 }
 
 /** Section d'une notion dans une activité ; `part` = nombre de notions de la partie (plus il y en a, plus chacune est courte). */
 function section(id: string, classe: string, n: number, part: number): Bloc[] {
   const A = ACT[id],
     c = COURS[id],
+    R = retoucheDe(id),
     t = titreNotion(id, classe);
-  const B: Bloc[] = [H(`${n}. ${t}`), SIT(jo(A.s), { t: jo(A.t), f: () => (A.im ? dessin(A.ih || A.m.h, A.im(), 'La situation') : '') })];
+  const image = (): string => (typeof R?.im === 'string' ? vignette(R.im) : R?.im ? R.im() : A.im ? dessin(A.ih || A.m.h, A.im(), A.t) : '');
+  const B: Bloc[] = [H(`${n}. ${t}`), ...(R?.classique ? R.classique() : []), SIT(jo(A.s), { t: jo(A.t), f: image, pb: jo(A.q), rep: jo(A.av[0]) })];
   B.push(manipuler(A.m, id), ...etapes(A.e.map((e: any) => ({ ...e, l: jo(e.l), q: jo(e.q), h: jo(e.h), a: Array.isArray(e.a) ? e.a.map(jo) : e.a }))));
-  if (part < 3 && new Set(A.av).size >= 3) B.push(C(jo(A.q), jo(A.av[0]), A.av.slice(1).map(jo), jo(A.c || A.av[0]), 'Relire les réponses précédentes.'));
-  if (part === 1) B.push(...tableau(id));
+  if (part === 1) B.push(...releve(id));
   if (FI[id]) B.push(AN(`film:${id}`));
   const sc = SC[id] && SC[id]();
   B.push(
@@ -133,7 +149,7 @@ function section(id: string, classe: string, n: number, part: number): Bloc[] {
   );
   if (part < 3) {
     const [q, a, h] = AP[id].t;
-    B.push({ ...N(jo(q), a, jo(h), jo(h)), ap: 1 });
+    B.push({ ...N(jo(q), a, jo(h), jo(h), R?.apf ? { fig: R.apf() } : {}), ap: 2 });
   }
   return B;
 }
@@ -296,11 +312,15 @@ function assemblerBrevet(): void {
 }
 
 export function chargerNotions(): void {
+  retoucher();
   Object.assign(BUTS, TEXTES_BUTS);
   Object.keys(FI).filter((id) => FI[id]).forEach((id) => (FILMS[id] = { titre: titreNotion(id), film: () => { const F = FI[id](); return { ...F, s: F.s.map(([a, b, ...r]: [string, string]) => [a && jo(a), jo(b), ...r]) } as typeof F; } }));
   (Object.keys(PARCOURS) as Classe[]).forEach((classe) => {
-    PARCOURS[classe].forEach((ch, rang) => {
-      const themes = (LXCH[classe]?.[rang] || '').split(' ').filter(Boolean);
+    // un chapitre ajouté depuis (sa clé dépasse la liste d'origine) a ses propres mots et ne décale pas les autres
+    let rang = 0;
+    PARCOURS[classe].forEach((ch) => {
+      const r = ch.k < (LXCH[classe]?.length || 0) ? rang++ : -1;
+      const themes = (ch.lex || LXCH[classe]?.[r] || '').split(' ').filter(Boolean);
       if (themes.length && !(classe !== 'premiere' && ch.ecrit)) vocabulaire(cleLexique(classe, ch.k), themes);
       if (!ch.ecrit) assembler(classe, ch);
     });

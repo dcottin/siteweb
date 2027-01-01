@@ -29,7 +29,7 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
   - les contextes déjà pris sont remplacés : cartes → photos ou jetons, et « duel » → « partie en ligne » dans l'activité de dénombrement de Seconde ;
   - les questions oui/non devinables deviennent des QCM à 3 ou 4 réponses argumentées ;
   - les arbres pondérés portent un marqueur `data-arbre="pondere"`. Les tests vérifient qu'aucun n'apparaît en Seconde ni en Première.
-- **Animations** : les films de Maths en série (`film8.js`) ne sont pas portés. Chaque animation est remplacée, au même endroit, par un **schéma interactif** de la même famille, pour les 21 animations : roue, simulateur, tableau de dénombrement, tableau croisé, diagramme, arbre (Terminale seulement).
+- **Animations** : d'abord remplacées par des schémas interactifs, les explications animées de Maths en série sont reprises depuis le 1er janvier 2027. Le film se joue seul, puis le schéma interactif reste disponible (arbre pondéré en Terminale seulement).
 - **Filières** :
   - `src/data/filieres.ts` liste le tronc commun et 5 filières : Industrie/Maintenance, Commerce/Vente, Gestion/Administration, Hôtellerie/Restauration, Sanitaire et social.
   - `src/content/filieres/` fournit, pour chaque filière et chaque niveau, des contextes pour l'exerciseur, un petit exercice ajouté à chaque série, une séance d'approfondissement « Ma filière » et un problème métier.
@@ -88,7 +88,7 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 
 ## Extension à tous les chapitres (nuit du 1er janvier 2027)
 - **Branche** : `feat/react-tous-chapitres`, partie de `feat/react-probas-plateforme`. `main` n'est pas touché, donc la démo en ligne reste l'ancienne version (probabilités seules).
-- **Assemblage** : les 62 chapitres ont les clés `k` de `src/parcours.js`. Les probabilités et les suites de Première gardent leurs séquences écrites à la main. Les autres chapitres sont assemblés au format séquence à partir des notions de « Maths en série » : activité, « Ce que je retiens », « J'applique », cours, séries, problèmes.
+- **Assemblage** : les 63 chapitres ont les clés `k` de `src/parcours.js`. Les probabilités et les suites de Première gardent leurs séquences écrites à la main. Les autres chapitres sont assemblés au format séquence à partir des notions de « Maths en série » : activité, « Ce que je retiens », « J'applique », cours, séries, problèmes.
 - **Identifiants** : les trois séquences de probabilités gardent leurs identifiants (`probas-2de`…), pour ne pas perdre les progressions existantes. Les autres s'appellent `<classe>-k<clé>`.
 - **Contenus générés** : `src/content/maths/` vient des sources. Une correction s'écrit dans `scripts/corrections-notions.mjs`, puis `node scripts/migrer-notions.mjs <dossier src>`.
 - **Automatismes du brevet** : onglet à part, sans contrôle des prérequis, problèmes, jeux ni bilan. Ce sont des entraînements courts sur des notions déjà vues.
@@ -105,3 +105,12 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Images** : chaque situation de filière a une image légendée qui montre les objets et ce que l'on cherche (`src/content/filieres/vignettes.ts`). Les pictogrammes viennent de Fluent Emoji (Microsoft, licence MIT) et de dessins propres au projet.
 - **Manipulations** : les barres réglées au curseur sont remplacées par des objets à toucher (`src/engine/scenes.ts`) : ajouter un article et voir le prix changer, peser un colis, remplir des doses, avancer jour par jour. Chaque geste existe aussi en bouton, utilisable au clavier.
 - **Graphiques** : les repères et les courbes gardent leur curseur. On peut aussi glisser directement sur la figure.
+
+## Contrôle de toutes les séquences (1er janvier 2027, remarques de Dc)
+- **Thalès et trigonométrie** : deux chapitres en 3e. La trigonométrie prend la clé `k=9`, nouvelle : les clés existantes ne changent pas.
+- **Activité d'introduction** : une situation classique ouvre les chapitres à théorème. L'idée d'origine est gardée ensuite, retravaillée.
+- **Schéma et simulation** : ils restent affichés à côté ou au-dessus de chaque question qui s'y rapporte.
+- **Animations** : elles démarrent à l'écran, avancent seules et se commandent (Précédent, Pause, Suivant).
+- **Filières et animations** : en suites et en probabilités, l'activité part d'une situation du métier. L'animation reprend l'idée sur un autre exemple, annoncé comme tel et décrit en entier.
+- **Cours** : les définitions sont communes, les exemples sont ceux de la filière.
+- **Arbres en 3e** : l'arbre de dénombrement ne porte plus de probabilités, réservées à la Terminale.

@@ -172,8 +172,8 @@ import { C6 } from './col1';
       q: "Quelle est l'épaisseur d'une pile de 50 feuilles ?",
       av: ['5 mm', '50 mm', '500 mm'],
       m: {
-        c: 'Régler le nombre de cartes pour obtenir une pile de 3 mm.',
-        s: [['Cartes', 0, 50, 10, 10]],
+        c: 'Régler le nombre de feuilles pour obtenir une pile de 3 mm.',
+        s: [['Feuilles', 0, 50, 10, 10]],
         h: 130,
         d: (v?: any) => {
           const e: any = 1.9;
@@ -183,14 +183,14 @@ import { C6 } from './col1';
             PTSn(6, (k?: any) => ln(204, 112 - k * 19, 214, 112 - k * 19, INK, 2) + tt(222, 117 - k * 19, `${k} mm`, K[0], 13, 1, 'start')).join('')
           );
         },
-        b: (v?: any) => `<1:${v} cartes> : <3:${nf(v / 10)} mm>`,
+        b: (v?: any) => `<1:${v} feuilles> : <3:${nf(v / 10)} mm>`,
         ok: (v?: any) => v === 30,
         non: 'La pile ne mesure pas 3 mm.',
-        oui: 'Il faut 30 cartes : 10 cartes font 1 mm, donc 30 cartes font 3 mm.'
+        oui: 'Il faut 30 feuilles : 10 feuilles font 1 mm, donc 30 feuilles font 3 mm.'
       },
       e: [
-        st('10 cartes : [[10]] × 0,1 = § mm', "Quelle est l'épaisseur de 10 cartes ?", 1, '10 dixièmes font une unité.', 10),
-        st('50 cartes : [[50]] × 0,1 = § mm', "Quelle est l'épaisseur de 50 cartes ?", 5, 'Combien de paquets de 10 cartes y a-t-il ?', 50),
+        st('10 feuilles : [[10]] × 0,1 = § mm', "Quelle est l'épaisseur de 10 feuilles ?", 1, '10 dixièmes font une unité.', 10),
+        st('50 feuilles : [[50]] × 0,1 = § mm', "Quelle est l'épaisseur de 50 feuilles ?", 5, 'Combien de paquets de 10 feuilles y a-t-il ?', 50),
         st("Multiplier par 0,1, c'est diviser par §", 'Quelle division donne le même résultat ?', 10, 'Comparer 50 et 5.'),
         st('Le résultat est § que 50', 'Comparer le résultat avec le nombre de départ.', ['plus petit', 'plus grand'], '5 et 50')
       ],
@@ -198,11 +198,11 @@ import { C6 } from './col1';
     },
     ap: {
       o: [
-        'Nombre de cartes',
+        'Nombre de feuilles',
         'Épaisseur (mm)',
         [10, 20, 40, 50],
         (v?: any) => v / 10,
-        "Comment passe-t-on du nombre de cartes à l'épaisseur ?",
+        "Comment passe-t-on du nombre de feuilles à l'épaisseur ?",
         ['On divise par 10', 'On multiplie par 10', 'On enlève 10']
       ],
       k: 'Multiplier par 0,1 revient à {{diviser par dix}}. Multiplier par 0,01 revient à {{diviser par cent}}.',

@@ -64,3 +64,11 @@ npm ci
 npm run dev
 ```
 Comptes de démo (mot de passe « demo ») : `prof@demo.fr`, puis `eleve6e@demo.fr` à `eleve3e@demo.fr`, `eleve2de@demo.fr`, `eleve1re@demo.fr`, `eleveTle@demo.fr`.
+
+## Contrôle complet du 1er janvier après-midi
+
+- 63 chapitres et 69 séquences : Thalès et trigonométrie sont séparés en 3e.
+- Repris dans tous les chapitres : questions répétitives, formulations, énoncés des théorèmes, schémas absents, animations, exemples du cours par filière.
+- Vitest : 902 tests au vert, 6 non applicables au brevet. Playwright : 284 tests au vert sur les 4 largeurs.
+- Balayage des activités à 360 px (tous les niveaux, questions échantillonnées au collège) et à 1280 px (bac pro, une question sur trois) : aucune page ne déborde.
+- Relu à l'œil : la première figure de chaque section, les textes des cours par filière et un échantillon d'écrans, pas chaque tirage de chaque exercice.

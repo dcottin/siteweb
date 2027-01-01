@@ -76,6 +76,21 @@ async function ecrire(nom, entete, corps) {
 
 /* Corrections pédagogiques : REPRISE.md interdit les contextes déjà pris (dont les cartes). Remplacements minimaux. */
 const CORRECTIONS = {
+  'suites2.js': [
+    ["écrit sur sa carte.'", "écrit sur sa fiche.'"],
+    ["Lire les cartes", "Lire les fiches"],
+    ["Chaque carte donne", "Chaque fiche donne"],
+    ["Sans regarder les cartes", "Sans regarder les fiches"],
+    ["la carte du niveau 2", "la fiche du niveau 2"],
+    ["en haut des cartes", "en haut des fiches"],
+    ["'Suite de l\\'activité', 'L\\'application annonce un niveau 8", "'Et pour le niveau 8 ?', 'L\\'application annonce un niveau 8"],
+    ["'Suite de l\\'activité', 'Sur le même graphique", "'Une courbe qui passe par les points', 'Sur le même graphique"],
+    ["'Suite de l\\'activité', 'On cherche la durée de la séance 10", "'Aller directement à la séance 10', 'On cherche la durée de la séance 10"],
+    ["'Suite de l\\'activité', 'Un autre programme commence", "'Retrouver le nombre ajouté', 'Un autre programme commence"],
+    ["'Suite de l\\'activité', 'On représente la durée", "'Le programme en image', 'On représente la durée"],
+    ["'Suite de l\\'activité', 'On cherche le lien entre", "'Une suite qui ressemble à une fonction', 'On cherche le lien entre"],
+    ["'Suite de l\\'activité', 'On revient au premier", "'Quand dépasser 90 minutes ?', 'On revient au premier"]
+  ],
   'probas_ex.js': [
     ['10 cartes postales, dont', '10 photos, dont'],
     ["d\\'obtenir deux cartes de montagne, avec remise", "d\\'obtenir deux photos de montagne, avec remise"],
@@ -85,6 +100,12 @@ const CORRECTIONS = {
     ["au moins une carte de montagne", "au moins une photo de montagne"]
   ],
   'probas1.js': [
+    ["'Suite de l\\'activité', 'On note J l\\'événement « le gagnant", "'Le gagnant est-il mineur ?', 'On note J l\\'événement « le gagnant"],
+    ["'Suite de l\\'activité', 'L\\'événement contraire de J se note", "'Et si le gagnant est majeur ?', 'L\\'événement contraire de J se note"],
+    ["'Suite de l\\'activité', 'On tire au sort un visiteur. On note E", "'Deux âges à la fois ?', 'On tire au sort un visiteur. On note E"],
+    ["'Suite de l\\'activité', 'On tire au sort un visiteur parmi les 200. On apprend", "'On sait que c\\'est un jeune', 'On tire au sort un visiteur parmi les 200. On apprend"],
+    ["'Suite de l\\'activité', 'On tire au sort un visiteur. Cette fois", "'On sait qu\\'il a fait le grand huit', 'On tire au sort un visiteur. Cette fois"],
+    ["'Suite de l\\'activité', 'On tire au sort un visiteur parmi les 200.", "'Un tirage au sort parmi les visiteurs', 'On tire au sort un visiteur parmi les 200."],
     ["C('Les événements A et B sont-ils incompatibles ?', c.i ? 'Non' : 'Oui', [c.i ? 'Oui' : 'Non']", "C('Que peut-on dire des événements A et B ?', c.i ? 'Ils ne sont pas incompatibles : une issue réalise les deux' : 'Ils sont incompatibles : aucune issue ne les réalise en même temps', [c.i ? 'Ils sont incompatibles : aucune issue ne les réalise en même temps' : 'Ils ne sont pas incompatibles : une issue réalise les deux', 'Ils sont contraires l\\'un de l\\'autre']"],
     ["C(`${e}. Y a-t-il équiprobabilité ?`, o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "C(`${e}. Que peut-on dire des issues de cette expérience ?`, o ? 'Elles ont toutes la même probabilité : il y a équiprobabilité' : 'Elles n\\'ont pas toutes la même probabilité : il n\\'y a pas équiprobabilité', [o ? 'Elles n\\'ont pas toutes la même probabilité : il n\\'y a pas équiprobabilité' : 'Elles ont toutes la même probabilité : il y a équiprobabilité', 'Il n\\'y a qu\\'une seule issue possible']"],
     ["C('Le site affiche : « Plus d\\'une chance sur deux de gagner un lot ! » Est-ce vrai ?', z < .5 ? 'Oui' : 'Non', [z < .5 ? 'Non' : 'Oui']", "C('Le site affiche : « Plus d\\'une chance sur deux de gagner un lot ! » Que peut-on dire de cette annonce ?', z < .5 ? 'Elle est exacte : la probabilité de gagner un lot dépasse 0,5' : 'Elle est fausse : la probabilité de gagner un lot ne dépasse pas 0,5', [z < .5 ? 'Elle est fausse : la probabilité de gagner un lot ne dépasse pas 0,5' : 'Elle est exacte : la probabilité de gagner un lot dépasse 0,5', 'On ne peut pas le savoir sans faire tourner la roue']"],
@@ -92,6 +113,12 @@ const CORRECTIONS = {
     ["'On tire une carte au hasard dans un jeu bien mélangé et on note la carte', 1, 'Toutes les cartes ont la même chance'", "'On tire au hasard un ticket dans une urne de 50 tickets numérotés et on note son numéro', 1, 'Tous les tickets ont la même chance'"]
   ],
   'probas2.js': [
+    ['une graine de cette variété germe', 'la prochaine graine semée germe'],
+    ["'Suite de l\\'activité', 'Un joueur espère", "'Obtenir une question de musique', 'Un joueur espère"],
+    ["'Suite de l\\'activité', 'Les 10 secteurs ont", "'Mesurer ses chances', 'Les 10 secteurs ont"],
+    ["'Suite de l\\'activité', 'Un joueur n\\'aime pas", "'Éviter le sport', 'Un joueur n\\'aime pas"],
+    ["'Suite de l\\'activité', 'Pour aller plus loin, la joueuse", "'Jouer 2 000 fois avec un ordinateur', 'Pour aller plus loin, la joueuse"],
+    ["'Suite de l\\'activité', 'À la fin du duel", "'Trois réponses au hasard', 'À la fin du duel"],
     ["On tire deux cartes, l'une après l'autre et sans remise, parmi ${n} cartes numérotées de 1 à ${n}. Calculer la probabilité que la carte 1 fasse partie des deux cartes tirées.", "On tire deux jetons, l'un après l'autre et sans remise, parmi ${n} jetons numérotés de 1 à ${n}. Calculer la probabilité que le jeton 1 fasse partie des deux jetons tirés."],
     ['Carte 1 en premier', 'Jeton 1 en premier'],
     ["SIT('Avant un duel, l\\'application", "SIT('Avant une partie en ligne, l\\'application"],
@@ -104,6 +131,9 @@ const CORRECTIONS = {
     ["o.t || 'Arbre pondéré')", "o.t || 'Arbre pondéré').replace('<svg', '<svg data-arbre=\"pondere\"')"]
   ],
   'probasT.js': [
+    ["'Suite de l\\'activité', 'On veut la probabilité qu\\'il pleuve", "'Pluie annoncée et pluie réelle', 'On veut la probabilité qu\\'il pleuve"],
+    ["'Suite de l\\'activité', 'Ce soir, l\\'application", "'Faut-il prendre un parapluie ?', 'Ce soir, l\\'application"],
+    ["'Suite de l\\'activité', 'Demain, il pleut dans la ville A", "'Deux villes très éloignées', 'Demain, il pleut dans la ville A"],
     ["C(`${t}. Les deux épreuves sont-elles indépendantes ?`, o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "C(`${t}. Que peut-on dire des deux épreuves ?`, o ? 'Elles sont indépendantes : la première ne change pas les probabilités de la seconde' : 'Elles ne sont pas indépendantes : la première change les probabilités de la seconde', [o ? 'Elles ne sont pas indépendantes : la première change les probabilités de la seconde' : 'Elles sont indépendantes : la première ne change pas les probabilités de la seconde', 'Elles donnent forcément le même résultat']"],
     ["C('Les événements A et B sont-ils indépendants ?', o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "C('Que peut-on conclure ?', o ? 'A et B sont indépendants, car P(A ∩ B) = P(A) × P(B)' : 'A et B ne sont pas indépendants, car P(A ∩ B) ≠ P(A) × P(B)', [o ? 'A et B ne sont pas indépendants, car P(A ∩ B) ≠ P(A) × P(B)' : 'A et B sont indépendants, car P(A ∩ B) = P(A) × P(B)', 'A et B sont incompatibles, car P(A ∩ B) = 0']"],
     ["Les événements A et B sont-ils indépendants ?`, o ? 'Oui' : 'Non', [o ? 'Non' : 'Oui']", "Que peut-on conclure sur les événements A et B ?`, o ? 'Ils sont indépendants, car P[A](B) = P(B)' : 'Ils ne sont pas indépendants, car P[A](B) ≠ P(B)', [o ? 'Ils ne sont pas indépendants, car P[A](B) ≠ P(B)' : 'Ils sont indépendants, car P[A](B) = P(B)', 'Ils sont incompatibles, car P[A](B) = 0']"],
@@ -199,4 +229,20 @@ for (const [f, nom, fn] of [
   const out = await prettier.format(entete + annoter(`export function chargerSuites() {\n${c}\n}\n`).replace('chargerSuites() {', 'chargerSuites(): void {'), { parser: 'typescript', printWidth: 150, singleQuote: true, trailingComma: 'none' });
   fs.writeFileSync(path.join(OUT2, 'premiere.ts'), out);
   console.log('écrit suites/premiere.ts', out.length);
+}
+
+/* probabilités : explications animées (film8), outils communs (film6) */
+{
+  const f6 = lit('film6.js'), f8 = lit('film8.js');
+  const a = f6.indexOf('const N_ = '), outils = f6.slice(a, f6.indexOf('add({', a)).replace(/FT\[k\] = t; FI\[k\] = f;/, 'FILMS[k] = { titre: t, film: f };');
+  const c = `${outils}\n${f8.trim()}`;
+  const L = libres(c);
+  const FIG = ['dixSeances', 'seg', 'arc', 'op', 'lisse', 'mix', 'poly_', 'tete', 'trace', 'dro', 'rep_', 'sect', 'rc', 'ci', 'tt', 'fle', 'K', 'CL', 'arc2', 'im', 'ln', 'FR_', 'ang'];
+  const RT = [...RUNTIME, 'FILMS'].filter((x) => !FIG.includes(x));
+  const inconnus = [...L].filter((x) => !RT.includes(x) && !GLOBALS.has(x) && !FIG.includes(x));
+  if (inconnus.length) throw new Error('films des probabilités : identifiants inconnus : ' + inconnus.join(', '));
+  const entete = `/* Animations migrées depuis Maths en série (film8.js) par scripts/migrer-sources.mjs. */\n/* eslint-disable */\nimport { ${RT.filter((x) => L.has(x)).join(', ')} } from '../runtime';\nimport { ${FIG.filter((x) => L.has(x) && x !== 'ln').join(', ')} } from '../maths/film';\n${L.has('ln') ? "import { ln } from '../../engine/svg';\n" : ''}`;
+  const out = await prettier.format(entete + annoter(`export function chargerFilms() {\n${c}\n}\n`).replace('chargerFilms() {', 'chargerFilms(): void {'), { parser: 'typescript', printWidth: 150, singleQuote: true, trailingComma: 'none' });
+  fs.writeFileSync(path.resolve('src/content/probas/films.ts'), out);
+  console.log('écrit probas/films.ts', out.length);
 }

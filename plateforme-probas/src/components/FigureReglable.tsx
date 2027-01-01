@@ -12,12 +12,14 @@ interface Props {
   valeurs?: number[];
   onChange?: (v: number[]) => void;
   desactive?: boolean;
+  /** position de départ, à la place de celle de la figure */
+  depart?: number[];
 }
 
 const arr = (v: number) => Math.round(v * 1e4) / 1e4 || 0;
 
-export default function FigureReglable({ m, valeurs, onChange, desactive }: Props) {
-  const [libre, setLibre] = useState(() => m.s.map((c) => c.depart));
+export default function FigureReglable({ m, valeurs, onChange, desactive, depart }: Props) {
+  const [libre, setLibre] = useState(() => depart || m.s.map((c) => c.depart));
   const v = valeurs || libre;
   const prise = useRef<{ x: number; y: number; v: number[]; l: number } | null>(null);
   const borner = (k: number, x: number) => {

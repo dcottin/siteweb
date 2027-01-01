@@ -4,7 +4,7 @@ import { nf, rnd } from '../../engine/format';
 import { ci, fg, fle, K, ln, repere, tt } from '../../engine/svg';
 import { py } from '../notions/nouvelles';
 import { rectangle } from './themes-seconde';
-import { C, enU, N, QC, X, affine, eur, maj, ou, pc, signe, tableauQ, trinome, type Theme } from './outils';
+import { C, enU, N, QC, X, affine, eur, maj, ou, pc, signe, tableauQ, trinome, type Theme, de } from './outils';
 import type { Metier } from './metiers';
 
 /* ---------- suites ---------- */
@@ -43,7 +43,7 @@ export const somme: Theme = (c) => {
     i: `${r.phrase(u, d)} On note u~n ${r.nom}${enU(r.u)} ${r.le} ${r.rang} _n, et S la somme des ${n} premiers termes.`,
     q: [
       N(`Calculer u~${n}.`, t(n), `${u} + ${n - 1} × ${d} = ${t(n)}`, `Ajouter la raison ${n - 1} fois au premier terme.`),
-      X(`Calculer la somme S = u~1 + u~2 + … + u~${n}.`, (f) => [`S = {${f(n)} × (${u} + ${f(t(n))})|2}`, `S = ${f(S)}`], `{${n} × (${u} + ${t(n)})|2} = {${n * (u + t(n))}|2} = ${nf(S)}`, 'Somme = {nombre de termes × (premier terme + dernier terme)|2}.'),
+      X(`Calculer la somme S = u~1 + u~2 + … + u~${n}.`, (f) => [`S = {${f(n)} × (${u} + ${f(t(n))})|2}`, `S = ${f(S)}`], `{${n} × (${u} + ${t(n)})|2} = {${nf(n * (u + t(n)))}|2} = ${nf(S)}`, 'Somme = {nombre de termes × (premier terme + dernier terme)|2}.'),
       QC('Que représente la somme S dans cette situation ?', `Le total relevé sur les ${n} premiers rangs`, [`La valeur relevée au rang ${n}`, 'L’augmentation entre deux rangs', `La moyenne des ${n} valeurs`], 'Une somme de termes donne un total cumulé.', 'Distinguer un terme et une somme de termes.'),
       N(`Calculer la somme des ${m} premiers termes.`, (m * (u + t(m))) / 2, `u~${m} = ${t(m)}<br>{${m} × (${u} + ${t(m)})|2} = ${nf((m * (u + t(m))) / 2)}`, 'Calculer d’abord le dernier terme de la somme.'),
       N(`Calculer la somme des termes du rang ${n + 1} au rang ${m}.`, (m * (u + t(m))) / 2 - S, `Somme des ${m} premiers termes : ${nf((m * (u + t(m))) / 2)}.<br>Somme des ${n} premiers termes : ${nf(S)}.<br>Différence : ${nf((m * (u + t(m))) / 2 - S)}.`, `Soustraire la somme des ${n} premiers termes à celle des ${m} premiers termes.`)
@@ -58,7 +58,7 @@ const benef = () => {
   const f = (x: number) => -a * (x - r1) * (x - r2);
   return { r1, r2, a, s, f, ex: trinome(-a, a * (r1 + r2), -a * r1 * r2) };
 };
-const introB = (c: Metier, ex: string, r2: number) => `${c.vendeur} vend des lots de ${c.a.des}. Le bénéfice journalier, en euros, pour _x lots vendus est modélisé par la fonction _f définie sur [0 ; ${r2 + 4}] par _f(_x) = ${ex}.`;
+const introB = (c: Metier, ex: string, r2: number) => `${c.vendeur} vend des lots ${de(c.a.des)}. Le bénéfice journalier, en euros, pour _x lots vendus est modélisé par la fonction _f définie sur [0 ; ${r2 + 4}] par _f(_x) = ${ex}.`;
 
 export const poly: Theme = (c) => {
   const { r1, r2, a, s, f, ex } = benef(), x = R(r1 + 1, s - 1);
@@ -94,7 +94,7 @@ export const comparer: Theme = (c) => {
   const g = repere({ x0: 0, x1: 16, y0: 0, y1: p * 16, sx: 2, sy: p * 2, u: 26, xn: '_x', yn: 'euros', lx: 1, lines: [{ p: [[0, f], [16, v * 16 + f]], n: 'coût' }, { p: [[0, 0], [16, p * 16]], n: 'recette' }], ml: 46 });
   const n = x0 + 3;
   return {
-    i: `${c.vendeur} vend _x lots de ${c.b.des} par jour. Le coût, en euros, est _f(_x) = ${affine(v, f)}. La recette, en euros, est _g(_x) = ${p}_x.`,
+    i: `${c.vendeur} vend _x lots ${de(c.b.des)} par jour. Le coût, en euros, est _f(_x) = ${affine(v, f)}. La recette, en euros, est _g(_x) = ${p}_x.`,
     f: g.html.replace(/>_x</, '><tspan font-style="italic">x</tspan><'),
     q: [
       N(`Calculer le coût pour ${n} lots.`, v * n + f, `_f(${n}) = ${v} × ${n} + ${f} = ${v * n + f}`, 'Remplacer _x dans l’expression du coût.', { unit: '€' }),
@@ -153,7 +153,7 @@ export const extremum: Theme = (c) => {
 export const evolsucc: Theme = (c) => {
   const p = R(...c.a.prix) * 10, [t, s] = pick([[10, 20], [20, 10], [25, 20], [20, 25], [5, 20], [30, 10], [50, 20]]), g = rnd((1 + t / 100) * (1 - s / 100), 4), T = rnd((g - 1) * 100, 2);
   return {
-    i: `${c.lieu} suit le prix d’un lot de ${c.a.des}. Ce prix, de ${p} € au départ, augmente de ${t} %, puis baisse de ${s} %.`,
+    i: `${c.lieu} suit le prix d’un lot ${de(c.a.des)}. Ce prix, de ${p} € au départ, augmente de ${t} %, puis baisse de ${s} %.`,
     q: [
       N(`Calculer le prix après la hausse de ${t} %.`, rnd(p * (1 + t / 100), 2), `${p} × ${nf(1 + t / 100)} = ${nf(p * (1 + t / 100))}`, 'Multiplier par le coefficient de la hausse.', { unit: '€' }),
       X('Calculer le coefficient multiplicateur global.', (f) => [`${f(1 + t / 100)} × ${f(1 - s / 100)} = ${f(g)}`], `${nf(1 + t / 100)} × ${nf(1 - s / 100)} = ${nf(g)}`, 'Multiplier les deux coefficients successifs.'),
@@ -167,7 +167,7 @@ export const evolsucc: Theme = (c) => {
 export const couts: Theme = (c) => {
   const v = R(...c.b.prix), p = v + R(4, 9), n = R(15, 30) * 10, k = R(4, 9), F = (p - v) * k * 20, q = k * 20;
   return {
-    i: `${c.vendeur} vend des lots de ${c.b.des}. Chaque lot lui coûte ${v} € et il est vendu ${p} €. Les coûts fixes du mois sont de ${nf(F)} €.`,
+    i: `${c.vendeur} vend des lots ${de(c.b.des)}. Chaque lot lui coûte ${v} € et il est vendu ${p} €. Les coûts fixes du mois sont de ${nf(F)} €.`,
     q: [
       N(`Calculer la recette pour ${n} lots vendus.`, p * n, `${p} × ${n} = ${nf(p * n)}`, 'Recette = prix de vente × quantité vendue.', { unit: '€' }),
       N(`Calculer le coût total pour ${n} lots.`, v * n + F, `${v} × ${n} + ${nf(F)} = ${nf(v * n + F)}`, 'Ajouter les coûts fixes aux coûts qui dépendent de la quantité.', { unit: '€' }),
@@ -196,7 +196,7 @@ const donneesNuage = (z: ReturnType<typeof nuage>) => tableauQ([[`${z.x} : _x`, 
 export const pointmoyen: Theme = (c) => {
   const z = nuage(c), n = R(1, z.n - 2);
   return {
-    i: `On étudie deux grandeurs.${donneesNuage(z)}`,
+    i: `On cherche s’il existe un lien entre deux grandeurs. Voici les relevés.${donneesNuage(z)}`,
     f: figNuage(z, false),
     q: [
       N(`Lire dans le tableau la valeur de _y pour _x = ${z.X[n]}.`, z.Y[n], `Sur la ligne ${z.X[n]}, on lit ${nf(z.Y[n])}.`, 'Chercher la bonne ligne du tableau.'),
@@ -212,7 +212,7 @@ const coeffs = (z: ReturnType<typeof nuage>) => ({ a: rnd(z.a, 2), b: rnd(z.b, 1
 export const ajust: Theme = (c) => {
   const z = nuage(c), { a, b } = coeffs(z), x = Math.max(...z.X) + pick([2, 4]), xi = (z.X[1] + z.X[2]) / 2, Y = rnd(a * (x + 2) + b, 2);
   return {
-    i: `On étudie deux grandeurs.${donneesNuage(z)}La droite d’ajustement a pour équation _y = ${affine(a, b)}. Le coefficient de détermination est R² ≈ ${nf(rnd(z.r2, 3))}.`,
+    i: `On cherche s’il existe un lien entre deux grandeurs. Voici les relevés.${donneesNuage(z)}La droite d’ajustement a pour équation _y = ${affine(a, b)}. Le coefficient de détermination est R² ≈ ${nf(rnd(z.r2, 3))}.`,
     f: figNuage(z, true),
     q: [
       N(`Calculer avec la droite d’ajustement une estimation de _y pour _x = ${nf(xi)}. Arrondir au dixième.`, rnd(a * xi + b, 1), `${nf(a)} × ${nf(xi)} ${signe(b)} ${ou(a * xi + b, 1)}`, 'Remplacer _x dans l’équation de la droite.', { round: 1 }),

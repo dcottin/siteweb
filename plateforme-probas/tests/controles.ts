@@ -2,7 +2,9 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import type { SequenceInfo } from '../src/content';
 import { estCollege } from '../src/content';
-import { SEQ, EX, F, NIV, SEQX } from '../src/engine/registre';
+import { SEQ, EX, F, FILMS, NIV, SEQX } from '../src/engine/registre';
+import { aereQ } from '../src/engine/enonces';
+import { estQuestion, estSituation, estTitre } from '../src/engine/blocks';
 import { planSerie, genererSerie, MAX_SERIE } from '../src/engine/series';
 import { blocsActivite, genererControle, blocsRappel, coursPartie, genererBilan } from '../src/engine/sequence';
 import { FILIERES } from '../src/data/filieres';
@@ -62,7 +64,7 @@ export function contenu(s: SequenceInfo, tirages = 2): Contenu {
       const B = blocsActivite(d, k, `a${g}`);
       voir(B.map((b) => ('q' in b ? [] : b)));
       B.forEach((b) => 'q' in b && typeof b.q === 'object' && questions.push(b.q as Question));
-      voir(coursPartie(d, k, `co${g}`));
+      for (const f of filieres) voir(coursPartie(d, k, f.id, `co${g}`));
       for (const f of filieres)
         if (f.id !== 'commun') {
           const A = blocsActivite(d, k, `a${g}`, f.id);
@@ -124,20 +126,81 @@ export function controlerSequences(liste: SequenceInfo[]): void {
           const commun = sit('commun'), vus = new Set<string>(commun);
           for (const f of FILIERES.filter((z) => z.id !== 'commun')) {
             const L = sit(f.id);
-            expect(L.length, `${f.id}, activité ${k + 1}`).toBe(sections);
-            L.forEach((t) => expect(vus.has(t), `${f.id} : ${t}`).toBe(false));
+            // une introduction classique peut précéder la situation du métier
+            expect(L.length, `${f.id}, activité ${k + 1}`).toBeGreaterThanOrEqual(sections);
+            expect(L.filter((t) => !vus.has(t)).length, `${f.id}, activité ${k + 1}`).toBeGreaterThanOrEqual(sections);
             L.forEach((t) => vus.add(t));
-            expect(coursPartie(d, k).flatMap((z) => z.encadres).length).toBe(blocsActivite(d, k, 'x', f.id).filter((b) => 'd' in b && b.d !== 'rap').length);
+            expect(JSON.stringify(coursPartie(d, k, f.id)), `cours ${k + 1} identique au tronc commun : ${f.id}`).not.toBe(JSON.stringify(coursPartie(d, k)));
+            expect(coursPartie(d, k, f.id).flatMap((z) => z.encadres).length).toBe(blocsActivite(d, k, 'x', f.id).filter((b) => 'd' in b && b.d !== 'rap').length);
           }
         });
       });
+
+    it('activités : une image par situation, jamais deux fois la même question, consigne en gras à la fin', () => {
+      const pb: string[] = [];
+      const filieres = estCollege(s.niveau) || s.brevet ? ['commun'] : FILIERES.map((f) => f.id as string);
+      d.parties.forEach((_, k) => {
+        for (const f of filieres) {
+          let vus = new Set<string>();
+          for (const b of blocsActivite(d, k, 'im', f)) {
+            if (estTitre(b) || estSituation(b)) vus = new Set();
+            if (estSituation(b)) {
+              const z = b.f?.() as unknown;
+              if (!(typeof z === 'string' ? z : (z as { html?: string } | undefined)?.html)) pb.push(`sans image : ${f} ${k} ${b.t}`);
+            }
+            if (!estQuestion(b)) continue;
+            const c = cleQuestion(b.q);
+            if (vus.has(c)) pb.push(`répétée : ${f} ${k} ${texte(b.q.q)}`);
+            vus.add(c);
+            for (const m of aereQ(b.q.q).matchAll(/class="qz">(.*?)<\/p>/g)) {
+              const t = texte(m[1]);
+              if (!/\?$|^(?:[^,:]+[,:] )?\p{L}+(?:er|ir|re)(?!\p{L})/u.test(t)) pb.push(`sans consigne : ${f} ${k} ${t}`);
+            }
+          }
+        }
+      });
+      expect([...new Set(pb)].slice(0, 12).join('\n')).toBe('');
+    });
+
+    it('explications animées : au moins une étape en mouvement, dessin valide', () => {
+      const pb: string[] = [];
+      const lis = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+      d.parties.forEach((_, k) => {
+        for (const b of blocsActivite(d, k, 'an') as { an?: string }[]) {
+          if (!b.an) continue;
+          const f = FILMS[b.an.replace('film:', '')]?.film();
+          if (!f?.d) { pb.push(`sans dessin : ${b.an}`); continue; }
+          const im = (i: number, t: number) => f.d!((e, a = 0, z = 1) => (i > e ? 1 : i < e ? 0 : lis((t - a) / (z - a))), i, t);
+          const bouge = f.s.some((_e, i) => im(i, 0) !== im(i, 1));
+          if (!bouge) pb.push(`immobile : ${b.an}`);
+          if (f.s.some((_e, i) => /NaN|undefined|Infinity/.test(im(i, 0) + im(i, 0.5) + im(i, 1)))) pb.push(`dessin : ${b.an}`);
+        }
+      });
+      expect(pb).toEqual([]);
+    });
+
+    it('version d’une filière : ni passage ni cours repris de la situation commune, une explication animée autant que dans le tronc commun', () => {
+      if (!/^(probas-|premiere-k0)/.test(s.id)) return;
+      const pb: string[] = [], film = (B: unknown[]) => B.filter((b) => (b as { an?: string }).an).length;
+      d.parties.forEach((_, k) => {
+        for (const f of FILIERES.filter((x) => x.id !== 'commun')) {
+          const B = blocsActivite(d, k, 'fil', f.id);
+          if (film(B) !== film(blocsActivite(d, k, 'fil'))) pb.push(`animations : ${f.id} ${k}`);
+          for (const b of B as { act?: string; l?: string; an?: string; autre?: string }[]) {
+            if (b.an && !b.autre) pb.push(`animation sans situation : ${f.id} ${b.an}`);
+            if (b.act && /musique|visiteur|un jeune|avatar|la pluie|points? du niveau/.test(b.l || '')) pb.push(`situation commune : ${f.id} ${b.act}`);
+          }
+        }
+      });
+      expect([...new Set(pb)]).toEqual([]);
+    });
 
     it('arbre pondéré réservé à la Terminale', () => {
       const n = C.questions.filter((q) => q.kind === 'arbre').length + C.textes.filter((t) => t.includes('data-arbre="pondere"')).length;
       if (s.id === 'probas-tle') expect(n).toBeGreaterThan(0);
       else if (s.niveau !== 'Tle') {
         expect(n).toBe(0);
-        expect(C.textes.filter((t) => /arbres? pondérés?|probabilités? totales?/i.test(t))).toEqual([]);
+        expect(C.textes.filter((t) => /arbres? pondérés?|probabilités? totales?|multipli\p{L}* (?:toutes )?les probabilités/iu.test(t))).toEqual([]);
       }
     });
 
@@ -149,6 +212,7 @@ export function controlerSequences(liste: SequenceInfo[]): void {
           ['contexte', INTERDITS],
           ['calculatrice', /calculatrice/i],
           ['division', /÷/],
+          ['élision', /(?<![\p{L}’'])(?:(?:la|le|de|que|se|me|je|lorsque) (?:[aeiouéèêàâî]\p{L}{2,}|heures?|hôtel\p{L}*|homme\p{L}*)|[dl][’'][bcdfgjklmnpqrstvwxz]\p{L}{2,}|de les? (?!\p{L}+(?:er|ir|re)(?!\p{L})))(?![\p{L}’'])/u],
           ['valeur', /undefined|NaN|Infinity|\[object/]
         ] as const)
           if (re.test(v)) pb.push(`${nom} : ${v.slice(0, 160)}`);
@@ -163,10 +227,10 @@ export function controlerSequences(liste: SequenceInfo[]): void {
         if (/vrai ou faux|oui ou non/i.test(v)) pb.push(`oui/non : ${v}`);
         if (q.kind === 'qcm') {
           const ch = q.choices.map((c) => texte(c).toLowerCase().trim());
-          if (ch.length < 3 && ch.every((c) => /^(oui|non|vrai|faux)$/.test(c))) pb.push(`devinable : ${v}`);
+          if (ch.filter((c) => /^(oui|non|vrai|faux)$/.test(c)).length > 1) pb.push(`devinable : ${v}`);
         }
       }
-      expect([...new Set(pb)].slice(0, 12)).toEqual([]);
+      expect([...new Set(pb)].slice(0, 12).join('\n')).toBe('');
     });
 
     it('exactitude : égalités écrites recalculées, chaque question accepte sa bonne réponse', () => {

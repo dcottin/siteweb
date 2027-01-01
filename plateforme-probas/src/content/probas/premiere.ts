@@ -420,7 +420,7 @@ export function chargerPremiere(): void {
 
     B.push(
       H('2. Additionner les probabilités des issues'),
-      ACT_("Suite de l'activité", "On note J l'événement « le gagnant a moins de 18 ans »."),
+      ACT_('Le gagnant est-il mineur ?', "On note J l'événement « le gagnant a moins de 18 ans »."),
       C(
         "Quelles issues réalisent l'événement J ?",
         '« Moins de 12 ans » et « 12 à 17 ans »',
@@ -486,7 +486,7 @@ export function chargerPremiere(): void {
 
     B.push(
       H("3. L'événement contraire"),
-      ACT_("Suite de l'activité", "L'événement contraire de J se note ¬J et se lit « J barre »."),
+      ACT_('Et si le gagnant est majeur ?', "L'événement contraire de J se note ¬J et se lit « J barre »."),
       X(
         'Décrire ¬J, puis calculer sa probabilité avec la loi de probabilité.',
         (f?: any) => [
@@ -617,7 +617,7 @@ export function chargerPremiere(): void {
 
     B.push(
       H("2. Calculer la probabilité d'une réunion"),
-      ACT_("Suite de l'activité", 'On tire au sort un visiteur parmi les 200.'),
+      ACT_('Un tirage au sort parmi les visiteurs', 'On tire au sort un visiteur parmi les 200.'),
       X(
         'Utiliser le tableau croisé pour calculer ces probabilités.',
         (f?: any) => [
@@ -733,7 +733,7 @@ export function chargerPremiere(): void {
     B.push(
       H('3. Des événements qui ne peuvent pas se produire ensemble'),
       ACT_(
-        "Suite de l'activité",
+        'Deux âges à la fois ?',
         "On tire au sort un visiteur. On note E l'événement « le visiteur a moins de 12 ans » et S l'événement « le visiteur a 60 ans ou plus ». On sait que P(E) = 0,15 et P(S) = 0,1."
       ),
       C(
@@ -853,7 +853,10 @@ export function chargerPremiere(): void {
 
     B.push(
       H('2. Probabilité de B sachant A'),
-      ACT_("Suite de l'activité", "On tire au sort un visiteur parmi les 200. On apprend que c'est un jeune, mais on ne connaît pas encore son nom."),
+      ACT_(
+        "On sait que c'est un jeune",
+        "On tire au sort un visiteur parmi les 200. On apprend que c'est un jeune, mais on ne connaît pas encore son nom."
+      ),
       X(
         'Calculer la probabilité que ce visiteur ait fait le grand huit.',
         (f?: any) => [
@@ -968,7 +971,7 @@ export function chargerPremiere(): void {
     B.push(
       H('3. Ne pas confondre les deux ordres'),
       ACT_(
-        "Suite de l'activité",
+        "On sait qu'il a fait le grand huit",
         "On tire au sort un visiteur. Cette fois, on apprend qu'il a fait le grand huit. On veut la probabilité que ce soit un jeune." + tabJ()
       ),
       X(

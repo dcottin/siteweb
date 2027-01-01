@@ -6,13 +6,15 @@ import { vignette } from '../../engine/scenes';
 import { vignetteDe } from './vignettes';
 import { FILIERES, type FiliereId } from '../../data/filieres';
 import { MINI_FILIERE } from '../../engine/series';
-import { ACTIVITES, SEQ, EX, SEQX } from '../../engine/registre';
+import { ACTIVITES, COURS, EXEMPLES, EXEMPLES_COURS, SEQ, EX, SEQX } from '../../engine/registre';
 import { SIT } from '../../engine/blocks';
 import { METIERS } from './metiers';
 import { SECONDE } from './activites-seconde';
 import { PREMIERE } from './activites-premiere';
 import { TERMINALE } from './activites-terminale';
 import { SEQUENCES } from './activites-sequences';
+import { COURS_SEQUENCES } from './cours-sequences';
+import { EXEMPLES_NOTIONS } from './exemples-notions';
 import type { Activite } from './figures';
 import { SEANCES, type SeanceFiliere } from './seances';
 import { CONTEXTES } from './contextes';
@@ -39,10 +41,20 @@ function chargerActivites(f: FiliereId): void {
     };
     A[cle] = { b, cite };
   };
+  const R: Record<string, string> = {};
   for (const [cle, seq] of Object.entries(SEQ))
     if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((id, s) => NOTIONS[id] && !SEQUENCES[`${p.x}:0`] && poser(`${p.x}:${s}`, id, NOTIONS[id], false)));
   for (const [cle, g] of Object.entries(SEQUENCES)) poser(cle, cle, g, true);
+  for (const [cle, seq] of Object.entries(SEQ))
+    if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((id, s) => EXEMPLES_NOTIONS[id] && !SEQUENCES[`${p.x}:0`] && (R[`${p.x}:${s}`] = EXEMPLES_NOTIONS[id](f).map(soin).join('<br>'))));
   ACTIVITES[f] = A;
+  EXEMPLES_COURS[f] = R;
+  COURS[f] = Object.fromEntries(
+    Object.entries(COURS_SEQUENCES).map(([cle, g]) => [cle, () => {
+      const z = SEQUENCES[cle](METIERS[f], f);
+      return { s: soin(z.s), f: z.f, e: Object.fromEntries(Object.entries(g(METIERS[f], f)).map(([t, e]) => [t, { ...e, lg: e.lg && soin(e.lg), t2: e.t2 && soin(e.t2), s: e.s && soin(e.s) }])) };
+    }])
+  );
 }
 
 export function chargerDeclinaisons(): void {
@@ -88,6 +100,7 @@ export function chargerDeclinaisons(): void {
       const z = declinerChapitre(id, f.id, f.ic);
       Object.assign(par, z.series);
       seances[id] = z.seance;
+      Object.assign((EXEMPLES[f.id] ||= {}), z.exemples);
     }
     MINI_FILIERE[f.id] = par;
     SEANCES[f.id] = seances;

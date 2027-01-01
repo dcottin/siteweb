@@ -422,7 +422,7 @@ export function chargerTerminale(): void {
 
     B.push(
       H("2. La probabilité d'un chemin"),
-      ACT_("Suite de l'activité", "On veut la probabilité qu'il pleuve et que la pluie soit annoncée. C'est l'événement E ∩ N." + tabM()),
+      ACT_('Pluie annoncée et pluie réelle', "On veut la probabilité qu'il pleuve et que la pluie soit annoncée. C'est l'événement E ∩ N." + tabM()),
       X(
         'Calculer P(E ∩ N) avec le tableau.',
         (f?: any) => [`P(E ∩ N) = {${f(54)}|${f(200)}} = ${f(0.27)}`],
@@ -553,7 +553,7 @@ export function chargerTerminale(): void {
     B.push(
       H("2. Revenir en arrière dans l'arbre"),
       ACT_(
-        "Suite de l'activité",
+        'Faut-il prendre un parapluie ?',
         "Ce soir, l'application annonce de la pluie. Faut-il prendre un parapluie demain ? On cherche la probabilité qu'il pleuve, sachant que la pluie est annoncée."
       ),
       C(
@@ -737,7 +737,7 @@ export function chargerTerminale(): void {
     B.push(
       H('2. Répéter des épreuves indépendantes'),
       ACT_(
-        "Suite de l'activité",
+        'Deux villes très éloignées',
         "Demain, il pleut dans la ville A avec la probabilité 0,3 et dans la ville B avec la probabilité 0,2. Les deux villes sont très éloignées : on considère que la pluie dans l'une ne dépend pas de la pluie dans l'autre."
       ),
       C(

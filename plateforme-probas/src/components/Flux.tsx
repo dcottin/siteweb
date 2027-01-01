@@ -1,12 +1,14 @@
 /**
  * Déroulé d'une activité (ou d'un rappel, d'une séance de filière) : chaque réponse fait apparaître la suite.
- * Sur ordinateur, la dernière situation reste visible à gauche (1/3) pendant que l'élève répond à droite (2/3).
+ * Sur ordinateur, la situation (ou l'exemple) reste visible à gauche (1/3) pendant que l'élève répond à droite (2/3).
+ * La figure manipulée reste à droite, au-dessus de chaque question qui suit, sur tous les écrans.
  */
 import { useMemo, type ReactNode } from 'react';
-import { estActif, estCours, estQuestion, estSituation, estActivite, type Bloc, type BlocSituation, type BlocActivite } from '../engine/blocks';
+import { estActif, estCours, estExemple, estQuestion, estRepere, estSituation, estActivite, estTitre, type Bloc, type BlocSituation, type BlocActivite, type BlocCours, type BlocExemple } from '../engine/blocks';
+import type { Manip } from '../engine/questions';
 import { htmlFigure } from '../engine/blocks';
 import QuestionView from './QuestionView';
-import { BlocFixe, Encadre, EncadreACompleter } from './Blocs';
+import { BlocFixe, ContenuSituation, Encadre, EncadreACompleter } from './Blocs';
 import MathText, { Figure } from './MathText';
 import Duo from './Duo';
 
@@ -17,6 +19,38 @@ interface Props {
   pos: number;
   onAvance: (pos: number, juste: boolean, premier: boolean) => void;
   fin?: ReactNode;
+}
+
+type Contexte = BlocSituation | BlocActivite | BlocExemple | BlocCours;
+/** Situation (ou exemple, ou propriété à utiliser) de la question en cours, et figure déjà manipulée dans cette situation. */
+export function reperer(blocs: Bloc[], rangs: number[], pos: number): { contexte?: Contexte; memoire?: { m: Manip; v: number[] } } {
+  let sit: Contexte | undefined, contexte: Contexte | undefined, prop: BlocCours | undefined, memoire: { m: Manip; v: number[] } | undefined;
+  for (let i = 0; i < blocs.length; i++) {
+    const b = blocs[i];
+    if (estTitre(b)) memoire = undefined;
+    else if (estSituation(b) || (estActivite(b) && b.l)) (sit = contexte = b), (memoire = undefined);
+    else if (estRepere(b) && b.r === 'ap') memoire = undefined;
+    else if (estExemple(b)) contexte = b;
+    else if (estCours(b) && b.d === 'prop') prop = b;
+    else if (estQuestion(b)) {
+      if (b.ap) contexte = b.ap === 2 ? prop : sit;
+      if (rangs[i] < pos && b.q.kind === 'manip') memoire = { m: b.q.m, v: b.q.a };
+      else if (rangs[i] < pos && b.q.manip) memoire = { m: b.q.manip, v: memoire?.v || b.q.manip.s.map((c) => c.depart) };
+    }
+    if (rangs[i] === pos) break;
+  }
+  return { contexte, memoire };
+}
+
+function Contexte({ b }: { b: Contexte }) {
+  if (estCours(b)) return <Encadre b={{ ...b, t: `${b.t} : à utiliser ici` }} />;
+  return (
+    <div>
+      <h2 className="titre-doc">{estSituation(b) ? b.t || 'Situation' : estExemple(b) ? `Exemple ${b.no} : ${b.ex}` : b.act}</h2>
+      {estSituation(b) ? <ContenuSituation b={b} /> : <MathText src={b.l || ''} mode="situation" />}
+      {estExemple(b) && b.f && <Figure html={htmlFigure(b.f)} />}
+    </div>
+  );
 }
 
 export default function Flux({ blocs, graine, pos, onAvance, fin }: Props) {
@@ -30,14 +64,9 @@ export default function Flux({ blocs, graine, pos, onAvance, fin }: Props) {
     visibles.push({ b: blocs[i], i });
     if (rangs[i] === pos) break;
   }
-  const derniereSit = [...visibles].reverse().find(({ b }) => estSituation(b) || (estActivite(b) && !!b.l))?.b as BlocSituation | BlocActivite | undefined;
-  const gauche = derniereSit ? (
-    <div>
-      <h2 className="titre-doc">{'s' in derniereSit ? derniereSit.t || 'Situation' : derniereSit.act}</h2>
-      <MathText src={'s' in derniereSit ? derniereSit.s : derniereSit.l || ''} mode="situation" />
-      {'s' in derniereSit && derniereSit.f && <Figure html={htmlFigure(derniereSit.f)} />}
-    </div>
-  ) : undefined;
+  // ce que l'élève garde sous les yeux pour la question en cours : situation ou exemple à gauche, figure manipulée à droite
+  const { contexte, memoire } = useMemo(() => reperer(blocs, rangs, pos), [blocs, rangs, pos]);
+  const gauche = contexte && <Contexte b={contexte} />;
 
   return (
     <Duo gauche={gauche}>
@@ -46,9 +75,8 @@ export default function Flux({ blocs, graine, pos, onAvance, fin }: Props) {
         {visibles.map(({ b, i }) => {
           const r = rangs[i];
           if (r < 0) {
-            const sit = estSituation(b) || estActivite(b);
             return (
-              <div key={i} className={sit && b === derniereSit ? 'seul-mobile' : ''}>
+              <div key={i} className={b === contexte ? 'seul-mobile' : ''}>
                 <BlocFixe b={b} />
               </div>
             );
@@ -68,7 +96,7 @@ export default function Flux({ blocs, graine, pos, onAvance, fin }: Props) {
                     </div>
                   </details>
                 ) : (
-                  <QuestionView q={b.q} aides={b.a} numero={`Question ${b.n ?? ''}`} sansDuo onSuivant={(res) => onAvance(r + 1, res.ok, res.premier)} labelSuivant="Continuer" />
+                  <QuestionView q={b.q} aides={b.a} numero={`Question ${b.n ?? ''}`} memoire={memoire} sansDuo onSuivant={(res) => onAvance(r + 1, res.ok, res.premier)} labelSuivant="Continuer" />
                 )}
               </div>
             );

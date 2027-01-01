@@ -501,7 +501,7 @@ export function chargerSeconde(): void {
         ],
         { lg: 'La roue du quiz a 10 issues : Ω = {1 ; 2 ; 3 ; 4 ; 5 ; 6 ; 7 ; 8 ; 9 ; 10}.' }
       ),
-      ACT_("Suite de l'activité", 'Un joueur espère obtenir une question de musique.'),
+      ACT_('Obtenir une question de musique', 'Un joueur espère obtenir une question de musique.'),
       X(
         'Écrire les numéros des secteurs qui donnent le thème « musique », du plus petit au plus grand.',
         (f?: any) => [`Le joueur est satisfait avec le secteur ${f(3)} ou le secteur ${f(7)}.`],
@@ -538,7 +538,7 @@ export function chargerSeconde(): void {
     B.push(
       H('2. Calculer une probabilité'),
       ACT_(
-        "Suite de l'activité",
+        'Mesurer ses chances',
         "Les 10 secteurs ont la même taille : chaque secteur a donc la même chance de sortir. On veut mesurer les chances d'obtenir chaque thème."
       ),
       C(
@@ -632,7 +632,7 @@ export function chargerSeconde(): void {
 
     B.push(
       H("3. L'événement contraire"),
-      ACT_("Suite de l'activité", "Un joueur n'aime pas le sport. Il veut connaître la probabilité de ne pas obtenir ce thème."),
+      ACT_('Éviter le sport', "Un joueur n'aime pas le sport. Il veut connaître la probabilité de ne pas obtenir ce thème."),
       X(
         'Compter les secteurs, puis compléter.',
         (f?: any) => [
@@ -825,7 +825,7 @@ export function chargerSeconde(): void {
     B.push(
       H('2. Répéter un grand nombre de fois'),
       ACT_(
-        "Suite de l'activité",
+        'Jouer 2 000 fois avec un ordinateur',
         "Pour aller plus loin, la joueuse utilise une *simulation* : un ordinateur imite la roue et répète l'expérience très vite, un grand nombre de fois. Le graphique montre la fréquence du thème « musique » au fil des questions."
       ),
       X(
@@ -884,7 +884,7 @@ export function chargerSeconde(): void {
           },
           {
             l: (n?: any, k?: any) => `Un jardinier sème ${nf(n)} graines de la même variété : ${k} graines germent.`,
-            e: 'une graine de cette variété germe',
+            e: 'la prochaine graine semée germe',
             p: [0.7, 0.9]
           },
           {
@@ -1061,7 +1061,7 @@ export function chargerSeconde(): void {
     B.push(
       H('2. Avec un arbre'),
       ACT_(
-        "Suite de l'activité",
+        'Trois réponses au hasard',
         "À la fin de la partie, le joueur doit dire si trois affirmations sont vraies ou fausses. Il ne connaît pas les réponses et répond au hasard. Il gagne un bonus s'il a au moins deux réponses justes sur trois."
       ),
       C(

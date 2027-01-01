@@ -848,7 +848,13 @@ import { nf, rnd } from './content';
       },
       e: [
         st("Tout en haut, l'angle est [[90]]° et la hauteur est § m", 'Quelle est la hauteur maximale ?', 1, "C'est le rayon de la roue.", 90),
-        st('À 210°, la hauteur est § m', 'Quelle est la hauteur ? Sous le centre, elle est négative.', -0.5, 'La nacelle est sous le centre de la roue.', 210),
+        st(
+          'À 210°, la hauteur est § m',
+          'Sous le centre, la hauteur est négative. Quelle est la hauteur ?',
+          -0.5,
+          'La nacelle est sous le centre de la roue.',
+          210
+        ),
         st("Cette hauteur est le sinus de l'angle : sin(150°) = §", 'Combien vaut ce sinus ?', 0.5, 'Lire la hauteur pour 150°.', 150),
         st('Le cosinus indique la position §', "Que mesure l'abscisse du point ?", ['horizontale', 'verticale'], "Le cosinus se lit sur l'axe horizontal.", 30)
       ],

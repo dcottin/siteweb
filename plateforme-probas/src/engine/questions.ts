@@ -19,6 +19,8 @@ interface Base {
   expl: string;
   fig?: string;
   hint?: string;
+  /** phrase ou calcul à terminer, affiché sous la question d'un QCM */
+  phrase?: string;
   unit?: string;
   pre?: string;
   /** nombre de décimales demandé (message « vérifier l'arrondi ») */

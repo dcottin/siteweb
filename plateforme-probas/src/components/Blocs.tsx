@@ -1,12 +1,15 @@
 /** Affichage des blocs d'une séquence : titres, situations, exemples, repères, encadrés de cours (à compléter ou non). */
 import { useMemo, useState } from 'react';
-import { LIBELLE_ENCADRE, htmlFigure, type Bloc, type BlocCours } from '../engine/blocks';
+import { LIBELLE_ENCADRE, htmlFigure, type Bloc, type BlocCours, type BlocSituation } from '../engine/blocks';
 import { estActivite, estAnimation, estExemple, estRepere, estSituation, estTitre } from '../engine/blocks';
 import { avecGraine, shuffle } from '../engine/random';
 import MathText, { Figure } from './MathText';
 import Schema from './Schemas';
+import { FILMS } from '../engine/registre';
 import Film from './Film';
 
+/** ligne du cours qui contient une formule : seule sur sa ligne, et cachée tant que l'encadré n'est pas complété */
+export const FORMULE = '=> ';
 const sansTitre = (s: string) => s.replace(/^Rappel · /, '');
 
 export function Encadre({ b, situation }: { b: BlocCours; situation?: string }) {
@@ -58,7 +61,9 @@ function CorpsEncadre({ b, trou }: { b: BlocCours; trou?: (mot: string, i: numbe
     );
   return (
     <>
-      {lignes.map(({ l, d0 }, i) => (
+      {lignes.filter(({ l }) => !trou || !l.startsWith(FORMULE)).map(({ l, d0 }, i) => l.startsWith(FORMULE) ? (
+        <MathText key={i} className="formule" src={l.slice(FORMULE.length)} />
+      ) : (
         <MathText key={i} className="my-1.5" src={l} trou={trou ? (m, j) => trou(m, d0 + j) : undefined} />
       ))}
     </>
@@ -135,6 +140,17 @@ export function EncadreACompleter({ b, graine, onFini }: { b: BlocCours; graine:
   );
 }
 
+/** Texte, image, puis problème posé. */
+export function ContenuSituation({ b }: { b: BlocSituation }) {
+  return (
+    <>
+      <MathText src={b.s} mode="situation" />
+      {b.f && <Figure html={htmlFigure(b.f)} />}
+      {b.pb && <MathText className="probleme-pose" src={b.pb} />}
+    </>
+  );
+}
+
 /** Blocs sans réponse attendue. */
 export function BlocFixe({ b }: { b: Bloc }) {
   if (estTitre(b))
@@ -155,6 +171,11 @@ export function BlocFixe({ b }: { b: Bloc }) {
         {b.bilan && (
           <div className="but trouve" data-bilan>
             <b>Ce que l&apos;on a trouvé</b>
+            {b.pb && b.rep && (
+              <p className="reponse-pb">
+                <MathText as="span" src={b.pb} /> <MathText as="span" className="font-black" src={b.rep} />
+              </p>
+            )}
             <MathText src={b.bilan} />
           </div>
         )}
@@ -172,8 +193,7 @@ export function BlocFixe({ b }: { b: Bloc }) {
     return (
       <div className="document" data-situation>
         <h3 className="titre-doc">{b.t || 'Situation'}</h3>
-        <MathText src={b.s} mode="situation" />
-        {b.f && <Figure html={htmlFigure(b.f)} />}
+        <ContenuSituation b={b} />
       </div>
     );
   if (estExemple(b))
@@ -186,6 +206,23 @@ export function BlocFixe({ b }: { b: Bloc }) {
         {b.f && <Figure html={htmlFigure(b.f)} />}
       </div>
     );
-  if (estAnimation(b)) return b.an.startsWith('film:') ? <Film id={b.an.slice(5)} /> : <Schema id={b.an} />;
+  if (estAnimation(b)) {
+    if (b.autre)
+      return (
+        <div className="document">
+          <h3 className="titre-doc">La même idée, sur un autre exemple</h3>
+          <MathText src={b.autre} mode="situation" />
+          <Film id={b.an.replace('film:', '')} />
+        </div>
+      );
+    if (b.an.startsWith('film:')) return <Film id={b.an.slice(5)} />;
+    // probabilités : l'explication animée, puis le schéma à manipuler
+    return (
+      <>
+        {FILMS[b.an] && <Film id={b.an} />}
+        <Schema id={b.an} />
+      </>
+    );
+  }
   return null;
 }

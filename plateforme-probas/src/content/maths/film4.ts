@@ -698,8 +698,7 @@ export const fsv: any = (x?: any, y?: any, a?: any, b?: any, c?: any, z: any = 1
           ],
           B: any = (a?: any, b?: any, q?: any, c?: any, w?: any) => seg(N[a][0] + 16, N[a][1], N[b][0] - 16, N[b][1], q, c, w),
           nd: any = (k?: any, t?: any, o?: any, c: any = 0) => op(o, ci(N[k][0], N[k][1], 15, c ? K[c] : K[1]) + tt(N[k][0], N[k][1] + 6, t, '#fff', 15)),
-          h: any = p(3),
-          pr_: any = (x?: any, y?: any, o?: any, c?: any) => fsv(x, y - 6, 1, 2, c, 12, o);
+          h: any = p(3);
         return (
           ci(N[0][0], N[0][1], 8, INK) +
           B(0, 1, p(0), h ? K[3] : K[1], h ? 5 : 3) +
@@ -714,20 +713,17 @@ export const fsv: any = (x?: any, y?: any, a?: any, b?: any, c?: any, z: any = 1
           nd(4, 'F', p(1, 0.6)) +
           nd(5, 'P', p(1, 0.6)) +
           nd(6, 'F', p(1, 0.6)) +
-          pr_(82, 60, p(2), h ? K[3] : K[2]) +
-          pr_(82, 138, p(2), K[2]) +
-          pr_(192, 26, p(2), h ? K[3] : K[2]) +
-          pr_(196, 74, p(2), K[2]) +
-          pr_(192, 120, p(2), K[2]) +
-          pr_(192, 168, p(2), K[2]) +
+          [0, 1, 2, 3]
+            .map((k?: any) => op(p(2, k * 0.22, k * 0.22 + 0.2), ci(326, N[k + 3][1], 10, k || !h ? K[2] : K[3]) + tt(326, N[k + 3][1] + 5, k + 1, '#fff', 13)))
+            .join('') +
           ['PP', 'PF', 'FP', 'FF'].map((t?: any, k?: any) => tt(300, N[k + 3][1] + 6, t, k || !h ? K[0] : K[3], 17, p(1, 0.7))).join('')
         );
       },
       s: [
         ['1^{er} lancer', 'On lance une pièce : pile (P) ou face (F).'],
         ['4 résultats', 'On la relance. Chaque branche se divise encore en deux.'],
-        ['[a:{1|2}:2] sur chaque branche', 'La pièce est équilibrée : on écrit <2:un demi> sur chaque branche.'],
-        ['[a:{1|2}:3] × [b:{1|2}:3] = [z:{1|4}:3←a,b]', 'Pour « deux fois pile », on suit le <3:chemin vert> et on multiplie : un quart.']
+        ['[b:4:2] résultats', 'La pièce est équilibrée : ces <2:4 résultats> ont la même chance.'],
+        ['[z:{1|4}:3←b]', "Un seul chemin donne « deux fois pile » : le <3:chemin vert>. C'est 1 résultat sur 4."]
       ]
     })
   });

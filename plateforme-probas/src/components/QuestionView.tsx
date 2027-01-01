@@ -5,7 +5,7 @@
  */
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { juger, type Reponse, type Verdict } from '../engine/answer';
-import { solution, type Question } from '../engine/questions';
+import { solution, type Manip, type Question } from '../engine/questions';
 import { nf } from '../engine/format';
 import MathText, { Figure, htmlDe, rendreHtml } from './MathText';
 import Champ from './Champ';
@@ -44,6 +44,8 @@ interface Props {
   /** essais déjà faits (reprise d'un DM) */
   deja?: Reponse[];
   numero?: string;
+  /** figure manipulée dans une question précédente : elle reste disponible sous les questions suivantes */
+  memoire?: { m: Manip; v: number[] };
   /** pas de disposition 1/3 – 2/3 (la page s'en charge) */
   sansDuo?: boolean;
   labelSuivant?: string;
@@ -364,7 +366,13 @@ export default function QuestionView(p: Props) {
     <div className="question" data-question={q.kind}>
       {p.numero && <div className="numero">{p.numero}</div>}
       {aGauche && <div className={`${p.sansDuo ? '' : 'seul-mobile'} document mb-3`}>{gaucheHtml}</div>}
+      {p.memoire && !q.manip && !q.fig && q.kind !== 'manip' && (
+        <div className="memoire" data-memoire>
+          <FigureReglable m={p.memoire.m} depart={p.memoire.v} />
+        </div>
+      )}
       <div className="question-texte">{rendreHtml(consigne)}</div>
+      {q.phrase && <MathText className="phrase" src={q.phrase} />}
       {q.manip && <FigureReglable m={q.manip} />}
       {q.feuille && <TableurQuestion feuille={q.feuille} ferme={p.lectureSeule} />}
       {zone}

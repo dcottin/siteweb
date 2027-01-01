@@ -382,6 +382,9 @@ void alea;
 
 /** titres des notions ajoutées */
 export const TITRES: Record<string, string> = {
+  thales_pap: 'La configuration papillon',
+  trigo_long: 'Calculer une longueur',
+  trigo_angle: 'Calculer un angle',
   py_var: 'Variables et affichage',
   py_si: 'Instruction conditionnelle « if »',
   py_fonc: 'Définir et utiliser une fonction',

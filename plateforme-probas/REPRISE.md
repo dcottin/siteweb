@@ -3,7 +3,7 @@
 À lire avant toute modification. Les règles d'origine sont dans `reprise-maths-en-serie.md` (dossier APPLI-ENTRAINEMENT/reprise du projet) ; ce fichier dit comment elles s'appliquent ici.
 
 ## État
-- 62 chapitres (27 au bac pro, 35 au collège) et 6 thèmes du brevet (42 automatismes), soit 68 séquences.
+- 63 chapitres (27 au bac pro, 36 au collège) et 6 thèmes du brevet (42 automatismes), soit 69 séquences. En 3e, Thalès (`k=3`) et trigonométrie (`k=9`) sont deux chapitres.
 - Branche `feat/react-tous-chapitres`, dossier `plateforme-probas/`. Non fusionnée. La démo en ligne (`probas/` sur `main`) est une copie de `dist/`, à mettre à jour à chaque livraison.
 - Détail des lots et points à vérifier : `RAPPORT_MATIN.md`. Choix : `DECISIONS.md`.
 
@@ -18,6 +18,11 @@
 | le but et le bilan d'une section d'activité | `src/content/notions/buts.ts` |
 | l'image d'une situation de filière | `src/content/filieres/vignettes.ts`, puis `node scripts/generer-icones.mjs <icons.json>` (paquet `@iconify-json/fluent-emoji-flat`) |
 | une scène à manipuler (panier, balance, étapes…) | `src/engine/scenes.ts` ; tronc commun : `src/content/notions/manipulations.ts` |
+| la formulation d'une question d'activité (sans toucher aux sources) | `src/content/notions/retouches*.ts` |
+| une activité classique d'introduction, Thalès, la trigonométrie | `src/content/notions/triangle.ts`, `retouches-geometrie.ts` |
+| une explication animée | `src/content/notions/films.ts` ; suites et probabilités : sources `film*.js`, puis `scripts/migrer-sources.mjs` |
+| l'autre exemple qui accompagne une animation dans une filière, et le passage de l'activité au cours | `src/content/notions/autres-exemples.ts` |
+| l'exemple de métier dans le cours | `src/content/filieres/cours-sequences.ts` (suites, probabilités), `exemples-notions.ts` (autres chapitres) |
 | une filière, un contexte métier | `src/data/filieres.ts`, `src/content/filieres/` |
 | un exercice au tableur | `src/tableur/exercices.ts` |
 | l'écriture mathématique et les coupures de ligne | `src/engine/mathText.ts` |
@@ -31,9 +36,16 @@ Ne jamais modifier à la main `src/content/maths/` ni `src/content/probas/` : ce
 - Suites à partir de u₁ ; aucun arbre pondéré avant la Terminale ; aucun nombre négatif en 6e ; contextes neutres au collège.
 - Contextes interdits : playlist, coffres, cartes, duel, festival ou camping, spam ou messagerie.
 - Jamais « tu », ni « avec calculatrice », ni « sans calculatrice ».
+- Une image par situation ; jamais deux fois la même question dans une activité ; la consigne en gras à la fin ; pas de oui/non seul ; élisions correctes.
+- Chaque animation bouge et se dessine sans erreur ; chaque filière a autant d'animations que le tronc commun, avec leur situation.
+- Le cours de chaque filière diffère de la version commune.
 - Au moins 7 mots de 10 lettres ou moins par chapitre.
 
 ## Règles à contrôler à l'œil
+- Un théorème s'énonce en entier : hypothèses (« Si… »), conclusion (« alors… »), puis la formule.
+- Le schéma et la simulation restent visibles d'une question à l'autre.
+- Chaque question fait avancer le raisonnement : ne pas redemander la même chose avec d'autres mots.
+- Une remarque faite sur un écran se vérifie sur tous les chapitres.
 - La réponse n'est ni dans l'énoncé, ni dans la figure, ni dans l'aide.
 - Une notion est définie avant d'être utilisée.
 - Aucun mot seul sur une ligne à 360, 375 et 402 px ; plan en haut ; 1/3 – 2/3 sur ordinateur.

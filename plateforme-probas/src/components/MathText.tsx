@@ -80,7 +80,7 @@ export default function MathText({ src, mode = 'texte', champ, trou, className, 
 /** Figure (SVG ou HTML déjà prêt). */
 export function Figure({ html, className = '' }: { html?: string; className?: string }) {
   if (!html) return null;
-  return <div className={`figure-html ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className={`figure-html ${className}`} dangerouslySetInnerHTML={{ __html: html.replace(/¬([A-Z])(?=[^<>]*<)/g, '<span class="ovl">$1</span>') }} />;
 }
 
 export { domToReact };

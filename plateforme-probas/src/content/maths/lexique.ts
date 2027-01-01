@@ -396,7 +396,7 @@ coefficient|Nombre qui multiplie toutes les longueurs
 aire|Grandeur multipliée par 9 quand on triple les longueurs
 volume|Grandeur multipliée par 8 quand on double les longueurs`,
   deux: `arbre|Schéma qui représente une expérience à plusieurs étapes
-branche|Trait du schéma qui porte une probabilité
+branche|Trait du schéma qui relie deux étapes
 chemin|Trajet complet, du départ jusqu'au bout du schéma
 contraire|« Perdre » est l'événement … de « gagner »
 épreuve|Chacun des lancers quand on lance deux fois un dé

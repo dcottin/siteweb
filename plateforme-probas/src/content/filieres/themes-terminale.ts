@@ -187,7 +187,7 @@ export const tauxequiv: Theme = (c) => {
   return {
     i: `${c.lieu} compare des placements. Le premier a un taux annuel de ${t} %. Pour le deuxième, le capital augmente de ${a} % la première année, puis de ${b} % la deuxième année.`,
     q: [
-      N('Calculer le taux mensuel proportionnel au taux annuel du premier placement.', D1(t / 12, 4), `{${t}|12} = ${nf(t / 12)}`, 'Diviser le taux annuel par 12.', { unit: '%' }),
+      N('Calculer le taux mensuel proportionnel au taux annuel du premier placement, en pourcentage. Arrondir au centième si besoin.', D1(t / 12, 2), `{${t}|12} ${ou(t / 12, 2)}`, 'Diviser le taux annuel par 12.', { unit: '%', round: 2 }),
       N('Calculer le taux mensuel équivalent au taux annuel du premier placement, en pourcentage. Arrondir au millième.', D1(m, 3), `${nf(1 + t / 100)}<sup>{1|12}</sup> − 1 ${ou(m / 100, 5)}, soit environ ${nf(D1(m, 3))} %`, 'Chercher le coefficient qui, appliqué 12 fois, donne le coefficient annuel.', { unit: '%', round: 3 }),
       N('Calculer le coefficient multiplicateur global du deuxième placement sur deux ans.', D1(g, 4), `${nf(1 + a / 100)} × ${nf(1 + b / 100)} = ${nf(g)}`, 'Multiplier les deux coefficients.'),
       N('Calculer le taux annuel moyen du deuxième placement, en pourcentage. Arrondir au centième.', D1(M, 2), `√${nf(D1(g, 4))} ${ou(Math.sqrt(g), 4)}, soit environ ${nf(D1(M, 2))} %`, 'Le coefficient moyen, appliqué deux fois, donne le coefficient global.', { unit: '%', round: 2 }),

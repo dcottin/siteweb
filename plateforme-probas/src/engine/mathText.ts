@@ -84,6 +84,7 @@ function convertir(s: string): string {
     .replace(/([a-zà-ÿ’']{1,12}|[:=≈×−+])[ \u00a0](<span class="frc"><span>[^<]{1,6}<\/span><span>[^<]{1,6}<\/span><\/span>[.,]?)/gi, '<span class="nw">$1\u00a0$2</span>')
     .replace(/ ([≥≤]) /g, '\u00a0$1\u00a0')
     .replace(/\(([^()<>;]{1,6})[ \u00a0];[ \u00a0]([^()<>;]{1,6})\)/g, '($1\u00a0;\u00a0$2)')
+    .replace(/(?<![\p{L}>])(?:[\p{L}]+-(?:t-)?(?:elles?|ils?|on)|au-dess(?:us|ous))(?![\p{L}])/giu, '<span class="nw">$&</span>')
     .replace(/\((<i class="v">[nx]<\/i>)[\s\u00a0]−[\s\u00a0]1\)/g, '<span class="nw">($1 − 1)</span>')
     // le dernier mot d'une phrase ne reste jamais seul sur sa ligne
     .replace(/(?<=[^<>]{14}) ([^\s<>]{1,11})(?=$|<br>)/g, '\u00a0$1');
@@ -104,5 +105,5 @@ export const visible = (h: string): string => h.replace(/<[^>]+>/g, '').replace(
 /** Repères de couleur des explications animées : `[clé:texte:couleur←sources]` et `<couleur:texte>`. */
 export const jetons = (s: string): string =>
   s
-    .replace(/\[(\w+):([^\]]*?)(?::(\d))?(?:←[\w,]+)?\]/g, (_m, _k: string, t: string, c?: string) => `<span class="tk c${c || 0}">${t}</span>`)
+    .replace(/\[(\w+):([^\]]*?)(?::(\d))?(?:←([\w,]+))?\]/g, (_m, k: string, t: string, c?: string, de?: string) => `<span class="tk c${c || 0}" data-k="${k}"${de ? ` data-f="${de}"` : ''}>${t}</span>`)
     .replace(/<(\d):(.+?)>/g, '<b class="tc$1">$2</b>');

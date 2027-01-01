@@ -591,14 +591,18 @@ import { PB } from './problemes';
       intro: `Pour gagner le gros lot, il faut obtenir un secteur vert sur une roue de ${n} secteurs égaux, dont ${a} ${a > 1 ? 'sont verts' : 'est vert'}, puis tirer la clé qui ouvre la vitrine parmi ${m} clés.`,
       parts: [
         H(
-          M(
-            'Écrire les probabilités de réussir chaque épreuve.',
-            (f?: any) => row(`roue : ${FR(f(a, { w: 3 }), n)}`, `clé : ${FR(f(c, { w: 3 }), m)}`),
-            `${a} ${a > 1 ? 'secteurs' : 'secteur'} sur ${n}, puis 1 clé sur ${m}`
-          ),
-          'Cas favorables sur cas possibles.'
+          num("Un résultat est formé d'un secteur et d'une clé. Combien de résultats sont possibles ?", n * m, `${n} × ${m} = ${n * m}`),
+          'Chaque secteur peut être suivi de chaque clé.'
         ),
-        H(frac('Calculer la probabilité de gagner le gros lot.', a, n * m, `${FR(a, n)} × ${FR(1, m)} = ${FR(a, n * m)}`), 'Multiplier le long du chemin.'),
+        H(
+          frac(
+            'Calculer la probabilité de gagner le gros lot.',
+            a,
+            n * m,
+            `${a} ${a > 1 ? 'secteurs verts' : 'secteur vert'} et une seule bonne clé : ${a} ${a > 1 ? 'résultats favorables' : 'résultat favorable'} sur ${n * m}`
+          ),
+          "Compter les résultats formés d'un secteur vert et de la bonne clé."
+        ),
         H(
           frac('Calculer la probabilité de ne pas gagner le gros lot.', n * m - a, n * m, `1 − ${FR(a, n * m)} = ${FR(n * m - a, n * m)}`),
           "C'est l'événement contraire."

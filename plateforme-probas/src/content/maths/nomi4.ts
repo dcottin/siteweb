@@ -1005,19 +1005,23 @@ import { sum } from './brevet';
         b: any = 5 - r;
       return [
         `Une boîte contient ${r} jetons rouges et ${b} jetons verts. On tire un jeton, on le remet, puis on en tire un second.`,
-        X('Donner les probabilités pour un tirage.', (f?: any) => [`Rouge : {${f(r)}|${f(5)}}`, `Vert : {${f(b)}|${f(5)}}`], 'Il y a 5 jetons au total.'),
+        X(
+          'Compter les résultats possibles pour les deux tirages.',
+          (f?: any) => [`5 × 5 = ${f(25)}`],
+          'Chaque jeton du premier tirage peut être suivi de chaque jeton du second.'
+        ),
         X(
           'Calculer la probabilité de tirer deux jetons rouges.',
-          (f?: any) => [`{${r}|5} × {${r}|5} = {${f(r * r)}|${f(25)}}`],
-          'On multiplie les probabilités le long du chemin.'
+          (f?: any) => [`Résultats favorables : ${r} × ${r} = ${f(r * r)}`, `Probabilité : {${f(r * r)}|25}`],
+          'Chaque jeton rouge du premier tirage peut être suivi de chaque jeton rouge du second.'
         ),
         X(
           'Calculer la probabilité de tirer un jeton rouge, puis un jeton vert.',
-          (f?: any) => [`{${r}|5} × {${b}|5} = {${f(r * b)}|${f(25)}}`],
-          'Les deux tirages sont indépendants, car le jeton est remis.'
+          (f?: any) => [`Résultats favorables : ${r} × ${b} = ${f(r * b)}`, `Probabilité : {${f(r * b)}|25}`],
+          'Chaque jeton rouge du premier tirage peut être suivi de chaque jeton vert du second.'
         ),
         C(
-          'Pourquoi les deux tirages sont-ils indépendants ?',
+          'Pourquoi y a-t-il encore 5 jetons au second tirage ?',
           'Le premier jeton est remis dans la boîte',
           ['Les jetons ont des couleurs différentes', 'On tire deux jetons', 'Il y a un nombre impair de jetons'],
           'Le contenu de la boîte est le même pour les deux tirages.'

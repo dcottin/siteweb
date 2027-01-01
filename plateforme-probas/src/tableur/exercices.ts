@@ -3,6 +3,7 @@
  * (NB.SI, NB.SI.ENS, MAX, MIN…) et reporte les résultats. Contextualisés selon la filière.
  * Ce fichier ne dépend pas du moteur HyperFormula : les réponses sont calculées directement.
  */
+import { de } from '../content/filieres/outils';
 import { multi, num, type Question } from '../engine/questions';
 import { R, alea, pick } from '../engine/random';
 import { nf, rnd } from '../engine/format';
@@ -234,7 +235,7 @@ export const EXOS_TABLEUR: ExoTableur[] = [
     gen: (lv, filiere) => {
       const c = metier(filiere), v = R(...c.b.prix), p = v + R(4, 8), k = R(3, 9), F = (p - v) * k * 10 - R(1, 5), q = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((x) => x * 10), x = 10 * R(5, 6 + 2 * lv);
       return multi(
-        `${c.vendeur} vend des lots de ${c.b.des}. Les coûts fixes sont de ${F} €. Chaque lot coûte ${v} € et il est vendu ${p} €. Compléter le tableau dans le tableur, puis répondre.`,
+        `${c.vendeur} vend des lots ${de(c.b.des)}. Les coûts fixes sont de ${F} €. Chaque lot coûte ${v} € et il est vendu ${p} €. Compléter le tableau dans le tableur, puis répondre.`,
         (f) => [`Coût total pour ${x} lots : ${f(v * x + F, { w: 6 })} €`, `Recette pour ${x} lots : ${f(p * x, { w: 6 })} €`, `Plus petite quantité du tableau pour laquelle le résultat est positif : ${f(k * 10, { w: 4 })}`].join('<br>'),
         `En B2 : =${v}*A2+${F}.<br>En C2 : =${p}*A2.<br>En D2 : =C2-B2, puis recopier vers le bas.<br>Le résultat devient positif à partir de ${k * 10} lots.`,
         { feuille: [['Quantité', 'Coût total (€)', 'Recette (€)', 'Résultat (€)'], ...q.map((z) => [z])], hint: 'Résultat = recette − coût total.' }

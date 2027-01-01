@@ -7,7 +7,7 @@ import { R, pick } from '../../engine/random';
 import { nf, rnd } from '../../engine/format';
 import { ci, fle, K, CL, ln, rc, tt } from '../../engine/svg';
 import { py } from '../notions/nouvelles';
-import { C, N, X, enU, eur, maj } from './outils';
+import { C, N, X, enU, eur, maj, unSeul, de } from './outils';
 import { bande, brisee, ech, fig, lecture, G, M, objet, par, plan, S, tab, tarif, trait, un, type Activite } from './figures';
 import { origine } from './origine';
 import { ARTICLES, UNITES } from './vignettes';
@@ -124,13 +124,13 @@ export const SECONDE: Record<string, Activite> = {
   propor: (c) => {
     const r = c.recette, k = pick(r.k), a = 10, b = pick([15, 20, 30]), d = 5, mx = rnd(k * 40, 4);
     return {
-      t: 'Garder les mêmes quantités par unité',
+      t: 'Préparer une commande plus grande',
       s: `${r.verbe} ${a} ${r.X}, il faut ${nf(rnd(k * a, 2))} ${rnd(k * a, 2) < 2 ? r.Y.replace('kilogrammes', 'kilogramme') : r.Y}. Une nouvelle demande porte sur ${b} ${r.X}.`,
       q: [
-        M(`Régler la quantité de matière pour ${b} ${r.X}, avec le même besoin par unité.`, [G(S('Quantité', 0, mx, rnd(k * 5, 4), 0, r.u), 'En enlever', 'En ajouter')], objet(doses({ a, qa: rnd(k * a, 4), b, u: r.u, X: r.X })), (x) => Math.abs(x - k * b) < 1e-6, `Pour ${b} ${r.X}, il faut ${nf(rnd(k * b, 2))} ${r.Y}.`, `Comparer ${b} et ${a}, puis comparer le niveau des cases avec celui du modèle.`),
-        N(`Calculer la quantité nécessaire pour une seule unité.`, k, `{${nf(rnd(k * a, 2))}|${a}} = ${nf(k)}`, `Partager la quantité entre les ${a} unités.`, { unit: r.u }),
-        N(`Calculer la quantité nécessaire pour ${d} unités.`, rnd(k * d, 4), `${d} × ${nf(k)} = ${nf(rnd(k * d, 4))}`, 'Utiliser la quantité nécessaire pour une unité.', { unit: r.u }),
-        C('Comment passe-t-on toujours du nombre d’unités à la quantité de matière ?', `En multipliant par ${nf(k)}`, [`En ajoutant ${nf(rnd(k * a - a, 2)).replace('-', '−')}`, `En multipliant par ${a}`, `En divisant par ${nf(k)}`], `${a} × ${nf(k)} = ${nf(rnd(k * a, 2))} et ${b} × ${nf(k)} = ${nf(rnd(k * b, 2))}`, 'Tester chaque règle avec les deux commandes.')
+        M(`Régler la quantité nécessaire pour ${b} ${r.X}, en gardant la même quantité pour ${unSeul(r.X)}.`, [G(S('Quantité', 0, mx, rnd(k * 5, 4), 0, r.u), 'En enlever', 'En ajouter')], objet(doses({ a, qa: rnd(k * a, 4), b, u: r.u, X: r.X })), (x) => Math.abs(x - k * b) < 1e-6, `Pour ${b} ${r.X}, il faut ${nf(rnd(k * b, 2))} ${r.Y}.`, `Comparer ${b} et ${a}, puis comparer le niveau des cases avec celui du modèle.`),
+        N(`Calculer la quantité nécessaire pour ${unSeul(r.X)}.`, k, `{${nf(rnd(k * a, 2))}|${a}} = ${nf(k)}`, `Partager la quantité entre les ${a} ${r.X}.`, { unit: r.u }),
+        N(`Calculer la quantité nécessaire pour ${d} ${r.X}.`, rnd(k * d, 4), `${d} × ${nf(k)} = ${nf(rnd(k * d, 4))}`, `Utiliser la quantité nécessaire pour ${unSeul(r.X)}.`, { unit: r.u }),
+        C(`Comment passe-t-on toujours du nombre de ${r.X} à la quantité nécessaire ?`, `En multipliant par ${nf(k)}`, [`En ajoutant ${nf(rnd(k * a - a, 2)).replace('-', '−')}`, `En multipliant par ${a}`, `En divisant par ${nf(k)}`], `${a} × ${nf(k)} = ${nf(rnd(k * a, 2))} et ${b} × ${nf(k)} = ${nf(rnd(k * b, 2))}`, 'Tester chaque règle avec les deux commandes.')
       ]
     };
   },
@@ -258,7 +258,7 @@ export const SECONDE: Record<string, Activite> = {
     const p = R(...c.b.prix), n = R(6, 9);
     return {
       t: 'Le logiciel de caisse',
-      s: `Un logiciel calcule le prix d’une commande de ${c.b.des}. On saisit le nombre d’articles et le prix s’affiche.`,
+      s: `Un logiciel calcule le prix d’une commande ${de(c.b.des)}. On saisit le nombre d’articles et le prix s’affiche.`,
       q: [
         M(`Composer une commande qui coûte ${n * p} €.`, [G(S('Articles', 0, 10, 1, 0), 'Retirer un article', 'Ajouter un article')], objet(panier({ ic: ARTICLES[f].b[0], prix: () => '+ 1', max: 10, lignes: (x) => ['Nombre saisi', `${x} article${x > 1 ? 's' : ''}`], caisses: [{ t: 'Prix', v: (x) => p * x }] })), (x) => x === n, `${n} × ${p} = ${n * p}`, `Le prix affiché n'est pas de ${n * p} €.`),
         N('Retrouver le prix d’un seul article.', p, `{${n * p}|${n}} = ${p}`, 'Diviser un prix affiché par le nombre d’articles.', { unit: '€' }),
@@ -285,7 +285,7 @@ export const SECONDE: Record<string, Activite> = {
     const s = c.service, f = R(...s.f), v = R(...s.v), x0 = R(6, 9);
     return {
       t: 'Retrouver un tarif',
-      s: `On ne connaît pas le tarif d’un prestataire, mais on dispose de trois factures : ${f + v} € pour 1, ${f + 2 * v} € pour 2 et ${f + 3 * v} € pour 3 ${s.u}.`,
+      s: `On ne connaît pas le tarif d’un prestataire, mais on dispose de trois factures : ${f + v} € pour ${unSeul(s.u)}, ${f + 2 * v} € pour 2 ${s.u} et ${f + 3 * v} € pour 3 ${s.u}.`,
       q: [
         N('De combien le prix augmente-t-il d’une facture à la suivante ?', v, `${f + 2 * v} − ${f + v} = ${v}`, 'Comparer deux factures qui se suivent.', { unit: '€' }),
         C('Quelle règle permet de calculer le prix à partir du nombre _x ?', `${v}_x + ${f}`, [`${f}_x + ${v}`, `${f + v}_x`, `_x + ${f + v}`], `Pour _x = 1 : ${v} × 1 + ${f} = ${f + v}. Pour _x = 2 : ${v} × 2 + ${f} = ${f + 2 * v}.`, 'Tester chaque règle avec les trois factures.'),
@@ -323,7 +323,7 @@ export const SECONDE: Record<string, Activite> = {
     const [o, par1, u] = par(g, [['La location d’une perceuse', 'jour', 'jours'], ['L’impression d’étiquettes', 'lot', 'lots'], ['L’envoi d’un colis', 'kilogramme', 'kilogrammes'], ['La livraison du pain', 'kilomètre', 'kilomètres'], ['La location de béquilles', 'semaine', 'semaines']]), v = R(3, 8), f = R(4, 9), mx = Math.ceil((f + 4 * v + 4) / 10) * 10;
     return {
       t: 'Trois factures pour retrouver un tarif',
-      s: `${o} est ${/envoi/.test(o) ? 'facturé' : 'facturée'} avec une somme fixe, puis un prix par ${par1}. Trois factures sont connues : ${f + v} € pour 1, ${f + 2 * v} € pour 2 et ${f + 3 * v} € pour 3 ${u}.`,
+      s: `${o} est ${/envoi/.test(o) ? 'facturé' : 'facturée'} avec une somme fixe, puis un prix par ${par1}. Trois factures sont connues : ${f + v} € pour ${unSeul(u)}, ${f + 2 * v} € pour 2 ${u} et ${f + 3 * v} € pour 3 ${u}.`,
       q: [
         M('Régler les deux nombres pour que la droite passe par les trois factures.', [S('Prix par unité', 0, 10, 1, 1, '€'), S('Somme fixe', 0, 10, 1, 0, '€')], { h: 210, d: (a, b) => plan({ x1: 4, y1: mx, px: 1, py: mx / 5, xn: u, yn: 'prix (€)' }, (X, Y) => trait(X, Y, [[0, b], [Math.min(4, a ? (mx - b) / a : 4), Math.min(mx, b + 4 * a)]]) + [1, 2, 3].map((x) => ci(X(x), Y(f + v * x), 6, K[2])).join('')), b: (a, b) => `Prix : <b>${a}</b> × _x + <b>${b}</b>` }, (a, b) => a === v && b === f, `La droite passe par les trois points avec ${v} € par unité et ${f} € au départ.`, 'La droite ne passe pas par les trois points.'),
         N('De combien le prix augmente-t-il quand on ajoute une unité ?', v, `${f + 2 * v} − ${f + v} = ${v}`, 'Comparer deux factures qui se suivent.', { unit: '€' }),
@@ -378,10 +378,10 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Comparer deux résultats',
       s: `${A} compte ${a} ${q} sur ${n} ${tot}. ${B} compte ${b} ${q} sur ${m} ${tot}. Une personne compare seulement ${a} et ${b}.`,
       q: [
-        M(`À ce rythme, trouver le résultat de A sur ${m} ${tot}.`, [G(S('Cas colorés', 0, 30, 1, a), 'En retirer un', 'En ajouter un')], objet(groupes({ a, n, m })), (x) => x === (a * m) / n, `${m} est égal à ${nf(m / n)} × ${n}, donc ${nf(m / n)} × ${a} = ${(a * m) / n}.`, `Chercher par combien il faut multiplier ${n} pour obtenir ${m}.`),
+        M(`${A} garde la même proportion. Régler son nombre de ${q} sur ${m} ${tot}.`, [G(S(maj(q), 0, 30, 1, a), 'Retirer', 'Ajouter')], objet(groupes({ a, n, m })), (x) => x === (a * m) / n, `${m} est égal à ${nf(m / n)} × ${n}, donc ${nf(m / n)} × ${a} = ${(a * m) / n}.`, `Chercher par combien il faut multiplier ${n} pour obtenir ${m}.`),
         N(`Pour A, diviser le nombre de ${q} par le nombre total.`, a / n, `{${a}|${n}} = ${nf(a / n)}`, 'Le nombre total se place en bas.'),
         N('Pour B, faire le même calcul.', b / m, `{${b}|${m}} = ${nf(b / m)}`, 'Le nombre total se place en bas.'),
-        C('Que peut-on conclure ?', `A a le moins bon résultat, avec ${nf((a / n) * 100)} sur 100`, [`B a le moins bon résultat, avec ${b} sur 100`, 'Les deux résultats sont identiques', 'On ne peut pas comparer, car les totaux sont différents'], `${nf(a / n)} est plus grand que ${nf(b / m)}.`, 'Comparer les deux quotients, et non les deux nombres de départ.')
+        C('Que peut-on conclure ?', `${A} a le moins bon résultat, avec ${nf((a / n) * 100)} ${q} pour 100 ${tot}`, [`${B} a le moins bon résultat, avec ${b} ${q} pour 100 ${tot}`, 'Les deux résultats sont identiques', 'On ne peut pas comparer, car les totaux sont différents'], `${nf(a / n)} est plus grand que ${nf(b / m)}.`, 'Comparer les deux quotients, et non les deux nombres de départ.')
       ]
     };
   },
@@ -391,7 +391,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Trop de valeurs différentes',
       s: `On relève ${z.de} pour 20 ${z.ind}, en ${z.u === '€' ? 'euros' : 'minutes'}. Presque toutes les valeurs sont différentes. On décide de les regrouper.`,
       q: [
-        M('Regrouper les valeurs pour obtenir exactement 3 groupes de même largeur.', [S('Largeur d’un groupe', w / 2, 1.5 * w, w / 2, w / 2, z.u)], { h: 200, d: (L) => plan({ x0: z.debut, x1: fin, y1: 12, px: w, py: 2, xn: z.u, yn: z.ind }, (X, Y) => { let b = ''; for (let g = z.debut; g < fin - 1e-9; g += L) { const n = v.filter((y) => y >= g && y < g + L).length; b += rc(X(g), Y(n), X(g + L) - X(g), Y(0) - Y(n), K[1], 0.8, 0); } return b; }), b: (L) => `Nombre de groupes : <b>${Math.round((3 * w) / L)}</b>` }, (L) => L === w, `Avec une largeur de ${w}, on obtient 3 groupes.`, 'Compter les rectangles.'),
+        M('Regrouper les valeurs pour obtenir exactement 3 groupes de même largeur.', [S('Largeur d’un groupe', w / 2, 1.5 * w, w / 2, w / 2, z.u)], { h: 210, d: (L) => plan({ x0: z.debut, x1: fin, y1: 12, px: w, py: 2, xn: z.u, yn: z.ind }, (X, Y) => { let b = ''; for (let g = z.debut; g < fin - 1e-9; g += L) { const n = v.filter((y) => y >= g && y < g + L).length; b += rc(X(g), Y(n), X(g + L) - X(g), Y(0) - Y(n), K[1], 0.8, 0); } return b; }), b: (L) => `Nombre de groupes : <b>${Math.round((3 * w) / L)}</b>` }, (L) => L === w, `Avec une largeur de ${w}, on obtient 3 groupes.`, 'Compter les rectangles.'),
         X(`Lire le nombre de ${z.ind} dans chaque groupe.`, (g) => [`Premier groupe : ${g(5)}`, `Deuxième groupe : ${g(10)}`, `Troisième groupe : ${g(5)}`], 'La hauteur de chaque rectangle donne la réponse : 5, 10 et 5.', 'Régler la largeur sur 3 groupes, puis lire la hauteur des rectangles.'),
         N(`Quel nombre est au milieu du deuxième groupe, qui va de ${z.debut + w} à ${z.debut + 2 * w} ?`, z.debut + 1.5 * w, `{${z.debut + w} + ${z.debut + 2 * w}|2} = ${nf(z.debut + 1.5 * w)}`, 'Additionner les deux limites, puis diviser par 2.'),
         C(`Dans quel groupe compter la valeur ${z.debut + w} pour ne la compter qu'une fois ?`, `Dans le groupe qui commence à ${z.debut + w}`, [`Dans le groupe qui finit à ${z.debut + w}`, 'Dans les deux groupes', 'Dans aucun groupe'], 'Par convention, un groupe contient sa première limite, mais pas la dernière.', 'Une règle fixe évite de compter deux fois une valeur : le début du groupe est compris.')
@@ -417,7 +417,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Une valeur très éloignée',
       s: `On relève ${z.de} pour 5 ${z.ind} : ${V.map((v) => nf(v)).join(' ; ')} (en ${z.u === '€' ? 'euros' : 'minutes'}). Un nouveau relevé remplace la dernière valeur par ${nf(L)}.`,
       q: [
-        M('Augmenter la dernière valeur et observer les deux repères. S’arrêter sur la valeur du nouveau relevé.', [S('Dernière valeur', V[4], L, z.w, V[4])], { h: 130, d: (x) => { const X = (v: number) => 20 + ((v - z.debut) / (L - z.debut)) * 298; const moy = (S4 + x) / 5; return ln(20, 80, 318, 80, K[0], 2.5) + [...V.slice(0, 4), x].map((v) => ci(X(v), 80, 7, K[1])).join('') + ln(X(V[2]), 46, X(V[2]), 96, K[3], 3) + tt(X(V[2]), 40, 'milieu', K[3], 13) + ln(X(moy), 66, X(moy), 112, K[2], 3) + tt(X(moy), 126, 'moyenne', K[2], 13); }, b: (x) => `Moyenne : <b>${nf(rnd((S4 + x) / 5, 2))}</b>. Valeur du milieu : <b>${nf(V[2])}</b>` }, (x) => x === L, 'La moyenne a beaucoup changé. La valeur du milieu est restée la même.', 'Continuer jusqu’à la valeur du nouveau relevé.'),
+        M('Régler la dernière valeur sur celle du nouveau relevé et observer les deux repères.', [S('Dernière valeur', V[4], L, z.w, V[4])], { h: 130, d: (x) => { const X = (v: number) => 20 + ((v - z.debut) / (L - z.debut)) * 298; const moy = (S4 + x) / 5; return ln(20, 80, 318, 80, K[0], 2.5) + [...V.slice(0, 4), x].map((v) => ci(X(v), 80, 7, K[1])).join('') + ln(X(V[2]), 46, X(V[2]), 96, K[3], 3) + tt(X(V[2]), 40, 'milieu', K[3], 13) + ln(X(moy), 66, X(moy), 112, K[2], 3) + tt(X(moy), 126, 'moyenne', K[2], 13); }, b: (x) => `Moyenne : <b>${nf(rnd((S4 + x) / 5, 2))}</b>. Valeur du milieu : <b>${nf(V[2])}</b>` }, (x) => x === L, 'La moyenne a beaucoup changé. La valeur du milieu est restée la même.', 'Continuer jusqu’à la valeur du nouveau relevé.'),
         N('Quelle est la valeur du milieu de la série rangée ?', V[2], `Deux valeurs sont plus petites et deux valeurs sont plus grandes que ${nf(V[2])}.`, 'Il doit y avoir autant de valeurs avant qu’après.'),
         N('Calculer l’écart entre la plus grande et la plus petite valeur du premier relevé.', V[4] - V[0], `${nf(V[4])} − ${nf(V[0])} = ${nf(V[4] - V[0])}`, 'Soustraire la plus petite valeur à la plus grande.')
       ]

@@ -68,14 +68,15 @@ export const TERMINALE: Record<string, Activite> = {
       ['Le levain du boulanger', 'Un levain pèse 50 g le premier jour. Après chaque rafraîchi, sa masse double. Il faut plus de 1 000 g pour la fournée.', 50, 2, 1000, 'jour', 'g'],
       ['Une culture de bactéries', 'Une boîte contient 10 bactéries la première heure. Leur nombre double chaque heure. Le résultat est visible au-delà de 1 500 bactéries.', 10, 2, 1500, 'heure', 'bactéries']
     ]);
+    const le = r === 'heure' ? 'l’heure' : `${r === 'semaine' ? 'la' : 'le'} ${r}`;
     const V = (n: number) => a * q ** (n - 1); let n = 1; while (V(n) <= L) n++;
     return {
       t, s,
       q: [
-        M(`Trouver le premier numéro de ${r} où la valeur dépasse ${nf(L)}.`, [G(S(maj(r), 1, n + 1, 1, 1), 'Revenir en arrière', `Avancer d’${/heure|semaine/.test(r) ? 'une' : 'un'} ${r}`)], objet(etapes({ nom: maj(r), de: 1, a: n + 1, V, u, seuil: { v: L, t: `${nf(L)} ${u}` } })), (x) => x === n, `${maj(r)} ${n} : ${a} × ${q}^{${n - 1}} = ${nf(V(n))}`, 'Chercher la première valeur qui dépasse le seuil.'),
-        N(`Jusqu'au numéro 4, combien de fois a-t-on multiplié par ${q} ?`, 3, `${a} ; ${V(2)} ; ${V(3)} ; ${V(4)} : il y a 3 multiplications.`, 'Le numéro 1 est la valeur de départ : on n’a encore rien multiplié.'),
-        N(`Jusqu'au numéro 15, combien de fois a-t-on multiplié par ${q} ?`, 14, '15 − 1 = 14', 'Comparer avec le numéro 4.'),
-        C('Et jusqu’au numéro _n ?', '_n − 1 fois', ['_n fois', '_n + 1 fois', `${q}_n fois`], 'Il y a toujours une multiplication de moins que le numéro.', 'Comparer 4 et 3, puis 15 et 14.')
+        M(`Trouver ${r === 'semaine' || r === 'heure' ? 'la première' : 'le premier'} ${r} où l’on dépasse ${nf(L)} ${u}.`, [G(S(maj(r), 1, n + 1, 1, 1), 'Revenir en arrière', `Avancer d’${/heure|semaine/.test(r) ? 'une' : 'un'} ${r}`)], objet(etapes({ nom: maj(r), de: 1, a: n + 1, V, u, seuil: { v: L, t: `${nf(L)} ${u}` } })), (x) => x === n, `${maj(r)} ${n} : ${a} × ${q}^{${n - 1}} = ${nf(V(n))}`, 'Chercher la première valeur qui dépasse le seuil.'),
+        N(`Pour ${le} 4, combien de fois a-t-on multiplié la valeur de départ par ${q} ?`, 3, `${a} ; ${V(2)} ; ${V(3)} ; ${V(4)} : il y a 3 multiplications.`, `${maj(le)} 1 donne la valeur de départ : on n’a encore rien multiplié.`),
+        N(`Pour ${le} 15, combien de fois a-t-on multiplié la valeur de départ par ${q} ?`, 14, '15 − 1 = 14', `Comparer avec ${le} 4.`),
+        C(`Et pour ${le} _n ?`, '_n − 1 fois', ['_n fois', '_n + 1 fois', `${q}_n fois`], `Il y a toujours une multiplication de moins que le numéro ${r === 'jour' ? 'du jour' : `de ${le}`}.`, 'Comparer 4 et 3, puis 15 et 14.')
       ]
     };
   },
@@ -92,8 +93,8 @@ export const TERMINALE: Record<string, Activite> = {
       t, s: `${s} On s’intéresse au total depuis le début.`,
       q: [
         M(`Trouver à partir de quel moment le total atteint ${nf(T(N5))} ${u}.`, [G(S(maj(r), 1, 6, 1, 1), 'Revenir en arrière', `Avancer d’${/heure|semaine/.test(r) ? 'une' : 'un'} ${r}`)], objet(etapes({ nom: maj(r), de: 1, a: 6, V, u, cumul: true, seuil: { v: T(N5), t: nf(T(N5)) } })), (x) => x === N5, `${[1, 2, 3, 4, 5].map((k) => nf(V(k))).join(' + ')} = ${nf(T(5))}`, 'Le total affiché n’est pas le bon.'),
-        N(`Calculer la valeur du numéro 4.`, V(4), `${a} × ${q} × ${q} × ${q} = ${V(4)}`, `Multiplier par ${q} trois fois.`),
-        N('Calculer le total des quatre premières valeurs.', T(4), `${[1, 2, 3, 4].map(V).join(' + ')} = ${T(4)}`, 'Additionner les quatre valeurs.'),
+        N(`Calculer le nombre de ${u} pour ${r === 'heure' ? 'l’heure' : r === 'semaine' ? 'la semaine' : `le ${r}`} 4.`, V(4), `${a} × ${q} × ${q} × ${q} = ${V(4)}`, `Multiplier par ${q} trois fois.`),
+        N(`Calculer le nombre total de ${u} pour les quatre ${/heure|semaine/.test(r) ? 'premières' : 'premiers'} ${r}s.`.replace('moiss', 'mois'), T(4), `${[1, 2, 3, 4].map(V).join(' + ')} = ${T(4)}`, 'Additionner les quatre valeurs.'),
         C('Pourquoi ne fait-on pas ce calcul à la main pour 30 valeurs ?', 'Il faudrait additionner 30 nombres, dont certains sont très grands', ['Le total devient négatif', 'Les valeurs ne sont plus entières', 'Le total ne change plus'], 'Une formule permettra de calculer le total directement.', 'Imaginer la longueur du calcul.')
       ]
     };
@@ -108,8 +109,8 @@ export const TERMINALE: Record<string, Activite> = {
       t, s: `${s} par un même nombre _q. Après _x ${per}, la valeur de départ a été multipliée par _q^{_x}.`,
       q: [
         M('Trouver la valeur de _q pour laquelle la valeur de départ ne change pas.', [S('Nombre _q', 0.5, 2, 0.1, 1.6)], { h: 210, d: (q) => plan({ x1: 4, y1: 5, px: 1, py: 1, xn: per, yn: 'multiplié par' }, (X, Y) => trait(X, Y, ech(Q(q), 0, 4, 80).filter(([, y]) => y <= 5))), b: (q) => `_q = <b>${nf(q)}</b>. Après 2 ${per} : × <b>${nf(rnd(q * q, 2))}</b>` }, (q) => Math.abs(q - 1) < 1e-6, 'Multiplier par 1 ne change rien : la courbe est horizontale.', 'La courbe monte ou descend encore.'),
-        N(`_q = 2. Par combien la valeur de départ est-elle multipliée après 3 ${per} ?`, 8, '2³ = 2 × 2 × 2 = 8', `On multiplie par 2 ${u}.`),
-        N(`_q = 0,5. Par combien la valeur de départ est-elle multipliée après 2 ${per} ?`, 0.25, '0,5² = 0,5 × 0,5 = 0,25', 'Multiplier 0,5 par lui-même.'),
+        N(`On choisit _q = 2. Par combien la valeur de départ est-elle multipliée après 3 ${per} ?`, 8, '2³ = 2 × 2 × 2 = 8', `On multiplie par 2 ${u}.`),
+        N(`On choisit _q = 0,5. Par combien la valeur de départ est-elle multipliée après 2 ${per} ?`, 0.25, '0,5² = 0,5 × 0,5 = 0,25', 'Multiplier 0,5 par lui-même.'),
         X('Compléter.', (h) => [`Quand _q est plus grand que 1, la valeur ${h.s('augmente', ['augmente', 'diminue', 'ne change pas'])}.`, `Quand _q est compris entre 0 et 1, la valeur ${h.s('diminue', ['augmente', 'diminue', 'ne change pas'])}.`], 'Multiplier par 2 agrandit. Multiplier par 0,5 revient à diviser par 2.', 'Essayer plusieurs valeurs de _q sur la figure.')
       ]
     };
@@ -245,7 +246,7 @@ export const TERMINALE: Record<string, Activite> = {
         origine('l_espace', { c: `Amener ${m} sur la cible.`, non: `${M_} n'est pas sur la cible.` }),
         X('Lire les coordonnées de la cible.', (h) => [`(2 ; ${h(5)} ; ${h(4)})`], 'Le décalage est de 5 m et la hauteur de 4 m.', 'Lire les deux réglages de la figure.'),
         N('Calculer 2² + 5² + 4².', 45, '4 + 25 + 16 = 45', 'Calculer chaque carré, puis additionner.'),
-        N('Pour la position (2 ; 4 ; 4), la somme des carrés est 36. La distance au départ est la racine carrée de ce nombre. La calculer.', 6, '6 × 6 = 36', 'Chercher le nombre positif dont le carré est 36.', { unit: 'm' })
+        N('Pour la position (2 ; 4 ; 4), la somme des carrés est 36. La distance au départ est la racine carrée de ce nombre. Calculer cette distance.', 6, '6 × 6 = 36', 'Chercher le nombre positif dont le carré est 36.', { unit: 'm' })
       ]
     };
   },
@@ -277,7 +278,7 @@ export const TERMINALE: Record<string, Activite> = {
       f: py(`u = ${a}`, 'n = 1', `while u < ${L}:`, `    u = u * ${q}`, '    n = n + 1', 'print(n)'),
       q: [
         M(`Trouver le premier ${r} où la valeur atteint au moins ${L}.`, [G(S(maj(r), 1, n + 1, 1, 1), 'Revenir en arrière', `Avancer d’un ${r}`)], objet(etapes({ nom: maj(r), de: 1, a: n + 1, V, u, seuil: { v: L, t: `${L} ${u}` } })), (x) => x === n, `${maj(r)} ${n} : ${nf(V(n))} ${u}`, 'Chercher la première valeur qui atteint le seuil.'),
-        X('Suivre le programme pas à pas.', (h) => [`Au départ : u = ${h(a)} et n = ${h(1)}`, `Après une répétition : u = ${h(V(2))} et n = ${h(2)}`, `Après deux répétitions : u = ${h(V(3))} et n = ${h(3)}`], `On multiplie u par ${q} et on ajoute 1 à n.`, 'Lire les deux lignes décalées.'),
+        X('Suivre le programme pas à pas.', (h) => [`Au départ : u = ${h(a)} et n = ${h(1)}`, `Après une répétition : u = ${h(V(2))} et n = ${h(2)}`, `Après deux répétitions : u = ${h(V(3))} et n = ${h(3)}`], `On multiplie u par ${q} et on ajoute 1 à n.`, 'Lire les deux lignes décalées.'),
         C('À quel moment le programme arrête-t-il de répéter ?', `Dès que u est supérieur ou égal à ${L}`, [`Dès que n est égal à ${L}`, `Dès que u est inférieur à ${L}`, 'Après une seule répétition'], `Le programme répète tant que u est plus petit que ${L}.`, 'Lire la ligne qui commence par while.'),
         N('Quel nombre le programme affiche-t-il à la fin ?', n, `La valeur ${nf(V(n))} est obtenue au numéro ${n}.`, 'La dernière ligne affiche n.')
       ]

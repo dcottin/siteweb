@@ -2786,8 +2786,8 @@ F.b_recprop = [
       n: any = R(2, 4);
     return qcm(
       `${n} tickets coûtent ${n * p} € et ${n * 2} tickets coûtent ${n * 2 * p - 1} €. Le prix est-il proportionnel au nombre de tickets ?`,
-      'non',
-      ['oui', 'on ne peut pas savoir'],
+      `Non, car le prix de ${n * 2} tickets n'est pas le double du prix de ${n} tickets.`,
+      ['Oui, car le prix augmente avec le nombre de tickets.', `Oui, car ${n * 2} est le double de ${n}.`],
       `Pour ${n * 2} tickets, le double de ${n}, on devrait payer 2 × ${n * p} = ${2 * n * p} €.`
     );
   },

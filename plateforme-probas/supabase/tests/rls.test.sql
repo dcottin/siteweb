@@ -155,7 +155,7 @@ set role authenticated;
 select pg_temp.en('00000000-0000-0000-0000-00000000000a');
 do $$
 begin
-  if (select count(*) from sequences) <> 68 then raise exception 'catalogue illisible'; end if;
+  if (select count(*) from sequences) <> 69 then raise exception 'catalogue illisible'; end if;
   begin
     insert into sequences values ('pirate', 'pirate:0', '2de', 3);
     raise exception 'catalogue modifiable par un compte';

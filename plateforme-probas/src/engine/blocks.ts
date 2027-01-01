@@ -21,9 +21,21 @@ export type FigureFn = () => Figure;
 
 export interface BlocTitre { h: string; sous?: string; k?: number; but?: string }
 export interface BlocActivite { act: string; l?: string }
-export interface BlocSituation { s: string; t?: string; f?: FigureFn }
+export interface BlocSituation {
+  s: string;
+  t?: string;
+  f?: FigureFn;
+  /** problème posé au départ, sans réponse attendue */
+  pb?: string;
+  /** sa réponse, rappelée dans « Ce que l'on a trouvé » */
+  rep?: string;
+  /** situation mathématique classique, commune à toutes les filières */
+  classique?: true;
+}
 export interface BlocExemple { ex: string; l: string; f?: FigureFn; an_?: string; no?: number }
-export interface BlocAnimation { an: string }
+/** `autre` : l'animation reprend l'idée sur un autre exemple que celui de la filière, décrit par ce texte */
+export interface BlocAnimation { an: string; autre?: string }
+/** `ap` : 1 = question d'application sur la situation de la section ; 2 = question autonome, à traiter avec la propriété du cours */
 export interface BlocQuestion { q: Question; a: string[]; ap?: number; n?: number }
 export interface BlocCours {
   d: TypeEncadre;
@@ -33,8 +45,10 @@ export interface BlocCours {
   t2?: string;
   p?: string;
   f?: FigureFn;
+  /** situation de l'exemple, quand l'encadré est lu sans l'activité (version de la filière) */
+  situ?: { s: string; f?: string };
 }
-export interface BlocRepere { r: 'cours' | 'ap'; bilan?: string }
+export interface BlocRepere { r: 'cours' | 'ap'; bilan?: string; pb?: string; rep?: string }
 
 export type Bloc = BlocTitre | BlocActivite | BlocSituation | BlocExemple | BlocAnimation | BlocQuestion | BlocCours | BlocRepere;
 
@@ -77,7 +91,7 @@ export const Z = (q: string, fig: { html: string; geo: Geo }, p: [number, number
 export const D = (d: TypeEncadre, t: string, l: string[], o: Partial<Omit<BlocCours, 'd' | 't' | 'l'>> = {}): BlocCours => ({ d, t, l, ...o });
 export const H = (h: string, sous?: string): BlocTitre => ({ h, sous });
 export const ACT_ = (t: string, l?: string): BlocActivite => ({ act: t, l });
-export const SIT = (l: string, o: { t?: string; f?: FigureFn } = {}): BlocSituation => ({ s: l, ...o });
+export const SIT = (l: string, o: Omit<BlocSituation, 's'> = {}): BlocSituation => ({ s: l, ...o });
 export const EXO = (t: string, l: string, o: { f?: FigureFn; an_?: string } = {}): BlocExemple => ({ ex: t, l, ...o });
 export const AN = (id: string): BlocAnimation => ({ an: id });
 

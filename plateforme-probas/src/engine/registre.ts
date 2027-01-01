@@ -84,6 +84,10 @@ export interface FilmDef {
   ms?: number;
 }
 export const FILMS: Record<string, { titre: string; film: () => FilmDef }> = {};
+/** Suites et probabilités : la situation d'une explication animée, quand la filière a la sienne. */
+export const AUTRES: Record<string, string> = {};
+/** … et le passage de l'activité au cours, sans citer la situation commune : « série : section : titre » → texte. */
+export const TRANSITIONS: Record<string, string> = {};
 export const PBS2: Record<string, string> = {};
 /** situations résumées, pour lire le cours sans l'activité (clé de séquence → une entrée par partie, ou par section) */
 export const SITU: Record<string, (string | string[])[]> = {};
@@ -102,6 +106,18 @@ export interface ActiviteFiliere {
   /** le cours de la section cite la situation commune : retirer ses légendes, figures et animations */
   cite: boolean;
 }
+
+/** Exemples du cours propres à une filière : filière → « série : section » → situation et exemple de chaque encadré (par titre). */
+export interface CoursFiliere {
+  s: string;
+  f?: string;
+  e: Record<string, { lg?: string; t2?: string; f?: string; s?: string }>;
+}
+export const COURS: Record<string, Record<string, () => CoursFiliere>> = {};
+/** Exemple rédigé des méthodes, au lycée : filière → « série : section » → énoncé et correction. */
+export const EXEMPLES_COURS: Record<string, Record<string, string>> = {};
+/** « Exemple du métier » placé à la fin du cours d'une partie : filière → série → situation et questions. */
+export const EXEMPLES: Record<string, Record<string, () => Bloc[]>> = {};
 
 /** Fil des activités : ce que l'on cherche, puis ce que les questions ont montré. Clé : notion ou « série:section ». */
 export const BUTS: Record<string, [string, string]> = {};

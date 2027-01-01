@@ -12,7 +12,8 @@ describe('explications animées', () => {
       try { f.film(); } catch { KO.push(`${id} : pas d’animation`); continue; }
       for (const e of f.film().s)
         for (const t of [e[0], e[1]]) {
-          const v = visible(toHtml(jetons(String(t || ''))));
+          // un ensemble d'issues s'écrit avec des accolades : {3 ; 7}
+          const v = visible(toHtml(jetons(String(t || '')))).replace(/= \{[\d ;]+\}/g, '');
           if (/\[\w+:|<\d|&lt;\d:|\d:.*>|[{}|]|undefined|NaN|class=/.test(v)) KO.push(`${id} : ${t} → ${v}`);
         }
     }

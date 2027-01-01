@@ -241,7 +241,7 @@ import { NO } from './pas1';
       q: 'Quelle machine produit la plus grande part de défauts ?',
       av: ['La machine A', 'La machine B', 'Les deux autant'],
       m: {
-        c: 'À ce rythme, combien de défauts la machine A aurait-elle sur 100 pièces ?',
+        c: 'La machine A garde la même proportion. Régler son nombre de défauts sur 100 pièces.',
         s: [['Défauts sur 100', 0, 20, 1, 6]],
         h: 158,
         d: (v?: any) =>

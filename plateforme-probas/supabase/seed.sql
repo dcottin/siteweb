@@ -38,6 +38,7 @@ insert into public.sequences (id, cle, niveau, parties) values
   ('troisieme-k1', 'troisieme:1', '3e', 3),
   ('troisieme-k2', 'troisieme:2', '3e', 3),
   ('troisieme-k3', 'troisieme:3', '3e', 3),
+  ('troisieme-k9', 'troisieme:9', '3e', 3),
   ('troisieme-k5', 'troisieme:5', '3e', 3),
   ('troisieme-k6', 'troisieme:6', '3e', 3),
   ('troisieme-k7', 'troisieme:7', '3e', 3),
