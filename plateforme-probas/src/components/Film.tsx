@@ -1,6 +1,7 @@
 /** Lecteur des explications animées : une étape à la fois, avec son calcul et sa légende. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FILMS } from '../engine/registre';
+import { jetons } from '../engine/mathText';
 import MathText from './MathText';
 
 const lisse = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -78,9 +79,9 @@ export default function Film({ id }: { id: string }) {
         </span>
       </div>
       {film.d && <svg ref={svg} viewBox={`0 0 340 ${film.h}`} role="img" aria-label={`Animation : ${def.titre}`} />}
-      {calcul && <MathText className="film-calcul" src={calcul} />}
+      {calcul && <MathText className="film-calcul" src={jetons(calcul)} />}
       <div aria-live="polite">
-        <MathText className="film-legende" src={legende} />
+        <MathText className="film-legende" src={jetons(legende)} />
       </div>
       <div className="film-boutons">
         <button type="button" className="btn sec petit" disabled={!i} onClick={() => aller(i - 1)}>

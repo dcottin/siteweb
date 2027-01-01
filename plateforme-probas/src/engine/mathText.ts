@@ -100,3 +100,9 @@ export const cles = (html: string, mode: 'cle' | 'trou' = 'cle'): string =>
 
 /** Texte visible d'un HTML (sans balises, espaces normalisés). */
 export const visible = (h: string): string => h.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').replace(/[\u00a0\u202f]/g, ' ').trim();
+
+/** Repères de couleur des explications animées : `[clé:texte:couleur←sources]` et `<couleur:texte>`. */
+export const jetons = (s: string): string =>
+  s
+    .replace(/\[(\w+):([^\]]*?)(?::(\d))?(?:←[\w,]+)?\]/g, (_m, _k: string, t: string, c?: string) => `<span class="tk c${c || 0}">${t}</span>`)
+    .replace(/<(\d):(.+?)>/g, '<b class="tc$1">$2</b>');

@@ -312,7 +312,7 @@ main h1:not(.ouverture h1) {
   margin-bottom: 6px;
 }
 /* tableaux du professeur */
-main table:not(.qt):not(.tableur table):not(.figure-html table) {
+main table:not(.qt):not(.tableur table):not(.figure-html table):not(.matrice table) {
   min-width: 620px;
 }
 main table:not(.qt):not(.tableur table) :is(td, th):not(:last-child) {
@@ -673,6 +673,22 @@ b.cle,
 }
 .trou-champ {
   min-width: 6ch;
+  max-width: 100%;
+}
+/* champ et mots voisins : ensemble sur la ligne, sans jamais dépasser l'encadré */
+.nw:has(.trou-champ) {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  max-width: 100%;
+}
+.frc .trou-champ {
+  max-width: 11rem;
+}
+.nw .trou-champ {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 .tk {
   display: inline-block;
@@ -1746,6 +1762,22 @@ table.qt {
   margin: 4px auto;
 }
 .lecture,
+b.tc1,
+b.c1 {
+  color: #1565b3;
+}
+b.tc2,
+b.c2 {
+  color: #c2410c;
+}
+b.tc3,
+b.c3 {
+  color: #2b7a3a;
+}
+b.tc4,
+b.c4 {
+  color: #b01e54;
+}
 .film-calcul {
   text-align: center;
   font-weight: 700;
@@ -1932,4 +1964,74 @@ table.qt {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* matrices d'activation : première colonne fixe et opaque, toujours au-dessus des interrupteurs */
+.matrice {
+  overflow-x: auto;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.matrice table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+}
+.matrice th,
+.matrice td {
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  text-align: center;
+  vertical-align: middle;
+}
+.matrice thead th {
+  border-top: 0;
+  min-width: 92px;
+  line-height: 1.25;
+}
+.matrice small {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gris);
+  white-space: nowrap;
+}
+.matrice tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 52%;
+  min-width: 150px;
+  white-space: normal;
+  padding-left: 14px;
+  text-align: left;
+  border-right: 1px solid var(--line);
+}
+.matrice tr > th:first-child small {
+  white-space: normal;
+}
+.matrice tr > th.pl:first-child {
+  padding-left: 30px;
+  font-weight: 500;
+}
+.matrice tr.groupe > * {
+  background: #f8f7ff;
+}
+.matrice tr.choisi > * {
+  background: #efedfd;
+}
+.matrice th button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.matrice td button[role='switch'] {
+  vertical-align: middle;
 }

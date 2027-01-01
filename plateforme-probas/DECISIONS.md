@@ -33,6 +33,7 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Filières** :
   - `src/data/filieres.ts` liste le tronc commun et 5 filières : Industrie/Maintenance, Commerce/Vente, Gestion/Administration, Hôtellerie/Restauration, Sanitaire et social.
   - `src/content/filieres/` fournit, pour chaque filière et chaque niveau, des contextes pour l'exerciseur, un petit exercice ajouté à chaque série, une séance d'approfondissement « Ma filière » et un problème métier.
+  - Depuis le 1er janvier 2027 (remarque de Dc), la situation de découverte de chaque section d'activité est aussi propre à la filière, pour tous les chapitres de bac pro : histoire, grandeurs et nombres différents (`activites-*.ts`). Restent communs : cours, exemples « J'applique » et la plupart des exercices. Le collège reste neutre.
   - Tout s'active selon la filière de la classe. Le professeur choisit la filière d'aperçu dans l'en-tête.
 - **Formulation de l'exerciseur** : les consignes sont à l'infinitif (« Calculer le nombre de cas à prévoir… »), jamais à la forme interrogative.
 

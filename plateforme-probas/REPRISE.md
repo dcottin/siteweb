@@ -14,6 +14,7 @@
 | un énoncé de probabilités | `CORRECTIONS` dans `scripts/migrer-sources.mjs` |
 | la liste des chapitres et leurs notions | `src/content/notions/parcours.ts` (la clé `k` ne change jamais) |
 | l'assemblage d'un chapitre | `src/content/notions/assembler.ts` |
+| la situation d'une activité pour une filière | `src/content/filieres/activites-seconde.ts`, `-premiere.ts`, `-terminale.ts`, `-sequences.ts` (suites et probabilités) |
 | une filière, un contexte métier | `src/data/filieres.ts`, `src/content/filieres/` |
 | un exercice au tableur | `src/tableur/exercices.ts` |
 | l'écriture mathématique et les coupures de ligne | `src/engine/mathText.ts` |

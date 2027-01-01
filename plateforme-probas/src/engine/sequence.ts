@@ -1,8 +1,8 @@
 /** Règles de progression d'une séquence (prérequis, activités, cours, exercices). */
 import { avecGraine, shuffle } from './random';
-import { ordonne, numerote, estCours, estTitre, type Bloc, type BlocCours, type BlocQuestion } from './blocks';
+import { ordonne, numerote, estAnimation, estCours, estExemple, estQuestion, estRepere, estTitre, type Bloc, type BlocCours, type BlocQuestion } from './blocks';
 import { cleQuestion } from './questions';
-import type { SequenceDef } from './registre';
+import { ACTIVITES, type SequenceDef } from './registre';
 
 /** Note sur 20 strictement supérieure au seuil (15) pour ouvrir la séquence. */
 export const prerequisAcquis = (note: number, seq: SequenceDef): boolean => note > seq.seuil;
@@ -34,9 +34,35 @@ export function genererControle(seq: SequenceDef, graine: string, dernieres: str
 /** Points d'une réponse au contrôle : 2 si juste, sinon une part proportionnelle aux cases justes (au demi-point). */
 export const pointsControle = (part: number, ok: boolean): number => (ok ? 2 : Math.round(part * 2 * 2) / 2);
 
-/** Blocs d'une activité (rangés, numérotés), reproductibles par graine. */
-export const blocsActivite = (seq: SequenceDef, k: number, graine: string): Bloc[] =>
-  avecGraine(graine, () => numerote(ordonne(seq.parties[k].b()), seq.parties[k].e0));
+/**
+ * Remplace la découverte de chaque section par celle de la filière. Le cours et les exemples restent communs ;
+ * les légendes, figures et animations qui citent la situation commune sont retirées.
+ */
+function decliner(B: Bloc[], serie: string, filiere: string): Bloc[] {
+  const A = ACTIVITES[filiere];
+  if (!A) return B;
+  const sections: Bloc[][] = [];
+  B.forEach((b) => {
+    if (estTitre(b) || !sections.length) sections.push([]);
+    sections[sections.length - 1].push(b);
+  });
+  let s = -1;
+  return sections.flatMap((S) => {
+    if (estTitre(S[0])) s++;
+    const f = A[`${serie}:${s}`], i = S.findIndex((b) => estRepere(b) && b.r === 'cours');
+    if (!f || i < 0) return S;
+    let exemple = false;
+    const suite = S.slice(i).filter((b) => {
+      if (estExemple(b)) exemple = true;
+      return !(f.cite && (estAnimation(b) || (estQuestion(b) && b.ap && !exemple)));
+    });
+    return [...S.slice(0, estTitre(S[0]) ? 1 : 0), ...f.b(), ...suite.map((b) => (f.cite && estCours(b) ? { ...b, lg: undefined, t2: undefined, f: undefined } : b))];
+  });
+}
+
+/** Blocs d'une activité (rangés, numérotés), reproductibles par graine, avec les situations de la filière. */
+export const blocsActivite = (seq: SequenceDef, k: number, graine: string, filiere = 'commun'): Bloc[] =>
+  avecGraine(graine, () => numerote(decliner(ordonne(seq.parties[k].b()), seq.parties[k].x, filiere), seq.parties[k].e0));
 
 /** Blocs d'un rappel guidé. */
 export const blocsRappel = (seq: SequenceDef, k: number, graine: string): Bloc[] => avecGraine(graine, () => seq.rappels[k].b());

@@ -64,6 +64,12 @@ export function contenu(s: SequenceInfo, tirages = 2): Contenu {
       B.forEach((b) => 'q' in b && typeof b.q === 'object' && questions.push(b.q as Question));
       voir(coursPartie(d, k, `co${g}`));
       for (const f of filieres)
+        if (f.id !== 'commun') {
+          const A = blocsActivite(d, k, `a${g}`, f.id);
+          voir(A.map((b) => ('q' in b ? [] : b)));
+          A.forEach((b) => 'q' in b && typeof b.q === 'object' && questions.push(b.q as Question));
+        }
+      for (const f of filieres)
         for (const lv of [1, 2, 3])
           genererSerie(p.x, lv, `s${g}`, f.id).forEach((z) => {
             questions.push(z.question);
@@ -109,6 +115,22 @@ export function controlerSequences(liste: SequenceInfo[]): void {
       expect(new Set(Object.values(d.pb).join(' ').split(/\s+/).filter((i) => EX[i])).size).toBeGreaterThan(0);
       expect(LEXIQUE[s.lexique].filter((m) => lettres(m.m).length <= 10).length).toBeGreaterThanOrEqual(7);
     });
+
+    if (!estCollege(s.niveau) && !s.brevet)
+      it('une situation propre à chaque filière dans chaque section des activités', () => {
+        d.parties.forEach((_, k) => {
+          const sit = (f: string) => blocsActivite(d, k, 'x', f).filter((b) => 's' in b).map((b) => (b as { s: string }).s);
+          const sections = blocsActivite(d, k, 'x').filter((b) => 'h' in b).length;
+          const commun = sit('commun'), vus = new Set<string>(commun);
+          for (const f of FILIERES.filter((z) => z.id !== 'commun')) {
+            const L = sit(f.id);
+            expect(L.length, `${f.id}, activité ${k + 1}`).toBe(sections);
+            L.forEach((t) => expect(vus.has(t), `${f.id} : ${t}`).toBe(false));
+            L.forEach((t) => vus.add(t));
+            expect(coursPartie(d, k).flatMap((z) => z.encadres).length).toBe(blocsActivite(d, k, 'x', f.id).filter((b) => 'd' in b && b.d !== 'rap').length);
+          }
+        });
+      });
 
     it('arbre pondéré réservé à la Terminale', () => {
       const n = C.questions.filter((q) => q.kind === 'arbre').length + C.textes.filter((t) => t.includes('data-arbre="pondere"')).length;

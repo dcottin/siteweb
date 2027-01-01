@@ -244,7 +244,7 @@ export const tabajust: Theme = (c) => {
 export const trigoT: Theme = (c) => {
   const d = c.droit, [a, b, h] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]), e = d.e, A = (Math.atan(a / b) * 180) / Math.PI, t = pick([25, 35, 40, 50]), L = R(5, 12) * e, s = (x: number) => (x * Math.PI) / 180;
   return {
-    i: `${d.phrase} On note α l’angle avec l’horizontale. Premier cas : ${d.h} ${a * e} ${d.u}, ${d.b} ${b * e} ${d.u}, ${d.hyp} ${h * e} ${d.u}.`,
+    i: `${d.phrase} On note α l’angle opposé au côté « ${d.h} ». Premier cas : ${d.h} ${a * e} ${d.u}, ${d.b} ${b * e} ${d.u}, ${d.hyp} ${h * e} ${d.u}.`,
     f: rectangle(`${a * e}`, `${b * e}`, `${h * e}`).replace('</svg>', tt(246, 124, 'α', K[4]) + '</svg>'),
     q: [
       X('Écrire la tangente de l’angle α sous forme de fraction.', (f) => [`tan(α) = {${f(a * e)}|${f(b * e)}}`], `Côté opposé : ${a * e}. Côté adjacent : ${b * e}.`, 'tan(α) = {côté opposé|côté adjacent}'),

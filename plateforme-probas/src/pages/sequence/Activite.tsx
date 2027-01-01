@@ -14,7 +14,7 @@ function Deroule({ c, k }: { c: CtxSequence; k: number }) {
   const cle = cleProgression.activite(c.sid, k);
   const prec = a.prog<ProgActivite>(cle);
   const [graine, setGraine] = useState(() => prec?.graine || `act:${a.profil?.id}:${c.sid}:${k}:${Date.now()}`);
-  const blocs = useMemo(() => blocsActivite(c.seq, k, graine), [c.seq, k, graine]);
+  const blocs = useMemo(() => blocsActivite(c.seq, k, graine, a.filiere), [c.seq, k, graine, a.filiere]);
   const total = blocs.filter(estActif).length;
   const [pos, setPos] = useState(() => Math.min(prec?.pos || 0, total));
   const [justes, setJustes] = useState(prec?.justes || 0);

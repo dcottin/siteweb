@@ -94,3 +94,11 @@ export const ex = (id: string, t: string, ic: string, courses: string[], make: P
 
 /** Mise en forme des petits exercices (identité : les textes restent en écriture courte). */
 export const fmtMi = (mi: Record<string, MiniGen[]> | undefined): Record<string, MiniGen[]> => mi || {};
+
+/** Découvertes propres à une filière : filière → « série de la partie : numéro de section » → blocs qui remplacent ceux du tronc commun. */
+export const ACTIVITES: Record<string, Record<string, ActiviteFiliere>> = {};
+export interface ActiviteFiliere {
+  b: () => Bloc[];
+  /** le cours de la section cite la situation commune : retirer ses légendes, figures et animations */
+  cite: boolean;
+}

@@ -4,10 +4,17 @@
  */
 import { FILIERES, type FiliereId } from '../../data/filieres';
 import { MINI_FILIERE } from '../../engine/series';
-import { SEQ, EX, SEQX } from '../../engine/registre';
+import { ACTIVITES, SEQ, EX, SEQX } from '../../engine/registre';
+import { SIT } from '../../engine/blocks';
+import { METIERS } from './metiers';
+import { SECONDE } from './activites-seconde';
+import { PREMIERE } from './activites-premiere';
+import { TERMINALE } from './activites-terminale';
+import { SEQUENCES } from './activites-sequences';
+import type { Activite } from './figures';
 import { SEANCES, type SeanceFiliere } from './seances';
 import { CONTEXTES } from './contextes';
-import { THEMES, declinerChapitre } from './chapitres';
+import { THEMES, declinerChapitre, soigner, soin } from './chapitres';
 import { EXOS_TABLEUR } from '../../tableur/exercices';
 import { miniDe, problemeFiliere, seanceFiliere } from './declinaisons';
 
@@ -16,6 +23,24 @@ const IDS: Record<Niv, string> = { '2de': 'probas-2de', '1re': 'probas-1re', Tle
 const CLES: Record<Niv, string> = { '2de': 'seconde:7', '1re': 'premiere:3', Tle: 'terminale:3' };
 
 export { SEANCES } from './seances';
+
+const NOTIONS: Record<string, Activite> = { ...SECONDE, ...PREMIERE, ...TERMINALE };
+
+/** Situations d'activité propres à chaque filière, au lycée : une par section. */
+function chargerActivites(f: FiliereId): void {
+  const A: (typeof ACTIVITES)[string] = {};
+  const poser = (cle: string, g: Activite, cite: boolean) => {
+    const b = () => {
+      const z = g(METIERS[f], f);
+      return [SIT(soin(z.s), { t: soin(z.t), f: z.f ? () => z.f! : undefined }), ...z.q.map((b) => ({ ...b, q: soigner(b.q), a: b.a.map(soin) }))];
+    };
+    A[cle] = { b, cite };
+  };
+  for (const [cle, seq] of Object.entries(SEQ))
+    if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((id, s) => NOTIONS[id] && !SEQUENCES[`${p.x}:0`] && poser(`${p.x}:${s}`, NOTIONS[id], false)));
+  for (const [cle, g] of Object.entries(SEQUENCES)) poser(cle, g, true);
+  ACTIVITES[f] = A;
+}
 
 export function chargerDeclinaisons(): void {
   for (const f of FILIERES) {
@@ -63,5 +88,6 @@ export function chargerDeclinaisons(): void {
     }
     MINI_FILIERE[f.id] = par;
     SEANCES[f.id] = seances;
+    if (f.id !== 'commun') chargerActivites(f.id);
   }
 }

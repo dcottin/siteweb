@@ -56,7 +56,7 @@ function cherche(M: any): number[] {
   for (const x of v(M.s[0])) for (const y of M.s[1] ? v(M.s[1]) : [0]) if (M.ok(x, y)) return M.s[1] ? [x, y] : [x];
   return M.s.map((c: any) => c[4]);
 }
-const manipuler = (M: any): BlocQuestion => ({
+export const manipuler = (M: any): BlocQuestion => ({
   q: { q: jo(M.c), kind: 'manip', m: manipDe(M), ok: M.ok, a: cherche(M), non: jo(M.non), expl: jo(M.oui) },
   a: []
 });
@@ -292,7 +292,7 @@ function assemblerBrevet(): void {
 }
 
 export function chargerNotions(): void {
-  Object.keys(FI).forEach((id) => (FILMS[id] = { titre: titreNotion(id), film: FI[id] }));
+  Object.keys(FI).filter((id) => FI[id]).forEach((id) => (FILMS[id] = { titre: titreNotion(id), film: () => { const F = FI[id](); return { ...F, s: F.s.map(([a, b, ...r]: [string, string]) => [a && jo(a), jo(b), ...r]) } as typeof F; } }));
   (Object.keys(PARCOURS) as Classe[]).forEach((classe) => {
     PARCOURS[classe].forEach((ch, rang) => {
       const themes = (LXCH[classe]?.[rang] || '').split(' ').filter(Boolean);

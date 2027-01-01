@@ -43,12 +43,12 @@ export const THEMES: Record<string, { titre: string; p: [Theme, Theme, Theme] }>
 };
 
 /** élisions (« de interventions » → « d’interventions ») et parenthèses inutiles autour d'un nombre positif */
-const soin = (s: string): string =>
+export const soin = (s: string): string =>
   s
     .split(/(<svg[^]*?<\/svg>|<pre[^]*?<\/pre>)/)
-    .map((z, k) => (k % 2 ? z : z.replace(/\b([dD])e (?=[aeiouéèêâîô][a-zà-ÿ]|heure)/g, '$1’').replace(/([−+×]) \((\d[\d\u202f]*(?:,\d+)?)\)/g, '$1 $2')))
+    .map((z, k) => (k % 2 ? z : z.replace(/(?<!\p{L})([dD])e (?=[aeiouéèêâîô][a-zà-ÿ]|heure)/gu, '$1’').replace(/([−+×]) \((\d[\d\u202f]*(?:,\d+)?)\)/g, '$1 $2')))
     .join('');
-function soigner(q: Question): Question {
+export function soigner(q: Question): Question {
   const r = { ...q, q: soin(q.q), expl: soin(q.expl) };
   if (r.kind === 'multi') r.body = soin(r.body);
   if (r.kind === 'qcm') {
