@@ -1,19 +1,18 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { useDonnees } from './donnees';
-import { defSequence } from '../../content/index';
+import { defSequence, sequencesDe } from '../../content/index';
 import ChoixSequence from '../../components/ChoixSequence';
 import { competence, competencesSequence } from '../../exerciseur/moteur';
 import { EXOS_TABLEUR } from '../../tableur/exercices';
-import { planSerie } from '../../engine/series';
-import { F, SEQX } from '../../engine/registre';
-import { avecGraine } from '../../engine/random';
-import { visible, toHtml } from '../../engine/mathText';
-import { sujetDm, type Devoir, type ItemDm } from '../../dm/devoirs';
+import { NIV, SEQX } from '../../engine/registre';
+import ChoixExercicesDM from './ChoixExercicesDM';
+import { cleItem, groupeItem, problemeDe, sujetDm, type Devoir, type ItemDm } from '../../dm/devoirs';
 import { nouvelId } from '../../services/types';
-import MathText from '../../components/MathText';
+import MathText, { Figure } from '../../components/MathText';
 import { solution } from '../../engine/questions';
+import { nf } from '../../engine/format';
 
 const versLocal = (iso: string) => {
   const d = new Date(iso);
@@ -21,36 +20,24 @@ const versLocal = (iso: string) => {
   return d.toISOString().slice(0, 16);
 };
 
-function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
-  const [type, setType] = useState<ItemDm['type']>('competence');
-  const [sid, setSid] = useState('probas-2de');
+type Mode = 'exercices' | 'competence' | 'tableur';
+
+function AjoutItem({ onAjout, onRetrait, deja, filiere, depart }: { onAjout: (L: ItemDm[]) => void; onRetrait: (L: ItemDm[]) => void; deja: ItemDm[]; filiere: string; depart: { sid: string; partie: number; lv: number } }) {
+  const [type, setType] = useState<Mode>('exercices');
+  const [sid, setSid] = useState(depart.sid);
   const comps = useMemo(() => competencesSequence(sid), [sid]);
   const [comp, setComp] = useState('');
   const [lv, setLv] = useState(1);
   const [pts, setPts] = useState(2);
-  const [partie, setPartie] = useState(0);
-  const [qi, setQi] = useState<number | null>(null);
   const [exo, setExo] = useState(EXOS_TABLEUR[0].id);
-  const seq = defSequence(sid)!;
-  const x = seq.parties[partie]?.x;
-  const questions = useMemo(
-    () =>
-      x
-        ? planSerie(x, lv)
-            .filter((it) => it.t === 'q')
-            .map((it) => (it.t === 'q' ? { i: it.i, texte: visible(toHtml(avecGraine(`apercu:${it.i}`, () => F[x][it.i]()).q)).slice(0, 140) } : null))
-            .filter((z): z is { i: number; texte: string } => !!z)
-        : [],
-    [x, lv]
-  );
   const c = comp || comps[0]?.id;
   return (
     <div className="rounded border border-dashed border-indigo-200 p-3">
       <div className="flex flex-wrap gap-2">
         {(
           [
+            ['exercices', 'Exercices de la séquence'],
             ['competence', 'Générateur de l\u2019exerciseur'],
-            ['serie', 'Exercice de séance'],
             ['tableur', 'Exercice tableur']
           ] as const
         ).map(([t, l]) => (
@@ -59,100 +46,97 @@ function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
           </button>
         ))}
       </div>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        {type !== 'tableur' && (
-          <label className="block">
-            <span className="lbl">Séquence</span>
-            <ChoixSequence valeur={sid} onChange={(v) => (setSid(v), setComp(''), setQi(null), setPartie(0))} />
-          </label>
-        )}
-        {type === 'competence' && (
-          <label className="block">
-            <span className="lbl">Compétence</span>
-            <select className="champ-form" value={c} onChange={(e) => setComp(e.target.value)}>
-              {comps.map((k) => (
-                <option key={k.id} value={k.id}>
-                  Partie {k.partie + 1} : {k.titre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {type === 'serie' && (
-          <label className="block">
-            <span className="lbl">Partie</span>
-            <select className="champ-form" value={partie} onChange={(e) => (setPartie(Number(e.target.value)), setQi(null))}>
-              {seq.parties.map((p, k) => (
-                <option key={k} value={k}>
-                  {k + 1}. {p.t}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {type === 'tableur' && (
-          <label className="block sm:col-span-2">
-            <span className="lbl">Exercice</span>
-            <select className="champ-form" value={exo} onChange={(e) => setExo(e.target.value)}>
-              {EXOS_TABLEUR.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.niveau}, {e.titre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="block">
-          <span className="lbl">Difficulté</span>
-          <select className="champ-form" value={lv} onChange={(e) => (setLv(Number(e.target.value)), setQi(null))}>
-            {[1, 2, 3].map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="lbl">Points</span>
-          <input type="number" min={0.5} max={20} step={0.5} className="champ-form" value={pts} onChange={(e) => setPts(Number(e.target.value))} />
-        </label>
-      </div>
-      {type === 'serie' && (
-        <div className="mt-2 max-h-56 overflow-y-auto rounded-lg border border-slate-200">
-          {questions.map((q) => (
-            <label key={q.i} className={`flex gap-2 border-b border-slate-100 px-2 py-1.5 text-[14px] ${qi === q.i ? 'bg-indigo-50' : ''}`}>
-              <input type="radio" name="qi" checked={qi === q.i} onChange={() => setQi(q.i)} />
-              <span>{q.texte}…</span>
+      {type === 'exercices' ? (
+        <ChoixExercicesDM depart={depart} filiere={filiere} deja={deja} onAjout={onAjout} onRetrait={onRetrait} />
+      ) : (
+        <>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {type === 'competence' && (
+              <>
+                <label className="block">
+                  <span className="lbl">Séquence</span>
+                  <ChoixSequence valeur={sid} onChange={(v) => (setSid(v), setComp(''))} />
+                </label>
+                <label className="block">
+                  <span className="lbl">Compétence</span>
+                  <select className="champ-form" value={c} onChange={(e) => setComp(e.target.value)}>
+                    {comps.map((k) => (
+                      <option key={k.id} value={k.id}>
+                        Partie {k.partie + 1} : {k.titre}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
+            {type === 'tableur' && (
+              <label className="block sm:col-span-2">
+                <span className="lbl">Exercice</span>
+                <select className="champ-form" value={exo} onChange={(e) => setExo(e.target.value)}>
+                  {EXOS_TABLEUR.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.niveau}, {e.titre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="block">
+              <span className="lbl">Difficulté</span>
+              <select className="champ-form" value={lv} onChange={(e) => setLv(Number(e.target.value))}>
+                {[1, 2, 3].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
             </label>
-          ))}
-          {!questions.length && <p className="p-2 text-sm">Aucune question à ce niveau.</p>}
-        </div>
+            <label className="block">
+              <span className="lbl">Points</span>
+              <input type="number" min={0.5} max={20} step={0.5} className="champ-form" value={pts} onChange={(e) => setPts(Number(e.target.value))} />
+            </label>
+          </div>
+          <button type="button" className="btn mt-3" onClick={() => onAjout([type === 'competence' ? { type, competence: c!, lv, points: pts } : { type, exo, lv, points: pts }])}>
+            Ajouter au DM
+          </button>
+        </>
       )}
-      <button
-        type="button"
-        className="btn mt-3"
-        disabled={type === 'serie' && qi === null}
-        onClick={() =>
-          onAjout(
-            type === 'competence' ? { type, competence: c!, lv, points: pts } : type === 'tableur' ? { type, exo, lv, points: pts } : { type: 'serie', serie: x!, i: qi!, points: pts }
-          )
-        }
-      >
-        Ajouter au DM
-      </button>
     </div>
   );
 }
 
-const libelle = (it: ItemDm) =>
-  it.type === 'competence'
-    ? `Exerciseur : ${competence(it.competence)?.titre || it.competence}, difficulté ${it.lv}`
-    : it.type === 'tableur'
-      ? `Tableur : ${EXOS_TABLEUR.find((e) => e.id === it.exo)?.titre}, difficulté ${it.lv}`
-      : `Séance : ${SEQX[it.serie]?.t || it.serie}, question ${it.i + 1}`;
+const libelle = (it: ItemDm) => {
+  switch (it.type) {
+    case 'competence':
+      return `Exerciseur : ${competence(it.competence)?.titre || it.competence}, difficulté ${it.lv}`;
+    case 'tableur':
+      return `Tableur : ${EXOS_TABLEUR.find((e) => e.id === it.exo)?.titre}, difficulté ${it.lv}`;
+    case 'probleme':
+      return `Problème : ${problemeDe(it.pb, 'commun')?.t || it.pb}`;
+    case 'exercice':
+      return `${SEQX[it.serie]?.t || it.serie}, niveau ${it.lv} : exercice${it.source === 'filiere' ? ' de la filière' : ''}`;
+    default:
+      return `${SEQX[it.serie]?.t || it.serie}, niveau ${NIV[it.serie]?.[it.i]} : `;
+  }
+};
+
+/** Questions courtes qui se suivent dans une même série : une seule ligne, comme un exercice à plusieurs questions. */
+const groupeLigne = (it: ItemDm): string | undefined => (it.type === 'serie' ? `courtes:${it.serie}:${NIV[it.serie]?.[it.i]}:${it.points}` : groupeItem(it));
+const compte = (it: ItemDm, n: number): string => (it.type === 'serie' ? (n > 1 ? `${n} questions courtes` : 'une question courte') : groupeItem(it) ? ` (${n} question${n > 1 ? 's' : ''})` : '');
+/** Lignes de la liste : un exercice à plusieurs questions tient sur une seule ligne. */
+const lignes = (I: ItemDm[]): number[][] => {
+  const L: number[][] = [];
+  I.forEach((it, k) => {
+    const g = groupeLigne(it), d = L[L.length - 1];
+    if (g && d && groupeLigne(I[d[0]]) === g) d.push(k);
+    else L.push([k]);
+  });
+  return L;
+};
 
 export default function EditeurDM() {
   const { id } = useParams();
   const a = useApp();
   const nav = useNavigate();
+  const [url] = useSearchParams();
   const { d } = useDonnees(async (s) => ({ C: (await s.classes()).filter((c) => !c.archivee), D: await s.devoirs() }));
   const [dm, setDm] = useState<Devoir | null>(null);
   const [apercu, setApercu] = useState(false);
@@ -177,6 +161,12 @@ export default function EditeurDM() {
   const set = (p: Partial<Devoir>) => setDm({ ...courant, ...p });
   const total = courant.items.reduce((s, it) => s + it.points, 0);
   const filiereApercu = d.C.find((c) => courant.classes.includes(c.id))?.filiere || 'commun';
+  // depuis l'écran des exercices : la séquence, la partie et le niveau sont déjà choisis
+  const sidUrl = url.get('sequence') || '';
+  const niveauClasse = d.C.find((c) => courant.classes.includes(c.id))?.niveau || d.C[0]?.niveau;
+  const depart = defSequence(sidUrl)
+    ? { sid: sidUrl, partie: Math.min(Number(url.get('partie')) || 0, defSequence(sidUrl)!.parties.length - 1), lv: Math.min(3, Math.max(1, Number(url.get('niveau')) || 1)) }
+    : { sid: (niveauClasse && sequencesDe(niveauClasse)[0]?.id) || 'probas-2de', partie: 0, lv: 1 };
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
       <form
@@ -249,25 +239,29 @@ export default function EditeurDM() {
           <input type="checkbox" checked={courant.individualise} onChange={(e) => set({ individualise: e.target.checked })} /> Sujets individualisés (mêmes compétences, valeurs différentes pour chaque élève)
         </label>
         <h2 className="mt-4 font-black">
-          Exercices ({courant.items.length}) : total {total} points, ramené sur 20
+          {courant.items.length} question{courant.items.length > 1 ? 's' : ''} : total {nf(total)} point{total > 1 ? 's' : ''}, ramené sur 20
         </h2>
         <ol className="mt-1 grid gap-1">
-          {courant.items.map((it, k) => (
-            <li key={k} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2 py-1.5 text-[15px]">
-              <span>
-                {k + 1}. {libelle(it)}
-              </span>
-              <span className="flex shrink-0 items-center gap-1">
-                <input type="number" min={0.5} step={0.5} className="champ-form !w-20 !py-1" value={it.points} aria-label="Points" onChange={(e) => set({ items: courant.items.map((x, j) => (j === k ? { ...x, points: Number(e.target.value) } : x)) })} />
-                <button type="button" className="btn danger petit" onClick={() => set({ items: courant.items.filter((_, j) => j !== k) })} aria-label="Retirer">
-                  ✕
-                </button>
-              </span>
-            </li>
-          ))}
+          {lignes(courant.items).map((K) => {
+            const it = courant.items[K[0]];
+            return (
+              <li key={K[0]} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2 py-1.5 text-[15px]">
+                <span>
+                  {K.length > 1 ? `${K[0] + 1} à ${K[K.length - 1] + 1}` : K[0] + 1}. {libelle(it)}
+                  {compte(it, K.length)}
+                </span>
+                <span className="flex shrink-0 items-center gap-1">
+                  <input type="number" min={0.5} step={0.5} className="champ-form !w-20 !py-1" value={it.points} aria-label={K.length > 1 ? 'Points par question' : 'Points'} title={K.length > 1 ? 'Points par question' : 'Points'} onChange={(e) => set({ items: courant.items.map((x, j) => (K.includes(j) ? { ...x, points: Number(e.target.value) } : x)) })} />
+                  <button type="button" className="btn danger petit" onClick={() => set({ items: courant.items.filter((_, j) => !K.includes(j)) })} aria-label="Retirer">
+                    ✕
+                  </button>
+                </span>
+              </li>
+            );
+          })}
         </ol>
         <div className="mt-3">
-          <AjoutItem onAjout={(it) => set({ items: [...courant.items, it] })} />
+          <AjoutItem key={depart.sid} depart={depart} filiere={filiereApercu} deja={courant.items} onRetrait={(L) => { const C = new Set(L.map(cleItem)); set({ items: courant.items.filter((x) => !C.has(cleItem(x))) }); }} onAjout={(L) => set({ items: [...courant.items, ...L] })} />
         </div>
         {msg && <p className="mt-2 font-bold text-red-700">{msg}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -286,6 +280,9 @@ export default function EditeurDM() {
                 <b>
                   {q.k + 1}. {q.titre} ({q.item.points} pts)
                 </b>
+                {q.intro && !q.precedentes?.length && <MathText src={q.intro} mode="situation" />}
+                {q.introFig && !q.precedentes?.length && <Figure html={q.introFig} />}
+                {q.question.fig && <Figure html={q.question.fig} />}
                 <MathText src={q.question.q} mode="question" />
                 {q.question.kind === 'multi' && <MathText src={q.question.body.replace(/<span data-f="\d+"><\/span>/g, '…')} />}
                 <p className="text-green-800">

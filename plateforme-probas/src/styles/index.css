@@ -2198,3 +2198,42 @@ b.c4 {
 .phrase {
   margin-top: 8px;
 }
+
+/* choix des exercices d'un DM */
+.choix-dm {
+  margin-top: 0.5rem;
+  max-height: 26rem;
+  overflow-y: auto;
+  border: 1px solid var(--color-slate-200);
+  border-radius: 14px;
+  background: #fff;
+}
+.choix-dm li + li {
+  border-top: 1px solid var(--color-slate-100);
+}
+.choix-dm .q {
+  display: flex;
+  gap: 0.35rem;
+}
+.choix-dm .q > div {
+  min-width: 0;
+}
+.choix-dm label > span {
+  min-width: 0;
+  overflow-x: auto;
+}
+.choix-dm label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  font-size: 15px;
+  cursor: pointer;
+}
+.choix-dm input {
+  flex: none;
+  margin-top: 0.3rem;
+}
+.choix-dm label:has(input:checked) {
+  background: #f1effd;
+}

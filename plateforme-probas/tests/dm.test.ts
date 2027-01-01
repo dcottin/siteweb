@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { sujetDm, graineDm, nouvelleCopie, repondre, recalculer, rendre, noter, statutSuivi, corrigeVisible, exportPronote, essaisRestants, type Devoir } from '../src/dm/devoirs';
+import { sujetDm, graineDm, nouvelleCopie, repondre, recalculer, rendre, noter, statutSuivi, corrigeVisible, exportPronote, essaisRestants, questionOuverte, cleItem, type Devoir } from '../src/dm/devoirs';
 import { bonneReponse } from '../src/engine/answer';
 import { cleQuestion } from '../src/engine/questions';
 import { hashString } from '../src/engine/random';
 import { competencesSequence } from '../src/exerciseur/moteur';
+import { exercicesPartie, problemesSequence } from '../src/dm/exercices';
+import { CATALOGUE, TOUT, defSequence } from '../src/content/index';
+import { FILIERES } from '../src/data/filieres';
 import { EXOS_TABLEUR } from '../src/tableur/exercices';
 
 const comp = competencesSequence('probas-1re');
@@ -130,5 +133,46 @@ describe('export CSV Pronote', () => {
     expect(L[4]).toBe('');
     expect(csv).not.toMatch(/[^\r]\n/);
     expect(exportPronote([], false).charCodeAt(0)).not.toBe(0xfeff);
+  });
+});
+
+describe('exercices des séquences en DM', () => {
+  const t = '2027-01-06T10:00:00.000Z';
+  const donner = (items: Devoir['items']): Devoir => ({ ...base(true), items });
+  it('un niveau entier de chaque séquence se donne en DM, pour chaque filière', () => {
+    for (const s of TOUT) {
+      const seq = defSequence(s.id)!;
+      const k = s.k % seq.parties.length, lv = (s.k % 3) + 1, f = FILIERES[s.k % FILIERES.length].id;
+      const { courtes, petits } = exercicesPartie(seq.parties[k].x, lv, 'commun');
+      const dm = donner([...courtes, ...petits].flatMap((c) => c.items));
+      expect(new Set(dm.items.map(cleItem)).size, s.id).toBe(dm.items.length);
+      expect(dm.items.length, s.id).toBeGreaterThanOrEqual(20);
+      const S = sujetDm(dm, 'e', f);
+      expect(new Set(S.map((q) => cleQuestion(q.question))).size, s.id).toBe(S.length);
+      let c = nouvelleCopie(dm, 'e', t);
+      S.forEach((q, i) => (c = repondre(dm, S, c, i, bonneReponse(q.question), t).copie));
+      expect(noter(dm, recalculer(dm, S, c)).sur20, s.id).toBe(20);
+    }
+  });
+  it('les problèmes se donnent en DM, et celui de la filière suit la classe', () => {
+    const P = problemesSequence('probas-1re', 'commerce');
+    expect(P.length).toBeGreaterThan(1);
+    const dm = donner(P.flatMap((p) => p.items));
+    const titres = (f: string) => sujetDm(dm, 'e', f).map((q) => q.titre);
+    expect(titres('commerce')).not.toEqual(titres('industrie'));
+    for (const s of CATALOGUE) for (const f of FILIERES) {
+      const L = problemesSequence(s.id, 'commun').flatMap((p) => p.items);
+      if (L.length) expect(sujetDm(donner(L), 'e', f.id)).toHaveLength(L.length);
+    }
+  });
+  it('questions d’un exercice : même situation, ouvertes l’une après l’autre', () => {
+    const ex = exercicesPartie(defSequence('probas-1re')!.parties[0].x, 1, 'commerce').petits[0];
+    const dm = donner(ex.items), S = sujetDm(dm, 'e', 'commerce');
+    expect(new Set(S.map((q) => q.intro)).size).toBe(1);
+    const c = nouvelleCopie(dm, 'e', t);
+    expect(questionOuverte(dm, S, c, 0)).toBe(true);
+    expect(questionOuverte(dm, S, c, 1)).toBe(false);
+    expect(repondre(dm, S, c, 1, bonneReponse(S[1].question), t).accepte).toBe(false);
+    expect(questionOuverte(dm, S, repondre(dm, S, c, 0, bonneReponse(S[0].question), t).copie, 1)).toBe(true);
   });
 });

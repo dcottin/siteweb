@@ -20,7 +20,8 @@ export type ItemSerie =
   | { t: 'q'; id: string; i: number; ac: number }
   | { t: 'mi'; id: string; source: 'serie' | 'filiere'; c: number; k: number; n: number; ac: number };
 
-const minisDe = (id: string, lv: number, filiere: string): { gen: MiniGen; source: 'serie' | 'filiere'; c: number }[] => [
+/** Petits exercices d'un niveau : ceux de la série, puis celui de la filière. */
+export const minisDe = (id: string, lv: number, filiere: string): { gen: MiniGen; source: 'serie' | 'filiere'; c: number }[] => [
   ...((SEQX[id]?.mi || {})[lv] || []).map((gen, c) => ({ gen, source: 'serie' as const, c })),
   ...(((MINI_FILIERE[filiere] || {})[id] || {})[lv] || []).map((gen, c) => ({ gen, source: 'filiere' as const, c }))
 ];
@@ -57,7 +58,8 @@ export interface QuestionSerie {
   aides: string[];
 }
 
-const genMini = (id: string, lv: number, filiere: string, source: 'serie' | 'filiere', c: number, graine: string): MiniExo => {
+/** Un petit exercice complet : sa situation et toutes ses questions. */
+export const genMini = (id: string, lv: number, filiere: string, source: 'serie' | 'filiere', c: number, graine: string): MiniExo => {
   const L = minisDe(id, lv, filiere).filter((m) => m.source === source);
   return avecGraine(graine, () => L[c].gen[1]());
 };
@@ -78,6 +80,7 @@ export function genererSerie(id: string, lv: number, graine: string, filiere = '
     let e = minis.get(cle);
     if (!e) {
       e = genMini(id, lv, filiere, item.source, item.c, `${graine}:mi:${cle}`);
+      for (let n = 1; n < 30 && e.q.some((b) => vus.has(cleQuestion(b.q))); n++) e = genMini(id, lv, filiere, item.source, item.c, `${graine}:mi:${cle}:${n}`);
       minis.set(cle, e);
     }
     const b = e.q[item.k];

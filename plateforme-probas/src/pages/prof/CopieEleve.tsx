@@ -3,7 +3,7 @@ import { useDonnees, dateFr } from './donnees';
 import { LIBELLE_STATUT, noter, recalculer, statutSuivi, sujetDm } from '../../dm/devoirs';
 import { solution } from '../../engine/questions';
 import { nf } from '../../engine/format';
-import MathText from '../../components/MathText';
+import MathText, { Figure } from '../../components/MathText';
 import type { Reponse } from '../../engine/answer';
 
 const ecrire = (r: Reponse): string => (Array.isArray(r) ? r.join(' ; ') : typeof r === 'object' ? Object.entries(r).map(([g, d]) => `${g} → ${d}`).join(' ; ') : String(r));
@@ -52,6 +52,9 @@ export default function CopieEleve() {
               <p className="font-black">
                 {q.k + 1}. {q.titre}, {nf(r.points[q.k])} / {q.item.points} pt{q.item.points > 1 ? 's' : ''}
               </p>
+              {q.intro && q.groupe !== sujet[q.k - 1]?.groupe && <MathText src={q.intro} mode="situation" />}
+              {q.introFig && q.groupe !== sujet[q.k - 1]?.groupe && <Figure html={q.introFig} />}
+              {q.question.fig && <Figure html={q.question.fig} />}
               <MathText src={q.question.q} mode="question" />
               {q.question.kind === 'multi' && <MathText src={q.question.body.replace(/<span data-f="\d+"><\/span>/g, '…')} />}
               <div className="mt-2 text-[15px]">

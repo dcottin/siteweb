@@ -4,8 +4,9 @@
  */
 import { avecGraine, hashString } from '../engine/random';
 import { juger, type Reponse } from '../engine/answer';
-import type { Question } from '../engine/questions';
-import { F } from '../engine/registre';
+import { cleQuestion, type Question } from '../engine/questions';
+import { EX, F, SEQX } from '../engine/registre';
+import { genMini } from '../engine/series';
 import { competence, tirerExercice } from '../exerciseur/moteur';
 import { exoTableur } from '../tableur/exercices';
 import type { FiliereId } from '../data/filieres';
@@ -15,6 +16,10 @@ export type ItemDm =
   | { type: 'competence'; competence: string; lv: number; points: number }
   /** question d'une série de séance (exercice de la séquence) */
   | { type: 'serie'; serie: string; i: number; points: number }
+  /** question k d'un petit exercice de la séquence (plusieurs questions sur une même situation) */
+  | { type: 'exercice'; serie: string; lv: number; source: 'serie' | 'filiere'; c: number; k: number; points: number }
+  /** question k d'un problème ; « * » dans l'identifiant : la filière de la classe */
+  | { type: 'probleme'; pb: string; k: number; points: number }
   /** exercice à faire avec le tableur intégré */
   | { type: 'tableur'; exo: string; lv: number; points: number };
 
@@ -77,19 +82,61 @@ export interface QuestionDm {
   item: ItemDm;
   question: Question;
   titre: string;
+  /** questions d'un même exercice : situation commune et questions qui précèdent */
+  groupe?: string;
+  intro?: string;
+  introFig?: string;
+  precedentes?: Question[];
+  aides?: string[];
 }
+
+/** Questions d'un même exercice : même groupe, donc même situation et mêmes nombres. */
+export const groupeItem = (it: ItemDm): string | undefined =>
+  it.type === 'exercice' ? `${it.serie}:${it.lv}:${it.source}:${it.c}` : it.type === 'probleme' ? it.pb : undefined;
+/** Identité d'une question : sert à ne pas l'ajouter deux fois. */
+export const cleItem = (it: ItemDm): string => {
+  const { points: _p, ...reste } = it;
+  return JSON.stringify(reste);
+};
+export const problemeDe = (pb: string, filiere: string) => EX[pb.replace('*', filiere)] || EX[pb.replace('*', 'commun')];
 
 const titreItem = (it: ItemDm): string => {
   if (it.type === 'competence') return competence(it.competence)?.titre || it.competence;
   if (it.type === 'tableur') return exoTableur(it.exo)?.titre || it.exo;
-  return 'Exercice de la séquence';
+  if (it.type === 'probleme') return problemeDe(it.pb, 'commun')?.t || 'Problème';
+  return SEQX[it.serie]?.t || 'Exercice de la séquence';
 };
 
 /** Sujet exact d'un élève : même graine = mêmes énoncés, pour l'élève comme pour le professeur. */
 export function sujetDm(dm: Devoir, eleveId: string, filiere: FiliereId | string): QuestionDm[] {
   const g = graineDm(dm, eleveId);
+  const vus = new Set<string>();
+  const exercices = new Map<string, { i: string; f?: string; q: Question[]; a: string[][] }>();
   return dm.items.map((item, k) => {
-    const graine = `${g}:${k}`;
+    const graine = `${g}:${k}`, titre = titreItem(item), groupe = groupeItem(item);
+    if (item.type === 'exercice' || item.type === 'probleme') {
+      let e = exercices.get(groupe!);
+      if (!e) {
+        const tirer = (graineEx: string) => {
+          if (item.type === 'exercice') {
+            const z = genMini(item.serie, item.lv, filiere, item.source, item.c, graineEx);
+            return { i: z.i, f: z.f, q: z.q.map((b) => b.q), a: z.q.map((b) => b.a) };
+          }
+          const p = problemeDe(item.pb, filiere);
+          if (!p) throw new Error(`problème inconnu : ${item.pb}`);
+          const z = avecGraine(graineEx, () => p.make());
+          return { i: z.intro, q: z.parts, a: z.parts.map((): string[] => []) };
+        };
+        e = tirer(`${g}:${groupe}`);
+        // deux exercices ne posent jamais la même question avec les mêmes nombres
+        for (let n = 1; n < 30 && e.q.some((q) => vus.has(cleQuestion(q))); n++) e = tirer(`${g}:${groupe}:${n}`);
+        e.q.forEach((q) => vus.add(cleQuestion(q)));
+        exercices.set(groupe!, e);
+      }
+      const question = e.q[item.k];
+      if (!question) throw new Error(`question inconnue : ${groupe}#${item.k}`);
+      return { k, item, question, titre: item.type === 'probleme' ? problemeDe(item.pb, filiere).t : titre, groupe, intro: e.i, introFig: e.f, precedentes: e.q.slice(0, item.k), aides: e.a[item.k] };
+    }
     let question: Question;
     if (item.type === 'competence') {
       const c = competence(item.competence);
@@ -103,8 +150,11 @@ export function sujetDm(dm: Devoir, eleveId: string, filiere: FiliereId | string
       const f = F[item.serie]?.[item.i];
       if (!f) throw new Error(`question inconnue : ${item.serie}#${item.i}`);
       question = avecGraine(graine, () => f());
+      // deux formes voisines peuvent tomber sur le même énoncé : la seconde est tirée à nouveau
+      for (let n = 1; vus.has(cleQuestion(question)) && n < 30; n++) question = avecGraine(`${graine}:${n}`, () => f());
+      vus.add(cleQuestion(question));
     }
-    return { k, item, question, titre: titreItem(item) };
+    return { k, item, question, titre };
   });
 }
 
@@ -122,9 +172,16 @@ export const essaisRestants = (dm: Devoir, c: Copie, k: number): number => {
   return r?.ok ? 0 : dm.essais - (r?.essais.length || 0);
 };
 
+/**
+ * Dans un exercice à plusieurs questions, une question s'ouvre quand les précédentes sont terminées :
+ * son énoncé peut rappeler leurs résultats.
+ */
+export const questionOuverte = (dm: Devoir, sujet: QuestionDm[], c: Copie, k: number): boolean =>
+  c.statut === 'rendu' || !sujet[k]?.groupe || sujet.every((q, j) => j >= k || q.groupe !== sujet[k].groupe || essaisRestants(dm, c, j) <= 0);
+
 /** Enregistre un essai (refusé s'il n'en reste plus ou si la copie est rendue). */
 export function repondre(dm: Devoir, sujet: QuestionDm[], c: Copie, k: number, rep: Reponse, maintenant: string): { copie: Copie; ok: boolean; accepte: boolean; near?: string } {
-  if (c.statut === 'rendu' || essaisRestants(dm, c, k) <= 0) return { copie: c, ok: !!c.reponses[k]?.ok, accepte: false };
+  if (c.statut === 'rendu' || essaisRestants(dm, c, k) <= 0 || !questionOuverte(dm, sujet, c, k)) return { copie: c, ok: !!c.reponses[k]?.ok, accepte: false };
   const v = juger(sujet[k].question, rep, { tolerance: dm.tolerance || undefined });
   const prec = c.reponses[k] || { essais: [], ok: false, part: 0 };
   const r: ReponseItem = { essais: [...prec.essais, rep], ok: v.ok, part: Math.max(prec.part, v.part) };

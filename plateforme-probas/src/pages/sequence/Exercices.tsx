@@ -11,6 +11,7 @@ import { Etoile, Fin } from '../../components/Mascotte';
 function Niveaux({ c, k }: { c: CtxSequence; k: number }) {
   const a = useApp();
   return (
+    <>
     <div className="niveaux">
       {[1, 2, 3].map((lv) => {
         const p = a.prog<ProgSerie>(cleProgression.serie(c.sid, k, lv));
@@ -27,6 +28,14 @@ function Niveaux({ c, k }: { c: CtxSequence; k: number }) {
         );
       })}
     </div>
+    {a.apercu && (
+      <p className="mt-5 text-center">
+        <Link className="btn sec" to={`/prof/dm/nouveau?sequence=${c.sid}&partie=${k}`}>
+          Donner ces exercices en DM
+        </Link>
+      </p>
+    )}
+    </>
   );
 }
 

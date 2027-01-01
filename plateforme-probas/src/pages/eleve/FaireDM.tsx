@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
-import { corrigeVisible, essaisRestants, noter, nouvelleCopie, rendre, repondre, sujetDm, type Copie, type Devoir } from '../../dm/devoirs';
+import { corrigeVisible, essaisRestants, noter, nouvelleCopie, questionOuverte, rendre, repondre, sujetDm, type Copie, type Devoir } from '../../dm/devoirs';
 import QuestionView from '../../components/QuestionView';
 import MathText from '../../components/MathText';
+import { Bulle } from '../../components/Mascotte';
 import Chargement from '../../components/Chargement';
 import { nf } from '../../engine/format';
 
@@ -64,17 +65,29 @@ export default function FaireDM() {
         {sujet.map((x, i) => {
           const r = copie.reponses[i];
           return (
-            <button key={i} type="button" onClick={() => setK(i)} className={k === i ? 'actif' : ''}>
+            <button key={i} type="button" data-ferme={questionOuverte(dm, sujet, copie, i) ? undefined : ''} onClick={() => setK(i)} className={k === i ? 'actif' : ''}>
               Question {i + 1}
               <span className="block text-sm font-normal">{r ? (corrige ? (r.ok ? 'juste' : r.part ? 'en partie juste' : 'faux') : 'répondu') : `${x.item.points} pt${x.item.points > 1 ? 's' : ''}`}</span>
             </button>
           );
         })}
       </nav>
-      {q && (
+      {q && !questionOuverte(dm, sujet, copie, k) && (
+        <div className="colonne">
+          <Bulle humeur="reflechit">Cette question fait partie d&apos;un exercice. Elle s&apos;ouvre quand les questions précédentes de l&apos;exercice sont terminées.</Bulle>
+          <button type="button" className="btn mt-3" onClick={() => setK(sujet.findIndex((x, j) => x.groupe === q.groupe && essaisRestants(dm, copie, j) > 0))}>
+            Aller à la question à faire
+          </button>
+        </div>
+      )}
+      {q && questionOuverte(dm, sujet, copie, k) && (
         <QuestionView
           key={`${k}:${copie.devoirId}`}
           q={q.question}
+          intro={q.intro}
+          introFig={q.introFig}
+          precedentes={q.precedentes}
+          aides={q.aides}
           numero={`Question ${k + 1} : ${q.titre}`}
           essais={dm.essais}
           lectureSeule={rendue || essaisRestants(dm, copie, k) <= 0}

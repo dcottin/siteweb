@@ -119,4 +119,39 @@ test.describe('parcours professeur (mode démo)', () => {
     await sansDebordement(page);
     expect(E).toEqual([]);
   });
+
+  test('donner les exercices d’une séquence en DM, puis les faire côté élève', async ({ page }) => {
+    const E = surveillerErreurs(page);
+    await connecter(page, 'Professeur');
+    await page.goto('/#/sequence/premiere-k0/exercices/0');
+    await page.getByRole('link', { name: 'Donner ces exercices en DM' }).click();
+    const choix = page.getByTestId('choix-exercices');
+    await choix.getByLabel('Niveau', { exact: true }).selectOption('2');
+    await choix.locator('li').filter({ hasText: 'Exercice à plusieurs questions' }).first().getByRole('checkbox').check();
+    await choix.locator('li').first().getByRole('checkbox').check();
+    await choix.getByRole('button', { name: /Ajouter \d+ questions au DM/ }).click();
+    await expect(choix.getByText('Dans le DM : décocher pour le retirer')).toHaveCount(2);
+    await sansDebordement(page);
+    await page.getByLabel('Titre').fill('Suites : exercices');
+    await page.locator('form label').filter({ hasText: /^1/ }).getByRole('checkbox').first().check();
+    await page.getByRole('button', { name: 'Aperçu d’un sujet' }).click();
+    await sansDebordement(page);
+    await page.getByRole('button', { name: 'Enregistrer le DM' }).click();
+    await expect(page.getByTestId('suivi-dm')).toBeVisible();
+
+    await page.getByRole('button', { name: /Déconnexion/ }).click();
+    await page.goto('/#/connexion');
+    await page.getByTestId('comptes-demo').getByRole('button', { name: 'Élève de Première' }).click();
+    await expect(page).toHaveURL(/#\/eleve$/);
+    await page.goto('/#/dm');
+    await page.getByTestId('dm-eleve').filter({ hasText: 'Suites : exercices' }).click();
+    await expect(page.locator('.question').first()).toBeVisible();
+    await sansDebordement(page);
+    await page.getByRole('button', { name: /^Question 3/ }).click();
+    await expect(page.getByText(/s’ouvre quand les questions précédentes|s'ouvre quand les questions précédentes/)).toBeVisible();
+    await page.getByRole('button', { name: 'Aller à la question à faire' }).click();
+    await expect(page.locator('.question').first()).toBeVisible();
+    await sansDebordement(page);
+    expect(E).toEqual([]);
+  });
 });
