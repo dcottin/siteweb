@@ -80,6 +80,8 @@ function convertir(s: string): string {
       .replace(/⩾/g, '≥')
       .replace(/⩽/g, '≤')
   )
+    // une fraction courte après « aux », « de », « : »… ne passe jamais seule à la ligne
+    .replace(/([a-zà-ÿ]{1,4}|[:=≈×−+]) (<span class="frc"><span>[^<]{1,6}<\/span><span>[^<]{1,6}<\/span><\/span>)/gi, '$1\u00a0$2')
     .replace(/ ([≥≤]) /g, '\u00a0$1\u00a0')
     .replace(/\(([^()<>;]{1,6}) ; ([^()<>;]{1,6})\)/g, '($1\u00a0;\u00a0$2)')
     .replace(/\((<i class="v">[nx]<\/i>)[\s\u00a0]−[\s\u00a0]1\)/g, '<span class="nw">($1 − 1)</span>');

@@ -341,7 +341,7 @@ import { nf, rnd, arbreFig } from './content';
         h: 186,
         d: (v?: any) => {
           const r: any = rO();
-          return patron(v) + r.g + trace(cf(r, V3, 0, 6), 1, K[1], 3.5) + ci(r.X(v), r.Y(V3(v)), 7, K[2]);
+          return `<g transform="translate(-6 14) scale(.86)">${patron(v)}</g>` + r.g + trace(cf(r, V3, 0, 6), 1, K[1], 3.5) + ci(r.X(v), r.Y(V3(v)), 7, K[2]);
         },
         b: (v?: any) => `Côté <4:${nf(v)} cm> : volume <2:${nf(rnd(V3(v), 1))} cm³>`,
         ok: (v?: any) => v === 2,

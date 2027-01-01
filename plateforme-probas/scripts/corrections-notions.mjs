@@ -8,6 +8,8 @@ export const CORRECTIONS = {
   ]],
   // nom de l'axe vertical écrit à droite de la flèche, sans la recouvrir
   film: [['tt(ay + 14, Y(y1) - 4, yn, K[0], 13)', "tt(ay + 11, Y(y1) - 4, yn, K[0], 13, 1, 'start')"]],
+  // patron réduit pour ne pas toucher les graduations
+  vis3: [['return patron(v) + r.g', 'return `<g transform="translate(-6 14) scale(.86)">${patron(v)}</g>` + r.g']],
   // contextes déjà pris dans les séquences de Dc (coffre, cartes, camping) remplacés
   col2: [
     ["Un coffre s\\'ouvre avec trois nombres.", "Un cadenas s\\'ouvre avec trois nombres."],
