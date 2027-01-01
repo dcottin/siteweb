@@ -25,3 +25,11 @@ Branche : `feat/react-tous-chapitres` (dossier `plateforme-probas/`). `main` et 
 - Terminale k=6 (vecteurs du plan et de l'espace), k=7 (trigonométrie), k=8 (algorithmique et programmation).
 - Figures à régler : cercle trigonométrique, vecteurs, solides, traces de programmes Python. Les programmes sont lus et complétés, ils ne sont pas exécutés.
 - Contrôles : Vitest et build au vert ; écrans relus à 360 et 1280 px.
+
+## Lot 4 : collège et automatismes du brevet
+
+- 6e k=0 à 7, 5e k=0 à 9, 4e k=0 à 7, 3e k=0 à 8 : 35 chapitres au format séquence complet, contextes neutres, aucune déclinaison par filière, aucun nombre négatif en 6e.
+- Onglet « Automatismes du brevet » : 42 automatismes en 6 thèmes. Chaque automatisme a son activité, son cours et ses exercices sur 3 niveaux. Il n'y a ni contrôle des prérequis, ni problèmes, ni jeux, ni bilan dans cet onglet.
+- Chaque chapitre et chaque thème s'active ou se masque par classe dans l'espace professeur.
+- Sur téléphone, le dernier mot d'une phrase ne reste plus seul sur sa ligne (tous les chapitres).
+- Contrôles : Vitest 652 tests au vert, build sans erreur ; écrans relus à 360 et 1280 px.

@@ -84,7 +84,9 @@ function convertir(s: string): string {
     .replace(/([a-zà-ÿ’']{1,12}|[:=≈×−+])[ \u00a0](<span class="frc"><span>[^<]{1,6}<\/span><span>[^<]{1,6}<\/span><\/span>[.,]?)/gi, '<span class="nw">$1\u00a0$2</span>')
     .replace(/ ([≥≤]) /g, '\u00a0$1\u00a0')
     .replace(/\(([^()<>;]{1,6})[ \u00a0];[ \u00a0]([^()<>;]{1,6})\)/g, '($1\u00a0;\u00a0$2)')
-    .replace(/\((<i class="v">[nx]<\/i>)[\s\u00a0]−[\s\u00a0]1\)/g, '<span class="nw">($1 − 1)</span>');
+    .replace(/\((<i class="v">[nx]<\/i>)[\s\u00a0]−[\s\u00a0]1\)/g, '<span class="nw">($1 − 1)</span>')
+    // le dernier mot d'une phrase ne reste jamais seul sur sa ligne
+    .replace(/(?<=[^<>]{14}) ([^\s<>]{1,11})(?=$|<br>)/g, '\u00a0$1');
   if (memo.size > 3000) memo.clear();
   memo.set(s, out);
   return out;

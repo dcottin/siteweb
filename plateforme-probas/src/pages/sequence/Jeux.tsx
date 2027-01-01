@@ -48,7 +48,7 @@ function MotsCroises({ lex, onGagne }: { lex: Mot[]; onGagne: () => void }) {
                 .filter((p) => p.v === v)
                 .map((p) => (
                   <li key={p.k}>
-                    <b>{p.n}.</b> {p.d} <span className="text-slate-500">({p.k.length} lettres)</span>
+                    <b>{p.n}.</b> {p.d} <span className="text-slate-500">({p.k.length}&nbsp;lettres)</span>
                   </li>
                 ))}
             </ul>

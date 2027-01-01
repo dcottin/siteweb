@@ -553,7 +553,7 @@ p.lbl {
 .avance + .grid > :first-child > * {
   margin-top: 0;
 }
-.question-texte {
+body {
   text-wrap: pretty;
 }
 .titre-etape {
