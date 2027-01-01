@@ -1,4 +1,7 @@
 // « Ma boussole d'orientation » : interface élève et espace professeur.
+// Page gardée en mémoire par le navigateur avec des fichiers plus récents : la recharger une fois (même numéro que dans index.html).
+const OR_V = '20270101c';
+if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.replace(location.pathname + '?maj=' + OR_V + location.hash); throw new Error('rechargement'); }
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const app = $('#app');
@@ -102,7 +105,7 @@
             <button class="btn" type="submit">${mode === 'new' ? 'Créer mon compte' : 'Me connecter'}</button>
           </form>
         </div>
-        <p class="liens"><a href="#/formations">Voir les formations du Pas-de-Calais</a> · <a href="#/donnees">Mes données personnelles</a> · <a href="#/prof">Espace professeur</a></p>
+        <p class="liens"><a href="#/formations">Voir les formations autour de chez moi</a> · <a href="#/donnees">Mes données personnelles</a> · <a href="#/prof">Espace professeur</a></p>
       </section>`, { noNav: true });
     app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => viewLogin(b.dataset.m));
     $('#f').onsubmit = async e => {
@@ -140,7 +143,7 @@
       <ol class="etapes">${OR.ETAPES.map((x, i) => `
         <li><a href="#/etape/${x.id}" class="etape ${e[x.id].done ? 'ok' : ''}"><span class="num">${e[x.id].done ? '✓' : i + 1}</span><span class="em">${x.emoji}</span>
           <span class="txt"><b>${x.nom}</b><small>${x.court}</small>${barre(e[x.id].pct)}</span></a></li>`).join('')}</ol>
-      <h2>Près de chez moi</h2><a class="carte echeance" href="#/formations"><b>📍 Les formations du Pas-de-Calais</b><span>Chercher un lycée, une MFR ou un CFA, et noter les portes ouvertes.</span></a>
+      <h2>Près de chez moi</h2><a class="carte echeance" href="#/formations"><b>📍 Les formations autour de chez moi</b><span>Choisir une ville et un rayon en km, puis noter les portes ouvertes.</span></a>
       ${next ? `<h2>Prochaine échéance</h2><a class="carte echeance" href="#/calendrier"><b>${esc(next.quand)}</b><span>${esc(next.quoi)}</span></a>` : ''}
       <p class="liens"><a href="#/donnees">Mes données</a> · <button class="lien" id="out">Me déconnecter</button></p>`, { tab: 'home' });
     $('#out').onclick = () => { flush(); logout(); };
@@ -365,67 +368,107 @@
     app.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn + 1));
   }
 
-  // ---------- Formations du Pas-de-Calais ----------
+  // ---------- Formations autour d'une ville ----------
   let prefill = null;
-  const FF = { dom: '', ville: '', type: '', q: '' };
+  const FF = { dom: '', com: null, r: 20, type: '', q: '', vue: 'e' };
+  try { const m = JSON.parse(localStorage.getItem('or_ville') || 'null'); if (m) { FF.com = COM62.find(c => c[0] === m.n) || null; FF.r = m.r || 20; } } catch (e) { /* stockage indisponible */ }
+  const memoVille = () => { try { localStorage.setItem('or_ville', JSON.stringify(FF.com ? { n: FF.com[0], r: FF.r } : null)); } catch (e) { /* idem */ } };
   const maj1 = t => t.charAt(0).toUpperCase() + t.slice(1);
   const nomEtab = e => e.n.includes(e.v) ? e.n : e.n + ', ' + e.v;
-  const sansAccent = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
-  const etabs62 = dom => OR62.e.filter(e => e.s.concat(e.a).some(([i]) => OR62.f[i].k === dom));
-  const villes62 = [...new Set(OR62.e.map(e => e.v))].sort((a, b) => a.localeCompare(b, 'fr'));
-  const centre = v => { const l = OR62.e.filter(e => e.v === v); return [0, 1].map(k => l.reduce((t, e) => t + e.g[k], 0) / l.length); };
+  const sansAccent = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[-’']/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte');
+  const etabs62 = dom => OR62.e.filter(e => e.dep === '62' && e.s.concat(e.a).some(([i]) => OR62.f[i].k === dom));
   const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 111.2 * Math.cos(a[0] * Math.PI / 180));
+  const autour = () => FF.com ? OR62.e.map(e => ({ e, d: km([FF.com[2], FF.com[3]], e.g) })).filter(x => x.d <= FF.r).sort((x, y) => x.d - y.d)
+    : OR62.e.filter(e => e.dep === '62').map(e => ({ e, d: 0 })).sort((x, y) => x.e.v.localeCompare(y.e.v, 'fr'));
+  const kmTexte = d => FF.com ? (d < 1 ? 'moins de 1 km' : 'environ ' + Math.round(d) + ' km') : '';
   const aujourdhui = () => new Date().toLocaleDateString('fr-CA');
   const poFutures = e => e.j.filter(j => (j.f || j.d) >= aujourdhui());
   const poTexte = j => (j.f ? 'du ' + frDate(j.d) + ' au ' + frDate(j.f) : frDate(j.d)) + (j.h ? ', ' + j.h : '') + (j.t ? ' (' + esc(j.t) + ')' : '');
+  const de = v => /^Le /.test(v) ? 'du ' + v.slice(3) : /^Les /.test(v) ? 'des ' + v.slice(4) : /^[AEIOUYHÉÈÊ]/i.test(v) ? 'd’' + v : 'de ' + v;
+  const plur = (n, m) => n + ' ' + m + (n > 1 ? 's' : '');
   const enTete62 = t => `<div class="onglets"><button class="${t === 'f' ? 'on' : ''}" onclick="location.hash='#/formations'">Formations</button><button class="${t === 'p' ? 'on' : ''}" onclick="location.hash='#/formations/portes-ouvertes'">Portes ouvertes</button></div>`;
-  const source62 = '<p class="aide">Sources : Onisep (décembre 2026) et catalogue national de l\u2019apprentissage (janvier 2027). Les formations de la rentrée 2027 peuvent encore changer : vérifier auprès de l\u2019établissement.</p>';
+  const source62 = '<p class="aide">Distances à vol d’oiseau : par la route, le trajet est plus long. Sources : Onisep (décembre 2026) et catalogue national de l’apprentissage (janvier 2027). Les formations de la rentrée 2027 peuvent encore changer : vérifier auprès de l’établissement.</p>';
+  const RAYONS = [5, 10, 15, 20, 25, 30, 40, 50];
+  const zoneVille = () => `<div class="rayon"><label>Autour de quelle ville ?<input id="f-ville" autocomplete="off" maxlength="50" value="${FF.com ? esc(FF.com[0]) : ''}" placeholder="Nom ou code postal"></label>
+    <label>Rayon<select id="f-rayon">${RAYONS.map(r => `<option value="${r}" ${FF.r === r ? 'selected' : ''}>${r} km</option>`).join('')}</select></label></div><div id="sugg" class="sugg"></div>`;
+  function brancheVille(go) {
+    const inp = $('#f-ville'), box = $('#sugg');
+    const choisir = c => { FF.com = c; memoVille(); inp.value = c ? c[0] : ''; box.innerHTML = ''; go(); };
+    const trouver = () => { const q = sansAccent(inp.value.trim()); if (!q) return []; const t = COM62.map(c => [sansAccent(c[0]), c]); return t.filter(x => x[0] === q).concat(t.filter(x => x[0] !== q && (x[0].startsWith(q) || x[1][1].split(' ').some(p => p.startsWith(q)))), t.filter(x => !x[0].startsWith(q) && x[0].includes(' ' + q))).map(x => x[1]).slice(0, 6); };
+    inp.oninput = () => {
+      if (!inp.value.trim()) return choisir(null);
+      const l = trouver();
+      box.innerHTML = l.map((c, i) => `<button type="button" data-c="${i}">${esc(c[0])} <small>${esc(c[1].split(' ')[0])}</small></button>`).join('') || '<p class="aide">Aucune commune du Pas-de-Calais ne correspond.</p>';
+      box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => choisir(l[+b.dataset.c]));
+    };
+    inp.onfocus = () => inp.select();
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const l = trouver(); if (l.length) { choisir(l[0]); inp.blur(); } } };
+    $('#f-rayon').onchange = e => { FF.r = +e.target.value; memoVille(); go(); };
+  }
   function viewFormations(h) {
     if (h && h[1] === 'domaine' && famille(h[2])) { Object.assign(FF, { dom: h[2], q: '' }); history.replaceState(null, '', '#/formations'); }
-    shell('📍 Les formations du Pas-de-Calais', `${enTete62('f')}
-      <div class="carte form filtre62">
-        <label>Domaine<select id="f-dom"><option value="">Tous les domaines</option>${OR.toutes().filter(f => etabs62(f.id).length).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(f => `<option value="${f.id}" ${FF.dom === f.id ? 'selected' : ''}>${esc(f.nom)}</option>`).join('')}</select></label>
-        <label>Ville la plus proche de chez moi<select id="f-ville"><option value="">Toutes les villes</option>${villes62.map(v => `<option ${FF.ville === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
-        <label>Chercher un mot<input id="f-q" type="search" maxlength="40" value="${esc(FF.q)}" placeholder="Exemple : coiffure, CAP cuisine, Béthune"></label>
+    const doms = OR.toutes().filter(f => OR62.f.some(x => x.k === f.id)).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+    shell('📍 Les formations autour de chez moi', `${enTete62('f')}
+      <div class="carte form filtre62">${zoneVille()}
+        <label>Domaine<select id="f-dom"><option value="">Tous les domaines</option>${doms.map(f => `<option value="${f.id}" ${FF.dom === f.id ? 'selected' : ''}>${esc(f.nom)}</option>`).join('')}</select></label>
+        <label>Chercher un mot<input id="f-q" type="search" maxlength="40" value="${esc(FF.q)}" placeholder="Exemple : coiffure"></label>
         <div class="chips">${[['', 'Tout'], ['s', '🏫 Au lycée ou en MFR'], ['a', '🤝 En apprentissage']].map(([k, t]) => `<button class="chip ${FF.type === k ? 'on' : ''}" data-ty="${k}">${t}</button>`).join('')}</div>
-      </div><div id="res62" aria-live="polite"></div>${source62}`, { tab: 'form', back: S.me ? '' : '#/' });
+      </div>
+      <div class="onglets vue62">${[['e', 'Par établissement'], ['f', 'Par formation']].map(([k, t]) => `<button data-vue="${k}" class="${FF.vue === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div id="res62" aria-live="polite"></div>${source62}`, { tab: 'form', back: S.me ? '' : '#/' });
+    const lienF = i => `<a target="_blank" rel="noopener" href="https://www.onisep.fr/http/redirection/formation/slug/${OR62.f[i].u}">${esc(maj1(OR62.f[i].n))}</a>`;
+    const plus = (e, i, st) => S.me ? ` <button class="chip petit" data-v="${esc(e.id)}|${i}|${st}">＋ vœu</button>` : '';
     const go = () => {
-      const mots = sansAccent(FF.q).split(/\s+/).filter(Boolean), c = FF.ville ? centre(FF.ville) : null;
-      const list = OR62.e.map(e => {
-        const ok = ([i]) => { const f = OR62.f[i], t = sansAccent(f.n + ' ' + nomEtab(e) + ' ' + e.t + ' ' + famille(f.k).nom); return (!FF.dom || f.k === FF.dom) && mots.every(m => t.includes(m)); };
-        return { e, s: FF.type === 'a' ? [] : e.s.filter(ok), a: FF.type === 's' ? [] : e.a.filter(ok), d: c ? km(c, e.g) : 0 };
-      }).filter(x => x.s.length + x.a.length).sort((x, y) => x.d - y.d || x.e.v.localeCompare(y.e.v, 'fr'));
-      const seul = FF.dom || mots.length;
-      const ligne = (e, st) => ([i, direct]) => `<li><a target="_blank" rel="noopener" href="https://www.onisep.fr/http/redirection/formation/slug/${OR62.f[i].u}">${esc(maj1(OR62.f[i].n))}</a>${direct && S.me ? ` <button class="chip petit" data-v="${e.id}|${i}|${st}">＋ vœu</button>` : ''}</li>`;
+      const mots = sansAccent(FF.q).split(/\s+/).filter(Boolean);
+      const list = autour().map(({ e, d }) => {
+        const ok = ([i]) => { const f = OR62.f[i]; if (FF.dom && f.k !== FF.dom) return false; const t = sansAccent(f.n + ' ' + nomEtab(e) + ' ' + e.t + ' ' + famille(f.k).nom); return mots.every(m => t.includes(m)); };
+        return { e, d, s: FF.type === 'a' ? [] : e.s.filter(ok), a: FF.type === 's' ? [] : e.a.filter(ok) };
+      }).filter(x => x.s.length + x.a.length);
+      const par = new Map();
+      list.forEach(({ e, d, s, a }) => [[s, 's'], [a, 'a']].forEach(([l, st]) => l.forEach(([i, direct]) => { if (!par.has(i)) par.set(i, []); par.get(i).push({ e, d, st, direct }); })));
+      const tout = FF.dom || mots.length;
+      const ligne = (e, st) => ([i, direct]) => `<li>${lienF(i)}${direct ? plus(e, i, st) : ''}</li>`;
       const bloc = (t, l, e, st) => l.length ? `<h4>${t}</h4><ul>${l.map(ligne(e, st)).join('')}</ul>` : '';
-      $('#res62').innerHTML = `<p><b>${list.length} établissement${list.length > 1 ? 's' : ''}</b>${c ? ', du plus proche au plus éloigné (distances à vol d\u2019oiseau)' : ''}</p>` + (list.map(({ e, s, a, d }) => `
-        <details class="carte etab" ${seul && list.length <= 12 ? 'open' : ''}><summary><span><b>${esc(e.n)}</b><small>${esc(e.v)}${c ? ' · ' + (e.v === FF.ville ? 'sur place' : 'environ ' + Math.max(1, Math.round(d)) + ' km') : ''} · ${esc(e.t)}${e.st ? ' · ' + e.st : ''}</small><small>${s.length + a.length} formation${s.length + a.length > 1 ? 's' : ''}</small></span></summary>
+      const ouEtab = (e, d) => esc(e.v) + (FF.com ? ' · ' + kmTexte(d) : '');
+      const vueE = () => list.map(({ e, s, a, d }) => `
+        <details class="carte etab" ${tout && list.length <= 12 ? 'open' : ''}><summary><span><b>${esc(e.n)}</b><small>${ouEtab(e, d)} · ${esc(e.t)}${e.st ? ' · ' + esc(e.st) : ''}</small><small>${plur(s.length + a.length, 'formation')}</small></span></summary>
           ${bloc('🏫 Élève, juste après la 3e', s.filter(x => x[1]), e, 's')}
           ${bloc('🏫 Élève, après une 2de professionnelle', s.filter(x => !x[1]), e, 's')}
           ${bloc('🤝 Apprenti, juste après la 3e', a.filter(x => x[1]), e, 'a')}
           ${bloc('🤝 Apprenti, après une 2de professionnelle ou un CAP', a.filter(x => !x[1]), e, 'a')}
           ${poFutures(e).length ? `<h4>🚪 Portes ouvertes</h4><ul>${poFutures(e).map(j => `<li>${poTexte(j)}</li>`).join('')}</ul>` : ''}
-          <p class="contact">${e.tel ? `<a href="tel:${e.tel.replace(/\s/g, '')}">📞 ${esc(e.tel)}</a>` : ''}${/^https?:/.test(e.w) ? `<a target="_blank" rel="noopener" href="${esc(e.w)}">🌐 Site internet</a>` : ''}${/^ENS/.test(e.id) ? `<a target="_blank" rel="noopener" href="https://www.onisep.fr/http/redirection/etablissement/slug/${e.id}">Fiche Onisep</a>` : ''}</p>
-        </details>`).join('') || '<p class="aide vide">Aucune formation trouvée. Essayer un autre mot ou enlever un filtre. Certaines formations existent seulement dans le Nord ou la Somme.</p>');
+          <p class="contact">${e.tel ? `<a href="tel:${esc(e.tel.replace(/\s/g, ''))}">📞 ${esc(e.tel)}</a>` : ''}${/^https?:/.test(e.w) ? `<a target="_blank" rel="noopener" href="${esc(e.w)}">🌐 Site internet</a>` : ''}${/^ENS/.test(e.id) ? `<a target="_blank" rel="noopener" href="https://www.onisep.fr/http/redirection/etablissement/slug/${e.id}">Fiche Onisep</a>` : ''}</p>
+        </details>`).join('');
+      const vueF = () => [['Juste après la 3e', x => x.direct], ['Après une 2de professionnelle ou un CAP', x => !x.direct]].map(([titre, filtre]) => {
+        const l = [...par].map(([i, x]) => [i, x.filter(filtre)]).filter(x => x[1].length).sort((x, y) => OR62.f[x[0]].n.localeCompare(OR62.f[y[0]].n, 'fr'));
+        return l.length ? `<h2>${titre} (${l.length})</h2>` + l.map(([i, x]) => `<details class="carte etab"><summary><span><b>${esc(maj1(OR62.f[i].n))}</b><small>${x.length > 1 ? x.length + ' possibilités' : '1 possibilité'}${FF.com ? ', la plus proche : ' + esc(x[0].e.v) + ' (' + kmTexte(x[0].d) + ')' : ''}</small></span></summary>
+          <ul>${x.map(({ e, d, st, direct }) => `<li>${esc(e.n)}, ${ouEtab(e, d)} · ${st === 's' ? '🏫 élève' : '🤝 apprenti'}${direct ? plus(e, i, st) : ''}</li>`).join('')}</ul><p class="contact"><a target="_blank" rel="noopener" href="https://www.onisep.fr/http/redirection/formation/slug/${OR62.f[i].u}">Fiche Onisep de la formation</a></p></details>`).join('') : '';
+      }).join('');
+      $('#res62').innerHTML = `<p><b>${plur(par.size, 'formation')} dans ${plur(list.length, 'établissement')}</b>${FF.com ? ', à ' + FF.r + ' km au plus ' + esc(de(FF.com[0])) + '.' : ' du Pas-de-Calais. Écrire une ville pour chercher autour de chez soi.'}</p>` + (list.length ? (FF.vue === 'f' ? vueF() : vueE()) : '<p class="aide vide">Aucune formation trouvée. Augmenter le rayon, essayer un autre mot ou enlever un filtre.</p>');
       app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
         const [id, i, st] = b.dataset.v.split('|'), e = OR62.e.find(x => x.id === id), n = OR62.f[i].n;
         prefill = { voie: /^CAP/.test(n) ? 'CAP' : '2de pro', formation: maj1(n), etab: nomEtab(e), statut: st === 'a' ? 'apprenti' : 'scolaire' };
         location.hash = '#/etape/voeux/new';
       });
     };
+    brancheVille(go);
     $('#f-dom').onchange = e => { FF.dom = e.target.value; go(); };
-    $('#f-ville').onchange = e => { FF.ville = e.target.value; go(); };
     $('#f-q').oninput = e => { FF.q = e.target.value; go(); };
-    app.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { FF.type = b.dataset.ty; app.querySelectorAll('[data-ty]').forEach(x => x.classList.toggle('on', x === b)); go(); });
+    const choix = (sel, cle, attr) => app.querySelectorAll(sel).forEach(b => b.onclick = () => { FF[cle] = b.dataset[attr]; app.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x === b)); go(); });
+    choix('[data-ty]', 'type', 'ty'); choix('[data-vue]', 'vue', 'vue');
     go();
   }
   function viewPO() {
-    const l = OR62.e.flatMap(e => poFutures(e).filter(j => !j.sup).map(j => ({ e, j }))).sort((a, b) => a.j.d.localeCompare(b.j.d) || a.e.v.localeCompare(b.e.v, 'fr'));
-    const mois = {}; l.forEach(x => (mois[x.j.d.slice(0, 7)] = mois[x.j.d.slice(0, 7)] || []).push(x));
     shell('🚪 Portes ouvertes', `${enTete62('p')}
-      <p class="consigne">Choisir au moins deux établissements à visiter avec sa famille. Vérifier la date sur le site de l\u2019établissement avant de se déplacer.</p>
-      ${Object.entries(mois).map(([m, x]) => `<h2>${maj1(new Date(m + '-15').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</h2>${x.map(({ e, j }) => `<div class="carte po"><b>${esc(e.n)}</b><small>${esc(e.v)} · ${esc(e.t)}</small><p>${maj1(poTexte(j))}</p>${/^https?:/.test(j.u || e.w) ? `<a target="_blank" rel="noopener" href="${esc(j.u || e.w)}">Site internet</a>` : ''}</div>`).join('')}`).join('') || '<p class="aide vide">Aucune date annoncée pour l\u2019instant.</p>'}
-      <p class="aide">Les établissements absents de cette liste n\u2019ont pas encore annoncé de date à l\u2019Onisep : les appeler ou regarder leur site.</p>${source62}`, { tab: 'form', back: S.me ? '' : '#/' });
+      <p class="consigne">Choisir au moins deux établissements à visiter avec sa famille. Vérifier la date sur le site de l’établissement avant de se déplacer.</p>
+      <div class="carte form filtre62">${zoneVille()}</div><div id="res62" aria-live="polite"></div>
+      <p class="aide">Les établissements absents de cette liste n’ont pas encore annoncé de date à l’Onisep : les appeler ou regarder leur site.</p>${source62}`, { tab: 'form', back: S.me ? '' : '#/' });
+    const go = () => {
+      const l = autour().flatMap(({ e, d }) => poFutures(e).filter(j => !j.sup).map(j => ({ e, j, d }))).sort((a, b) => a.j.d.localeCompare(b.j.d) || a.d - b.d);
+      const mois = {}; l.forEach(x => (mois[x.j.d.slice(0, 7)] = mois[x.j.d.slice(0, 7)] || []).push(x));
+      $('#res62').innerHTML = `<p><b>${l.length} rendez-vous</b>${FF.com ? ' à ' + FF.r + ' km au plus ' + esc(de(FF.com[0])) : ' dans le Pas-de-Calais'}</p>` + (Object.entries(mois).map(([m, x]) => `<h2>${maj1(new Date(m + '-15').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</h2>${x.map(({ e, j, d }) => `<div class="carte po"><b>${esc(e.n)}</b><small>${esc(e.v)}${FF.com ? ' · ' + kmTexte(d) : ''} · ${esc(e.t)}</small><p>${maj1(poTexte(j))}</p>${/^https?:/.test(j.u || e.w) ? `<a target="_blank" rel="noopener" href="${esc(j.u || e.w)}">Site internet</a>` : ''}</div>`).join('')}`).join('') || '<p class="aide vide">Aucune date annoncée pour l’instant. Augmenter le rayon.</p>');
+    };
+    brancheVille(go); go();
   }
 
   // ---------- Calendrier ----------
