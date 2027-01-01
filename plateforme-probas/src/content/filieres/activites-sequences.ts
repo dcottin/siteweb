@@ -49,6 +49,11 @@ const regulier = (c: Metier) => {
   const r = c.rythme, u = Math.round((r.u1[0] + r.u1[1]) / 2), d = Math.round((r.r[0] + r.r[1]) / 2);
   return { u, d, r, phrase: r.phrase(u, d), V: (n: number) => u + (n - 1) * d, rang: r.rang, uni: r.u };
 };
+/** dessine les textes d'un schéma après ses traits */
+const devant = (svg: string) => {
+  const T = svg.match(/<text[\s\S]*?<\/text>/g) || [];
+  return svg.replace(/<text[\s\S]*?<\/text>/g, '').replace('</svg>', `${T.join('')}</svg>`);
+};
 const nuage = (V: number[], yn: string, xn: string, pas: number, y1: number, droite?: (x: number) => number) =>
   fig({ x1: V.length + 1, y1, px: 1, py: pas, xn, yn }, (X_, Y_) => (droite ? trait(X_, Y_, [[1, droite(1)], [V.length, droite(V.length)]], K[5], 2) : '') + V.map((v, k) => ci(X_(k + 1), Y_(v), 5, K[1])).join(''));
 const points = (n: number) => {
@@ -306,7 +311,8 @@ export const SEQUENCES: Record<string, Activite> = {
     return {
       t: 'Un choix de plus',
       s: `${z.intro} Il y a maintenant trois choix : ${E.map((e) => `${e.t} (${e.v.join(', ')})`).join(' ; ')}. Le choix est fait au hasard et toutes les possibilités ont la même chance.`,
-      f: arbD(E.map((e) => () => e.l)) + `<p>${legende(E)}</p>`,
+      // les mots longs passent devant les branches, avec un contour blanc
+      f: `<div class="mots-devant">${devant(arbD(E.map((e) => () => e.l)))}</div>` + `<p>${legende(E).replace(/ (mm|mL)\b/g, '\u00a0$1')}</p>`,
       q: [
         C('Pourquoi le tableau précédent ne suffit-il plus ?', 'Il a seulement deux entrées, et il y a trois choix', ['Il y a trop de lignes', 'Les possibilités n’ont plus la même chance', 'Il faudrait écrire des nombres décimaux'], 'Un choix se place en ligne, un autre en colonne. Il ne reste pas de place pour le troisième.', 'Compter les choix à faire.'),
         X('Suivre le schéma de gauche à droite, puis compter.', (h) => [`Branches au départ : ${h(n[0])}`, `Branches après chaque premier choix : ${h(n[1])}`, `Trajets complets : ${h(T)}`], `${n[0]} × ${n[1]} × ${n[2]} = ${T}`, 'Chaque trajet complet, de gauche à droite, donne une possibilité.'),
