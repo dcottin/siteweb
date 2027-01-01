@@ -1,0 +1,527 @@
+// « Ma boussole d'orientation » : interface élève et espace professeur.
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const app = $('#app');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const frDate = d => { if (!d) return ''; const x = new Date(d.length === 10 ? d + 'T12:00:00' : d); return isNaN(x) ? esc(d) : x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  const depuis = t => { if (!t) return 'jamais'; const m = Math.round((Date.now() - t) / 60000); if (m < 2) return 'à l\u2019instant'; if (m < 60) return 'il y a ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'il y a ' + h + ' h'; const j = Math.round(h / 24); return j === 1 ? 'hier' : 'il y a ' + j + ' jours'; };
+
+  let S = { sess: API.session(), me: null };
+  const D = () => S.me.data;
+
+  // ---------- Enregistrement automatique ----------
+  let tSave = null, saving = false, dirty = false;
+  function changed() {
+    dirty = true; setSaveState('…');
+    clearTimeout(tSave); tSave = setTimeout(flush, 700);
+  }
+  async function flush() {
+    if (!dirty || saving || !S.sess) return;
+    saving = true; dirty = false;
+    try { await API.saveMe(S.sess, D()); setSaveState('Enregistré ✓'); }
+    catch (e) { dirty = true; setSaveState('Non enregistré : ' + e.message, true); if (e.status === 401) return logout(); }
+    finally { saving = false; if (dirty) { clearTimeout(tSave); tSave = setTimeout(flush, 1500); } }
+  }
+  window.addEventListener('beforeunload', e => { if (dirty) { flush(); e.preventDefault(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  function setSaveState(t, bad) { const el = $('#save'); if (el) { el.textContent = t; el.classList.toggle('bad', !!bad); } }
+
+  function toast(t, bad) {
+    const el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = t; document.body.appendChild(el);
+    setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3100);
+  }
+
+  // ---------- Progression ----------
+  function scores(d) {
+    const sc = Object.fromEntries(Object.keys(OR.PROFILS).map(k => [k, 0]));
+    OR.GOUTS.forEach((g, i) => { const v = d.gouts && d.gouts[i]; if (typeof v === 'number') sc[g[0]] += v; });
+    return Object.entries(sc).map(([k, v]) => ({ k, v, pct: Math.round(v / 8 * 100) })).sort((a, b) => b.v - a.v);
+  }
+  function nGouts(d) { return d.gouts ? Object.keys(d.gouts).length : 0; }
+  function nQuiz(d) { return d.quiz ? Object.keys(d.quiz).length : 0; }
+  function etat(d) {
+    const g = nGouts(d), q = nQuiz(d), f = (d.favoris || []).length, dc = (d.decouvertes || []).length, v = (d.voeux || []).length;
+    return {
+      moi: { pct: Math.round((g + Math.min((d.qualites || []).length, 3) * 2) / (OR.GOUTS.length + 6) * 100), done: g === OR.GOUTS.length && (d.qualites || []).length >= 3 },
+      chemins: { pct: Math.round(((d.cheminsVus || []).length + q) / (OR.CHEMINS.length + OR.QUIZ.length) * 100), done: q === OR.QUIZ.length },
+      metiers: { pct: Math.min(100, Math.round(f / 3 * 100)), done: f >= 3 },
+      decouvertes: { pct: Math.min(100, dc * 50), done: dc >= 2 },
+      voeux: { pct: Math.min(100, Math.round(v / 3 * 100)), done: v >= 3 }
+    };
+  }
+  function suggestions(d) {
+    if (nGouts(d) < OR.GOUTS.length) return [];
+    const top = scores(d).slice(0, 2).map(x => x.k);
+    return OR.toutes().map(f => ({ f, m: f.p.reduce((t, p) => t + (p === top[0] ? 2 : p === top[1] ? 1 : 0), 0) })).filter(x => x.m > 0).sort((a, b) => b.m - a.m).map(x => x.f);
+  }
+  const famille = id => OR.toutes().find(f => f.id === id);
+  function calendrier(me) { try { const c = JSON.parse(me.calendar || ''); if (Array.isArray(c) && c.length) return c; } catch {} return OR.CALENDRIER; }
+
+  // ---------- Gabarits ----------
+  function shell(title, body, opts = {}) {
+    const nav = S.me && !opts.noNav ? `
+      <nav class="bas" aria-label="Menu">
+        <a href="#/" class="${opts.tab === 'home' ? 'on' : ''}"><span>🏠</span>Accueil</a>
+        <a href="#/calendrier" class="${opts.tab === 'cal' ? 'on' : ''}"><span>📅</span>Calendrier</a>
+        <a href="#/bilan" class="${opts.tab === 'bilan' ? 'on' : ''}"><span>📄</span>Ma fiche</a>
+      </nav>` : '';
+    app.innerHTML = `
+      <header class="haut"><a class="logo" href="#/">🧭 <b>Ma boussole</b><small>d\u2019orientation</small></a>
+        ${S.me && !location.hash.startsWith('#/prof') ? `<span class="qui">${esc(S.me.pseudo)}<span id="save" class="save"></span></span>` : ''}</header>
+      ${API.DEMO && !opts.noDemo ? '<div class="demo">Mode démo : les comptes restent sur cet appareil. Code de classe <b>DEMO3E</b> · espace professeur : <b>demo</b></div>' : ''}
+      <main class="${opts.wide ? 'large' : ''}">${opts.back ? `<a class="retour" href="${opts.back}">← Retour</a>` : ''}${title ? `<h1>${title}</h1>` : ''}${body}</main>${nav}`;
+    window.scrollTo(0, 0);
+  }
+  const barre = (pct, c) => `<div class="barre"><i style="width:${Math.max(0, Math.min(100, pct))}%;${c ? 'background:' + c : ''}"></i></div>`;
+  const chips = (list, sel, attr, max) => `<div class="chips">${list.map(x => `<button class="chip ${sel.includes(x) ? 'on' : ''}" data-${attr}="${esc(x)}" ${max ? `data-max="${max}"` : ''}>${esc(x)}</button>`).join('')}</div>`;
+  function bindChips(attr, key, max) {
+    app.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => {
+      const v = b.dataset[attr], arr = D()[key] = D()[key] || [];
+      const i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1); else { if (max && arr.length >= max) return toast('Maximum ' + max + ' choix : en retirer un d\u2019abord.'); arr.push(v); }
+      b.classList.toggle('on'); changed(); const c = $(`#n-${key}`); if (c) c.textContent = arr.length;
+    });
+  }
+
+  // ---------- Connexion ----------
+  function viewLogin(mode = 'new') {
+    shell('', `
+      <section class="accueil">
+        <div class="hero"><div class="big">🧭</div><h1>Ma boussole d\u2019orientation</h1>
+          <p>Un parcours en 5 étapes pour réfléchir à son avenir après la 3e : ses goûts, les formations, les métiers, les découvertes et les vœux.</p></div>
+        <div class="carte">
+          <div class="onglets"><button class="${mode === 'new' ? 'on' : ''}" data-m="new">Créer mon compte</button><button class="${mode === 'old' ? 'on' : ''}" data-m="old">J\u2019ai déjà un compte</button></div>
+          <form id="f" autocomplete="off">
+            <label>Code de la classe <small>(donné par le professeur)</small><input name="code" required maxlength="8" autocapitalize="characters" placeholder="Exemple : K7P2QX" value="${API.DEMO ? 'DEMO3E' : ''}"></label>
+            <label>Prénom et initiale du nom<input name="pseudo" required maxlength="24" placeholder="Exemple : Inès B."></label>
+            <label>Code secret à 4 chiffres<input name="pin" required inputmode="numeric" pattern="\\d{4}" maxlength="4" type="password" placeholder="••••"></label>
+            ${mode === 'new' ? '<p class="aide">Choisir un code facile à retenir, et ne le donner à personne. Ne pas écrire son nom de famille en entier.</p>' : ''}
+            <p class="erreur" id="err" role="alert"></p>
+            <button class="btn" type="submit">${mode === 'new' ? 'Créer mon compte' : 'Me connecter'}</button>
+          </form>
+        </div>
+        <p class="liens"><a href="#/donnees">Mes données personnelles</a> · <a href="#/prof">Espace professeur</a></p>
+      </section>`, { noNav: true });
+    app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => viewLogin(b.dataset.m));
+    $('#f').onsubmit = async e => {
+      e.preventDefault(); const f = new FormData(e.target), btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true; $('#err').textContent = '';
+      try {
+        const r = await (mode === 'new' ? API.register : API.login)(f.get('code').trim(), f.get('pseudo').trim(), f.get('pin').trim());
+        S.sess = { id: r.id, token: r.token }; API.setSession(S.sess); await loadMe(); location.hash = '#/';
+        route(); if (mode === 'new') toast('Compte créé. Bienvenue, ' + r.pseudo + ' !');
+      } catch (er) { $('#err').textContent = er.message; btn.disabled = false; }
+    };
+  }
+  async function loadMe() { S.me = await API.me(S.sess); S.me.data = S.me.data || {}; }
+  function logout() { S.sess = null; S.me = null; API.setSession(null); location.hash = '#/'; route(); }
+
+  // ---------- Accueil élève ----------
+  let lastMe = Date.now();
+  function refreshMeta() {
+    if (Date.now() - lastMe < 30000) return;
+    lastMe = Date.now();
+    API.me(S.sess).then(m => { const ch = m.comment !== S.me.comment || m.calendar !== S.me.calendar; Object.assign(S.me, { comment: m.comment, commentAt: m.commentAt, calendar: m.calendar, className: m.className }); if (ch && /^#?\/?$/.test(location.hash)) viewHome(); }).catch(() => {});
+  }
+  function viewHome() {
+    refreshMeta();
+    const d = D(), e = etat(d), cal = calendrier(S.me), fait = d.cal || {};
+    const next = cal.find(c => !fait[c.id]);
+    const nbDone = OR.ETAPES.filter(x => e[x.id].done).length;
+    const prochaine = OR.ETAPES.find(x => !e[x.id].done);
+    shell('', `
+      <p class="bonjour">Bonjour <b>${esc(S.me.pseudo.split(' ')[0])}</b> 👋 <span class="classe">${esc(S.me.className)}</span></p>
+      ${S.me.comment ? `<div class="message"><b>💌 Message du professeur</b><p>${esc(S.me.comment).replace(/\n/g, '<br>')}</p><small>${S.me.commentAt ? frDate(new Date(S.me.commentAt).toISOString().slice(0, 10)) : ''}</small></div>` : ''}
+      <div class="carte resume"><div><b>${nbDone} étape${nbDone > 1 ? 's' : ''} sur 5</b> terminée${nbDone > 1 ? 's' : ''}</div>${barre(nbDone / 5 * 100)}
+        ${prochaine ? `<a class="btn" href="#/etape/${prochaine.id}">Continuer : ${prochaine.nom}</a>` : '<p>🎉 Toutes les étapes sont faites. Relire <a href="#/bilan">ma fiche</a> avec ma famille.</p>'}</div>
+      <h2>Mon parcours</h2>
+      <ol class="etapes">${OR.ETAPES.map((x, i) => `
+        <li><a href="#/etape/${x.id}" class="etape ${e[x.id].done ? 'ok' : ''}"><span class="num">${e[x.id].done ? '✓' : i + 1}</span><span class="em">${x.emoji}</span>
+          <span class="txt"><b>${x.nom}</b><small>${x.court}</small>${barre(e[x.id].pct)}</span></a></li>`).join('')}</ol>
+      ${next ? `<h2>Prochaine échéance</h2><a class="carte echeance" href="#/calendrier"><b>${esc(next.quand)}</b><span>${esc(next.quoi)}</span></a>` : ''}
+      <p class="liens"><a href="#/donnees">Mes données</a> · <button class="lien" id="out">Me déconnecter</button></p>`, { tab: 'home' });
+    $('#out').onclick = () => { flush(); logout(); };
+  }
+
+  // ---------- Étape 1 : Qui suis-je ? ----------
+  function viewMoi(q) {
+    const d = D(); d.gouts = d.gouts || {};
+    const n = nGouts(d), N = OR.GOUTS.length;
+    if (n < N) {
+      let i = OR.GOUTS.findIndex((_, k) => !(k in d.gouts)); if (i < 0) i = 0;
+      const show = () => {
+        const g = OR.GOUTS[i];
+        shell('🪞 Qui suis-je ?', `
+          <p class="consigne">Lire chaque phrase, puis choisir la réponse qui correspond le mieux. Il n\u2019y a pas de bonne ou de mauvaise réponse.</p>
+          <div class="compteur">Phrase ${i + 1} sur ${N}</div>${barre((i) / N * 100)}
+          <div class="carte phrase"><p>${esc(g[1])}</p>
+            <div class="rep">${OR.REPONSES.map(r => `<button class="gros ${d.gouts[i] === r[1] ? 'on' : ''}" data-v="${r[1]}"><span>${r[2]}</span>${r[0]}</button>`).join('')}</div></div>
+          <div class="ligne"><button class="btn sec" id="prev" ${i === 0 ? 'disabled' : ''}>← Phrase précédente</button></div>`, { back: '#/' });
+        app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+          d.gouts[i] = +b.dataset.v; changed();
+          const nx = OR.GOUTS.findIndex((_, k) => k > i && !(k in d.gouts));
+          if (nx >= 0) { i = nx; show(); } else if (nGouts(d) === N) { viewMoi(); } else { i = OR.GOUTS.findIndex((_, k) => !(k in d.gouts)); show(); }
+        });
+        $('#prev').onclick = () => { if (i > 0) { i--; show(); } };
+      };
+      return show();
+    }
+    const sc = scores(d), top = sc.slice(0, 2), sug = suggestions(d).slice(0, 6);
+    shell('🪞 Qui suis-je ?', `
+      <h2>Mon profil</h2>
+      <p class="consigne">Voici ce qui ressort de mes réponses. Ce n\u2019est pas une décision : c\u2019est une piste pour explorer.</p>
+      <div class="profils">${top.map(x => { const P = OR.PROFILS[x.k]; return `<div class="carte profil" style="--c:${P.couleur}"><span class="em">${P.emoji}</span><b>${P.nom}</b><p>${P.phrase}</p></div>`; }).join('')}</div>
+      <div class="carte">${sc.map(x => { const P = OR.PROFILS[x.k]; return `<div class="score"><span>${P.emoji} ${P.nom}</span>${barre(x.pct, P.couleur)}</div>`; }).join('')}
+        <p><button class="lien" id="redo">Refaire le questionnaire</button></p></div>
+      <h2>Des familles de métiers à explorer</h2>
+      <div class="mini-fams">${sug.map(f => `<a href="#/metier/${f.id}" class="mini">${f.emoji} ${esc(f.nom)}</a>`).join('')}</div>
+      <h2>Mes qualités <small>(<span id="n-qualites">${(d.qualites || []).length}</span> / 5)</small></h2>
+      <p class="consigne">Choisir de 3 à 5 qualités. Demander aussi l\u2019avis d\u2019un proche.</p>
+      ${chips(OR.QUALITES, d.qualites || [], 'qual', 5)}
+      <h2>Les matières que je préfère</h2>${chips(OR.MATIERES, d.matieres || [], 'mat')}
+      <h2>Ce qui compte pour moi dans un futur métier</h2>${chips(OR.ENVIES, d.envies || [], 'env')}
+      <div class="ligne"><a class="btn" href="#/etape/chemins">Étape suivante : les chemins après la 3e →</a></div>`, { back: '#/' });
+    $('#redo').onclick = () => { if (confirm('Effacer mes réponses au questionnaire et recommencer ?')) { d.gouts = {}; changed(); viewMoi(); } };
+    bindChips('qual', 'qualites', 5); bindChips('mat', 'matieres'); bindChips('env', 'envies');
+  }
+
+  // ---------- Étape 2 : Les chemins ----------
+  function viewChemins() {
+    const d = D(); d.quiz = d.quiz || {}; d.cheminsVus = d.cheminsVus || [];
+    shell('🛤️ Les chemins après la 3e', `
+      <p class="consigne">Observer le schéma, puis ouvrir chacune des 4 cartes pour découvrir les voies possibles.</p>
+      <div class="carte schema" aria-label="Schéma des voies après la 3e">
+        <div class="col3e">3e</div>
+        <div class="voies">
+          <div class="voie" style="--c:#E8833A"><span>2de pro</span><span>1re pro</span><span>Tle pro</span><b>Bac pro</b><em>→ travail ou BTS</em></div>
+          <div class="voie" style="--c:#27AE60"><span>1re année CAP</span><span>2e année CAP</span><b>CAP</b><em>→ travail ou 1re pro</em></div>
+          <div class="voie" style="--c:#2F80ED"><span>2de GT</span><span>1re</span><span>Tle</span><b>Bac général ou techno</b><em>→ études</em></div>
+        </div>
+        <p class="note">Le CAP et le bac pro peuvent aussi se préparer en apprentissage.</p>
+      </div>
+      <div class="chemins">${OR.CHEMINS.map(c => `
+        <details class="carte chemin" style="--c:${c.couleur}" data-c="${c.id}" ${d.cheminsVus.includes(c.id) ? '' : ''}>
+          <summary><span class="em">${c.emoji}</span><span><b>${c.nom}</b><small>${c.duree}</small></span>${d.cheminsVus.includes(c.id) ? '<span class="vu">✓ lu</span>' : ''}</summary>
+          <p>${c.quoi}</p><ul>${c.points.map(p => `<li>${p}</li>`).join('')}</ul></details>`).join('')}</div>
+      <h2>Vrai ou faux ?</h2>
+      <p class="consigne">Répondre aux ${OR.QUIZ.length} affirmations pour vérifier ce qui a été compris.</p>
+      <div class="quiz">${OR.QUIZ.map((q, i) => {
+        const a = d.quiz[i], rep = typeof a === 'boolean';
+        return `<div class="carte vf ${rep ? (a === q[1] ? 'bon' : 'faux') : ''}" data-i="${i}"><p><b>${i + 1}.</b> ${q[0]}</p>
+          <div class="ligne"><button class="btn sec ${a === true ? 'on' : ''}" data-a="1" ${rep ? 'disabled' : ''}>Vrai</button><button class="btn sec ${a === false ? 'on' : ''}" data-a="0" ${rep ? 'disabled' : ''}>Faux</button></div>
+          ${rep ? `<p class="expl">${a === q[1] ? '✅ Bonne réponse.' : '❌ La bonne réponse est « ' + (q[1] ? 'Vrai' : 'Faux') + ' ».'} ${q[2].replace(/^(Vrai|Faux) : /, '').replace(/^./, c => c.toUpperCase())}</p>` : ''}</div>`; }).join('')}</div>
+      ${nQuiz(d) === OR.QUIZ.length ? '<p><button class="lien" id="redo">Recommencer le vrai ou faux</button></p>' : ''}
+      <div class="ligne"><a class="btn" href="#/etape/metiers">Étape suivante : explorer les métiers →</a></div>`, { back: '#/' });
+    app.querySelectorAll('details[data-c]').forEach(el => el.addEventListener('toggle', () => {
+      if (el.open && !d.cheminsVus.includes(el.dataset.c)) { d.cheminsVus.push(el.dataset.c); changed(); const s = el.querySelector('summary'); s.insertAdjacentHTML('beforeend', '<span class="vu">✓ lu</span>'); }
+    }));
+    app.querySelectorAll('.vf [data-a]').forEach(b => b.onclick = () => {
+      const i = +b.closest('.vf').dataset.i; d.quiz[i] = b.dataset.a === '1'; changed();
+      const y = window.scrollY; viewChemins(); window.scrollTo(0, y);
+    });
+    const r = $('#redo'); if (r) r.onclick = () => { d.quiz = {}; changed(); const y = window.scrollY; viewChemins(); window.scrollTo(0, y); };
+  }
+
+  // ---------- Étape 3 : Explorer les métiers ----------
+  function viewMetiers(filtre) {
+    const d = D(); d.favoris = d.favoris || [];
+    const sug = suggestions(d).map(f => f.id);
+    filtre = filtre || (sug.length ? 'sug' : 'tout');
+    let list = filtre === 'fav' ? OR.toutes().filter(f => d.favoris.includes(f.id)) : filtre === 'sug' ? sug.map(famille) : null;
+    const carte = f => `<div class="carte fam"><a href="#/metier/${f.id}" class="famlien"><span class="em">${f.emoji}</span><b>${esc(f.nom)}</b><small>${esc(f.quoi)}</small></a>
+      <button class="coeur ${d.favoris.includes(f.id) ? 'on' : ''}" data-f="${f.id}" aria-label="Ajouter aux favoris">${d.favoris.includes(f.id) ? '❤️' : '🤍'}</button></div>`;
+    shell('🧭 Explorer les métiers', `
+      <p class="consigne">Ouvrir les familles qui attirent l\u2019attention, puis toucher le cœur 🤍 pour garder au moins 3 favoris (<b id="n-fav">${d.favoris.length}</b> pour l\u2019instant).</p>
+      <div class="filtres">${[['sug', '✨ Pour moi'], ['tout', 'Toutes'], ['fav', '❤️ Mes favoris']].map(([k, t]) => `<button class="chip ${filtre === k ? 'on' : ''}" data-fi="${k}">${t}</button>`).join('')}</div>
+      ${filtre === 'sug' && !sug.length ? '<p class="aide">Terminer d\u2019abord le questionnaire de l\u2019<a href="#/etape/moi">étape 1</a> pour voir les suggestions.</p>' : ''}
+      ${list ? `<div class="fams">${list.map(carte).join('') || '<p class="aide">Aucun favori pour l\u2019instant.</p>'}</div>` : `
+        <h2>Les familles de métiers de la 2de pro</h2><p class="aide">En 2de pro, on découvre plusieurs métiers proches ; la spécialité se choisit à la fin de l\u2019année.</p>
+        <div class="fams">${OR.FAMILLES.map(carte).join('')}</div>
+        <h2>D\u2019autres domaines</h2><p class="aide">Ici, la spécialité se choisit directement dès l\u2019entrée en 2de pro ou en CAP.</p>
+        <div class="fams">${OR.HORS.map(carte).join('')}</div>`}
+      <div class="ligne"><a class="btn" href="#/etape/decouvertes">Étape suivante : mes découvertes →</a></div>`, { back: '#/' });
+    app.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => viewMetiers(b.dataset.fi));
+    app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { toggleFav(b.dataset.f); b.classList.toggle('on'); b.textContent = d.favoris.includes(b.dataset.f) ? '❤️' : '🤍'; $('#n-fav').textContent = d.favoris.length; });
+  }
+  function toggleFav(id) { const a = D().favoris = D().favoris || []; const i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); changed(); }
+  function viewMetier(id) {
+    const f = famille(id); if (!f) return viewMetiers();
+    const d = D(); d.favoris = d.favoris || []; d.notes = d.notes || {};
+    const fav = () => d.favoris.includes(id);
+    shell(`${f.emoji} ${esc(f.nom)}`, `
+      <p class="chapo">${esc(f.quoi)}</p>
+      ${f.note ? `<p class="alerte">ℹ️ ${esc(f.note)}</p>` : ''}
+      <button class="btn ${fav() ? 'sec' : ''}" id="fav">${fav() ? '❤️ Dans mes favoris' : '🤍 Ajouter à mes favoris'}</button>
+      <div class="carte"><h3>Des exemples de métiers</h3><p class="aide">Toucher un métier pour ouvrir sa fiche sur le site de l\u2019Onisep.</p>
+        <div class="chips">${f.metiers.map(m => `<a class="chip" target="_blank" rel="noopener" href="${OR.onisep(m.replace(/ \(.*\)$/, ''))}">${esc(m)} ↗</a>`).join('')}</div></div>
+      <div class="carte"><h3>Les spécialités de bac pro</h3><ul>${f.spe.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+        ${f.cap.length ? `<h3>Des CAP proches</h3><ul>${f.cap.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</div>
+      <div class="carte"><h3>Les profils qui correspondent à cette famille</h3><p>${f.p.map(p => OR.PROFILS[p].emoji + ' ' + OR.PROFILS[p].nom).join(' · ')}</p></div>
+      <label class="carte">Ce que j\u2019en pense, ou une question à poser<textarea id="note" rows="3" maxlength="500" placeholder="Exemple : je voudrais savoir si on travaille le samedi.">${esc(d.notes[id] || '')}</textarea></label>
+      <p class="aide">Les formations proposées changent selon les lycées : vérifier sur le site de l\u2019Onisep ou pendant les portes ouvertes.</p>`, { back: '#/etape/metiers' });
+    $('#fav').onclick = () => { toggleFav(id); viewMetier(id); };
+    $('#note').oninput = e => { d.notes[id] = e.target.value; changed(); };
+  }
+
+  // ---------- Étape 4 : Mes découvertes ----------
+  function viewDecouvertes(editId) {
+    const d = D(); d.decouvertes = d.decouvertes || [];
+    const typ = t => OR.DECOUVERTES.find(x => x[0] === t) || OR.DECOUVERTES[OR.DECOUVERTES.length - 1];
+    const ed = editId === 'new' ? { id: uid(), type: 'po', date: '', lieu: '', fait: '', appris: '', avis: null, envie: '' } : d.decouvertes.find(x => x.id === editId);
+    if (ed) {
+      shell(editId === 'new' ? '📓 Nouvelle découverte' : '📓 Modifier une découverte', `
+        <form id="fd" class="carte form">
+          <fieldset><legend>Type de découverte</legend><div class="chips">${OR.DECOUVERTES.map(t => `<label class="chip ${ed.type === t[0] ? 'on' : ''}"><input type="radio" name="type" value="${t[0]}" ${ed.type === t[0] ? 'checked' : ''}>${t[2]} ${t[1]}</label>`).join('')}</div></fieldset>
+          <label>Date<input type="date" name="date" value="${esc(ed.date)}"></label>
+          <label>Lieu, formation ou métier découvert<input name="lieu" maxlength="120" value="${esc(ed.lieu)}" placeholder="Exemple : garage du centre-ville, mécanicien automobile"></label>
+          <label>Ce que j\u2019ai fait ou vu<textarea name="fait" rows="3" maxlength="600">${esc(ed.fait)}</textarea></label>
+          <label>Ce que j\u2019ai appris<textarea name="appris" rows="3" maxlength="600">${esc(ed.appris)}</textarea></label>
+          <fieldset><legend>Mon avis</legend><div class="rep">${OR.AVIS.map((a, i) => `<label class="gros ${ed.avis === i ? 'on' : ''}"><input type="radio" name="avis" value="${i}" ${ed.avis === i ? 'checked' : ''}><span>${a[1]}</span>${a[0]}</label>`).join('')}</div></fieldset>
+          <fieldset><legend>Cela me donne envie de continuer dans cette voie ?</legend><div class="chips">${[['oui', 'Oui'], ['peut-etre', 'Peut-être'], ['non', 'Non']].map(([k, t]) => `<label class="chip ${ed.envie === k ? 'on' : ''}"><input type="radio" name="envie" value="${k}" ${ed.envie === k ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>
+          <div class="ligne"><button class="btn" type="submit">Enregistrer</button><a class="btn sec" href="#/etape/decouvertes">Annuler</a>${editId !== 'new' ? '<button type="button" class="btn danger" id="del">Supprimer</button>' : ''}</div>
+        </form>`, { back: '#/etape/decouvertes' });
+      const fd = $('#fd');
+      fd.addEventListener('change', e => { if (e.target.type === 'radio') fd.querySelectorAll(`input[name="${e.target.name}"]`).forEach(r => r.parentElement.classList.toggle('on', r.checked)); });
+      fd.onsubmit = e => {
+        e.preventDefault(); const f = new FormData(fd);
+        Object.assign(ed, { type: f.get('type') || 'autre', date: f.get('date') || '', lieu: f.get('lieu').trim(), fait: f.get('fait').trim(), appris: f.get('appris').trim(), avis: f.get('avis') == null ? null : +f.get('avis'), envie: f.get('envie') || '' });
+        if (!ed.lieu) return toast('Écrire au moins le lieu, la formation ou le métier découvert.', true);
+        if (editId === 'new') d.decouvertes.push(ed);
+        d.decouvertes.sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
+        changed(); location.hash = '#/etape/decouvertes'; toast('Découverte enregistrée.');
+      };
+      const del = $('#del'); if (del) del.onclick = () => { if (confirm('Supprimer cette découverte ?')) { d.decouvertes = d.decouvertes.filter(x => x.id !== ed.id); changed(); location.hash = '#/etape/decouvertes'; } };
+      return;
+    }
+    shell('📓 Mes découvertes', `
+      <p class="consigne">Noter ici chaque stage, mini-stage, journée portes ouvertes ou rencontre, juste après l\u2019avoir vécu. Objectif : au moins 2 découvertes.</p>
+      <a class="btn" href="#/etape/decouvertes/new">＋ Ajouter une découverte</a>
+      <div class="liste">${d.decouvertes.map(x => { const t = typ(x.type); return `
+        <a class="carte dec" href="#/etape/decouvertes/${x.id}"><span class="em">${t[2]}</span><span><b>${esc(x.lieu)}</b><small>${t[1]}${x.date ? ' · ' + frDate(x.date) : ''}</small>
+          ${x.appris ? `<span class="cit">« ${esc(x.appris)} »</span>` : ''}</span><span class="avis">${x.avis != null ? OR.AVIS[x.avis][1] : ''}</span></a>`; }).join('') || '<p class="aide vide">Aucune découverte pour l\u2019instant. Idées : visiter un lycée pendant ses portes ouvertes, demander un mini-stage, interroger un adulte sur son métier.</p>'}</div>
+      <div class="ligne"><a class="btn sec" href="#/etape/voeux">Étape suivante : mes vœux →</a></div>`, { back: '#/' });
+  }
+
+  // ---------- Étape 5 : Mes vœux ----------
+  function formations() {
+    const s = new Set(); OR.toutes().forEach(f => { s.add(f.nom); f.spe.forEach(x => s.add(x)); f.cap.forEach(x => s.add('CAP ' + x)); });
+    return [...s];
+  }
+  function conseils(v) {
+    const c = [];
+    if (v.length < 3) c.push('Faire au moins 3 vœux : certaines formations ont peu de places.');
+    if (v.length && v.every(x => x.voie === v[0].voie && x.formation === v[0].formation)) c.push('Tous les vœux demandent la même formation : ajouter une autre formation proche pour plus de chances.');
+    if (v.some(x => x.statut === 'apprenti')) c.push('Pour un vœu en apprentissage : commencer tout de suite à chercher un employeur et contacter le CFA.');
+    if (v.some(x => !x.etab)) c.push('Compléter le nom du lycée pour chaque vœu (liste des lycées sur le site de l\u2019Onisep).');
+    if (v.length >= 3 && !c.length) c.push('Bonne liste. La relire avec la famille et le professeur principal avant la saisie officielle.');
+    return c;
+  }
+  function viewVoeux(editId) {
+    const d = D(); d.voeux = d.voeux || [];
+    const ed = editId === 'new' ? { id: uid(), voie: '2de pro', formation: '', etab: '', statut: 'scolaire', pourquoi: '' } : d.voeux.find(x => x.id === editId);
+    if (ed) {
+      const favs = (d.favoris || []).map(famille).filter(Boolean);
+      shell(editId === 'new' ? '🎯 Nouveau vœu' : '🎯 Modifier un vœu', `
+        <form id="fv" class="carte form">
+          <label>Voie<select name="voie">${OR.VOIES.map(([k, t]) => `<option value="${k}" ${ed.voie === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label>Formation demandée<input name="formation" list="lf" maxlength="120" required value="${esc(ed.formation)}" placeholder="Commencer à écrire, puis choisir dans la liste"></label>
+          <datalist id="lf">${formations().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+          ${favs.length ? `<p class="aide">Mes favoris : ${favs.map(f => `<button type="button" class="chip petit" data-pf="${esc(f.nom)}">${f.emoji} ${esc(f.nom)}</button>`).join(' ')}</p>` : ''}
+          <label>Lycée ou CFA<input name="etab" maxlength="120" value="${esc(ed.etab)}" placeholder="Nom et ville"></label>
+          <label>Statut<select name="statut">${OR.STATUTS.map(([k, t]) => `<option value="${k}" ${ed.statut === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label>Pourquoi ce vœu ?<textarea name="pourquoi" rows="3" maxlength="400">${esc(ed.pourquoi)}</textarea></label>
+          <div class="ligne"><button class="btn" type="submit">Enregistrer</button><a class="btn sec" href="#/etape/voeux">Annuler</a>${editId !== 'new' ? '<button type="button" class="btn danger" id="del">Supprimer</button>' : ''}</div>
+        </form>`, { back: '#/etape/voeux' });
+      const voieAuto = () => { const v = $('#fv [name=formation]').value; if (/^CAP /.test(v)) $('#fv [name=voie]').value = 'CAP'; };
+      $('#fv [name=formation]').addEventListener('change', voieAuto);
+      app.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { $('#fv [name=formation]').value = b.dataset.pf; voieAuto(); });
+      $('#fv').onsubmit = e => {
+        e.preventDefault(); const f = new FormData(e.target);
+        Object.assign(ed, { voie: f.get('voie'), formation: f.get('formation').trim(), etab: f.get('etab').trim(), statut: f.get('statut'), pourquoi: f.get('pourquoi').trim() });
+        if (editId === 'new') { if (d.voeux.length >= 10) return toast('10 vœux au maximum.', true); d.voeux.push(ed); }
+        changed(); location.hash = '#/etape/voeux'; toast('Vœu enregistré.');
+      };
+      const del = $('#del'); if (del) del.onclick = () => { if (confirm('Supprimer ce vœu ?')) { d.voeux = d.voeux.filter(x => x.id !== ed.id); changed(); location.hash = '#/etape/voeux'; } };
+      return;
+    }
+    const v = d.voeux;
+    shell('🎯 Mes vœux', `
+      <p class="consigne">Préparer ici la liste des formations demandées, de la préférée (vœu 1) à la moins souhaitée. Les flèches changent l\u2019ordre.</p>
+      <p class="alerte">ℹ️ Cette liste sert à préparer les vœux avec la famille et le professeur principal. La demande officielle se fait ensuite par la famille sur le service en ligne « Affectation après la 3e » (en général 10 vœux au maximum dans l\u2019académie).</p>
+      <ol class="voeux">${v.map((x, i) => `
+        <li class="carte voeu"><span class="rang">${i + 1}</span><a href="#/etape/voeux/${x.id}" class="vtxt"><b>${esc(x.formation)}</b><small>${esc(x.voie)} · ${x.statut === 'apprenti' ? 'apprentissage' : 'statut scolaire'}${x.etab ? ' · ' + esc(x.etab) : ''}</small></a>
+          <span class="fleches"><button class="btn sec petit" data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Monter">▲</button><button class="btn sec petit" data-dn="${i}" ${i === v.length - 1 ? 'disabled' : ''} aria-label="Descendre">▼</button></span></li>`).join('')}</ol>
+      ${v.length < 10 ? '<a class="btn" href="#/etape/voeux/new">＋ Ajouter un vœu</a>' : ''}
+      <div class="carte conseils"><b>💡 Conseils</b><ul>${conseils(v).map(c => `<li>${c}</li>`).join('')}</ul></div>
+      <div class="ligne"><a class="btn sec" href="#/bilan">Voir ma fiche d\u2019orientation →</a></div>`, { back: '#/' });
+    const mv = (i, j) => { [v[i], v[j]] = [v[j], v[i]]; changed(); viewVoeux(); };
+    app.querySelectorAll('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up - 1));
+    app.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn + 1));
+  }
+
+  // ---------- Calendrier ----------
+  function viewCalendrier() {
+    const d = D(); d.cal = d.cal || {};
+    const cal = calendrier(S.me);
+    shell('📅 Mon calendrier', `
+      <p class="consigne">Les grandes étapes de l\u2019année. Cocher chaque étape une fois faite. Les dates précises sont données par le collège.</p>
+      <ol class="cal">${cal.map(c => `<li class="carte ${d.cal[c.id] ? 'fait' : ''}"><label><input type="checkbox" data-c="${esc(c.id)}" ${d.cal[c.id] ? 'checked' : ''}><span><b>${esc(c.quand)}</b>${esc(c.quoi)}</span></label></li>`).join('')}</ol>`, { tab: 'cal' });
+    app.querySelectorAll('[data-c]').forEach(b => b.onchange = () => { if (b.checked) d.cal[b.dataset.c] = true; else delete d.cal[b.dataset.c]; b.closest('li').classList.toggle('fait', b.checked); changed(); });
+  }
+
+  // ---------- Fiche bilan (élève et professeur) ----------
+  function fiche(pseudo, className, d) {
+    const sc = scores(d), complet = nGouts(d) === OR.GOUTS.length;
+    const favs = (d.favoris || []).map(famille).filter(Boolean);
+    return `<div class="fiche">
+      <div class="fhead"><b>Ma fiche d\u2019orientation</b><span>${esc(pseudo)} · ${esc(className)}</span></div>
+      <h3>🪞 Mon profil</h3>${complet ? `<p>${sc.slice(0, 2).map(x => `<b>${OR.PROFILS[x.k].emoji} ${OR.PROFILS[x.k].nom}</b>`).join(' et ')}</p>` : '<p class="aide">Questionnaire non terminé.</p>'}
+      ${(d.qualites || []).length ? `<p><b>Mes qualités :</b> ${d.qualites.map(esc).join(', ')}</p>` : ''}
+      ${(d.matieres || []).length ? `<p><b>Matières préférées :</b> ${d.matieres.map(esc).join(', ')}</p>` : ''}
+      ${(d.envies || []).length ? `<p><b>Ce qui compte pour moi :</b> ${d.envies.map(esc).join(', ')}</p>` : ''}
+      <h3>❤️ Les familles de métiers qui m\u2019attirent</h3>${favs.length ? `<ul>${favs.map(f => `<li>${f.emoji} ${esc(f.nom)}${d.notes && d.notes[f.id] ? ` : <i>${esc(d.notes[f.id])}</i>` : ''}</li>`).join('')}</ul>` : '<p class="aide">Aucun favori.</p>'}
+      <h3>📓 Mes découvertes</h3>${(d.decouvertes || []).length ? `<ul>${d.decouvertes.map(x => { const t = OR.DECOUVERTES.find(y => y[0] === x.type) || ['', 'Découverte', '⭐']; return `<li><b>${t[2]} ${esc(x.lieu)}</b> (${t[1]}${x.date ? ', ' + frDate(x.date) : ''})${x.avis != null ? ' ' + OR.AVIS[x.avis][1] : ''}${x.appris ? `<br><small>Appris : ${esc(x.appris)}</small>` : ''}${x.envie ? `<br><small>Envie de continuer : ${x.envie === 'peut-etre' ? 'peut-être' : x.envie}</small>` : ''}</li>`; }).join('')}</ul>` : '<p class="aide">Aucune découverte notée.</p>'}
+      <h3>🎯 Mes vœux</h3>${(d.voeux || []).length ? `<ol>${d.voeux.map(x => `<li><b>${esc(x.formation)}</b> (${esc(x.voie)}, ${x.statut === 'apprenti' ? 'apprentissage' : 'statut scolaire'})${x.etab ? ' · ' + esc(x.etab) : ''}${x.pourquoi ? `<br><small>Pourquoi : ${esc(x.pourquoi)}</small>` : ''}</li>`).join('')}</ol>` : '<p class="aide">Aucun vœu.</p>'}
+    </div>`;
+  }
+  function viewBilan() {
+    shell('📄 Ma fiche d\u2019orientation', `
+      <p class="consigne">Cette fiche rassemble tout le parcours. L\u2019imprimer ou l\u2019enregistrer en PDF pour en parler avec la famille, le professeur principal ou le psychologue de l\u2019Éducation nationale.</p>
+      <div class="ligne noprint"><button class="btn" id="pr">🖨️ Imprimer ou enregistrer en PDF</button></div>
+      ${fiche(S.me.pseudo, S.me.className, D())}
+      <details class="carte noprint"><summary>Supprimer mon compte</summary><p>Toutes mes réponses seront effacées définitivement.</p><button class="btn danger" id="delme">Supprimer mon compte</button></details>`, { tab: 'bilan' });
+    $('#pr').onclick = () => window.print();
+    $('#delme').onclick = async () => { if (!confirm('Effacer définitivement mon compte et toutes mes réponses ?')) return; try { await API.deleteMe(S.sess); dirty = false; logout(); toast('Compte supprimé.'); } catch (e) { toast(e.message, true); } };
+  }
+
+  // ---------- Mes données ----------
+  function viewDonnees() {
+    shell('🔒 Mes données personnelles', `
+      <div class="carte texte">
+        <p><b>Ce qui est enregistré :</b> le prénom et l\u2019initiale du nom, le code secret (chiffré, personne ne peut le lire), et les réponses du parcours (goûts, favoris, découvertes, vœux).</p>
+        <p><b>Ce qui n\u2019est jamais demandé :</b> nom de famille complet, adresse, e-mail, téléphone, photo.</p>
+        <p><b>Qui peut voir mes réponses :</b> moi et le professeur de ma classe, pour m\u2019accompagner. Personne d\u2019autre, ni les autres élèves.</p>
+        <p><b>Combien de temps :</b> pendant l\u2019année de 3e. Le professeur supprime la classe à la fin de l\u2019année.</p>
+        <p><b>Supprimer mon compte :</b> à tout moment, en bas de « Ma fiche ». Je peux aussi le demander au professeur.</p>
+        <p class="aide">Conseil : ne pas écrire dans les cases de texte d\u2019informations sur sa santé, sa famille ou d\u2019autres personnes.</p>
+      </div>`, { back: '#/', noNav: !S.me });
+  }
+
+  // ---------- Espace professeur ----------
+  let profCache = {};
+  function profLogin(msg) {
+    shell('👩‍🏫 Espace professeur', `
+      <form id="fp" class="carte form"><label>Mot de passe professeur<input type="password" name="k" required autocomplete="current-password"></label>
+        <p class="erreur" role="alert">${esc(msg || '')}</p><button class="btn">Entrer</button></form>`, { back: '#/', noNav: true });
+    $('#fp').onsubmit = async e => {
+      e.preventDefault(); const k = new FormData(e.target).get('k');
+      try { await API.tClasses(k); API.setProfKey(k); viewProf(); } catch (er) { profLogin(er.message); }
+    };
+  }
+  async function profCall(fn) {
+    const k = API.profKey(); if (!k) { profLogin(); return null; }
+    try { return await fn(k); } catch (e) { if (e.status === 401) { API.setProfKey(null); profLogin(e.message); } else toast(e.message, true); return null; }
+  }
+  async function viewProf() {
+    const r = await profCall(k => API.tClasses(k)); if (!r) return;
+    shell('👩‍🏫 Espace professeur', `
+      <div class="ligne"><button class="lien" id="outp">Se déconnecter de l\u2019espace professeur</button></div>
+      <h2>Mes classes</h2>
+      <div class="liste">${r.classes.map(c => `<a class="carte dec" href="#/prof/classe/${c.code}"><span class="em">🏫</span><span><b>${esc(c.name)}</b><small>Code ${c.code} · ${c.n} élève${c.n > 1 ? 's' : ''}${c.open ? '' : ' · inscriptions fermées'}</small></span></a>`).join('') || '<p class="aide">Aucune classe.</p>'}</div>
+      <form id="fc" class="carte form"><label>Nouvelle classe<input name="name" required maxlength="40" placeholder="Exemple : 3e prépa-métiers A"></label><button class="btn">Créer la classe</button></form>
+      <p class="aide">Chaque classe reçoit un code de 6 caractères à donner aux élèves pour qu\u2019ils créent leur compte.</p>`, { wide: true, noNav: true, back: '#/' });
+    $('#outp').onclick = () => { API.setProfKey(null); location.hash = '#/'; };
+    $('#fc').onsubmit = async e => { e.preventDefault(); const n = new FormData(e.target).get('name').trim(); const c = await profCall(k => API.tCreate(k, n)); if (c) location.hash = '#/prof/classe/' + c.code; };
+  }
+  async function viewProfClasse(code, tab = 'suivi') {
+    const c = await profCall(k => API.tClass(k, code)); if (!c) return;
+    profCache[code] = c;
+    const cal = calendrier(c);
+    const dots = d => { const e = etat(d); return OR.ETAPES.map(x => `<span class="dot ${e[x.id].done ? 'ok' : e[x.id].pct > 0 ? 'mi' : ''}" title="${x.nom}">${x.emoji}</span>`).join(''); };
+    const top = d => nGouts(d) === OR.GOUTS.length ? scores(d).slice(0, 2).map(x => OR.PROFILS[x.k].emoji).join(' ') : '–';
+    shell(`🏫 ${esc(c.name)}`, `
+      <div class="carte codeclasse"><span>Code de la classe</span><b>${c.code}</b><span>${c.open ? 'Inscriptions ouvertes' : 'Inscriptions fermées'}</span>
+        <div class="ligne"><button class="btn sec petit" id="tab">Afficher au tableau</button><button class="btn sec petit" id="open">${c.open ? 'Fermer' : 'Ouvrir'} les inscriptions</button></div></div>
+      <div class="onglets">${[['suivi', 'Suivi des élèves'], ['cal', 'Calendrier de la classe'], ['reglages', 'Réglages']].map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div>
+      ${tab === 'suivi' ? `
+        <p class="aide">Étapes : ${OR.ETAPES.map(x => x.emoji + ' ' + x.nom).join(' · ')}. Pastille verte : terminée ; jaune : commencée.</p>
+        <div class="tableau"><table><thead><tr><th>Élève</th><th>Étapes</th><th>Profil</th><th>Favoris</th><th>Découvertes</th><th>Vœux</th><th>Activité</th></tr></thead><tbody>
+        ${c.students.map(s => { const d = s.data || {}; return `<tr data-s="${s.id}"><td><a href="#/prof/eleve/${c.code}/${s.id}"><b>${esc(s.pseudo)}</b></a>${s.comment ? ' 💌' : ''}</td><td class="dots">${dots(d)}</td><td>${top(d)}</td><td>${(d.favoris || []).length}</td><td>${(d.decouvertes || []).length}</td><td>${(d.voeux || []).length}${d.voeux && d.voeux[0] ? `<br><small>${esc(d.voeux[0].formation)}</small>` : ''}</td><td><small>${depuis(s.updated)}</small></td></tr>`; }).join('') || '<tr><td colspan="7">Aucun élève inscrit pour l\u2019instant.</td></tr>'}
+        </tbody></table></div>
+        <div class="ligne"><button class="btn sec" id="csv">Télécharger le tableau (CSV)</button></div>` : ''}
+      ${tab === 'cal' ? `
+        <p class="aide">Adapter les étapes et les dates à votre collège. Les élèves voient ce calendrier dans leur espace.</p>
+        <div id="calrows">${cal.map(x => `<div class="carte calrow" data-id="${esc(x.id)}"><input class="q" maxlength="40" value="${esc(x.quand)}" aria-label="Quand"><textarea class="w" rows="2" maxlength="300" aria-label="Quoi">${esc(x.quoi)}</textarea><button class="btn danger petit rm" aria-label="Supprimer">✕</button></div>`).join('')}</div>
+        <div class="ligne"><button class="btn sec" id="add">＋ Ajouter une étape</button><button class="btn" id="savecal">Enregistrer le calendrier</button><button class="btn sec" id="defcal">Revenir au calendrier type</button></div>` : ''}
+      ${tab === 'reglages' ? `
+        <form id="fn" class="carte form"><label>Nom de la classe<input name="name" maxlength="40" value="${esc(c.name)}"></label><button class="btn sec">Renommer</button></form>
+        <div class="carte"><h3>Fin d\u2019année</h3><p>Supprimer la classe efface tous les comptes et toutes les réponses des élèves. À faire à la fin de l\u2019année scolaire.</p><button class="btn danger" id="delc">Supprimer la classe et ses ${c.students.length} comptes</button></div>` : ''}`,
+      { wide: true, noNav: true, back: '#/prof' });
+    app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => viewProfClasse(code, b.dataset.t));
+    $('#tab').onclick = () => { const o = document.createElement('div'); o.className = 'projo'; o.innerHTML = `<p>Aller sur</p><b class="url">${esc(location.href.split('#')[0].replace(/^https?:\/\//, ''))}</b><p>Code de la classe</p><b class="code">${c.code}</b><small>Toucher l\u2019écran pour fermer</small>`; o.onclick = () => o.remove(); document.body.appendChild(o); };
+    $('#open').onclick = async () => { if (await profCall(k => API.tUpdateClass(k, code, { open: !c.open }))) viewProfClasse(code, tab); };
+    const csv = $('#csv'); if (csv) csv.onclick = () => {
+      const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = [['Élève', ...OR.ETAPES.map(x => x.nom), 'Profil', 'Qualités', 'Favoris', 'Découvertes', ...Array.from({ length: 10 }, (_, i) => 'Vœu ' + (i + 1))]];
+      c.students.forEach(s => { const d = s.data || {}, e = etat(d); rows.push([s.pseudo, ...OR.ETAPES.map(x => e[x.id].done ? 'terminée' : e[x.id].pct ? 'commencée' : ''), nGouts(d) === OR.GOUTS.length ? scores(d).slice(0, 2).map(x => OR.PROFILS[x.k].nom).join(' + ') : '', (d.qualites || []).join(', '), (d.favoris || []).map(famille).filter(Boolean).map(f => f.nom).join(', '), (d.decouvertes || []).map(x => x.lieu).join(' ; '), ...Array.from({ length: 10 }, (_, i) => d.voeux && d.voeux[i] ? `${d.voeux[i].formation} (${d.voeux[i].voie}${d.voeux[i].etab ? ', ' + d.voeux[i].etab : ''})` : '')]); });
+      const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'orientation-' + c.name.replace(/[^\p{L}\p{N}]+/gu, '-') + '.csv'; a.click();
+    };
+    if (tab === 'cal') {
+      const rows = () => [...app.querySelectorAll('.calrow')].map(r => ({ id: r.dataset.id, quand: r.querySelector('.q').value.trim(), quoi: r.querySelector('.w').value.trim() })).filter(x => x.quand || x.quoi);
+      const bindRm = () => app.querySelectorAll('.rm').forEach(b => b.onclick = () => b.closest('.calrow').remove());
+      bindRm();
+      $('#add').onclick = () => { $('#calrows').insertAdjacentHTML('beforeend', `<div class="carte calrow" data-id="c${uid()}"><input class="q" maxlength="40" placeholder="Quand" aria-label="Quand"><textarea class="w" rows="2" maxlength="300" placeholder="Quoi" aria-label="Quoi"></textarea><button class="btn danger petit rm" aria-label="Supprimer">✕</button></div>`); bindRm(); };
+      $('#savecal').onclick = async () => { if (await profCall(k => API.tUpdateClass(k, code, { calendar: rows() }))) toast('Calendrier enregistré.'); };
+      $('#defcal').onclick = async () => { if (confirm('Remplacer par le calendrier type ?') && await profCall(k => API.tUpdateClass(k, code, { calendar: OR.CALENDRIER }))) viewProfClasse(code, 'cal'); };
+    }
+    if (tab === 'reglages') {
+      $('#fn').onsubmit = async e => { e.preventDefault(); const n = new FormData(e.target).get('name').trim(); if (n && await profCall(k => API.tUpdateClass(k, code, { name: n }))) { toast('Classe renommée.'); viewProfClasse(code, 'reglages'); } };
+      $('#delc').onclick = async () => { if (prompt('Pour confirmer, écrire le code de la classe : ' + c.code) !== c.code) return; if (await profCall(k => API.tDeleteClass(k, code))) { toast('Classe supprimée.'); location.hash = '#/prof'; } };
+    }
+  }
+  async function viewProfEleve(code, id) {
+    const c = profCache[code] || await profCall(k => API.tClass(k, code)); if (!c) return; profCache[code] = c;
+    const s = c.students.find(x => x.id === id); if (!s) return viewProfClasse(code);
+    const d = s.data || {}, sc = scores(d);
+    shell(esc(s.pseudo), `
+      <p class="aide">Dernière activité : ${depuis(s.updated)} · inscrit le ${frDate(new Date(s.created).toISOString().slice(0, 10))}</p>
+      <div class="deux">
+        <div>${fiche(s.pseudo, c.name, d)}
+          ${nGouts(d) === OR.GOUTS.length ? `<div class="carte"><h3>Détail du profil</h3>${sc.map(x => `<div class="score"><span>${OR.PROFILS[x.k].emoji} ${OR.PROFILS[x.k].nom}</span>${barre(x.pct, OR.PROFILS[x.k].couleur)}</div>`).join('')}</div>` : ''}
+          ${nQuiz(d) ? `<div class="carte"><h3>Vrai ou faux</h3><p>${OR.QUIZ.filter((q, i) => d.quiz[i] === q[1]).length} bonnes réponses sur ${nQuiz(d)} réponses données.</p>${OR.QUIZ.map((q, i) => typeof d.quiz[i] === 'boolean' && d.quiz[i] !== q[1] ? `<p class="aide">À reprendre : ${q[0]}</p>` : '').join('')}</div>` : ''}
+        </div>
+        <div>
+          <form id="fm" class="carte form"><label>💌 Message pour l\u2019élève <small>(affiché sur son accueil)</small><textarea name="m" rows="5" maxlength="2000">${esc(s.comment || '')}</textarea></label><button class="btn">Enregistrer le message</button></form>
+          <form id="fpin" class="carte form"><label>Code secret oublié : nouveau code à 4 chiffres<input name="p" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label><button class="btn sec">Changer le code secret</button></form>
+          <div class="carte"><button class="btn danger" id="dels">Supprimer ce compte</button></div>
+        </div>
+      </div>`, { wide: true, noNav: true, back: '#/prof/classe/' + code });
+    $('#fm').onsubmit = async e => { e.preventDefault(); const m = new FormData(e.target).get('m').trim(); if (await profCall(k => API.tComment(k, id, m))) { s.comment = m; toast('Message enregistré.'); } };
+    $('#fpin').onsubmit = async e => { e.preventDefault(); const p = new FormData(e.target).get('p').trim(); if (await profCall(k => API.tPin(k, id, p))) { toast('Nouveau code enregistré : le donner à l\u2019élève.'); e.target.reset(); } };
+    $('#dels').onclick = async () => { if (confirm('Supprimer définitivement le compte de ' + s.pseudo + ' ?') && await profCall(k => API.tDeleteStudent(k, id))) { delete profCache[code]; location.hash = '#/prof/classe/' + code; } };
+  }
+
+  // ---------- Routeur ----------
+  async function route() {
+    const h = location.hash.replace(/^#\/?/, '').split('/');
+    if (h[0] === 'prof') { if (!API.profKey()) return profLogin(); if (h[1] === 'classe') return viewProfClasse(h[2]); if (h[1] === 'eleve') return viewProfEleve(h[2], h[3]); return viewProf(); }
+    if (h[0] === 'donnees') return viewDonnees();
+    if (!S.sess) return viewLogin();
+    if (!S.me) { app.innerHTML = '<p class="charge">Chargement…</p>'; try { await loadMe(); } catch (e) { if (e.status === 401 || e.status === 404) return logout(); app.innerHTML = `<main><p class="erreur">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Réessayer</button></main>`; return; } }
+    if (h[0] === 'etape') {
+      if (h[1] === 'moi') return viewMoi(h[2]);
+      if (h[1] === 'chemins') return viewChemins();
+      if (h[1] === 'metiers') return viewMetiers();
+      if (h[1] === 'decouvertes') return viewDecouvertes(h[2]);
+      if (h[1] === 'voeux') return viewVoeux(h[2]);
+    }
+    if (h[0] === 'metier') return viewMetier(h[1]);
+    if (h[0] === 'calendrier') return viewCalendrier();
+    if (h[0] === 'bilan') return viewBilan();
+    return viewHome();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
