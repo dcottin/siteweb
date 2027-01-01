@@ -37,7 +37,7 @@ function Seance({ c }: { c: CtxSequence }) {
         fin={
           <div className="carte">
             <Fin reussi>
-              <p className="text-xl font-black">Séance terminée !</p>
+              <p className="text-xl font-black">Séance terminée !</p>
             </Fin>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link className="btn" to={`/sequence/${c.sid}/problemes`}>

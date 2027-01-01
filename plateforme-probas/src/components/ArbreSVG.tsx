@@ -54,14 +54,14 @@ export default function ArbreSVG({ spec, champs, valeurs, onChange, etats, desac
     return r;
   });
   const g = spec.g || [];
-  const coul = (chemin: boolean) => (chemin ? '#E8590C' : '#1B4B8F');
+  const coul = (chemin: boolean) => (chemin ? '#E8590C' : '#5B4BDB');
   return (
     <div className="relative mx-auto w-full" style={{ maxWidth: 560 }} data-arbre="interactif">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Arbre pondéré" data-testid="arbre-svg">
         <defs>
           {['v', 'o'].map((c) => (
             <marker key={c} id={`fl-${c}`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 0 L10 5 L0 10 z" fill={c === 'o' ? '#E8590C' : '#1B4B8F'} />
+              <path d="M0 0 L10 5 L0 10 z" fill={c === 'o' ? '#E8590C' : '#5B4BDB'} />
             </marker>
           ))}
         </defs>
@@ -75,14 +75,14 @@ export default function ArbreSVG({ spec, champs, valeurs, onChange, etats, desac
           const ch = g.includes(i);
           return <line key={`b${i}`} {...s} stroke={coul(ch)} strokeWidth={ch ? 3.6 : 2.4} markerEnd={`url(#fl-${ch ? 'o' : 'v'})`} />;
         })}
-        <circle cx={N0.x} cy={N0.y} r={R0} fill="#1A2433" />
+        <circle cx={N0.x} cy={N0.y} r={R0} fill="#22204A" />
         {[...N1.map((n, i) => ({ n, t: spec.n1[i] })), ...N2.map((n, i) => ({ n, t: spec.n2[i] }))].map(({ n, t }, i) => (
           <g key={`n${i}`}>
             <circle cx={n.x} cy={n.y} r={R1} fill="#fff" stroke="#7C8DA3" strokeWidth={2} />
-            <text x={n.x} y={n.y + 7} textAnchor="middle" fontSize={20} fontFamily="STIX Two Text, serif" fontStyle="italic" fill="#1A2433">
+            <text x={n.x} y={n.y + 7} textAnchor="middle" fontSize={20} fontFamily="STIX Two Text, serif" fontStyle="italic" fill="#22204A">
               {texte(t).replace(/([A-Z])\u0305/, '$1')}
             </text>
-            {/\u0305|¬|ovl/.test(t) && <line x1={n.x - 7} x2={n.x + 7} y1={n.y - 11} y2={n.y - 11} stroke="#1A2433" strokeWidth={1.6} />}
+            {/\u0305|¬|ovl/.test(t) && <line x1={n.x - 7} x2={n.x + 7} y1={n.y - 11} y2={n.y - 11} stroke="#22204A" strokeWidth={1.6} />}
           </g>
         ))}
         {cases
@@ -90,7 +90,7 @@ export default function ArbreSVG({ spec, champs, valeurs, onChange, etats, desac
           .map((c, i) => (
             <g key={`p${i}`}>
               <rect x={c.x - 30} y={c.y - 15} width={60} height={28} rx={7} fill="#fff" />
-              <text x={c.x} y={c.y + 6} textAnchor="middle" fontSize={17} fontWeight={800} fill="#1A2433">
+              <text x={c.x} y={c.y + 6} textAnchor="middle" fontSize={17} fontWeight={800} fill="#22204A">
                 {texte(c.p!)}
               </text>
             </g>
@@ -98,7 +98,7 @@ export default function ArbreSVG({ spec, champs, valeurs, onChange, etats, desac
         {fins
           .filter((f) => f.f !== null)
           .map((f) => (
-            <text key={`f${f.i}`} x={N2[f.i].x + 30} y={N2[f.i].y + 6} fontSize={14} fontWeight={700} fill={g.includes(f.i) ? '#E8590C' : '#1A2433'}>
+            <text key={`f${f.i}`} x={N2[f.i].x + 30} y={N2[f.i].y + 6} fontSize={14} fontWeight={700} fill={g.includes(f.i) ? '#E8590C' : '#22204A'}>
               {texte(f.f!)}
             </text>
           ))}

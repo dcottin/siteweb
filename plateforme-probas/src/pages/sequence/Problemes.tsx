@@ -27,7 +27,7 @@ function Probleme({ id, onFini }: { id: string; onFini: () => void }) {
       {fin ? (
         <div className="colonne">
           <Fin reussi>
-            <p className="text-xl font-black">Problème terminé !</p>
+            <p className="text-xl font-black">Problème terminé !</p>
           </Fin>
           <button type="button" className="btn mt-3" onClick={onFini}>
             Choisir un autre problème

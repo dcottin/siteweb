@@ -100,13 +100,15 @@ export default function Activation() {
                     );
                   })}
                   <td className="px-2 whitespace-nowrap">
+                      <div className="grid gap-1">
                     <button type="button" className="btn sec petit mr-1" disabled={occupe} onClick={() => basculer(cl.id, colonnes.map((c) => c.cle), true)}>
                       Tout ouvrir
                     </button>
                     <button type="button" className="btn sec petit" disabled={occupe} onClick={() => basculer(cl.id, colonnes.map((c) => c.cle), false)}>
                       Tout fermer
                     </button>
-                  </td>
+                  </div>
+                    </td>
                 </tr>
               );
             })}

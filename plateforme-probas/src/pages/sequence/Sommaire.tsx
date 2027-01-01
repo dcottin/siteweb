@@ -1,6 +1,6 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
-import { Avancement, PlanSequence, useSequence, type EtapePlan } from './commun';
+import { Avancement, PlanSequence, styleNiveau, useSequence, type EtapePlan } from './commun';
 import { NIVEAUX } from '../../content/index';
 import { Bulle, Picto } from '../../components/Mascotte';
 
@@ -15,13 +15,27 @@ export default function Sommaire() {
     ...c.seq.parties.map((p, k) => ({ n: k + 1, t: p.t, ids: [`act${k}`, `cours${k}`, `ex${k}`] })),
     { t: 'Pour finir', ids: ['simulation', 'problemes', 'filiere', 'jeux', 'bilan', 'fiche', 'exerciseur'] }
   ];
+  const suite = a.apercu ? undefined : c.plan.find((e) => e.ouvert && e.suivi && !e.fait);
   return (
-    <div>
+    <div style={styleNiveau(c.info.niveau)}>
       <PlanSequence c={c} />
       <div className="ouverture">
-        <p>{NIVEAUX.find((n) => n.id === c.info.niveau)?.nom} bac pro</p>
-        <h1>{c.info.titre}</h1>
+        <span className="picto" aria-hidden="true">
+          🎲
+        </span>
+        <div>
+          <h1>{c.info.titre}</h1>
+          <p>{NIVEAUX.find((n) => n.id === c.info.niveau)?.nom} bac pro</p>
+        </div>
+      </div>
+      <div className="suite">
         {!a.apercu && <Avancement faites={c.plan.filter((e) => e.suivi && e.fait).length} total={c.plan.filter((e) => e.suivi).length} />}
+        {suite && (
+          <Link to={suite.to} className="btn grand">
+            <small>Étape suivante</small>
+            {suite.t}
+          </Link>
+        )}
       </div>
       {!c.controleReussi && (
         <Bulle>
@@ -45,15 +59,18 @@ export default function Sommaire() {
                 {E.map((e) => (
                   <li key={e.id}>
                     {e.ouvert ? (
-                      <Link to={e.to}>
+                      <Link to={e.to} className={e === suite ? 'encours' : ''}>
                         <Picto id={e.id} />
                         <span className="nom-etape">{e.t}</span>
-                        {e.fait && <span className="etat">fait</span>}
+                        {e.fait ? <span className="etat">fait</span> : <span className="chevron" aria-hidden="true">›</span>}
                       </Link>
                     ) : (
                       <span className="ferme">
                         <Picto id={e.id} />
                         <span className="nom-etape">{e.t}</span>
+                        <span className="cadenas" role="img" aria-label="fermé">
+                          🔒
+                        </span>
                       </span>
                     )}
                   </li>

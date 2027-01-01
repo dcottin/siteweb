@@ -1,57 +1,58 @@
 @import 'tailwindcss';
-@import '@fontsource/dm-sans/400.css';
-@import '@fontsource/dm-sans/500.css';
-@import '@fontsource/dm-sans/600.css';
-@import '@fontsource/dm-sans/700.css';
-@import '@fontsource/dm-sans/400-italic.css';
+@import '@fontsource/nunito/400.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
+@import '@fontsource/nunito/900.css';
 @import '@fontsource/stix-two-text/400.css';
 @import '@fontsource/stix-two-text/400-italic.css';
 @import '@fontsource/stix-two-text/600-italic.css';
 
 /*
- * Style « manuel scolaire » : page blanche, encre bleue, stylo rouge pour le cours, surligneur pour l'étape en cours.
- * Des filets plutôt que des cartes. La mascotte Pi, les étoiles, la barre verte, les boutons en relief
- * et les pictogrammes d'étape viennent de « Maths en série ».
+ * Style de « Maths en série » (choix de Dc, 2027-01-01) : fond lavande, violet, Nunito, cartes arrondies en relief,
+ * une couleur par niveau de classe (--c). Le rouge reste réservé aux encadrés de cours.
  */
 @theme {
-  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
   --font-math: 'STIX Two Text', 'Times New Roman', serif;
   --breakpoint-pc: 1080px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 3px;
-  --radius-xl: 3px;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 600;
-  --font-weight-black: 700;
-  --color-indigo-50: #edf3fa;
-  --color-indigo-100: #d6e3f1;
-  --color-indigo-200: #b3c8de;
-  --color-indigo-300: #86a6c8;
-  --color-indigo-400: #4f7cad;
-  --color-indigo-500: #2c6099;
-  --color-indigo-600: #1b4b8f;
-  --color-indigo-700: #173f79;
-  --color-indigo-800: #123262;
-  --color-indigo-900: #0e274d;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+  --color-indigo-50: #f3f1ff;
+  --color-indigo-100: #eeebff;
+  --color-indigo-200: #dcd6fb;
+  --color-indigo-300: #b9b0f2;
+  --color-indigo-400: #8c7bff;
+  --color-indigo-500: #6f5fe6;
+  --color-indigo-600: #5b4bdb;
+  --color-indigo-700: #4535c4;
+  --color-indigo-800: #3628a3;
+  --color-indigo-900: #22204a;
 }
 
 h1 {
   font-weight: 700;
 }
 :root {
-  --pri: #1b4b8f;
-  --pri2: #123262;
-  --ink: #1a2433;
-  --gris: #566170;
-  --line: #c3cbd4;
-  --doc: #f1f3f5;
-  --surligne: #ffe45c;
-  --rouge: #c8102e;
-  --ok: #1f7a3a;
-  --okbg: #eef7f0;
-  --ko: #c8102e;
-  --kobg: #fdf1f2;
+  --pri: #5b4bdb;
+  --pri2: #4535c4;
+  --ink: #22204a;
+  --gris: #5f5e80;
+  --line: #e4e2f3;
+  --doc: #fff;
+  --surligne: #ffc531;
+  --rouge: #d92b2b;
+  --c: #0b8f6a;
+  --c2: #08704f;
+  --ok: #0b7a3b;
+  --okbg: #e3f8ea;
+  --ko: #c92a2a;
+  --kobg: #ffe8e8;
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
@@ -59,7 +60,7 @@ h1 {
 html,
 body {
   margin: 0;
-  background: #fff;
+  background: #f7f6ff;
 }
 body {
   font-size: 17px;
@@ -73,7 +74,7 @@ button {
 }
 b,
 strong {
-  font-weight: 600;
+  font-weight: 800;
 }
 :focus-visible {
   outline: 3px solid #f2b705;
@@ -357,11 +358,11 @@ button.ligne {
   a.ligne:hover,
   button.ligne:hover,
   .table-matieres a:hover {
-    background: #fff3b0;
-    box-shadow: -8px 0 0 #fff3b0, 8px 0 0 #fff3b0;
+    background: #f3f1ff;
+    box-shadow: -8px 0 0 #f3f1ff, 8px 0 0 #f3f1ff;
   }
   .niveau:hover {
-    background: #edf3fa;
+    background: #f3f1ff;
   }
 }
 .ligne .detail {
@@ -378,9 +379,9 @@ button.ligne {
   gap: 12px;
 }
 .niveau {
-  border: 2px solid #b9c6d4;
+  border: 2px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 4px 0 #b9c6d4;
+  box-shadow: 0 4px 0 var(--line);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -484,13 +485,13 @@ th {
   cursor: not-allowed;
 }
 .btn.sec {
-  border-color: #b9c6d4;
-  box-shadow: 0 4px 0 #b9c6d4;
+  border-color: var(--line);
+  box-shadow: 0 4px 0 var(--line);
   background: #fff;
   color: var(--pri);
 }
 .btn.sec:hover {
-  background: #edf3fa;
+  background: #f3f1ff;
 }
 .btn.danger {
   box-shadow: 0 4px 0 #efb9c1;
@@ -591,9 +592,9 @@ p.lbl {
   gap: 10px;
   min-height: 50px;
   align-items: baseline;
-  border: 2px solid #b9c6d4;
+  border: 2px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 3px 0 #b9c6d4;
+  box-shadow: 0 3px 0 var(--line);
   background: #fff;
   padding: 11px 14px;
   text-align: left;
@@ -603,12 +604,12 @@ p.lbl {
 }
 .choix:hover:not(:disabled) {
   border-color: var(--pri);
-  background: #edf3fa;
+  background: #f3f1ff;
 }
 .choix.choisi {
   border-color: var(--pri);
   box-shadow: 0 3px 0 var(--pri);
-  background: #edf3fa;
+  background: #f3f1ff;
 }
 .avance {
   display: block;
@@ -826,7 +827,7 @@ table.qt {
 }
 .cell:focus {
   border-color: var(--pri);
-  background: #edf3fa;
+  background: #f3f1ff;
 }
 .cell.ok {
   border-color: var(--ok);
@@ -1236,6 +1237,348 @@ select.cell {
   margin: 0;
 }
 
+/* ---------- cartes, bandeau et menu de « Maths en série » ---------- */
+h1,
+h2,
+h3,
+.btn,
+.titre-doc,
+.titre-section,
+.titre-etape {
+  font-weight: 800;
+}
+.entete {
+  background: #fff;
+  color: var(--ink);
+  border-bottom: 2px solid var(--line);
+}
+.marque {
+  color: var(--pri);
+  font-weight: 900;
+}
+.nom-site span {
+  font-weight: 700;
+}
+.compte button {
+  color: var(--pri);
+  font-weight: 700;
+}
+.compte select {
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-weight: 700;
+}
+.compteurs b {
+  font-weight: 900;
+}
+.entete nav {
+  gap: 4px;
+}
+.entete nav a {
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--gris);
+  font-weight: 800;
+}
+.entete nav a .ic {
+  font-size: 20px;
+  line-height: 1;
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.entete nav a:hover {
+  background: #f3f1ff;
+}
+.entete nav a.actif {
+  background: #eeebff;
+  color: var(--pri);
+}
+.entete nav a.actif .ic {
+  filter: none;
+  opacity: 1;
+}
+.bandeau-demo {
+  background: none;
+  padding-top: 8px;
+}
+.plan-seq {
+  border-bottom: 2px solid var(--line);
+}
+.groupe a,
+.plan button {
+  font-weight: 700;
+}
+.groupe a.actif,
+.plan button.actif {
+  color: var(--pri);
+  font-weight: 800;
+  border-bottom-color: var(--pri);
+}
+.ouverture:not(.avec-pi) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 20px;
+  padding: 16px 20px 18px;
+  border-radius: 20px;
+  background: var(--c);
+  box-shadow: 0 5px 0 var(--c2);
+}
+.ouverture:not(.avec-pi) h1 {
+  color: #fff;
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+.ouverture:not(.avec-pi) p {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.ouverture .picto {
+  font-size: 34px;
+  width: auto;
+}
+.avec-pi h1 {
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.suite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 20px;
+}
+.suite:empty {
+  display: none;
+}
+.suite .avancement {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.table-matieres section,
+.connexion h2,
+.liste,
+.titre-etape {
+  border-top: 0;
+}
+.table-matieres section {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0 20px;
+}
+.table-matieres h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+.table-matieres ul {
+  gap: 14px;
+}
+.table-matieres li > *,
+.ligne {
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--line);
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 800;
+  padding: 11px 16px;
+}
+.table-matieres li > * {
+  flex-wrap: nowrap;
+  min-height: 62px;
+}
+.ligne {
+  margin-bottom: 14px;
+}
+.ligne:has(> .picto) {
+  flex-wrap: nowrap;
+}
+button.ligne,
+a.ligne > span:not(.detail),
+button.ligne > span:not(.detail) {
+  color: var(--ink);
+}
+.ligne .detail {
+  font-weight: 600;
+}
+.table-matieres .picto,
+.ligne .picto {
+  font-size: 25px;
+}
+.table-matieres .encours {
+  border-color: var(--c);
+  background: #f6fcfa;
+}
+.table-matieres .ferme {
+  color: var(--gris);
+  box-shadow: none;
+  background: transparent;
+}
+.cadenas {
+  font-size: 16px;
+  opacity: 0.6;
+}
+.chevron {
+  color: var(--gris);
+  font-size: 22px;
+  line-height: 1;
+}
+@media (hover: hover) {
+  a.ligne:hover,
+  button.ligne:hover,
+  .table-matieres a:hover,
+  .niveau:hover {
+    background: #fff;
+    border-color: var(--pri);
+    box-shadow: 0 4px 0 var(--line);
+  }
+}
+.pastille-num {
+  background: var(--c);
+  font-weight: 900;
+}
+.etat {
+  font-weight: 800;
+}
+.chapitre {
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--line);
+  border-radius: 20px;
+  padding: 18px 20px 20px;
+}
+.chapitre h2 {
+  font-size: clamp(23px, 3vw, 28px);
+  letter-spacing: 0;
+}
+.chapitre h2 a {
+  color: var(--ink);
+}
+.sommaire,
+.retour,
+:where(main) a:not([class]) {
+  font-weight: 700;
+}
+.carte,
+.question {
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+.question {
+  padding: 18px 22px 20px;
+}
+.document,
+.duo.actif > .duo-g {
+  border: 2px solid var(--line);
+  border-radius: 20px;
+}
+.duo-g .document {
+  border: 0;
+  padding: 0;
+}
+.question .document,
+.cle-b .document {
+  background: #f7f6ff;
+  border: 0;
+}
+.numero {
+  font-weight: 700;
+}
+.faite {
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px 14px;
+}
+.choix {
+  background: #fff;
+  font-weight: 700;
+}
+.niveau {
+  background: #fff;
+  font-weight: 800;
+}
+:where(main) input:where(:not(:disabled)) {
+  background-color: #fff;
+}
+.connexion h2 {
+  font-weight: 800;
+}
+.verdict,
+.fin p,
+.chiffre {
+  text-wrap: balance;
+}
+main table:not(.qt):not(.tableur table):not(.figure-html table) {
+  background: #fff;
+}
+main table:not(.qt):not(.tableur table) :is(td, th):first-child {
+  padding-left: 8px;
+}
+.cell {
+  border: 2px solid #b9b5d6;
+  border-radius: 12px;
+  font-weight: 800;
+}
+.champ-form {
+  border: 2px solid #b9b5d6;
+  border-radius: 14px;
+}
+label.lbl,
+p.lbl {
+  font-weight: 700;
+}
+table.qt {
+  background: #fff;
+}
+.qt th {
+  background: #f1efff;
+}
+.qt th,
+.qt td {
+  border: 2px solid #d9d5ee;
+}
+.cle-b {
+  border-left-width: 6px;
+  border-radius: 14px;
+  padding: 0 18px 14px;
+  overflow: hidden;
+}
+.cle-t {
+  margin: 0 -18px 12px;
+  padding: 10px 18px;
+  background: color-mix(in srgb, var(--c) 9%, #fff);
+  font-weight: 800;
+}
+.cle-t > span:first-child {
+  border-radius: 7px;
+  font-weight: 800;
+}
+.aide,
+.correction {
+  border-radius: 16px;
+}
+.aide {
+  background: #fff7e0;
+}
+.niveaux {
+  gap: 14px;
+}
+.tableur {
+  overflow: hidden;
+}
+
 /* smartphone : texte pleine largeur, jamais un mot ou une case seuls sur une ligne */
 @media (max-width: 640px) {
   body {
@@ -1268,10 +1611,47 @@ select.cell {
   .niveaux {
     gap: 8px;
   }
+  /* menu en bas de l'écran, comme une application */
   .entete nav {
-    order: 3;
-    flex: 1 0 100%;
-    gap: 22px;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    gap: 2px;
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 2px solid var(--line);
+  }
+  .entete nav a {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    margin: 0;
+    padding: 6px 0;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  .entete nav a .ic {
+    font-size: 23px;
+  }
+  main.large {
+    padding-bottom: 110px;
+  }
+  .question {
+    padding: 14px 15px 16px;
+  }
+  .table-matieres ul {
+    gap: 12px;
+  }
+  .suite .btn {
+    flex: 1 1 100%;
+  }
+  .cle-b {
+    padding: 0 14px 12px;
+  }
+  .cle-t {
+    margin: 0 -14px 10px;
+    padding: 9px 14px;
   }
   .tete {
     margin: 20px 0 16px;
@@ -1293,16 +1673,12 @@ select.cell {
   .table-matieres ul {
     grid-template-columns: minmax(0, 1fr);
   }
-  .table-matieres li:last-child > * {
-    border-bottom: 0;
-  }
   .carte,
   .document {
     padding: 14px;
   }
   .cle-b {
     font-size: 17px;
-    padding: 12px 14px;
   }
   .question-texte {
     font-size: 17.5px;

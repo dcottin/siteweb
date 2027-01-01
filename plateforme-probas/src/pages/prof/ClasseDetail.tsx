@@ -39,7 +39,7 @@ export default function ClasseDetail() {
         <div className="carte mt-3">
           <h2 className="font-black">Code classe</h2>
           <p className="mt-1 flex flex-wrap items-center gap-2">
-            <span className="rounded-lg bg-indigo-50 px-3 py-1 font-mono text-2xl font-black tracking-widest" data-testid="code-classe">
+            <span className="rounded-lg bg-indigo-50 px-3 py-1 text-2xl font-black tracking-wider" data-testid="code-classe">
               {c.code}
             </span>
             <button type="button" className="btn sec petit" onClick={() => navigator.clipboard?.writeText(c.code).then(() => setMsg('Code copié.'))}>

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { CATALOGUE } from '../../content/index';
 import { filiere } from '../../data/filieres';
-import { Avancement, construireSequence } from '../sequence/commun';
+import { Avancement, construireSequence, styleNiveau } from '../sequence/commun';
 import MathText from '../../components/MathText';
 import { OBJECTIF_JOUR, regularite, xp, xpDuJour } from './stats';
 import { Bulle, Picto } from '../../components/Mascotte';
@@ -43,7 +43,7 @@ export default function AccueilEleve() {
         const suite = c?.plan.find((e) => e.ouvert && !e.fait);
         const faites = c?.plan.filter((e) => e.suivi && e.fait).length || 0;
         return (
-          <section key={s.id} className="chapitre" data-testid={`seq-${s.id}`}>
+          <section key={s.id} className="chapitre" style={styleNiveau(s.niveau)} data-testid={`seq-${s.id}`}>
             <h2>
               <span className="picto" aria-hidden="true">
                 🎲

@@ -69,7 +69,7 @@ function Serie({ c, k, lv }: { c: CtxSequence; k: number; lv: number }) {
         <p className="text-2xl font-black">
           {justes} réponses justes du premier coup sur {Q.length}
         </p>
-        <p className={`mt-1 font-bold ${ok ? 'text-green-700' : 'text-amber-700'}`}>{ok ? `Niveau ${lv} validé !` : `Il faut ${Math.round(SEUIL_EX * 100)} % de réponses justes du premier coup pour valider le niveau.`}</p>
+        <p className={`mt-1 font-bold ${ok ? 'text-green-700' : 'text-amber-700'}`}>{ok ? `Niveau ${lv} validé !` : `Il faut ${Math.round(SEUIL_EX * 100)} % de réponses justes du premier coup pour valider le niveau.`}</p>
         </Fin>
         <h3 className="mt-3 font-black">Bilan par acquis</h3>
         <ul className="mt-1 grid gap-1">

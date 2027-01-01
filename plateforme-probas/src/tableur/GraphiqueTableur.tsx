@@ -54,12 +54,12 @@ export default function GraphiqueTableur({ classeur, plage, type }: { classeur: 
           </text>
         </g>
       ))}
-      <line x1={ML} x2={W - MR} y1={Y(Math.max(ymin, 0))} y2={Y(Math.max(ymin, 0))} stroke="#1A2433" />
-      <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#1A2433" />
+      <line x1={ML} x2={W - MR} y1={Y(Math.max(ymin, 0))} y2={Y(Math.max(ymin, 0))} stroke="#22204A" />
+      <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#22204A" />
       {type === 'barres' &&
-        pts.map((p, i) => <rect key={i} x={Xb(i) - bw / 2} y={Math.min(Y(p.y), Y(0))} width={bw} height={Math.abs(Y(0) - Y(p.y))} fill="#1B4B8F" rx={2} />)}
+        pts.map((p, i) => <rect key={i} x={Xb(i) - bw / 2} y={Math.min(Y(p.y), Y(0))} width={bw} height={Math.abs(Y(0) - Y(p.y))} fill="#5B4BDB" rx={2} />)}
       {type === 'courbe' && (
-        <polyline points={pts.map((p, i) => `${Xb(i)},${Y(p.y)}`).join(' ')} fill="none" stroke="#1B4B8F" strokeWidth={2.4} strokeLinejoin="round" />
+        <polyline points={pts.map((p, i) => `${Xb(i)},${Y(p.y)}`).join(' ')} fill="none" stroke="#5B4BDB" strokeWidth={2.4} strokeLinejoin="round" />
       )}
       {type !== 'barres' && pts.map((p, i) => <circle key={i} cx={numX ? X(p.x as number) : Xb(i)} cy={Y(p.y)} r={type === 'nuage' ? 3.6 : 2.6} fill="#E8590C" />)}
       {etiq &&

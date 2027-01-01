@@ -70,7 +70,7 @@ function Roue({ mode }: { mode: 'evenement' | 'contraire' }) {
           const vu = mode === 'contraire' ? !dans : dans;
           return <path key={i} d={`M100 100 L${x1} ${y1} A90 90 0 0 1 ${x2} ${y2} Z`} fill={COUL[s]} opacity={vu ? 1 : 0.18} stroke={tir === i ? '#111' : '#fff'} strokeWidth={tir === i ? 4 : 1.5} />;
         })}
-        <path d="M100 4 l-7 -2 l7 16 l7 -16 z" fill="#1A2433" />
+        <path d="M100 4 l-7 -2 l7 16 l7 -16 z" fill="#22204A" />
         <circle cx="100" cy="100" r="10" fill="#fff" />
       </svg>
       <div>
@@ -119,20 +119,20 @@ function ArbreDenombrement() {
         {[0, 1].map((i) => L(X[0], y0, X[1], y1(i), surChemin(1, i), `a${i}`))}
         {[0, 1, 2, 3].map((i) => L(X[1], y1(i >> 1), X[2], y2(i), surChemin(2, i), `b${i}`))}
         {feuilles.map((_, i) => L(X[2], y2(i >> 1), X[3], y3(i), sel === i, `c${i}`))}
-        <circle cx={X[0]} cy={y0} r={5} fill="#1A2433" />
+        <circle cx={X[0]} cy={y0} r={5} fill="#22204A" />
         {[0, 1].map((i) => (
-          <text key={`t1${i}`} x={X[1]} y={y1(i) + 5} textAnchor="middle" fontWeight={800} fill="#1A2433">
+          <text key={`t1${i}`} x={X[1]} y={y1(i) + 5} textAnchor="middle" fontWeight={800} fill="#22204A">
             {i ? 'F' : 'J'}
           </text>
         ))}
         {[0, 1, 2, 3].map((i) => (
-          <text key={`t2${i}`} x={X[2]} y={y2(i) + 5} textAnchor="middle" fontWeight={800} fill="#1A2433">
+          <text key={`t2${i}`} x={X[2]} y={y2(i) + 5} textAnchor="middle" fontWeight={800} fill="#22204A">
             {i & 1 ? 'F' : 'J'}
           </text>
         ))}
         {feuilles.map((f, i) => (
           <g key={`t3${i}`} onClick={() => setSel(i)} style={{ cursor: 'pointer' }}>
-            <text x={X[3]} y={y3(i) + 5} textAnchor="middle" fontWeight={800} fill={sel === i ? '#E8590C' : '#1A2433'}>
+            <text x={X[3]} y={y3(i) + 5} textAnchor="middle" fontWeight={800} fill={sel === i ? '#E8590C' : '#22204A'}>
               {f[2]}
             </text>
             <text x={X[3] + 16} y={y3(i) + 5} fontSize={12} fill="#555">
@@ -255,11 +255,11 @@ function Venn() {
           </clipPath>
         </defs>
         <rect x="4" y="4" width="312" height="182" rx="12" fill="#F8F9FA" stroke="#CED4DA" />
-        <circle cx="125" cy="95" r="70" fill={f('a') ? '#FFC078' : '#fff'} stroke="#1A2433" strokeWidth="2" />
-        <circle cx="195" cy="95" r="70" fill={f('b') ? '#FFC078' : '#fff'} fillOpacity={0.9} stroke="#1A2433" strokeWidth="2" />
-        <circle cx="195" cy="95" r="70" clipPath="url(#vA)" fill={f('ab') ? '#E8590C' : '#fff'} stroke="#1A2433" strokeWidth="2" />
+        <circle cx="125" cy="95" r="70" fill={f('a') ? '#FFC078' : '#fff'} stroke="#22204A" strokeWidth="2" />
+        <circle cx="195" cy="95" r="70" fill={f('b') ? '#FFC078' : '#fff'} fillOpacity={0.9} stroke="#22204A" strokeWidth="2" />
+        <circle cx="195" cy="95" r="70" clipPath="url(#vA)" fill={f('ab') ? '#E8590C' : '#fff'} stroke="#22204A" strokeWidth="2" />
         <text x="90" y="100" fontWeight={800}>{n.a}</text>
-        <text x="152" y="100" fontWeight={800} fill={f('ab') ? '#fff' : '#1A2433'}>{n.ab}</text>
+        <text x="152" y="100" fontWeight={800} fill={f('ab') ? '#fff' : '#22204A'}>{n.ab}</text>
         <text x="215" y="100" fontWeight={800}>{n.b}</text>
         <text x="20" y="175" fontWeight={700} fill="#555">{n.hors}</text>
         <text x="70" y="36" fontWeight={900}>A</text>
@@ -307,7 +307,7 @@ function ArbreChemins({ mode }: { mode: 'chemin' | 'total' | 'indep' | 'remise' 
       <svg viewBox="0 0 360 260" className="mx-auto w-full max-w-[460px]" role="img" aria-label="Arbre pondéré">
         <defs>
           <marker id="fT" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10 z" fill="#1B4B8F" />
+            <path d="M0 0 L10 5 L0 10 z" fill="#5B4BDB" />
           </marker>
           <marker id="fTo" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="#E8590C" />
@@ -315,19 +315,19 @@ function ArbreChemins({ mode }: { mode: 'chemin' | 'total' | 'indep' | 'remise' 
         </defs>
         {[0, 1].map((i) => {
           const on = sel.some((s) => s >> 1 === i);
-          return <line key={i} x1={20} y1={130} x2={138} y2={y1[i] + (i ? -6 : 6)} stroke={on ? '#E8590C' : '#1B4B8F'} strokeWidth={on ? 3.4 : 2.2} markerEnd={`url(#${on ? 'fTo' : 'fT'})`} />;
+          return <line key={i} x1={20} y1={130} x2={138} y2={y1[i] + (i ? -6 : 6)} stroke={on ? '#E8590C' : '#5B4BDB'} strokeWidth={on ? 3.4 : 2.2} markerEnd={`url(#${on ? 'fTo' : 'fT'})`} />;
         })}
         {[0, 1, 2, 3].map((i) => {
           const on = sel.includes(i);
-          return <line key={i} x1={172} y1={y1[i >> 1]} x2={258} y2={y2[i] + (y2[i] < y1[i >> 1] ? 4 : -4)} stroke={on ? '#E8590C' : '#1B4B8F'} strokeWidth={on ? 3.4 : 2.2} markerEnd={`url(#${on ? 'fTo' : 'fT'})`} />;
+          return <line key={i} x1={172} y1={y1[i >> 1]} x2={258} y2={y2[i] + (y2[i] < y1[i >> 1] ? 4 : -4)} stroke={on ? '#E8590C' : '#5B4BDB'} strokeWidth={on ? 3.4 : 2.2} markerEnd={`url(#${on ? 'fTo' : 'fT'})`} />;
         })}
-        <circle cx="16" cy="130" r="5" fill="#1A2433" />
+        <circle cx="16" cy="130" r="5" fill="#22204A" />
         {[0, 1].map((i) => (
           <g key={i}>
             <text x={156} y={y1[i] + 6} textAnchor="middle" fontSize={18} fontStyle="italic" fontFamily="STIX Two Text, serif">
               {n1[i].replace('¬', '')}
             </text>
-            {n1[i].startsWith('¬') && <line x1={147} x2={165} y1={y1[i] - 12} y2={y1[i] - 12} stroke="#1A2433" strokeWidth={1.5} />}
+            {n1[i].startsWith('¬') && <line x1={147} x2={165} y1={y1[i] - 12} y2={y1[i] - 12} stroke="#22204A" strokeWidth={1.5} />}
             <rect x={56} y={(130 + y1[i]) / 2 - 13} width={46} height={22} rx={6} fill="#fff" />
             <text x={79} y={(130 + y1[i]) / 2 + 3} textAnchor="middle" fontWeight={800} fontSize={14}>
               {nf(P1[i])}
@@ -339,7 +339,7 @@ function ArbreChemins({ mode }: { mode: 'chemin' | 'total' | 'indep' | 'remise' 
             <text x={274} y={y2[i] + 6} textAnchor="middle" fontSize={18} fontStyle="italic" fontFamily="STIX Two Text, serif">
               {n2[i].replace('¬', '')}
             </text>
-            {n2[i].startsWith('¬') && <line x1={265} x2={283} y1={y2[i] - 12} y2={y2[i] - 12} stroke="#1A2433" strokeWidth={1.5} />}
+            {n2[i].startsWith('¬') && <line x1={265} x2={283} y1={y2[i] - 12} y2={y2[i] - 12} stroke="#22204A" strokeWidth={1.5} />}
             <rect x={192} y={(y1[i >> 1] + y2[i]) / 2 - 13} width={46} height={22} rx={6} fill="#fff" />
             <text x={215} y={(y1[i >> 1] + y2[i]) / 2 + 3} textAnchor="middle" fontWeight={800} fontSize={13}>
               {nf(Math.round(q[i] * 100) / 100)}

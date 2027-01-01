@@ -14,7 +14,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource/dm-sans": "^6.0.2",
+    "@fontsource/nunito": "^6.0.2",
     "@fontsource/stix-two-text": "^6.0.2",
     "@supabase/supabase-js": "^2.121.0",
     "html-react-parser": "^6.1.15",

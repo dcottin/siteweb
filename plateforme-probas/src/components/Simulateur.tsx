@@ -46,12 +46,12 @@ export function GraphiqueStabilisation({ points, p, n }: { points: [number, numb
       <text x={W - MR} y={Y(p) - 4} textAnchor="end" fontSize={10} fill="#E8590C" fontWeight={700}>
         probabilité
       </text>
-      <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#1A2433" />
-      <line x1={ML} x2={W - MR} y1={H - MB} y2={H - MB} stroke="#1A2433" />
+      <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#22204A" />
+      <line x1={ML} x2={W - MR} y1={H - MB} y2={H - MB} stroke="#22204A" />
       <text x={W - MR} y={H - 8} textAnchor="end" fontSize={10}>
         nombre d&apos;essais : {Math.max(n, 10)}
       </text>
-      {d && <path d={d} fill="none" stroke="#1B4B8F" strokeWidth={2} strokeLinejoin="round" />}
+      {d && <path d={d} fill="none" stroke="#5B4BDB" strokeWidth={2} strokeLinejoin="round" />}
     </svg>
   );
 }
@@ -154,7 +154,7 @@ export default function Simulateur({ compact = false }: { compact?: boolean }) {
           {ech.length > 0 && (
             <>
               <svg viewBox="0 0 340 70" className="mx-auto mt-2 block h-auto w-full max-w-[520px]" role="img" aria-label="Fréquences des 20 échantillons">
-                <line x1={20} x2={320} y1={40} y2={40} stroke="#1A2433" />
+                <line x1={20} x2={320} y1={40} y2={40} stroke="#22204A" />
                 {[0, 0.25, 0.5, 0.75, 1].map((v) => (
                   <text key={v} x={20 + v * 300} y={60} textAnchor="middle" fontSize={10}>
                     {nf(v)}
@@ -162,7 +162,7 @@ export default function Simulateur({ compact = false }: { compact?: boolean }) {
                 ))}
                 <line x1={20 + exp.p * 300} x2={20 + exp.p * 300} y1={10} y2={46} stroke="#E8590C" strokeDasharray="4 3" />
                 {ech.map((f, i) => (
-                  <circle key={i} cx={20 + f * 300} cy={34 - (i % 4) * 6} r={3.4} fill="#1B4B8F" opacity={0.8} />
+                  <circle key={i} cx={20 + f * 300} cy={34 - (i % 4) * 6} r={3.4} fill="#5B4BDB" opacity={0.8} />
                 ))}
               </svg>
               <p className="text-center">

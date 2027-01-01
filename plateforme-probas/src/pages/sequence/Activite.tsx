@@ -35,7 +35,7 @@ function Deroule({ c, k }: { c: CtxSequence; k: number }) {
         fini && (
           <div className="carte border-2 border-green-200" data-testid="activite-finie">
             <Fin reussi>
-              <p className="text-xl font-black">Activité {k + 1} terminée !</p>
+              <p className="text-xl font-black">Activité {k + 1} terminée !</p>
             </Fin>
             <p>Le cours de la partie, à relire :</p>
             <div className="mt-2 grid gap-2">

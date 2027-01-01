@@ -1,5 +1,5 @@
 /** Outils communs aux écrans d'une séquence : données, état d'avancement, plan toujours en haut. */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { defSequence, infoSequence, type SequenceInfo } from '../../content/index';
@@ -72,6 +72,13 @@ export function construireSequence(a: ReturnType<typeof useApp>, sid: string): C
   return { sid, info, seq, plan, controleReussi, etape: (id) => plan.find((e) => e.id === id) };
 }
 
+/** Couleur de chaque niveau, la même que dans « Maths en série ». */
+export const COULEUR_NIVEAU: Record<string, [string, string]> = { '2de': ['#0B8F6B', '#08704F'], '1re': ['#D9480F', '#A93609'], tle: ['#C2255C', '#951A45'] };
+export const styleNiveau = (niveau: string) => {
+  const [c, ombre] = COULEUR_NIVEAU[niveau.toLowerCase()] || COULEUR_NIVEAU['2de'];
+  return { '--c': c, '--c2': ombre } as CSSProperties;
+};
+
 /** Barre d'avancement de la séquence. */
 export function Avancement({ faites, total }: { faites: number; total: number }) {
   return (
@@ -135,7 +142,7 @@ export function EcranSequence({ etape, titre, sous, children }: { etape: string;
   const e = c.etape(etape);
   const s = typeof sous === 'function' ? sous(c) : sous;
   return (
-    <div>
+    <div style={styleNiveau(c.info.niveau)}>
       <PlanSequence c={c} />
       <div className="tete">
         <h1>{titre}</h1>

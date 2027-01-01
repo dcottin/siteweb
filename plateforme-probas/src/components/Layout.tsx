@@ -12,23 +12,23 @@ export default function Layout({ children }: { children: ReactNode }) {
   const page = useRef<HTMLElement>(null);
   useEffect(() => (page.current ? surveillerTableaux(page.current) : undefined), []);
   const p = a.profil;
-  const liens: [string, string][] = !p
+  const liens: [string, string, string][] = !p
     ? []
     : p.role === 'teacher'
       ? [
-          ['/prof', 'Tableau de bord'],
-          ['/prof/classes', 'Classes'],
-          ['/prof/activation', 'Activation'],
-          ['/prof/dm', 'DM'],
-          ['/prof/apercu', 'Aperçu élève'],
-          ['/tableur', 'Tableur']
+          ['/prof', 'Accueil', '🏠'],
+          ['/prof/classes', 'Classes', '👥'],
+          ['/prof/activation', 'Activation', '🔓'],
+          ['/prof/dm', 'DM', '📝'],
+          ['/prof/apercu', 'Aperçu', '👀'],
+          ['/tableur', 'Tableur', '📊']
         ]
       : [
-          ['/eleve', 'Mes séquences'],
-          ['/exerciseur', 'Exerciseur'],
-          ['/dm', 'Mes DM'],
-          ['/acquis', 'Mes acquis'],
-          ['/tableur', 'Tableur']
+          ['/eleve', 'Séquences', '🧭'],
+          ['/exerciseur', 'Exerciseur', '🎯'],
+          ['/dm', 'Mes DM', '📝'],
+          ['/acquis', 'Acquis', '🏅'],
+          ['/tableur', 'Tableur', '📊']
         ];
   return (
     <div className="min-h-screen">
@@ -36,7 +36,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="large">
           <Link to="/" className="marque" aria-label="Probabilités bac pro, accueil">
             <span className="rond">
-              <Mascotte taille={30} />
+              <Mascotte taille={44} />
             </span>
             <span className="nom-site">
               Probabilités <span>bac pro</span>
@@ -44,8 +44,11 @@ export default function Layout({ children }: { children: ReactNode }) {
           </Link>
           {p && (
             <nav aria-label="Menu principal">
-              {liens.map(([to, t]) => (
+              {liens.map(([to, t, ic]) => (
                 <NavLink key={to} to={to} end={to === '/prof'} className={({ isActive }) => (isActive ? 'actif' : '')}>
+                  <span className="ic" aria-hidden="true">
+                    {ic}
+                  </span>
                   {t}
                 </NavLink>
               ))}

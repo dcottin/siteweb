@@ -11,7 +11,7 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 ## Pile technique
 - **Socle** : React 19, TypeScript strict, Vite 8, Tailwind CSS 4, react-router 7.
 - **Routeur** : `HashRouter`. Les adresses en `#/…` marchent sur GitHub Pages sans règle de réécriture. Le build utilise `base: './'`, donc le même `dist/` sert sur Pages (sous-dossier) et sur Vercel (racine).
-- **Polices** : DM Sans pour le texte (comme les séquences de maths de Dc), STIX Two Text pour les variables. Elles sont **auto-hébergées** (`@fontsource`), sans Google Fonts : aucune requête vers un tiers, ce qui compte pour le RGPD des mineurs.
+- **Polices** : Nunito pour le texte (comme « Maths en série »), STIX Two Text pour les variables. Elles sont **auto-hébergées** (`@fontsource`), sans Google Fonts : aucune requête vers un tiers, ce qui compte pour le RGPD des mineurs.
 - **Découpage du code** : moteur tableur, Supabase, contenus et pages professeur sont chargés à la demande. Le moteur tableur pèse 785 kB et n'est téléchargé qu'à l'ouverture d'un tableur.
 - **Tableur : HyperFormula 3.5 (licence GPL v3, `licenseKey: 'gpl-v3'`)**. La version 4 n'est plus open source : elle affiche `#LIC!` sans clé commerciale.
   - Langue `frFR` : séparateur `;` et virgule décimale.
@@ -37,12 +37,13 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Formulation de l'exerciseur** : les consignes sont à l'infinitif (« Calculer le nombre de cas à prévoir… »), jamais à la forme interrogative.
 
 ## Pédagogie et affichage
-- **Style graphique** (refait le 31/12/2026, la première version faisait « trop IA ») : celui d'un manuel scolaire.
-  - Page blanche, encre bleue, encadrés de cours à cadre et étiquette rouges, jaune surligneur pour l'étape en cours.
-  - Des filets et des listes à la place des cartes.
-  - Repris de « Maths en série » à la demande de Dc (`src/components/Mascotte.tsx`) : la mascotte Pi et ses expressions, sa bulle, les compteurs (jours de suite, points, objectif du jour), les étoiles des niveaux, la barre verte, les boutons en relief, les confettis et les pictogrammes d'étape.
+- **Style graphique** (choisi par Dc le 01/01/2027 parmi trois essais) : celui de « Maths en série ».
+  - Fond lavande, violet, police Nunito, cartes arrondies, boutons en relief, menu en bas de l'écran sur téléphone.
+  - Une couleur par niveau de classe, la même que dans l'application d'origine (vert en Seconde, orange en Première, framboise en Terminale).
+  - Le rouge reste réservé aux encadrés de cours.
+  - La mascotte Pi, les compteurs, les étoiles, les confettis et les pictogrammes sont dans `src/components/Mascotte.tsx`.
   - Objectif du jour : 100 points, soit dix réponses justes du premier coup (`OBJECTIF_JOUR`).
-  - Le sommaire se lit comme une table des matières ; le plan en haut regroupe les étapes par partie.
+  - Le plan de la séquence reste en haut, regroupé par partie. Le menu reste en haut sur ordinateur.
 - **Format séquence** :
   - rappels guidés, puis contrôle des prérequis de 10 questions sur 20 (la suite s'ouvre au-dessus de 15) ;
   - pour chaque partie : Activité k (découverte, « Ce que je retiens », « J'applique »), puis Cours k (une notion par écran) ;

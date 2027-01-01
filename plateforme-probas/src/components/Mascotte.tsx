@@ -125,9 +125,9 @@ export function Compteurs({ serie, points, jour, objectif }: { serie: number; po
         <span className="sr-only"> points</span>
       </span>
       <svg viewBox="0 0 34 34" width="30" height="30" role="img" aria-label={`Objectif du jour : ${jour} points sur ${objectif}`}>
-        <circle cx="17" cy="17" r="14" fill="none" stroke="#ffffff40" strokeWidth="5" />
-        <circle cx="17" cy="17" r="14" fill="none" stroke={p >= 1 ? '#69DB7C' : '#FFC531'} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${C * p} ${C}`} transform="rotate(-90 17 17)" />
-        {p >= 1 && <path d="M11 17l4 4 8-8" stroke="#69DB7C" strokeWidth="3" fill="none" strokeLinecap="round" />}
+        <circle cx="17" cy="17" r="14" fill="none" stroke="#E5E4EE" strokeWidth="5" />
+        <circle cx="17" cy="17" r="14" fill="none" stroke={p >= 1 ? '#12A150' : '#FFC531'} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${C * p} ${C}`} transform="rotate(-90 17 17)" />
+        {p >= 1 && <path d="M11 17l4 4 8-8" stroke="#12A150" strokeWidth="3" fill="none" strokeLinecap="round" />}
       </svg>
     </div>
   );

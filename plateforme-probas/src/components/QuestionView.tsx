@@ -363,7 +363,7 @@ export default function QuestionView(p: Props) {
         <div className={`correction ${dernier.ok ? '' : 'ko'}`} role="status">
           <p className="verdict">
             <Mascotte humeur={dernier.ok ? (verdicts.length === 1 ? 'bravo' : 'content') : 'reflechit'} taille={52} />
-            {dernier.ok ? (verdicts.length === 1 ? 'Juste du premier coup !' : 'Juste !') : 'Voici la correction.'}
+            {dernier.ok ? (verdicts.length === 1 ? 'Juste du premier coup !' : 'Juste !') : 'Voici la correction.'}
           </p>
           {!dernier.ok && (
             <p>
