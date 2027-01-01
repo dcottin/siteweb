@@ -33,3 +33,34 @@ Branche : `feat/react-tous-chapitres` (dossier `plateforme-probas/`). `main` et 
 - Chaque chapitre et chaque thème s'active ou se masque par classe dans l'espace professeur.
 - Sur téléphone, le dernier mot d'une phrase ne reste plus seul sur sa ligne (tous les chapitres).
 - Contrôles : Vitest 652 tests au vert, build sans erreur ; écrans relus à 360 et 1280 px.
+
+## Validation finale
+
+| Contrôle | Résultat |
+|---|---|
+| TypeScript et `npm run build` | 0 erreur |
+| Vitest | 652 tests au vert. 6 tests (contrôle des prérequis et bilan) ne s'appliquent pas aux 6 thèmes du brevet et sont ignorés |
+| Playwright à 360, 375, 402 et 1280 px | 260 tests au vert |
+| SQL (schéma, sécurité par élève, seed) | tous les tests passent |
+
+Vitest vérifie, sur plusieurs tirages de chaque chapitre : l'exactitude des égalités affichées, les clés `k`, les suites à partir de u₁, l'absence de nombre négatif en 6e, l'absence d'arbre avant la Terminale, les contextes interdits, le lexique, le tableur, les DM et l'export Pronote.
+
+Je n'ai pas relu à l'œil chacune des questions. J'ai regardé une sélection d'écrans dans chaque lot ; le reste est couvert par les tests automatiques.
+
+## À vérifier au réveil
+
+1. **Démo en ligne** : elle montre toujours l'ancienne version, car `main` ne devait pas être touché. Dire « publier » suffit pour la mettre à jour.
+2. **Relecture** : parcourir un ou deux chapitres par niveau avant de les ouvrir aux élèves.
+3. **Brevet** : l'onglet n'a pas le format séquence complet (ni contrôle, ni problèmes, ni jeux, ni bilan). À compléter si vous le voulez.
+4. **Supabase** : si la base a déjà été créée, réexécuter `schema.sql` puis `seed.sql` sur un projet vide. Les classes de 6e à 3e et les 68 séquences y sont ajoutées.
+5. **Premier chargement** : environ 0,9 Mo de contenus, à essayer sur le réseau du lycée.
+
+## Pour essayer
+
+```
+git switch feat/react-tous-chapitres
+cd plateforme-probas
+npm ci
+npm run dev
+```
+Comptes de démo (mot de passe « demo ») : `prof@demo.fr`, puis `eleve6e@demo.fr` à `eleve3e@demo.fr`, `eleve2de@demo.fr`, `eleve1re@demo.fr`, `eleveTle@demo.fr`.

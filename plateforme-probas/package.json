@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Plateforme React de séquences de probabilités pour le bac professionnel (2de, 1re, Tle)",
+  "description": "Plateforme React « Maths en série » : séquences de mathématiques du collège (6e à 3e) et du bac professionnel (2de, 1re, Tle)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

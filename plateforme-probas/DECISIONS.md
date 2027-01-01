@@ -84,3 +84,17 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 ## Limites connues
 - Les contenus migrés reprennent les questions de Maths en série telles quelles, à part les corrections listées plus haut. Une relecture par Dc reste nécessaire avant d'utiliser l'application en classe.
 - `noUnusedLocals` est désactivé : les modules générés gardent des variables utilitaires communes à tous les fichiers sources.
+
+## Extension à tous les chapitres (nuit du 1er janvier 2027)
+- **Branche** : `feat/react-tous-chapitres`, partie de `feat/react-probas-plateforme`. `main` n'est pas touché, donc la démo en ligne reste l'ancienne version (probabilités seules).
+- **Assemblage** : les 62 chapitres ont les clés `k` de `src/parcours.js`. Les probabilités et les suites de Première gardent leurs séquences écrites à la main. Les autres chapitres sont assemblés au format séquence à partir des notions de « Maths en série » : activité, « Ce que je retiens », « J'applique », cours, séries, problèmes.
+- **Identifiants** : les trois séquences de probabilités gardent leurs identifiants (`probas-2de`…), pour ne pas perdre les progressions existantes. Les autres s'appellent `<classe>-k<clé>`.
+- **Contenus générés** : `src/content/maths/` vient des sources. Une correction s'écrit dans `scripts/corrections-notions.mjs`, puis `node scripts/migrer-notions.mjs <dossier src>`.
+- **Automatismes du brevet** : onglet à part, sans contrôle des prérequis, problèmes, jeux ni bilan. Ce sont des entraînements courts sur des notions déjà vues.
+- **Collège** : contextes neutres, aucune filière. En 6e, l'opération contraire s'écrit en mots, sans signe négatif.
+- **Tableur** : il s'ouvre sous toute question qui l'utilise, avec les données à gauche. Exercices au tableur pour les suites, les statistiques, les factures, les intérêts et l'amortissement.
+- **Animations** : remplacées par des figures à régler ou des images fixes étape par étape, comme pour les probabilités.
+- **Python** : les programmes sont lus, suivis ligne à ligne et complétés. Ils ne sont pas exécutés.
+- **Chargement** : les contenus (environ 0,9 Mo compressés) sont téléchargés une fois, après la page de connexion.
+- **Commits** : le fonds commun (migration et assemblage de tous les chapitres) est arrivé avec le commit du Lot 1 ; les commits suivants portent les corrections et les relectures de chaque lot.
+- **Typographie** : le dernier mot d'une phrase, une fraction et des coordonnées restent avec leurs voisins sur téléphone.
