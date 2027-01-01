@@ -26,8 +26,8 @@ export interface Retouche {
   ee?: Record<number, Partial<EtapeR>>;
   /** étapes supprimées (numéro à partir de 1) */
   x?: number[];
-  /** image de la situation : vignette (« icône|Légende > … ») ou dessin */
-  im?: string | (() => string);
+  /** dessin de la situation (les schémas avec données sont dans schemas-situations.ts) */
+  im?: () => string;
   /** pas de relevé de mesures */
   tab?: false;
   /** relevé de mesures : [valeurs, question, réponses] */

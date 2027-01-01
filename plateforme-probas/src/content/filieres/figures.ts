@@ -38,17 +38,22 @@ export const objet = (m: Pick<Manip, 'h' | 'd' | 'b'>) => ({ ...m, objets: true 
 /** « heures » → « une heure » */
 export const un = (pluriel: string): string => (pluriel === 'heures' ? 'une ' : 'un ') + pluriel.replace(/s$/, '');
 
-export interface Cadre { x0?: number; x1: number; y0?: number; y1: number; px: number; py: number; xn: string; yn: string; h?: number }
+export interface Cadre {
+  /** n'écrire que les graduations multiples de ce nombre */
+  lab?: number; x0?: number; x1: number; y0?: number; y1: number; px: number; py: number; xn: string; yn: string; h?: number }
 /** Repère gradué : `corps` reçoit les fonctions de placement. */
 export const plan = (o: Cadre, corps: (X: (v: number) => number, Y: (v: number) => number) => string): string => {
   const x0 = o.x0 ?? 0, y0 = o.y0 ?? 0, h = o.h ?? 210;
   const X = (v: number) => 44 + ((v - x0) / (o.x1 - x0)) * 270, bas = y0 < 0 ? 24 : 36, Y = (v: number) => h - bas - ((v - y0) / (o.y1 - y0)) * (h - 30 - bas);
+  /* l'axe des ordonnées passe par l'origine dès que des abscisses sont négatives */
+  const xa = x0 < 0 ? 0 : x0, nz = (v: number) => v === xa && y0 < 0;
   let b = '';
-  for (let v = x0; v <= o.x1 + 1e-9; v = rnd(v + o.px, 6)) b += ln(X(v), Y(y0), X(v), Y(o.y1), '#E3E1F2', 1) + tt(X(v), Y(y0 < 0 ? 0 : y0) + 15, nf(v), K[0], 11);
-  for (let v = y0; v <= o.y1 + 1e-9; v = rnd(v + o.py, 6)) b += ln(X(x0), Y(v), X(o.x1), Y(v), '#E3E1F2', 1) + (v === 0 && y0 < 0 ? '' : tt(38, Y(v) + 4, nf(v), K[0], 11, 1, 'end'));
+  for (let v = x0; v <= o.x1 + 1e-9; v = rnd(v + o.px, 6)) b += ln(X(v), Y(y0), X(v), Y(o.y1), '#E3E1F2', 1) + (nz(v) || (x0 < 0 && v === 0) || (o.lab && v % o.lab) ? '' : tt(X(v), Y(y0 < 0 ? 0 : y0) + 15, nf(v), K[0], 11));
+  for (let v = y0; v <= o.y1 + 1e-9; v = rnd(v + o.py, 6)) b += ln(X(x0), Y(v), X(o.x1), Y(v), '#E3E1F2', 1) + ((v === 0 && y0 < 0) || (o.lab && v % o.lab) ? '' : tt(X(xa) - 6, Y(v) + 4, nf(v), K[0], 11, 1, 'end'));
   const ax = Y(Math.max(0, y0));
-  b += ln(X(x0), ax, 322, ax, K[0], 2) + `<path d="M328 ${ax} l-9 -4.5 v9 z" fill="${K[0]}"/>` + ln(X(x0), Y(y0), X(x0), Y(o.y1) - 8, K[0], 2) + `<path d="M${X(x0)} ${Y(o.y1) - 14} l-4.5 9 h9 z" fill="${K[0]}"/>`;
-  return b + tt(330, y0 < 0 ? ax - 8 : ax + 30, o.xn, K[0], 12, 1, 'end') + tt(X(x0) + 8, 13, o.yn, K[0], 12, 1, 'start') + corps(X, Y);
+  b += ln(X(x0), ax, 322, ax, K[0], 2) + `<path d="M328 ${ax} l-9 -4.5 v9 z" fill="${K[0]}"/>` + ln(X(xa), Y(y0), X(xa), Y(o.y1) - 8, K[0], 2) + `<path d="M${X(xa)} ${Y(o.y1) - 14} l-4.5 9 h9 z" fill="${K[0]}"/>`;
+  const nom = (t: string, s: string) => (t.length === 1 ? s.replace(`>${t}<`, `><tspan font-family="STIX Two Text,Times New Roman,serif" font-style="italic" font-size="15">${t}</tspan><`) : s);
+  return b + nom(o.xn, tt(330, y0 < 0 ? ax - 8 : ax + 30, o.xn, K[0], 12, 1, 'end')) + nom(o.yn, tt(X(xa) + 8, 13, o.yn, K[0], 12, 1, 'start')) + corps(X, Y);
 };
 export const trait = (X: (v: number) => number, Y: (v: number) => number, p: [number, number][], c: string = K[1], w = 3): string =>
   `<polyline points="${p.map(([x, y]) => X(x).toFixed(1) + ',' + Y(y).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;

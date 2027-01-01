@@ -16,7 +16,10 @@
 | l'assemblage d'un chapitre | `src/content/notions/assembler.ts` |
 | la situation d'une activité pour une filière | `src/content/filieres/activites-seconde.ts`, `-premiere.ts`, `-terminale.ts`, `-sequences.ts` (suites et probabilités) |
 | le but et le bilan d'une section d'activité | `src/content/notions/buts.ts` |
-| l'image d'une situation de filière | `src/content/filieres/vignettes.ts`, puis `node scripts/generer-icones.mjs <icons.json>` (paquet `@iconify-json/fluent-emoji-flat`) |
+| le schéma d'une situation de filière | `src/content/filieres/schemas.ts` (activités), `schemas-exercices.ts` et `schemas-probas.ts` (exercices) |
+| le schéma d'une situation commune | `src/content/notions/schemas-situations.ts` (activités), `schemas-petits.ts` et `schemas-series.ts` (exercices), `schemas-problemes.ts` (problèmes) |
+| les briques de dessin | `src/engine/schemas.ts`, `geo.ts` (géométrie), `schemas-hasard.ts` (probabilités) |
+| les objets à manipuler (articles, unités) | `src/content/filieres/articles.ts`, puis `node scripts/generer-icones.mjs <icons.json>` |
 | une scène à manipuler (panier, balance, étapes…) | `src/engine/scenes.ts` ; tronc commun : `src/content/notions/manipulations.ts` |
 | la formulation d'une question d'activité (sans toucher aux sources) | `src/content/notions/retouches*.ts` |
 | une activité classique d'introduction, Thalès, la trigonométrie | `src/content/notions/triangle.ts`, `retouches-geometrie.ts` |
@@ -41,7 +44,7 @@ Ne jamais modifier à la main `src/content/maths/` ni `src/content/probas/` : ce
 - Suites à partir de u₁ ; aucun arbre pondéré avant la Terminale ; aucun nombre négatif en 6e ; contextes neutres au collège.
 - Contextes interdits : playlist, coffres, cartes, duel, festival ou camping, spam ou messagerie.
 - Jamais « tu », ni « avec calculatrice », ni « sans calculatrice ».
-- Une image par situation ; jamais deux fois la même question dans une activité ; la consigne en gras à la fin ; pas de oui/non seul ; élisions correctes.
+- Un schéma par situation, avec les données de l'énoncé et un « ? » sur ce que l'on cherche, jamais un pictogramme ; jamais deux fois la même question dans une activité ; la consigne en gras à la fin ; pas de oui/non seul ; élisions correctes.
 - Chaque animation bouge et se dessine sans erreur ; chaque filière a autant d'animations que le tronc commun, avec leur situation.
 - Le cours de chaque filière diffère de la version commune.
 - Au moins 7 mots de 10 lettres ou moins par chapitre.

@@ -555,7 +555,7 @@ PLUS('c_ineg', 3, () => {
   ];
 });
 PLUS('c_ineg', 3, () => {
-  const a = pick([6, 8, 10]), h = R(4, 7), b = pick([5, 10, 12].filter((z) => z !== a));
+  const a = pick([6, 8, 10]), h = R(4, 7), b = pick([8, 10, 12].filter((z) => z !== a && z > h));
   return [
     `Un triangle ABC a un côté [BC] de ${a} cm et une hauteur issue de A de ${h} cm. Le côté [AC] mesure ${b} cm.`,
     N('Calculer l’aire du triangle, en cm².', (a * h) / 2, `{${a} × ${h}|2} = ${(a * h) / 2}`),

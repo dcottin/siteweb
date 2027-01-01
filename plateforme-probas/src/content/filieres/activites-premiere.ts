@@ -6,7 +6,7 @@ import { py } from '../notions/nouvelles';
 import { C, N, X, eur, maj } from './outils';
 import { ech, fig, lecture, G, M, objet, par, plan, S, tab, trait, un, type Activite } from './figures';
 import { origine } from './origine';
-import { UNITES } from './vignettes';
+import { UNITES } from './articles';
 import { deuxPiles, etapes, etiquette, panier, partage, tuiles } from '../../engine/scenes';
 
 /** partie d'une courbe visible dans le repère */

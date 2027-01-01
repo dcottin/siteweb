@@ -54,7 +54,8 @@ test('figure à manipuler : toucher les objets change le prix, et le but de l’
   await page.goto('/#/sequence/seconde-k2/activite/0');
   await page.getByLabel(/^Filière/).selectOption('commerce');
   await expect(page.locator('[data-but]').first()).toBeVisible();
-  await expect(page.locator('svg.vignette:visible').first()).toBeVisible();
+  await expect(page.locator('svg.schema:visible').first()).toBeVisible();
+  await expect(page.locator('.vignette')).toHaveCount(0);
   const scene = page.locator('.reglable .scene').first(), prix = () => scene.innerText();
   const vide = await prix();
   await scene.locator('[data-r="0:+1"]').first().click();

@@ -125,7 +125,7 @@ export function sujetDm(dm: Devoir, eleveId: string, filiere: FiliereId | string
           const p = problemeDe(item.pb, filiere);
           if (!p) throw new Error(`problème inconnu : ${item.pb}`);
           const z = avecGraine(graineEx, () => p.make());
-          return { i: z.intro, q: z.parts, a: z.parts.map((): string[] => []) };
+          return { i: z.intro, f: z.fig, q: z.parts, a: z.parts.map((): string[] => []) };
         };
         e = tirer(`${g}:${groupe}`);
         // deux exercices ne posent jamais la même question avec les mêmes nombres

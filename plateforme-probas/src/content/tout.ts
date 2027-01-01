@@ -11,7 +11,10 @@ import { chargerAutresExemples } from './notions/autres-exemples';
 import { chargerExercices } from './probas/exercices';
 import { chargerSituations } from './probas/situations';
 import { chargerNotions } from './notions/assembler';
-import { illustrerSituations } from './notions/images-situations';
+import { illustrerSituations } from './notions/schemas-situations';
+import { illustrerPetits } from './notions/schemas-petits';
+import { illustrerSeries } from './notions/schemas-series';
+import { illustrerProblemes } from './notions/schemas-problemes';
 import { ajusterFilms } from './notions/films';
 import { chargerDeclinaisons } from './filieres/index';
 
@@ -27,8 +30,11 @@ export function inscrireContenus(): void {
   chargerAutresExemples();
   chargerExercices();
   chargerSituations();
+  illustrerSeries();
+  illustrerPetits();
   chargerNotions();
   illustrerSituations();
+  illustrerProblemes();
   ajusterFilms();
   chargerDeclinaisons();
 }

@@ -57,11 +57,11 @@ describe('activités de filière', () => {
       expect(Q.length, cle).toBeGreaterThanOrEqual(2);
     });
   });
-  it('une image pour chaque situation', () => {
+  it('un schéma, un tableau ou un arbre pour chaque situation, jamais une vignette', () => {
     const sans: string[] = [];
     pour((cle, B) => {
       const f = (B[0] as unknown as { f?: () => string }).f?.() || '';
-      if (!f.includes('class="fig vignette"')) sans.push(cle);
+      if (!/<svg|<table/.test(f) || f.includes('vignette')) sans.push(cle);
     });
     expect(sans).toEqual([]);
   });

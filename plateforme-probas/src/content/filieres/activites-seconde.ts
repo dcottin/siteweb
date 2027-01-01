@@ -10,7 +10,7 @@ import { py } from '../notions/nouvelles';
 import { C, N, X, enU, eur, maj, unSeul, de } from './outils';
 import { bande, brisee, ech, fig, lecture, G, M, objet, par, plan, S, tab, tarif, trait, un, type Activite } from './figures';
 import { origine } from './origine';
-import { ARTICLES, UNITES } from './vignettes';
+import { ARTICLES, UNITES } from './articles';
 import { balance, doses, equilibre, etapes, etiquette, groupes, panier } from '../../engine/scenes';
 
 const art = (n: number, des: string) => `${n} ${des}`;

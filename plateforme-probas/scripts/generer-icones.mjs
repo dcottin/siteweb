@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const J = JSON.parse(readFileSync(process.argv[2], 'utf8')).icons;
 const noms = new Set();
-for (const f of ['src/content/filieres/vignettes.ts', 'src/engine/scenes.ts', 'src/content/notions/manipulations.ts', 'src/content/filieres/activites-sequences.ts', 'src/content/filieres/activites-seconde.ts', 'src/content/filieres/activites-premiere.ts', 'src/content/filieres/activites-terminale.ts']) {
+for (const f of ['src/content/filieres/articles.ts', 'src/engine/scenes.ts', 'src/content/notions/manipulations.ts', 'src/content/filieres/activites-sequences.ts', 'src/content/filieres/activites-seconde.ts', 'src/content/filieres/activites-premiere.ts', 'src/content/filieres/activites-terminale.ts']) {
   const t = readFileSync(f, 'utf8');
   for (const m of t.matchAll(/([a-z][a-z0-9-]*)\|/g)) noms.add(m[1]);
   for (const m of t.matchAll(/'([a-z][a-z0-9-]*)'/g)) noms.add(m[1]);

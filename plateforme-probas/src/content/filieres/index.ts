@@ -2,8 +2,8 @@
  * Inscription des déclinaisons : petits exercices de filière dans les séries, séances d'approfondissement
  * et problèmes métiers. Le tronc commun (filière « commun ») a lui aussi ses situations générales.
  */
-import { vignette } from '../../engine/scenes';
-import { vignetteDe } from './vignettes';
+import { avecSchema, schemaProba } from './schemas-probas';
+import { schemaDe } from './schemas';
 import { FILIERES, type FiliereId } from '../../data/filieres';
 import { MINI_FILIERE } from '../../engine/series';
 import { ACTIVITES, COURS, EXEMPLES, EXEMPLES_COURS, SEQ, EX, SEQX } from '../../engine/registre';
@@ -36,8 +36,8 @@ function chargerActivites(f: FiliereId): void {
   const poser = (cle: string, image: string, g: Activite, cite: boolean) => {
     const b = () => {
       const z = g(METIERS[f], f);
-      const v = vignetteDe(image, f);
-      return [SIT(soin(z.s), { t: soin(z.t), f: () => (v ? vignette(v) : '') + (z.f || '') }), ...z.q.map((b) => ({ ...b, q: soigner(b.q), a: b.a.map(soin) }))];
+      const schema = schemaDe(image, f, METIERS[f], z.s, z.f);
+      return [SIT(soin(z.s), { t: soin(z.t), f: () => schema + (z.f || '') }), ...z.q.map((b) => ({ ...b, q: soigner(b.q), a: b.a.map(soin) }))];
     };
     A[cle] = { b, cite };
   };
@@ -68,9 +68,9 @@ export function chargerDeclinaisons(): void {
       seq.parties.forEach((p, k) => {
         const nbAcquis = (SEQX[p.x]?.ac || ['']).length;
         par[p.x] = {
-          1: [[Math.min(0, nbAcquis - 1), () => m(c, k, 1)]],
-          2: [[Math.min(1, nbAcquis - 1), () => m(c, k, 2)]],
-          3: [[Math.min(2, nbAcquis - 1), () => m(c, k, 3)]]
+          1: [[Math.min(0, nbAcquis - 1), () => avecSchema(m(c, k, 1), c, niv, k, 1)]],
+          2: [[Math.min(1, nbAcquis - 1), () => avecSchema(m(c, k, 2), c, niv, k, 2)]],
+          3: [[Math.min(2, nbAcquis - 1), () => avecSchema(m(c, k, 3), c, niv, k, 3)]]
         };
       });
       const theme = niv === '2de' ? c.theme.s2 : niv === '1re' ? c.theme.s1 : c.theme.st;
@@ -82,7 +82,7 @@ export function chargerDeclinaisons(): void {
         dif: 2,
         make: () => {
           const z = problemeFiliere(c, niv);
-          return { intro: z.intro, parts: z.parts.map((b) => ({ ...b.q, hint: b.a.join(' ') })) };
+          return { intro: z.intro, fig: schemaProba(c, niv, niv === 'Tle' ? 1 : niv === '2de' ? 0 : 1, 1, z.intro), parts: z.parts.map((b) => ({ ...b.q, hint: b.a.join(' ') })) };
         }
       };
       seances[IDS[niv]] = { titre: theme, blocs: () => seanceFiliere(c, niv, theme), probleme: idPb };

@@ -102,7 +102,7 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 
 ## Activités : but, images et manipulations (1er janvier 2027, remarque de Dc)
 - **But annoncé** : chaque section d'activité commence par « Ce que l'on cherche » et se termine, avant le cours, par « Ce que l'on a trouvé » (`src/content/notions/buts.ts`).
-- **Images** : chaque situation de filière a une image légendée qui montre les objets et ce que l'on cherche (`src/content/filieres/vignettes.ts`). Les pictogrammes viennent de Fluent Emoji (Microsoft, licence MIT) et de dessins propres au projet.
+- **Images** : remplacées ensuite par des schémas (voir la dernière section). Les pictogrammes ne servent plus qu'aux objets à manipuler ; ils viennent de Fluent Emoji (Microsoft, licence MIT) et de dessins propres au projet.
 - **Manipulations** : les barres réglées au curseur sont remplacées par des objets à toucher (`src/engine/scenes.ts`) : ajouter un article et voir le prix changer, peser un colis, remplir des doses, avancer jour par jour. Chaque geste existe aussi en bouton, utilisable au clavier.
 - **Graphiques** : les repères et les courbes gardent leur curseur. On peut aussi glisser directement sur la figure.
 
@@ -128,3 +128,12 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Notion reprise dans une classe suivante** : sa série démarre plus haut et commence par un autre exercice.
 - **Ordre des notions** : pas de cône, de pyramide ni de boule dans les volumes de 5e, pas de boule en 4e, pas de calcul avec des lettres en 6e en dehors de la notion qui les présente. En Terminale, les extremums portent sur le degré 3.
 - **DM** : le professeur donne un niveau entier ou coche des exercices et des problèmes d'une séquence. Un petit exercice se donne en entier, et ses questions s'ouvrent l'une après l'autre. Les valeurs changent d'un élève à l'autre si le sujet est individualisé.
+
+## Schémas des situations (1er janvier 2027, remarque de Dc : « les miniatures sont inutiles »)
+- **Miniatures supprimées partout** : un pictogramme n'aide pas à résoudre.
+- **Schéma** : il porte les données de l'énoncé (cotes, quantités, prix, durées). Un « ? » marque ce que l'on cherche. La réponse n'y figure jamais.
+- **Nombres** : ils sont lus dans l'énoncé tiré, donc le schéma change avec les valeurs.
+- **Échelle** : « schéma sans échelle » est écrit quand un dessin exact donnerait la réponse.
+- **Problèmes** : leurs figures d'origine étaient perdues depuis la migration. Elles s'affichent de nouveau, DM compris.
+- **Sans figure** : les exercices de calcul pur, où un dessin n'apporterait rien.
+- **Contrôle** : `tests/schemas.test.ts` dessine chaque schéma sur 25 tirages.

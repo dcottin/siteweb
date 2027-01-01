@@ -267,22 +267,3 @@ export const plaque = (a: number, x: number): string => {
   const bx = 226, by = 78, L = f * 0.95, h = c * 1.1, o = L * 0.38;
   return rc(X, Y, 84, 84, CL[1], 1, 0, K[1]) + coins + `<path d="M122 50 h48" stroke="${NUIT}" stroke-width="3"/><path d="M180 50 l-12 -7 v14 z" fill="${NUIT}"/>` + (f > 0.5 ? `<path d="M${bx} ${by} h${L} l${o} ${-o} v${-h} l${-o} ${o} h${-L} z" fill="${K[1]}" opacity=".85"/><path d="M${bx} ${by - h} l${o} ${-o} h${L} l${-o} ${o} z" fill="#fff" stroke="${K[1]}" stroke-width="2"/>` : tt(260, 56, 'plus de fond', K[4], 13));
 };
-
-/* ---------- vignettes ---------- */
-const lignesDe = (t: string, n: number): string[] => {
-  const L: string[] = [];
-  t.replace(/ ([€?]|%)/g, '\u00a0$1').split(' ').forEach((m) => (L.length && (L[L.length - 1] + ' ' + m).length <= n ? (L[L.length - 1] += ' ' + m) : L.push(m)));
-  return L;
-};
-/**
- * Image d'une situation : de un à quatre objets légendés, reliés par « > » (donne), « + » (avec) ou « / » (ou).
- * Exemple : « jeans|Articles > laptop|Logiciel > receipt|Prix ».
- */
-export function vignette(t: string): string {
-  const P = t.split(/ ([>+/]) /), obj = P.filter((_, i) => i % 2 === 0).map((z) => z.split('|')), sg = P.filter((_, i) => i % 2);
-  const n = obj.length, l = 340 / n, c = n > 3 ? 50 : 60, car = Math.floor(l / 7.6);
-  const LG = obj.map(([, s]) => lignesDe(s, car)), h = 84 + Math.max(...LG.map((z) => z.length)) * 16;
-  const b = obj.map(([k], i) => { const x = l * (i + 0.5); return ci(x, 42, c / 2 + 9, LILAS) + ic(k, x - c / 2, 42 - c / 2, c) + LG[i].map((s, j) => tt(x, 92 + j * 16, s, NUIT, 13)).join(''); }).join('');
-  const r = sg.map((s, i) => { const x = l * (i + 1); return s === '>' ? `<path d="M${x - 9} 42 h10" stroke="${VIO}" stroke-width="4" stroke-linecap="round"/><path d="M${x + 11} 42 l-12 -8 v16 z" fill="${VIO}"/>` : tt(x, s === '/' ? 47 : 51, s === '/' ? 'ou' : '+', VIO, s === '/' ? 15 : 26); }).join('');
-  return `<svg viewBox="0 0 340 ${h}" class="fig vignette" style="max-width:420px" role="img" aria-label="${obj.map((z) => z[1]).join(', ')}">${b}${r}</svg>`;
-}

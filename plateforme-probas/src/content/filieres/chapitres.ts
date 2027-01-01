@@ -10,6 +10,7 @@ import { infoSequence } from '../index';
 import type { FiliereId } from '../../data/filieres';
 import { METIERS } from './metiers';
 import type { Situation, Theme } from './outils';
+import { schemaExercice } from './schemas-exercices';
 import * as S from './themes-seconde';
 import * as P from './themes-premiere';
 import * as T from './themes-terminale';
@@ -60,7 +61,7 @@ export function soigner(q: Question): Question {
 /** tirage d'une situation pour une filière */
 export function situation(t: Theme, f: FiliereId, lv: number): Situation {
   const z = t(METIERS[f], lv);
-  return { i: soin(z.i), f: z.f, q: z.q.map((b) => ({ ...b, q: soigner(b.q), a: b.a.map(soin) })) };
+  return { i: soin(z.i), f: z.f ?? schemaExercice(t, z.i, f, METIERS[f]), q: z.q.map((b) => ({ ...b, q: soigner(b.q), a: b.a.map(soin) })) };
 }
 
 const mini = (t: Theme, f: FiliereId, lv: number): MiniExo => {
@@ -89,7 +90,7 @@ export function declinerChapitre(id: string, f: FiliereId, ic: string) {
     dif: 2,
     make: () => {
       const z = situation(th.p[2], f, 3);
-      return { intro: z.i + (z.f || ''), parts: z.q.map((b) => ({ ...b.q, hint: b.a.join(' ') })) };
+      return { intro: z.i, fig: z.f, parts: z.q.map((b) => ({ ...b.q, hint: b.a.join(' ') })) };
     }
   };
   return {

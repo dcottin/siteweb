@@ -57,7 +57,8 @@ export interface Probleme {
   t: string;
   ic: string;
   courses: string[];
-  make: () => { intro: string; parts: Question[] };
+  /** fig : schéma de la situation, visible à toutes les questions */
+  make: () => { intro: string; fig?: string; parts: Question[] };
   dif?: number;
 }
 

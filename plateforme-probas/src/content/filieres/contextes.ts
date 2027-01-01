@@ -3,6 +3,7 @@
  * Toutes les données sont inventées et plausibles ; aucun contexte déjà pris par les séquences
  * du professeur (playlist, coffres, cartes, duel, festival ou camping, spam ou messagerie).
  */
+import { nf } from '../../engine/format';
 import type { FiliereId } from '../../data/filieres';
 
 /** Seconde, partie 1 : un lot d'objets répartis en trois catégories, un tirage au hasard. */
@@ -98,7 +99,7 @@ export const CONTEXTES: Record<FiliereId, CtxFiliere> = {
       totaux: [20, 25, 40, 50]
     },
     essai: {
-      phrase: (n, k) => `Une association de quartier lance ${n} fois une punaise : elle retombe ${k} fois la pointe en l'air.`,
+      phrase: (n, k) => `Une association de quartier lance ${nf(n)} fois une punaise : elle retombe ${nf(k)} fois la pointe en l'air.`,
       evt: 'la punaise retombe la pointe en l\u2019air',
       p: [0.55, 0.7],
       groupes: 'Quatre familles lancent chacune',
@@ -149,7 +150,7 @@ export const CONTEXTES: Record<FiliereId, CtxFiliere> = {
       totaux: [20, 25, 40, 50]
     },
     essai: {
-      phrase: (n, k) => `Un technicien contrôle ${n} soudures réalisées par un robot : ${k} soudures sont défectueuses.`,
+      phrase: (n, k) => `Un technicien contrôle ${nf(n)} soudures réalisées par un robot : ${nf(k)} soudures sont défectueuses.`,
       evt: 'une soudure du robot soit défectueuse',
       p: [0.04, 0.12],
       groupes: 'Quatre équipes contrôlent chacune',
@@ -200,7 +201,7 @@ export const CONTEXTES: Record<FiliereId, CtxFiliere> = {
       totaux: [20, 25, 40, 50]
     },
     essai: {
-      phrase: (n, k) => `Un magasin observe ${n} clients passés en caisse : ${k} clients ont utilisé un bon de réduction.`,
+      phrase: (n, k) => `Un magasin observe ${nf(n)} clients passés en caisse : ${nf(k)} clients ont utilisé un bon de réduction.`,
       evt: 'un client utilise un bon de réduction',
       p: [0.15, 0.3],
       groupes: 'Quatre caisses relèvent chacune',
@@ -251,7 +252,7 @@ export const CONTEXTES: Record<FiliereId, CtxFiliere> = {
       totaux: [20, 25, 40, 50]
     },
     essai: {
-      phrase: (n, k) => `Un service d\u2019accueil reçoit ${n} appels : ${k} appels concernent un rendez-vous.`,
+      phrase: (n, k) => `Un service d\u2019accueil reçoit ${nf(n)} appels : ${nf(k)} appels concernent un rendez-vous.`,
       evt: 'un appel concerne un rendez-vous',
       p: [0.35, 0.5],
       groupes: 'Quatre agents notent chacun',
@@ -302,7 +303,7 @@ export const CONTEXTES: Record<FiliereId, CtxFiliere> = {
       totaux: [20, 25, 40, 50]
     },
     essai: {
-      phrase: (n, k) => `Un restaurant note ${n} réservations : ${k} réservations sont annulées au dernier moment.`,
+      phrase: (n, k) => `Un restaurant note ${nf(n)} réservations : ${nf(k)} réservations sont annulées au dernier moment.`,
       evt: 'une réservation soit annulée au dernier moment',
       p: [0.08, 0.16],
       groupes: 'Quatre restaurants de la chaîne notent chacun',
@@ -353,7 +354,7 @@ export const CONTEXTES: Record<FiliereId, CtxFiliere> = {
       totaux: [20, 25, 40, 50]
     },
     essai: {
-      phrase: (n, k) => `Une crèche note pendant ${n} jours si au moins un enfant est absent pour maladie : c\u2019est le cas ${k} jours.`,
+      phrase: (n, k) => `Une crèche note pendant ${nf(n)} jours si au moins un enfant est absent pour maladie : c\u2019est le cas ${nf(k)} jours.`,
       evt: 'au moins un enfant soit absent pour maladie un jour donné',
       p: [0.25, 0.4],
       groupes: 'Quatre crèches notent chacune sur',

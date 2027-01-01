@@ -5,6 +5,7 @@
  * une animation, un exemple guidé, des formes de questions et un petit exercice par niveau.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { illustrerProbleme } from './schemas-problemes';
 import { ACT, AP, C as COURS, CF, COURSES, EX as EXV, FI, NO, SC, LX, LXCH } from '../maths/index';
 import { joli } from '../maths/film';
 import { pbOf } from '../maths/problemes';
@@ -12,7 +13,7 @@ import { AN, C, D, EXO, H, N, SIT, X, type Bloc, type BlocQuestion } from '../..
 import { BUTS, EX, F, FILMS, NIV, SEQ, SEQX, type MiniGen, type Probleme } from '../../engine/registre';
 import { nf, rnd } from '../../engine/format';
 import { avecGraine } from '../../engine/random';
-import { vignette } from '../../engine/scenes';
+import { NOTIONS } from './schemas-situations';
 import type { Manip } from '../../engine/questions';
 import { LEXIQUE } from '../../data/lexique';
 import { acceptable, adapter, propre, tirer } from './formes';
@@ -139,7 +140,7 @@ function section(id: string, classe: string, n: number, part: number): Bloc[] {
     R = retoucheDe(id),
     redac = REDACTIONS[id] as Redaction | undefined,
     t = titreNotion(id, classe);
-  const image = (): string => (typeof R?.im === 'string' ? vignette(R.im) : R?.im ? R.im() : A.im ? dessin(A.ih || A.m.h, A.im(), A.t) : '');
+  const image = (): string => (NOTIONS[id] ? NOTIONS[id]() : R?.im ? R.im() : A.im ? dessin(A.ih || A.m.h, A.im(), A.t) : '');
   const B: Bloc[] = [H(`${n}. ${t}`), ...(R?.classique ? R.classique() : []), SIT(jo(A.s), { t: jo(A.t), f: image, pb: jo(A.q), rep: jo(A.av[0]) })];
   B.push(manipuler(A.m, id), ...etapes(A.e.map((e: any) => ({ ...e, l: jo(e.l), q: jo(e.q), h: jo(e.h), a: Array.isArray(e.a) ? e.a.map(jo) : e.a }))));
   if (part === 1) B.push(...releve(id));
@@ -324,6 +325,8 @@ const controle = (id: string, classe: string): (() => BlocQuestion)[] => {
 };
 
 /* ---------- problèmes ---------- */
+/** élision devant un prénom : « d'Emma », « qu'Enzo », « de Yanis » */
+const prenoms = (s: string): string => s.replace(/\b([dq]u?)e (?=(?:Inès|Adam|Emma|Enzo|Aya|Ilyes|Amina)\b)/g, '$1’').replace(/\bd['’](?=Yanis\b)/g, 'de ');
 function probleme(x: string, sansNegatif: boolean): string {
   const id = sansNegatif ? `${x}_6` : x;
   if (!EX[id]) {
@@ -337,8 +340,8 @@ function probleme(x: string, sansNegatif: boolean): string {
         for (let n = 0; ; n++) {
           const p = o.make();
           const parts = p.parts.filter((q: any) => acceptable(q, sansNegatif));
-          if (parts.length >= Math.min(3, p.parts.length) && (parts.length === p.parts.length || n > 20)) return { intro: propre(p.intro), parts: parts.map(adapter) };
-          if (n > 60) return { intro: propre(p.intro), parts: p.parts.map(adapter) };
+          if (parts.length >= Math.min(3, p.parts.length) && (parts.length === p.parts.length || n > 20)) return { intro: prenoms(propre(p.intro)), fig: p.fig ?? illustrerProbleme(x, p.intro), parts: parts.map(adapter) };
+          if (n > 60) return { intro: prenoms(propre(p.intro)), fig: p.fig ?? illustrerProbleme(x, p.intro), parts: p.parts.map(adapter) };
         }
       }
     } satisfies Probleme;

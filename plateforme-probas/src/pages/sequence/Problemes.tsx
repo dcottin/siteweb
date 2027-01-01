@@ -41,6 +41,7 @@ function Probleme({ id, onFini }: { id: string; onFini: () => void }) {
           key={`${graine}:${i}`}
           q={pb.parts[i]}
           intro={pb.intro}
+          introFig={pb.fig}
           precedentes={pb.parts.slice(0, i)}
           numero={`Question ${i + 1} sur ${pb.parts.length}`}
           onSuivant={() => setI(i + 1)}

@@ -87,3 +87,10 @@ Comptes de démo (mot de passe « demo ») : `prof@demo.fr`, puis `eleve6e@demo.
 - Vitest : 985 tests au vert, 6 non applicables au brevet. Playwright : 288 tests au vert sur les 4 largeurs.
 - Textes de tous les nouveaux exercices relus sur un tirage ; égalités recalculées sur 40 tirages.
 - Les activités d'une notion reprise dans plusieurs classes restent les mêmes.
+
+## Schémas des situations (1er janvier, nuit)
+
+- Toutes les miniatures sont remplacées par des schémas qui portent les données : activités, petits exercices, séries de probabilités et de suites, problèmes, cinq filières.
+- Figures d'origine des problèmes rétablies.
+- Vitest : 993 tests au vert, 6 non applicables au brevet. Playwright : 288 tests au vert sur les 4 largeurs.
+- Chaque schéma a été regardé sur un tirage et contrôlé automatiquement sur 25.
