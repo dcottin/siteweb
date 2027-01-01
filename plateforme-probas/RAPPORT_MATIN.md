@@ -72,3 +72,9 @@ Comptes de démo (mot de passe « demo ») : `prof@demo.fr`, puis `eleve6e@demo.
 - Vitest : 902 tests au vert, 6 non applicables au brevet. Playwright : 284 tests au vert sur les 4 largeurs.
 - Balayage des activités à 360 px (tous les niveaux, questions échantillonnées au collège) et à 1280 px (bac pro, une question sur trois) : aucune page ne déborde.
 - Relu à l'œil : la première figure de chaque section, les textes des cours par filière et un échantillon d'écrans, pas chaque tirage de chaque exercice.
+
+## Rédaction du cours (1er janvier, fin d'après-midi)
+
+- Tous les encadrés de cours ont été relus et réécrits quand il le fallait, de la 6e à la Terminale.
+- Vitest : 905 tests au vert, 6 non applicables au brevet. Playwright : 284 tests au vert.
+- Tous les écrans de cours ont été ouverts à 360 px : aucune page ne déborde.

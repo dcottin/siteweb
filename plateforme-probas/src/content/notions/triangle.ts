@@ -61,10 +61,10 @@ const figP = (L: Lg = {}) => fg(164, papillon(0.7, L), 'Configuration papillon :
 
 /* ---------- triangle rectangle en B, angle en C ---------- */
 export interface Rg { AB?: string; BC?: string; AC?: string; c?: string; a?: string }
-export const rectangle = (ang: number, L: Rg = {}, o: { l?: number; x?: number; y?: number } = {}): string => {
+export const rectangle = (ang: number, L: Rg = {}, o: { l?: number; x?: number; y?: number; arc?: boolean } = {}): string => {
   const { l = 190, x = 70, y = 138 } = o, al = rad(ang), B: P = [x, y], C_: P = [x + l * Math.cos(al), y], A: P = [x, y - l * Math.sin(al)];
   return (
-    poly([A, B, C_], '#F7F6FF') + sect(C_[0], y, 34, 180 - ang, 180, VIO, 0.35) + coin(B, 12, -12) +
+    poly([A, B, C_], '#F7F6FF') + (o.arc === false ? '' : sect(C_[0], y, 34, 180 - ang, 180, VIO, 0.35)) + coin(B, 12, -12) +
     ln(...B, ...A, K[2], 4.5) + ln(...B, ...C_, K[1], 4.5) + ln(...A, ...C_, K[4], 4.5) +
     tt(B[0] - 12, y + 8, 'B', K[0], 15) + tt(C_[0] + 13, y + 8, 'C', K[0], 15) + tt(A[0] - 2, A[1] - 7, 'A', K[0], 15) +
     (L.AB ? tt(x - 8, (A[1] + y) / 2 + 5, L.AB, K[2], 14, 1, 'end') : '') + (L.BC ? tt((x + C_[0]) / 2, y + 19, L.BC, K[1], 14) : '') + (L.AC ? tt((x + C_[0]) / 2 + 10, (A[1] + y) / 2 - 8, L.AC, K[4], 14, 1, 'start') : '') +

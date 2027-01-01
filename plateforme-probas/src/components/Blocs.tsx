@@ -27,16 +27,32 @@ export function Encadre({ b, situation }: { b: BlocCours; situation?: string }) 
       )}
       {b.p && <MathText src={b.p} />}
       <CorpsEncadre b={b} />
-      {b.t2 && (
-        <div className="mt-3 border-t border-slate-300 pt-2">
-          <b>Exemple rédigé</b>
-          {b.t2.split('<br>').map((l, i) => (
-            <MathText key={i} src={l} />
-          ))}
-        </div>
-      )}
       {b.f && <Figure html={htmlFigure(b.f)} />}
       {b.lg && <MathText className="legc" src={b.lg} />}
+      {b.t2 && <ExempleRedige b={b} />}
+    </div>
+  );
+}
+
+/** « phrase : calcul » → la phrase, puis le calcul sur sa propre ligne, pour qu'une égalité ne soit pas coupée */
+const couperCalcul = (l: string): string[] => {
+  const m = l.match(/^([^:=]{16,}) : ([^;]*[=≤≥][^;]*)$/);
+  return m && !/^\d/.test(m[1]) && (m[2].includes('|') || l.length > 44) ? [`${m[1]} :`, m[2]] : [l];
+};
+
+/** Exemple du cours : énoncé et figure, puis la rédaction attendue, une étape par ligne. */
+function ExempleRedige({ b }: { b: BlocCours }) {
+  const L = (b.t2 || '').split('<br>');
+  const enonce = b.enonce && L.length > 1 ? L[0] : undefined;
+  return (
+    <div className="mt-3 border-t border-slate-300 pt-2">
+      <b>{enonce ? 'Exemple' : 'Exemple rédigé'}</b>
+      {enonce && <MathText src={enonce} mode="situation" />}
+      {b.fx && <Figure html={htmlFigure(b.fx)} />}
+      {enonce && <b className="mt-2 block">Rédaction</b>}
+      {(enonce ? L.slice(1) : L).flatMap(couperCalcul).map((l, i) => (
+        <MathText key={i} src={l} className="my-1" />
+      ))}
     </div>
   );
 }

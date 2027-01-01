@@ -21,6 +21,8 @@ import { TEXTES_BUTS } from './buts';
 import { RICHES } from './manipulations';
 import { PETITS } from './petits';
 import { retoucher, retoucheDe } from './retouches';
+import { REDACTIONS, type Redaction } from './cours-rigoureux';
+import { cz } from '../maths/texte';
 import { BREVET, CLASSES, PARCOURS, type Classe, type PlanChapitre } from './parcours';
 import PLANS_ from './plans.json';
 
@@ -134,6 +136,7 @@ function section(id: string, classe: string, n: number, part: number): Bloc[] {
   const A = ACT[id],
     c = COURS[id],
     R = retoucheDe(id),
+    redac = REDACTIONS[id] as Redaction | undefined,
     t = titreNotion(id, classe);
   const image = (): string => (typeof R?.im === 'string' ? vignette(R.im) : R?.im ? R.im() : A.im ? dessin(A.ih || A.m.h, A.im(), A.t) : '');
   const B: Bloc[] = [H(`${n}. ${t}`), ...(R?.classique ? R.classique() : []), SIT(jo(A.s), { t: jo(A.t), f: image, pb: jo(A.q), rep: jo(A.av[0]) })];
@@ -142,9 +145,9 @@ function section(id: string, classe: string, n: number, part: number): Bloc[] {
   if (FI[id]) B.push(AN(`film:${id}`));
   const sc = SC[id] && SC[id]();
   B.push(
-    D('def', t, c.d.map(propre), sc ? { f: () => dessin(sc[0], sc[1], 'Schéma du cours'), lg: CF[id] && propre(CF[id]) } : {}),
-    D('prop', t, c.r.map(propre)),
-    D('meth', t, c.m.map(propre), { t2: c.ex.map(propre).join('<br>') }),
+    D('def', redac?.td ?? t, c.d.map(propre), sc ? { f: () => dessin(sc[0], sc[1], 'Schéma du cours'), lg: CF[id] && propre(CF[id]) } : {}),
+    D('prop', redac ? propre(cz(redac.t[0])) : t, c.r.map(propre), redac?.fr ? { f: redac.fr } : {}),
+    D('meth', redac ? propre(cz(redac.t[1])) : t, c.m.map(propre), { t2: c.ex.map(propre).join('<br>'), enonce: true, ...(redac?.fx ? { fx: redac.fx } : {}) }),
     ...exemple(id, t)
   );
   if (part < 3) {

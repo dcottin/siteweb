@@ -9,6 +9,7 @@ import type { Bloc } from '../../engine/blocks';
 import { GEOMETRIE } from './retouches-geometrie';
 import { COLLEGE } from './retouches-college';
 import { LYCEE } from './retouches-lycee';
+import { REDACTIONS } from './cours-rigoureux';
 
 export interface EtapeR { l: string; q: string; a: any; h: string }
 export interface Retouche {
@@ -75,5 +76,11 @@ export function retoucher(): void {
     if (c) COURS[id] = { ...c, d: lignes(R.d, c.d), r: lignes(R.r, c.r), m: lignes(R.me, c.m), ex: lignes(R.ex, c.ex) };
     if (P) AP[id] = { ...P, o: R.o ? [P.o[0], P.o[1], R.o[0], P.o[3], R.o[1], R.o[2]] : P.o, t: R.ap ?? P.t };
     if (R.lg) CF[id] = cz(R.lg);
+  }
+  // rédaction des encadrés du cours, après les retouches
+  for (const [id, z] of Object.entries(REDACTIONS)) {
+    const c = COURS[id];
+    if (!c) throw new Error(`Rédaction d'une notion inconnue : ${id}`);
+    COURS[id] = { ...c, d: lignes(z.d, c.d), r: lignes(z.r, c.r), m: lignes(z.me, c.m), ex: lignes(z.ex, c.ex) };
   }
 }

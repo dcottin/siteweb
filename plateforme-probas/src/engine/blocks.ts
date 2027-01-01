@@ -42,7 +42,12 @@ export interface BlocCours {
   t: string;
   l: string[];
   lg?: string;
+  /** exemple rédigé, une étape par ligne */
   t2?: string;
+  /** la première ligne de `t2` est l'énoncé de l'exemple */
+  enonce?: boolean;
+  /** figure de l'exemple, sous l'énoncé */
+  fx?: FigureFn;
   p?: string;
   f?: FigureFn;
   /** situation de l'exemple, quand l'encadré est lu sans l'activité (version de la filière) */

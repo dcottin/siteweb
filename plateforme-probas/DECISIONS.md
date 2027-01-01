@@ -114,3 +114,10 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Filières et animations** : en suites et en probabilités, l'activité part d'une situation du métier. L'animation reprend l'idée sur un autre exemple, annoncé comme tel et décrit en entier.
 - **Cours** : les définitions sont communes, les exemples sont ceux de la filière.
 - **Arbres en 3e** : l'arbre de dénombrement ne porte plus de probabilités, réservées à la Terminale.
+
+## Rédaction du cours (1er janvier 2027, remarque de Dc : « il manque des choses »)
+- **Théorème** : toutes les hypothèses, « si… alors… », la formule, puis une figure où chaque point cité est nommé.
+- **Titres** : la propriété porte le nom du théorème, la méthode dit ce que l'on fait.
+- **Exemple** : énoncé, figure en géométrie, puis rédaction attendue (hypothèses, théorème cité, calcul ligne par ligne, unité, phrase de conclusion).
+- **Filières** : les exemples des cinq filières suivent la même rédaction. La figure commune n'y est pas reprise, car l'énoncé est différent.
+- **Contrôle** : `tests/cours-redaction.test.ts` vérifie ces règles sur toutes les notions.

@@ -41,7 +41,7 @@ export const pointsControle = (part: number, ok: boolean): number => (ok ? 2 : M
 const titre = (t: string) => t.replace(/’/g, "'");
 function exempleFiliere(b: BlocCours, c?: CoursFiliere): BlocCours {
   const e = c?.e[titre(b.t)], f = e?.f;
-  return { ...b, lg: e?.lg, t2: e?.t2, f: f === 'commune' ? b.f : f ? () => f : undefined, situ: e && c ? { s: e.s ?? c.s, f: e.s || (f && f !== 'commune') ? undefined : c.f } : undefined };
+  return { ...b, lg: e?.lg, t2: e?.t2, fx: undefined, enonce: undefined, f: f === 'commune' ? b.f : f ? () => f : undefined, situ: e && c ? { s: e.s ?? c.s, f: e.s || (f && f !== 'commune') ? undefined : c.f } : undefined };
 }
 function decliner(B: Bloc[], serie: string, filiere: string): Bloc[] {
   const A = ACTIVITES[filiere];
@@ -67,7 +67,7 @@ function decliner(B: Bloc[], serie: string, filiere: string): Bloc[] {
       if (estExemple(b)) exemple = true;
       return !(f.cite && ((estAnimation(b) && !AUTRES[b.an]) || (estQuestion(b) && b.ap && !exemple)));
     });
-    return [...S.slice(0, estTitre(S[0]) ? 1 : 0), ...classique, ...f.b(), ...suite.map((b) => (estActivite(b) ? (f.cite ? { ...b, l: TRANSITIONS[`${serie}:${s}:${titre(b.act)}`] ?? b.l } : b) : estAnimation(b) ? (f.cite ? { ...b, autre: AUTRES[b.an] } : b) : !estCours(b) ? b : f.cite ? exempleFiliere(b, cours) : redige && b.d === 'meth' ? { ...b, t2: redige } : b))];
+    return [...S.slice(0, estTitre(S[0]) ? 1 : 0), ...classique, ...f.b(), ...suite.map((b) => (estActivite(b) ? (f.cite ? { ...b, l: TRANSITIONS[`${serie}:${s}:${titre(b.act)}`] ?? b.l } : b) : estAnimation(b) ? (f.cite ? { ...b, autre: AUTRES[b.an] } : b) : !estCours(b) ? b : f.cite ? exempleFiliere(b, cours) : redige && b.d === 'meth' ? { ...b, t2: redige, enonce: true, fx: undefined } : b))];
   });
 }
 

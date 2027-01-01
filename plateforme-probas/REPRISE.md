@@ -20,6 +20,8 @@
 | une scène à manipuler (panier, balance, étapes…) | `src/engine/scenes.ts` ; tronc commun : `src/content/notions/manipulations.ts` |
 | la formulation d'une question d'activité (sans toucher aux sources) | `src/content/notions/retouches*.ts` |
 | une activité classique d'introduction, Thalès, la trigonométrie | `src/content/notions/triangle.ts`, `retouches-geometrie.ts` |
+| la rédaction d'un encadré du cours (propriété, méthode, exemple commun) | `src/content/notions/cours-rigoureux.ts` |
+| la figure d'une propriété ou d'un exemple de géométrie | `src/content/notions/cours-figures.ts` |
 | une explication animée | `src/content/notions/films.ts` ; suites et probabilités : sources `film*.js`, puis `scripts/migrer-sources.mjs` |
 | l'autre exemple qui accompagne une animation dans une filière, et le passage de l'activité au cours | `src/content/notions/autres-exemples.ts` |
 | l'exemple de métier dans le cours | `src/content/filieres/cours-sequences.ts` (suites, probabilités), `exemples-notions.ts` (autres chapitres) |
