@@ -1,6 +1,6 @@
 // « Ma boussole d'orientation » : interface élève et espace professeur.
 // Page gardée en mémoire par le navigateur avec des fichiers plus récents : la recharger une fois (même numéro que dans index.html).
-const OR_V = '20270101d';
+const OR_V = '20270101e';
 if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.replace(location.pathname + '?maj=' + OR_V + location.hash); throw new Error('rechargement'); }
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
@@ -143,6 +143,7 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
       <ol class="etapes">${OR.ETAPES.map((x, i) => `
         <li><a href="#/etape/${x.id}" class="etape ${e[x.id].done ? 'ok' : ''}"><span class="num">${e[x.id].done ? '✓' : i + 1}</span><span class="em">${x.emoji}</span>
           <span class="txt"><b>${x.nom}</b><small>${x.court}</small>${barre(e[x.id].pct)}</span></a></li>`).join('')}</ol>
+      <h2>Mieux me connaître</h2><a class="carte echeance" href="#/tests"><b>🔍 Mes tests : ${nTests(d)} sur ${OR.TESTS.length}</b><span>Six tests courts pour trouver mes points forts et des pistes de métiers.</span></a>
       <h2>Près de chez moi</h2><a class="carte echeance" href="#/formations"><b>📍 Les formations autour de chez moi</b><span>Choisir une ville et un rayon en km, puis noter les portes ouvertes.</span></a>
       ${next ? `<h2>Prochaine échéance</h2><a class="carte echeance" href="#/calendrier"><b>${esc(next.quand)}</b><span>${esc(next.quoi)}</span></a>` : ''}
       <p class="liens"><a href="#/donnees">Mes données</a> · <button class="lien" id="out">Me déconnecter</button></p>`, { tab: 'home' });
@@ -186,9 +187,135 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
       ${chips(OR.QUALITES, d.qualites || [], 'qual', 5)}
       <h2>Les matières que je préfère</h2>${chips(OR.MATIERES, d.matieres || [], 'mat')}
       <h2>Ce qui compte pour moi dans un futur métier</h2>${chips(OR.ENVIES, d.envies || [], 'env')}
+      <h2>Aller plus loin</h2><a class="carte echeance" href="#/tests"><b>🔍 Mieux me connaître : ${nTests(d)} test${nTests(d) > 1 ? 's' : ''} sur ${OR.TESTS.length}</b><span>Points forts, priorités, lieu de travail idéal, façon d\u2019agir, voie qui me ressemble, regard d\u2019un proche.</span></a>
       <div class="ligne"><a class="btn" href="#/etape/chemins">Étape suivante : les chemins après la 3e →</a></div>`, { back: '#/' });
     $('#redo').onclick = () => { if (confirm('Effacer mes réponses au questionnaire et recommencer ?')) { d.gouts = {}; changed(); viewMoi(); } };
     bindChips('qual', 'qualites', 5); bindChips('mat', 'matieres'); bindChips('env', 'envies');
+  }
+
+  // ---------- Mes tests de connaissance de soi ----------
+  const tRep = (d, id) => (d.tests && d.tests[id] && d.tests[id].r) || [];
+  const tFait = (d, id) => { const t = OR.TESTS.find(x => x.id === id); return t.special ? !!(d.tests && d.tests[id] && (d.tests[id].q || []).length === 3) : tRep(d, id).filter(x => x != null).length === t.n; };
+  const nTests = d => OR.TESTS.filter(t => tFait(d, t.id)).length;
+  const totaux = (d, id, qs, cles) => { const r = tRep(d, id), sc = Object.fromEntries(cles.map(k => [k, 0])); qs.forEach((q, i) => { sc[q[0]] += r[i] || 0; }); return Object.entries(sc).sort((a, b) => b[1] - a[1]); };
+  const T = {
+    forces: d => totaux(d, 'forces', OR.T.Q_FORCES, Object.keys(OR.T.FORCES)),
+    voie: d => totaux(d, 'voie', OR.T.Q_VOIES, Object.keys(OR.T.VOIES)),
+    compte: (d, id, cles) => { const sc = Object.fromEntries(cles.map(k => [k, 0])); tRep(d, id).forEach(k => { if (k in sc) sc[k]++; }); return Object.entries(sc); },
+    // À égalité, la priorité choisie dans leur duel direct passe devant.
+    valeurs: d => { const r = tRep(d, 'valeurs'); return T.compte(d, 'valeurs', Object.keys(OR.T.VALEURS)).sort((a, b) => b[1] - a[1] || (r[OR.T.DUELS.findIndex(x => x.includes(a[0]) && x.includes(b[0]))] === a[0] ? -1 : 1)); },
+    action: d => T.compte(d, 'action', Object.keys(OR.T.ACTIONS)).sort((a, b) => b[1] - a[1]),
+    lieu: d => { const r = tRep(d, 'lieu'); return OR.toutes().map(f => { const c = OR.T.CONDITIONS[f.id]; let oui = 0, non = []; r.forEach((x, i) => { if (x === '-' || c[i] === '-') return; if (x === c[i]) oui++; else non.push(i); }); return { f, oui, non, pts: oui - non.length }; }).sort((a, b) => b.pts - a.pts); }
+  };
+  const tete = (l, n) => { const seuil = l[n - 1][1]; return l.filter((x, i) => x[1] > 0 && (i < n || x[1] === seuil)).slice(0, n + 1); };
+  const tendance = (i, x) => OR.T.LIEUX[i][x === 'A' ? 4 : 5];
+  const envieLieu = d => tRep(d, 'lieu').map((x, i) => x === '-' ? '' : tendance(i, x)).filter(Boolean);
+  // Familles qui ressortent à la fois du questionnaire de goûts et du lieu de travail.
+  function croisement(d) {
+    if (nGouts(d) < OR.GOUTS.length || !tFait(d, 'lieu')) return [];
+    const top = scores(d).slice(0, 2).map(x => x.k);
+    return T.lieu(d).map(x => ({ f: x.f, g: x.f.p.reduce((t, p) => t + (p === top[0] ? 2 : p === top[1] ? 1 : 0), 0), l: x.pts })).filter(x => x.g > 0 && x.l > 0).sort((a, b) => (b.g * 2 + b.l) - (a.g * 2 + a.l)).slice(0, 4).map(x => x.f);
+  }
+  const miniFams = l => `<div class="mini-fams">${l.map(f => `<a href="#/metier/${f.id}" class="mini">${f.emoji} ${esc(f.nom)}</a>`).join('')}</div>`;
+
+  function viewTests() {
+    const d = D(), n = nTests(d), cr = croisement(d);
+    shell('🔍 Mieux me connaître', `
+      <p class="consigne">Ces tests courts donnent des pistes pour réfléchir. Ce ne sont pas des notes : il n’y a ni bonne ni mauvaise réponse, et il est possible de les refaire. Le professeur peut voir les résultats pour m’accompagner.</p>
+      <div class="carte resume"><div><b>${n} test${n > 1 ? 's' : ''} sur ${OR.TESTS.length}</b> terminé${n > 1 ? 's' : ''}</div>${barre(n / OR.TESTS.length * 100)}</div>
+      <ol class="etapes">${OR.TESTS.map(t => { const ok = tFait(d, t.id), c = tRep(d, t.id).filter(x => x != null).length; return `
+        <li><a href="#/tests/${t.id}" class="etape ${ok ? 'ok' : ''}"><span class="num">${ok ? '✓' : t.emoji}</span>
+          <span class="txt"><b>${t.nom}</b><small>${t.but}</small><small><b>${ok ? 'Voir mon résultat' : c ? `Continuer (${c} sur ${t.n})` : `Commencer (${t.duree})`}</b></small></span></a></li>`; }).join('')}</ol>
+      ${n ? `<h2>Mon portrait</h2><div class="carte">${portrait(d)}</div>` : ''}
+      ${cr.length ? `<h2>Les familles qui ressortent le plus</h2><p class="aide">Elles correspondent à la fois à mes goûts et à mon lieu de travail idéal.</p>${miniFams(cr)}` : n ? `<p class="aide">Terminer ${nGouts(d) < OR.GOUTS.length ? 'le questionnaire <a href="#/etape/moi">« Qui suis-je ? »</a>' : ''}${nGouts(d) < OR.GOUTS.length && !tFait(d, 'lieu') ? ' et ' : ''}${!tFait(d, 'lieu') ? 'le test <a href="#/tests/lieu">« Mon lieu de travail idéal »</a>' : ''}${nGouts(d) === OR.GOUTS.length && tFait(d, 'lieu') ? 'd’autres tests' : ''} pour croiser les résultats et voir les familles de métiers qui ressortent le plus.</p>` : ''}
+      <div class="ligne"><a class="btn sec" href="#/etape/moi">← Qui suis-je ?</a></div>`, { back: '#/' });
+  }
+  // Résumé de tous les tests terminés (page des tests, fiche bilan, espace professeur).
+  function portrait(d) {
+    const l = [];
+    if (tFait(d, 'forces')) l.push(`<b>Mes points forts :</b> ${tete(T.forces(d), 3).map(([k]) => OR.T.FORCES[k].nom.toLowerCase()).join(', ') || 'à construire'}.${d.tests.forces.preuve ? ` <i>Exemple : ${esc(d.tests.forces.preuve)}</i>` : ''}`);
+    if (tFait(d, 'valeurs')) l.push(`<b>Mes priorités :</b> ${T.valeurs(d).slice(0, 3).map(([k]) => OR.T.VALEURS[k].nom.toLowerCase()).join(', ')}.`);
+    if (tFait(d, 'lieu')) l.push(`<b>Mon lieu de travail idéal :</b> ${envieLieu(d).join(', ') || 'je m’adapte à tout'}.`);
+    if (tFait(d, 'action')) l.push(`<b>Ma façon d’agir :</b> ${tete(T.action(d), 1).map(([k]) => OR.T.ACTIONS[k].nom.toLowerCase()).join(' et ')}.`);
+    if (tFait(d, 'voie')) l.push(`<b>La voie qui me ressemble :</b> ${tete(T.voie(d), 1).map(([k]) => OR.T.VOIES[k].nom).join(' ou ') || 'à explorer'}.`);
+    if (tFait(d, 'proche')) l.push(`<b>Selon ${esc(d.tests.proche.qui || 'un proche')} :</b> ${d.tests.proche.q.map(esc).join(', ').toLowerCase()}.`);
+    return l.map(x => `<p>${x}</p>`).join('');
+  }
+  function viewTest(id) {
+    const t = OR.TESTS.find(x => x.id === id); if (!t) return viewTests();
+    const d = D(); d.tests = d.tests || {}; const M = d.tests[id] = d.tests[id] || (t.special ? {} : { r: [] });
+    const titre = t.emoji + ' ' + t.nom;
+    const suite = () => { const x = OR.TESTS.find(y => !tFait(d, y.id)); return `<div class="ligne"><button class="btn sec" id="redo">Refaire ce test</button><a class="btn" href="#/tests${x ? '/' + x.id : ''}">${x ? 'Test suivant : ' + x.nom + ' →' : 'Voir mon portrait →'}</a></div>`; };
+    const finir = html => {
+      shell(titre, html + suite(), { back: '#/tests' });
+      $('#redo').onclick = () => { if (confirm('Effacer mes réponses à ce test et recommencer ?')) { d.tests[id] = t.special ? {} : { r: [] }; changed(); viewTest(id); } };
+    };
+    if (t.special) return viewProche(titre, M, finir);
+    if (tFait(d, id)) return finir(resultat[id](d, M)), resultatApres(id, M);
+    let i = Array.from({ length: t.n }, (_, k) => M.r[k]).findIndex(x => x == null);
+    const show = () => {
+      const q = t.q(i);
+      shell(titre, `
+        <p class="consigne">${t.consigne}</p>
+        <div class="compteur">Question ${i + 1} sur ${t.n}</div>${barre(i / t.n * 100)}
+        <div class="carte phrase"><p>${esc(q.t)}</p>
+          <div class="rep ${t.liste ? 'liste' : ''}">${q.o.map(o => `<button class="gros ${M.r[i] === o[1] ? 'on' : ''}" data-v="${o[1]}">${o[2] ? `<span>${o[2]}</span>` : ''}${esc(o[0])}</button>`).join('')}</div></div>
+        <div class="ligne"><button class="btn sec" id="prev" ${i === 0 ? 'disabled' : ''}>← Question précédente</button></div>`, { back: '#/tests' });
+      app.querySelectorAll('.rep [data-v]').forEach(b => b.onclick = () => {
+        const o = q.o.find(x => String(x[1]) === b.dataset.v); M.r[i] = o[1]; changed();
+        const reste = Array.from({ length: t.n }, (_, k) => M.r[k]).findIndex(x => x == null);
+        if (reste < 0) return viewTest(id);
+        i = reste; show();
+      });
+      $('#prev').onclick = () => { if (i > 0) { i--; show(); } };
+    };
+    show();
+  }
+  const ligneScore = (nom, v, max) => `<div class="score"><span>${nom}</span>${barre(v / max * 100)}</div>`;
+  const resultat = {
+    forces: (d, M) => { const l = T.forces(d), top = tete(l, 3), bas = l[l.length - 1]; return `
+      <h2>Mes points forts</h2>${top.length ? `<div class="profils">${top.map(([k]) => { const F = OR.T.FORCES[k]; return `<div class="carte profil" style="--c:var(--pri)"><span class="em">${F.emoji}</span><b>${F.nom}</b><p>À dire en entretien : « ${F.dire} »</p></div>`; }).join('')}</div>` : '<p class="carte">Les réponses ne font pas encore ressortir de point fort. En parler avec un adulte qui me connaît bien : il en verra sûrement.</p>'}
+      <div class="carte">${l.map(([k, v]) => ligneScore(OR.T.FORCES[k].emoji + ' ' + OR.T.FORCES[k].nom, v, 4)).join('')}</div>
+      ${bas[1] < 4 ? `<h2>Un point à faire grandir</h2><div class="carte"><p><b>${OR.T.FORCES[bas[0]].emoji} ${OR.T.FORCES[bas[0]].nom}</b></p><p>Une idée pour cette semaine : ${OR.T.FORCES[bas[0]].plus.charAt(0).toLowerCase() + OR.T.FORCES[bas[0]].plus.slice(1)}</p></div>` : ''}
+      <label class="carte">Donner un exemple vrai d’un de mes points forts <small>(utile pour une lettre ou un entretien)</small><textarea id="preuve" rows="3" maxlength="300" placeholder="Exemple : pendant mon stage, j’ai rangé toute la réserve sans qu’on me le demande.">${esc(M.preuve || '')}</textarea></label>`; },
+    valeurs: d => { const l = T.valeurs(d); return `
+      <h2>Mes priorités, dans l’ordre</h2><div class="carte"><ol class="priorites">${l.map(([k, v]) => `<li><b>${OR.T.VALEURS[k].emoji} ${OR.T.VALEURS[k].nom}</b> <small>choisi ${v} fois sur 5</small></li>`).join('')}</ol></div>
+      <h2>Des questions à poser à un professionnel</h2><div class="carte"><p class="aide">En stage, à une porte ouverte ou à un forum des métiers :</p><ul>${l.slice(0, 3).map(([k]) => `<li>« ${OR.T.VALEURS[k].question} »</li>`).join('')}</ul></div>`; },
+    lieu: d => { const e = envieLieu(d), l = T.lieu(d), bons = l.filter(x => x.pts > 0).slice(0, 6), favs = (d.favoris || []).map(id => l.find(x => x.f.id === id)).filter(x => x && x.non.length); return `
+      <h2>Ma journée de travail idéale</h2><div class="carte">${e.length ? `<p>J’aimerais travailler :</p><ul>${e.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p>Toutes les conditions de travail me conviennent : c’est un atout, beaucoup de métiers restent possibles.</p>'}</div>
+      ${bons.length ? `<h2>Les familles de métiers les plus proches</h2>${miniFams(bons.map(x => x.f))}` : ''}
+      ${favs.length ? `<h2>À vérifier pour mes favoris</h2><div class="carte"><ul>${favs.map(x => `<li><b>${x.f.emoji} ${esc(x.f.nom)}</b> : le travail se fait souvent ${x.non.map(i => tendance(i, OR.T.CONDITIONS[x.f.id][i])).join(', ')}.</li>`).join('')}</ul><p class="aide">Ce n’est pas une raison pour abandonner : en parler avec un professionnel ou l’observer en stage.</p></div>` : ''}
+      <p class="aide">Les conditions indiquées sont les plus courantes. Elles changent selon le métier précis et l’entreprise.</p>`; },
+    action: d => { const l = T.action(d), top = tete(l, 1); return `
+      <h2>Ma façon d’agir</h2><div class="profils">${top.map(([k]) => { const A = OR.T.ACTIONS[k]; return `<div class="carte profil" style="--c:var(--pri)"><span class="em">${A.emoji}</span><b>${A.nom}</b><p>${A.fort}</p><p><b>Conseil :</b> ${A.attention}</p></div>`; }).join('')}</div>
+      <div class="carte">${l.map(([k, v]) => ligneScore(OR.T.ACTIONS[k].emoji + ' ' + OR.T.ACTIONS[k].nom, v, OR.T.Q_ACTIONS.length)).join('')}<p class="aide">Aucune façon d’agir n’est meilleure qu’une autre : une équipe a besoin des quatre.</p></div>`; },
+    voie: d => { const l = T.voie(d), top = tete(l, 1); return `
+      <h2>${top.length > 1 ? 'Les voies qui me ressemblent' : 'La voie qui me ressemble'}</h2>${top.length ? `<div class="profils">${top.map(([k]) => { const V = OR.T.VOIES[k]; return `<div class="carte profil" style="--c:var(--pri)"><span class="em">${V.emoji}</span><b>${V.nom}</b><p>${V.oui}</p><p><b>À faire :</b> ${V.verifier}</p></div>`; }).join('')}</div>` : '<p class="carte">Aucune voie ne ressort pour l’instant. Relire la page sur les chemins après la 3e, puis refaire le test.</p>'}
+      <div class="carte">${l.map(([k, v]) => ligneScore(OR.T.VOIES[k].emoji + ' ' + OR.T.VOIES[k].nom, v, 6)).join('')}</div>
+      <p class="aide">Ce résultat est une piste. Les résultats scolaires, l’avis du conseil de classe et les places disponibles comptent aussi. En parler avec le professeur principal ou le psychologue de l’Éducation nationale.</p>
+      <p><a href="#/etape/chemins">Relire les chemins après la 3e</a></p>`; }
+  };
+  function resultatApres(id, M) { const p = $('#preuve'); if (p) p.oninput = () => { M.preuve = p.value.trim(); changed(); }; }
+  // Test 6 : un proche choisit trois qualités sans voir les miennes.
+  const PROCHES = ['un parent', 'un frère ou une sœur', 'un ami', 'un professeur', 'un tuteur de stage', 'un autre adulte'];
+  function viewProche(titre, M, finir) {
+    const d = D();
+    if ((M.q || []).length === 3) {
+      const moi = d.qualites || [], com = M.q.filter(x => moi.includes(x)), neuf = M.q.filter(x => !moi.includes(x));
+      return finir(`<h2>Ce que voit ${esc(M.qui)}</h2><div class="carte"><div class="chips">${M.q.map(x => `<span class="chip on">${esc(x)}</span>`).join('')}</div></div>
+        ${moi.length ? `<div class="carte">${com.length ? `<p><b>Nous sommes d’accord :</b> ${com.map(esc).join(', ').toLowerCase()}. C’est une qualité à citer sans hésiter.</p>` : '<p><b>Nos avis sont différents :</b> demander un exemple à cette personne pour mieux comprendre.</p>'}${neuf.length && com.length ? `<p><b>À découvrir :</b> ${neuf.map(esc).join(', ').toLowerCase()}. Demander un exemple à cette personne.</p>` : ''}</div>`
+          : '<p class="carte">Pour comparer, choisir aussi mes propres qualités dans <a href="#/etape/moi">« Qui suis-je ? »</a>.</p>'}`);
+    }
+    const sel = []; let qui = '';
+    shell(titre, `
+      <p class="consigne">Prêter l’écran à une personne qui me connaît bien. Elle choisit les trois qualités qui me décrivent le mieux. Ne pas regarder avant la fin.</p>
+      <h2>Qui répond ?</h2><div class="chips">${PROCHES.map(x => `<button class="chip" data-qui="${x}">${x.charAt(0).toUpperCase() + x.slice(1)}</button>`).join('')}</div>
+      <h2>Trois qualités qui décrivent bien cet élève <small>(<span id="n3">0</span> / 3)</small></h2>
+      <div class="chips">${OR.QUALITES.map(x => `<button class="chip" data-q3="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <div class="ligne"><button class="btn" id="ok3">Voir le résultat</button></div>`, { back: '#/tests' });
+    app.querySelectorAll('[data-qui]').forEach(b => b.onclick = () => { qui = b.dataset.qui; app.querySelectorAll('[data-qui]').forEach(x => x.classList.toggle('on', x === b)); });
+    app.querySelectorAll('[data-q3]').forEach(b => b.onclick = () => { const v = b.dataset.q3, k = sel.indexOf(v); if (k >= 0) sel.splice(k, 1); else if (sel.length >= 3) return toast('Trois qualités au maximum : en retirer une d’abord.'); else sel.push(v); b.classList.toggle('on'); $('#n3').textContent = sel.length; });
+    $('#ok3').onclick = () => { if (!qui) return toast('Choisir d’abord qui répond.'); if (sel.length < 3) return toast('Choisir trois qualités.'); M.q = sel; M.qui = qui; changed(); viewTest('proche'); };
   }
 
   // ---------- Étape 2 : Les chemins ----------
@@ -494,6 +621,7 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
       ${(d.qualites || []).length ? `<p><b>Mes qualités :</b> ${d.qualites.map(esc).join(', ')}</p>` : ''}
       ${(d.matieres || []).length ? `<p><b>Matières préférées :</b> ${d.matieres.map(esc).join(', ')}</p>` : ''}
       ${(d.envies || []).length ? `<p><b>Ce qui compte pour moi :</b> ${d.envies.map(esc).join(', ')}</p>` : ''}
+      ${nTests(d) ? `<h3>🔍 Mes tests</h3>${portrait(d)}` : ''}
       <h3>❤️ Les familles de métiers qui m\u2019attirent</h3>${favs.length ? `<ul>${favs.map(f => `<li>${f.emoji} ${esc(f.nom)}${d.notes && d.notes[f.id] ? ` : <i>${esc(d.notes[f.id])}</i>` : ''}</li>`).join('')}</ul>` : '<p class="aide">Aucun favori.</p>'}
       <h3>📓 Mes découvertes</h3>${(d.decouvertes || []).length ? `<ul>${d.decouvertes.map(x => { const t = OR.DECOUVERTES.find(y => y[0] === x.type) || ['', 'Découverte', '⭐']; return `<li><b>${t[2]} ${esc(x.lieu)}</b> (${t[1]}${x.date ? ', ' + frDate(x.date) : ''})${x.avis != null ? ' ' + OR.AVIS[x.avis][1] : ''}${x.appris ? `<br><small>Appris : ${esc(x.appris)}</small>` : ''}${x.envie ? `<br><small>Envie de continuer : ${x.envie === 'peut-etre' ? 'peut-être' : x.envie}</small>` : ''}</li>`; }).join('')}</ul>` : '<p class="aide">Aucune découverte notée.</p>'}
       <h3>🎯 Mes vœux</h3>${(d.voeux || []).length ? `<ol>${d.voeux.map(x => `<li><b>${esc(x.formation)}</b> (${esc(x.voie)}, ${x.statut === 'apprenti' ? 'apprentissage' : 'statut scolaire'})${x.etab ? ' · ' + esc(x.etab) : ''}${x.pourquoi ? `<br><small>Pourquoi : ${esc(x.pourquoi)}</small>` : ''}</li>`).join('')}</ol>` : '<p class="aide">Aucun vœu.</p>'}
@@ -513,7 +641,7 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
   function viewDonnees() {
     shell('🔒 Mes données personnelles', `
       <div class="carte texte">
-        <p><b>Ce qui est enregistré :</b> le prénom et l\u2019initiale du nom, le code secret (chiffré, personne ne peut le lire), et les réponses du parcours (goûts, favoris, découvertes, vœux).</p>
+        <p><b>Ce qui est enregistré :</b> le prénom et l\u2019initiale du nom, le code secret (chiffré, personne ne peut le lire), et les réponses du parcours (goûts, tests, favoris, découvertes, vœux).</p>
         <p><b>Ce qui n\u2019est jamais demandé :</b> nom de famille complet, adresse, e-mail, téléphone, photo.</p>
         <p><b>Qui peut voir mes réponses :</b> moi et le professeur de ma classe, pour m\u2019accompagner. Personne d\u2019autre, ni les autres élèves.</p>
         <p><b>Combien de temps :</b> pendant l\u2019année de 3e. Le professeur supprime la classe à la fin de l\u2019année.</p>
@@ -577,8 +705,8 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
     $('#open').onclick = async () => { if (await profCall(k => API.tUpdateClass(k, code, { open: !c.open }))) viewProfClasse(code, tab); };
     const csv = $('#csv'); if (csv) csv.onclick = () => {
       const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const rows = [['Élève', ...OR.ETAPES.map(x => x.nom), 'Profil', 'Qualités', 'Favoris', 'Découvertes', ...Array.from({ length: 10 }, (_, i) => 'Vœu ' + (i + 1))]];
-      c.students.forEach(s => { const d = s.data || {}, e = etat(d); rows.push([s.pseudo, ...OR.ETAPES.map(x => e[x.id].done ? 'terminée' : e[x.id].pct ? 'commencée' : ''), nGouts(d) === OR.GOUTS.length ? scores(d).slice(0, 2).map(x => OR.PROFILS[x.k].nom).join(' + ') : '', (d.qualites || []).join(', '), (d.favoris || []).map(famille).filter(Boolean).map(f => f.nom).join(', '), (d.decouvertes || []).map(x => x.lieu).join(' ; '), ...Array.from({ length: 10 }, (_, i) => d.voeux && d.voeux[i] ? `${d.voeux[i].formation} (${d.voeux[i].voie}${d.voeux[i].etab ? ', ' + d.voeux[i].etab : ''})` : '')]); });
+      const rows = [['Élève', ...OR.ETAPES.map(x => x.nom), 'Profil', 'Qualités', 'Tests terminés', 'Voie du test', 'Favoris', 'Découvertes', ...Array.from({ length: 10 }, (_, i) => 'Vœu ' + (i + 1))]];
+      c.students.forEach(s => { const d = s.data || {}, e = etat(d); rows.push([s.pseudo, ...OR.ETAPES.map(x => e[x.id].done ? 'terminée' : e[x.id].pct ? 'commencée' : ''), nGouts(d) === OR.GOUTS.length ? scores(d).slice(0, 2).map(x => OR.PROFILS[x.k].nom).join(' + ') : '', (d.qualites || []).join(', '), nTests(d) + ' sur ' + OR.TESTS.length, tFait(d, 'voie') ? tete(T.voie(d), 1).map(x => OR.T.VOIES[x[0]].nom).join(' ou ') : '', (d.favoris || []).map(famille).filter(Boolean).map(f => f.nom).join(', '), (d.decouvertes || []).map(x => x.lieu).join(' ; '), ...Array.from({ length: 10 }, (_, i) => d.voeux && d.voeux[i] ? `${d.voeux[i].formation} (${d.voeux[i].voie}${d.voeux[i].etab ? ', ' + d.voeux[i].etab : ''})` : '')]); });
       const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'orientation-' + c.name.replace(/[^\p{L}\p{N}]+/gu, '-') + '.csv'; a.click();
     };
@@ -632,6 +760,7 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
       if (h[1] === 'decouvertes') return viewDecouvertes(h[2]);
       if (h[1] === 'voeux') return viewVoeux(h[2]);
     }
+    if (h[0] === 'tests') return h[1] ? viewTest(h[1]) : viewTests();
     if (h[0] === 'metier') return viewMetier(h[1]);
     if (h[0] === 'formations') return h[1] === 'portes-ouvertes' ? viewPO() : viewFormations(h);
     if (h[0] === 'calendrier') return viewCalendrier();

@@ -28,6 +28,7 @@
       gouts: Object.fromEntries(OR.GOUTS.map((g, i) => [i, g[0] === 'aider' ? 2 : g[0] === 'convaincre' ? 2 : g[0] === 'organiser' ? 1 : 0])),
       qualites: ['Souriant', 'Attentif aux autres', 'Patient', 'Bon à l\u2019oral', 'Ponctuel'], matieres: ['Français', 'EPS'], envies: ['Être en contact avec le public', 'Travailler en équipe'],
       quiz: { 0: true, 1: false, 2: true, 3: true, 4: true, 5: false, 6: true, 7: false, 8: true, 9: true }, cheminsVus: ['bacpro', 'cap', 'gt', 'apprenti'],
+      tests: { forces: { r: [2, 1, 1, 2, 1, 1, 2, 2, 2, 1, 1, 1], preuve: 'Pendant mon mini-stage, j\u2019ai aidé une cliente à trouver sa taille.' }, lieu: { r: ['B', 'A', 'A', 'A', 'B', 'B', '-'] }, voie: { r: [2, 1, 0, 1, 0, 2, 1, 1, 2, 2, 0, 0] } },
       favoris: ['relation', 'social', 'beaute'],
       decouvertes: [{ id: 'd1', type: 'ministage', date: '2027-01-20', lieu: 'Lycée professionnel, bac pro Métiers du commerce et de la vente', fait: 'Mise en rayon et accueil d\u2019un client dans le magasin pédagogique.', appris: 'Il faut être à l\u2019aise pour parler aux clients.', avis: 3, envie: 'oui' }],
       voeux: [{ id: 'v1', voie: '2de pro', formation: 'Relation client', etab: 'Lycée professionnel le plus proche', statut: 'scolaire', pourquoi: 'J\u2019aime conseiller les gens.' }, { id: 'v2', voie: '2de pro', formation: 'Accompagnement, soins et services à la personne', etab: '', statut: 'scolaire', pourquoi: '' }],
