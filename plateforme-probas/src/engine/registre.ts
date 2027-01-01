@@ -75,6 +75,15 @@ export const NIV: Record<string, number[]> = {};
 export const G: Record<string, () => Question> = {};
 export const NO: Record<string, Notions> = {};
 export const EX: Record<string, Probleme> = {};
+/** Explication animée, jouée étape par étape : d(p, i, t) dessine l'étape i ; p(n) = avancement de l'étape n. */
+export interface FilmDef {
+  h: number;
+  d?: (p: (n: number, a?: number, b?: number) => number, i: number, t: number) => string;
+  /** étapes : calcul, légende, durée en ms */
+  s: [string, string, number?][];
+  ms?: number;
+}
+export const FILMS: Record<string, { titre: string; film: () => FilmDef }> = {};
 export const PBS2: Record<string, string> = {};
 /** situations résumées, pour lire le cours sans l'activité (clé de séquence → une entrée par partie, ou par section) */
 export const SITU: Record<string, (string | string[])[]> = {};

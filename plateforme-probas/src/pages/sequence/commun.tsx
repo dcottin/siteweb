@@ -2,7 +2,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
-import { defSequence, infoSequence, type SequenceInfo } from '../../content/index';
+import { defSequence, estCollege, infoSequence, type SequenceInfo } from '../../content/index';
 import type { SequenceDef } from '../../engine/registre';
 import { prerequisAcquis } from '../../engine/sequence';
 import { cleProgression, type ProgActivite, type ProgControle, type ProgCours, type ProgSerie } from '../../services/progression';
@@ -40,10 +40,10 @@ export function construireSequence(a: ReturnType<typeof useApp>, sid: string): C
   if (!info || !seq) return null;
   const P = (c: string) => a.prog<unknown>(c);
   const ctrl = P(cleProgression.controle(sid)) as ProgControle | undefined;
-  const controleReussi = a.apercu || (!!ctrl && prerequisAcquis(ctrl.meilleure, seq));
+  const controleReussi = a.apercu || !!info.brevet || (!!ctrl && prerequisAcquis(ctrl.meilleure, seq));
   const base = `/sequence/${sid}`;
   const rappelsVus = ((P(cleProgression.rappels(sid)) as { vus?: number[] } | undefined)?.vus || []).length >= seq.rappels.length;
-  const plan: EtapePlan[] = [
+  const plan: EtapePlan[] = info.brevet ? [] : [
     { id: 'rappels', to: `${base}/rappels`, t: 'Rappels', ouvert: a.ouvert(`seq:${sid}`), fait: rappelsVus },
     { id: 'controle', to: `${base}/controle`, t: 'Contrôle des prérequis', ouvert: a.ouvert(`seq:${sid}`), fait: !!ctrl && prerequisAcquis(ctrl.meilleure, seq) }
   ];
@@ -58,10 +58,10 @@ export function construireSequence(a: ReturnType<typeof useApp>, sid: string): C
     if (a.ouvert(`ex:${sid}:${k}`))
       plan.push({ id: `ex${k}`, to: `${base}/exercices/${k}`, t: `Exercices ${k + 1}`, ouvert: base2 && (a.apercu || !!act?.fini || !!crs?.vu), fait: series.every((s) => s?.valide), partie: k });
   });
-  if (info.niveau === '2de') plan.push({ id: 'simulation', to: `${base}/simulation`, t: 'Simulation', ouvert: controleReussi, fait: false });
-  plan.push(
+  if (sid === 'probas-2de') plan.push({ id: 'simulation', to: `${base}/simulation`, t: 'Simulation', ouvert: controleReussi, fait: false });
+  if (!info.brevet) plan.push(
     { id: 'problemes', to: `${base}/problemes`, t: 'Problèmes', ouvert: controleReussi, fait: false },
-    { id: 'filiere', to: `${base}/filiere`, t: 'Ma filière', ouvert: controleReussi, fait: !!(P(cleProgression.filiere(sid)) as { fini?: boolean } | undefined)?.fini },
+    ...(estCollege(info.niveau) ? [] : [{ id: 'filiere', to: `${base}/filiere`, t: 'Ma filière', ouvert: controleReussi, fait: !!(P(cleProgression.filiere(sid)) as { fini?: boolean } | undefined)?.fini }]),
     { id: 'jeux', to: `${base}/jeux`, t: 'Jeux de mots', ouvert: controleReussi, fait: false },
     { id: 'bilan', to: `${base}/bilan`, t: 'Bilan', ouvert: controleReussi, fait: !!(P(cleProgression.bilan(sid)) as { meilleure?: number } | undefined)?.meilleure },
     { id: 'fiche', to: `${base}/fiche`, t: 'Fiche à imprimer', ouvert: controleReussi, fait: false }
@@ -73,7 +73,7 @@ export function construireSequence(a: ReturnType<typeof useApp>, sid: string): C
 }
 
 /** Couleur de chaque niveau, la même que dans « Maths en série ». */
-export const COULEUR_NIVEAU: Record<string, [string, string]> = { '2de': ['#0B8F6B', '#08704F'], '1re': ['#D9480F', '#A93609'], tle: ['#C2255C', '#951A45'] };
+export const COULEUR_NIVEAU: Record<string, [string, string]> = { '6e': ['#0B7A8C', '#075968'], '5e': ['#6741D9', '#4C2EA6'], '4e': ['#B8489B', '#8A3173'], '3e': ['#1971C2', '#115293'], '2de': ['#0B8F6B', '#08704F'], '1re': ['#D9480F', '#A93609'], tle: ['#C2255C', '#951A45'] };
 export const styleNiveau = (niveau: string) => {
   const [c, ombre] = COULEUR_NIVEAU[niveau.toLowerCase()] || COULEUR_NIVEAU['2de'];
   return { '--c': c, '--c2': ombre } as CSSProperties;
@@ -103,7 +103,7 @@ export function PlanSequence({ c }: { c: CtxSequence }) {
   }, [pathname]);
   const groupes: { t: string; E: EtapePlan[] }[] = [
     { t: 'Pour commencer', E: c.plan.filter((e) => ['rappels', 'controle'].includes(e.id)) },
-    ...c.seq.parties.map((_, k) => ({ t: `Partie ${k + 1}`, E: c.plan.filter((e) => e.partie === k) })),
+    ...c.seq.parties.map((_, k) => ({ t: c.info.brevet ? `${k + 1}` : `Partie ${k + 1}`, E: c.plan.filter((e) => e.partie === k) })),
     { t: 'Pour finir', E: c.plan.filter((e) => e.partie === undefined && !['rappels', 'controle', 'exerciseur'].includes(e.id)) }
   ];
   return (

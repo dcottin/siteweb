@@ -1,5 +1,5 @@
 import { useApp } from '../../app/contexte';
-import { CATALOGUE } from '../../content/index';
+import { TOUT } from '../../content/index';
 import { competencesSequence, etiquetteMaitrise, maitrise } from '../../exerciseur/moteur';
 import { regularite, xp } from './stats';
 import { Bulle } from '../../components/Mascotte';
@@ -7,7 +7,7 @@ import { Bulle } from '../../components/Mascotte';
 export default function MesAcquis() {
   const a = useApp();
   const r = regularite(a.tentatives);
-  const seqs = CATALOGUE.filter((s) => a.ouvert(`seq:${s.id}`));
+  const seqs = TOUT.filter((s) => a.ouvert(`seq:${s.id}`));
   return (
     <div className="colonne">
       <h1 className="text-2xl font-black">Mes acquis</h1>
@@ -25,10 +25,8 @@ export default function MesAcquis() {
       </div>
       {!a.tentatives.length && <Bulle>Les acquis se remplissent au fil des exercices.</Bulle>}
       {seqs.map((s) => (
-        <section key={s.id} className="mt-6">
-          <h2 className="text-xl font-bold">
-            {s.titre}
-          </h2>
+        <details key={s.id} className="volet" open={seqs.length < 3 || competencesSequence(s.id).some((c) => maitrise(a.tentatives, c.id).n > 0)}>
+          <summary>{s.brevet ? `Brevet : ${s.titre.toLowerCase()}` : s.titre}</summary>
           <ul className="liste mt-2">
             {competencesSequence(s.id).map((c) => {
               const m = maitrise(a.tentatives, c.id);
@@ -43,7 +41,7 @@ export default function MesAcquis() {
               );
             })}
           </ul>
-        </section>
+        </details>
       ))}
     </div>
   );

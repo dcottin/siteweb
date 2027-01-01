@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { corrigeVisible, essaisRestants, noter, nouvelleCopie, rendre, repondre, sujetDm, type Copie, type Devoir } from '../../dm/devoirs';
@@ -7,7 +7,6 @@ import MathText from '../../components/MathText';
 import Chargement from '../../components/Chargement';
 import { nf } from '../../engine/format';
 
-const Tableur = lazy(() => import('../../tableur/Tableur'));
 
 export default function FaireDM() {
   const { id = '' } = useParams();
@@ -15,7 +14,6 @@ export default function FaireDM() {
   const [dm, setDm] = useState<Devoir | null>(null);
   const [copie, setCopie] = useState<Copie | null>(null);
   const [k, setK] = useState(0);
-  const [tab, setTab] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
   const copieRef = useRef<Copie | null>(null);
   useEffect(() => {
@@ -66,7 +64,7 @@ export default function FaireDM() {
         {sujet.map((x, i) => {
           const r = copie.reponses[i];
           return (
-            <button key={i} type="button" onClick={() => (setK(i), setTab(false))} className={k === i ? 'actif' : ''}>
+            <button key={i} type="button" onClick={() => setK(i)} className={k === i ? 'actif' : ''}>
               Question {i + 1}
               <span className="block text-sm font-normal">{r ? (corrige ? (r.ok ? 'juste' : r.part ? 'en partie juste' : 'faux') : 'répondu') : `${x.item.points} pt${x.item.points > 1 ? 's' : ''}`}</span>
             </button>
@@ -88,20 +86,7 @@ export default function FaireDM() {
             const r = repondre(dm, sujet, c, k, rep, new Date().toISOString());
             if (r.accepte) sauver(r.copie);
           }}
-          outil={
-            q.question.feuille ? (
-              tab ? (
-                <Suspense fallback={<Chargement texte="Chargement du tableur…" />}>
-                  <Tableur initial={q.question.feuille} hauteur={380} compact />
-                </Suspense>
-              ) : (
-                <button type="button" className="btn sec mt-2" onClick={() => setTab(true)}>
-                  Ouvrir les données dans le tableur
-                </button>
-              )
-            ) : undefined
-          }
-          onSuivant={k + 1 < sujet.length ? () => (setK(k + 1), setTab(false)) : undefined}
+          onSuivant={k + 1 < sujet.length ? () => setK(k + 1) : undefined}
           labelSuivant="Question suivante"
         />
       )}

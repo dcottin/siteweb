@@ -1,7 +1,7 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { Avancement, PlanSequence, styleNiveau, useSequence, type EtapePlan } from './commun';
-import { NIVEAUX } from '../../content/index';
+import { nomNiveauLong } from '../../content/index';
 import { Bulle, Picto } from '../../components/Mascotte';
 
 /** Table des matières de la séquence : une ligne par partie, ses étapes à côté. */
@@ -21,11 +21,11 @@ export default function Sommaire() {
       <PlanSequence c={c} />
       <div className="ouverture">
         <span className="picto" aria-hidden="true">
-          🎲
+          {c.info.ic}
         </span>
         <div>
           <h1>{c.info.titre}</h1>
-          <p>{NIVEAUX.find((n) => n.id === c.info.niveau)?.nom} bac pro</p>
+          <p>{c.info.brevet ? 'Automatismes du brevet' : nomNiveauLong(c.info.niveau)}</p>
         </div>
       </div>
       <div className="suite">
@@ -51,7 +51,7 @@ export default function Sommaire() {
               <h2 className={b.n ? 'avec-num' : ''}>
                 {b.n && <span className="pastille-num" aria-hidden="true">{b.n}</span>}
                 <span>
-                  {b.n && <span className="num">Partie {b.n}</span>}
+                  {b.n && !c.info.brevet && <span className="num">Partie {b.n}</span>}
                   {b.t}
                 </span>
               </h2>

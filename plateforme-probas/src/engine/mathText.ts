@@ -52,10 +52,19 @@ const uns = (s: string): string =>
 
 const memo = new Map<string, string>();
 
-/** Convertit l'écriture courte en HTML typographié (fonction pure, mise en cache). */
+/** Convertit l'écriture courte en HTML typographié (fonction pure, mise en cache). Dessins et programmes restent intacts. */
 export function toHtml(src: string | number | null | undefined): string {
   if (src === null || src === undefined) return '';
-  const s = String(src);
+  // « x < 3 » : un chevron qui n'ouvre pas de balise est du texte
+  const s = String(src).replace(/<(?![a-zA-Z/!])/g, '&lt;');
+  if (/<(svg|pre)\b/.test(s))
+    return s
+      .split(/(<svg[^]*?<\/svg>|<pre[^]*?<\/pre>)/)
+      .map((z, k) => (k % 2 ? z : convertir(z)))
+      .join('');
+  return convertir(s);
+}
+function convertir(s: string): string {
   const hit = memo.get(s);
   if (hit !== undefined) return hit;
   const out = uns(

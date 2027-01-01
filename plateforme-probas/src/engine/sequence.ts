@@ -77,20 +77,27 @@ export function genererBilan(seq: SequenceDef, graine: string, F_: Record<string
   return avecGraine(graine, () => {
     const vus = new Set<string>();
     return seq.parties.flatMap((p, partie) => {
+      const pris = new Set<number>();
       const niv = NIV_[p.x] || [];
       const ai = ai_(p.x);
       const choisir = (lv: number, n: number) =>
         shuffle(niv.map((v, i) => (v === lv && (!ai || ai[i] >= 0) ? i : -1)).filter((i) => i >= 0))
           .slice(0, n)
           .sort((a, b) => a - b);
-      return ([[1, 2], [2, 2], [3, 1]] as const).flatMap(([lv, n]) =>
-        choisir(lv, n).map((i) => {
+      const plan = ([[1, 2], [2, 2], [3, 1]] as const).flatMap(([lv, n]) => choisir(lv, n).map((i) => (pris.add(i), { lv: lv as number, i })));
+      // un niveau sans assez de formes est complété par les autres niveaux : toujours 5 questions par partie
+      for (const i of shuffle(niv.map((_, k) => k))) if (plan.length < 5 && !pris.has(i) && (!ai || ai[i] >= 0)) (pris.add(i), plan.push({ lv: niv[i], i }));
+      return plan.sort((a, b) => a.lv - b.lv || a.i - b.i).map(({ lv, i }) => {
           let q = F_[p.x][i]();
           for (let e = 0; vus.has(cleQuestion(q)) && e < 20; e++) q = F_[p.x][i]();
+          // question sans variante déjà posée dans une autre partie : une forme voisine la remplace
+          for (let e = 0; vus.has(cleQuestion(q)) && e < 60; e++) {
+            const j = (i + 1 + e) % niv.length;
+            if (!pris.has(j) && (!ai || ai[j] >= 0)) q = F_[p.x][j]();
+          }
           vus.add(cleQuestion(q));
           return { partie, serie: p.x, i, ac: ai ? ai[i] : 0, lv, question: q };
-        })
-      );
+        });
     });
   });
 }

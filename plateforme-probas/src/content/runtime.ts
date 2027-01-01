@@ -10,8 +10,8 @@ export { R, alea } from '../engine/random';
 export { nf, rnd } from '../engine/format';
 export { X, N, C, Y, Z, D, H, ACT_, SIT, EXO, AN, br, tk, FR, T } from '../engine/blocks';
 export { K, CL, VIO, fg, tt, rc, ci, ln, sect, repere, fle, svg } from '../engine/svg';
-export { arbre } from '../engine/questions';
-export { SEQ, SEQX, F, NIV, G, NO, EX, PBS2, SITU, ex, fmtMi } from '../engine/registre';
+export { arbre, order } from '../engine/questions';
+export { SEQ, SEQX, F, NIV, G, NO, EX, PBS2, FILMS, SITU, ex, fmtMi } from '../engine/registre';
 
 export const pick = (a: readonly any[]): any => pickT(a);
 export const shuffle = (a: readonly any[]): any[] => shuffleT(a);

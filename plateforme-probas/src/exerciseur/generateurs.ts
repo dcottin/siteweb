@@ -3,6 +3,7 @@
  * Chaque générateur reçoit la difficulté (1 à 3) et le contexte de la filière, et renvoie une question
  * dont la réponse est calculée exactement (probabilités toujours entre 0 et 1, arrondis maîtrisés).
  */
+import type { Niveau } from '../content/index';
 import { arbre, num, qcm, multi, type Question } from '../engine/questions';
 import { R, pick } from '../engine/random';
 import { nf, rnd, egal } from '../engine/format';
@@ -10,7 +11,7 @@ import { croise } from '../content/probas/outils';
 import { CONTEXTES, type CtxFiliere } from '../content/filieres/contextes';
 import type { FiliereId } from '../data/filieres';
 
-export type NiveauScolaire = '2de' | '1re' | 'Tle';
+export type NiveauScolaire = Niveau;
 
 export interface Generateur {
   id: string;

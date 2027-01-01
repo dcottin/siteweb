@@ -1,3 +1,5 @@
+import { sequencesDe, type Niveau } from '../../content/index';
+import { competence, type Tentative } from '../../exerciseur/moteur';
 /** Chargement des données du professeur (hook générique avec rechargement). */
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../../app/contexte';
@@ -33,4 +35,14 @@ export function telecharger(nom: string, contenu: string, type = 'text/csv;chars
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** Chapitre le plus travaillé (d'après les réponses), sinon le premier du niveau. */
+export function sequenceTravaillee(niveau: Niveau, T: Tentative[]): string {
+  const n = new Map<string, number>();
+  for (const t of T) {
+    const s = competence(t.competence)?.sequence;
+    if (s) n.set(s, (n.get(s) || 0) + 1);
+  }
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || sequencesDe(niveau)[0].id;
 }

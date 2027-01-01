@@ -6,7 +6,7 @@ import { cleOuverte, clesSequence, type Activations } from '../services/activati
 import { activationDe } from '../services/progression';
 import type { Tentative } from '../exerciseur/moteur';
 import type { FiliereId } from '../data/filieres';
-import { CATALOGUE } from '../content/index';
+import { TOUT, chargerContenus } from '../content/index';
 
 interface Etat {
   service: DataService | null;
@@ -63,8 +63,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let vivant = true;
-    obtenirService()
-      .then(async (s) => {
+    Promise.all([obtenirService(), chargerContenus()])
+      .then(async ([s]) => {
         const p = await s.session();
         if (!vivant) return;
         setService(s);
@@ -78,7 +78,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [charger]);
 
   const apercu = profil?.role === 'teacher';
-  const toutOuvert = useMemo(() => Object.fromEntries(CATALOGUE.flatMap((s) => clesSequence(s.id)).map((k) => [k, true])), []);
+  const toutOuvert = useMemo(() => Object.fromEntries(TOUT.flatMap((s) => clesSequence(s.id)).map((k) => [k, true])), []);
   const A = apercu ? toutOuvert : activations;
 
   const etat: Etat = {

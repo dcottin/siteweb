@@ -5,10 +5,12 @@
  */
 import { avecGraine, hashString } from '../engine/random';
 import { cleQuestion, type Question } from '../engine/questions';
-import { F, NIV, SEQ, SEQX } from '../engine/registre';
-import { CATALOGUE, chargerContenus, type Niveau } from '../content/index';
+import { F, NIV, SEQ, SEQX, type MiniGen } from '../engine/registre';
+import { MINI_FILIERE } from '../engine/series';
+import { infoSequence, TOUT, type Niveau } from '../content/index';
 import { GENERATEURS, contexteDe, type Generateur } from './generateurs';
 import type { FiliereId } from '../data/filieres';
+import { EXOS_TABLEUR, type ExoTableur } from '../tableur/exercices';
 
 export interface Competence {
   /** « série:acquis », stable */
@@ -24,10 +26,9 @@ export interface Competence {
 
 /** Compétences évaluées d'une séquence (une par acquis de chaque série). */
 export function competencesSequence(sequenceId: string): Competence[] {
-  chargerContenus();
-  const info = CATALOGUE.find((s) => s.id === sequenceId);
-  if (!info) return [];
-  const seq = SEQ[info.cle];
+  const info = infoSequence(sequenceId);
+  const seq = info && SEQ[info.cle];
+  if (!info || !seq) return [];
   return seq.parties.flatMap((p, k) =>
     (SEQX[p.x]?.ac || []).map((t, a) => ({
       id: `${p.x}:${a}`,
@@ -42,13 +43,18 @@ export function competencesSequence(sequenceId: string): Competence[] {
   );
 }
 
-export const toutesCompetences = (): Competence[] => CATALOGUE.flatMap((s) => competencesSequence(s.id));
-export const competence = (id: string): Competence | undefined => toutesCompetences().find((c) => c.id === id);
+export const toutesCompetences = (): Competence[] => TOUT.flatMap((s) => competencesSequence(s.id));
+let index: Map<string, Competence> | null = null;
+/** Une compétence par son identifiant (l'index est établi une fois les contenus chargés). */
+export function competence(id: string): Competence | undefined {
+  if (!index?.size) index = new Map(toutesCompetences().map((c) => [c.id, c]));
+  return index.get(id);
+}
 
-export type SourceExo = { t: 'gen'; g: Generateur } | { t: 'serie'; serie: string; i: number };
+export type SourceExo = { t: 'gen'; g: Generateur } | { t: 'serie'; serie: string; i: number } | { t: 'filiere'; id: string; g: MiniGen } | { t: 'tableur'; e: ExoTableur };
 
 /** Réservoir d'une compétence à une difficulté : on prend les niveaux voisins si une difficulté est vide. */
-export function reservoir(c: Competence, lv: number): SourceExo[] {
+export function reservoir(c: Competence, lv: number, filiere: FiliereId | string = 'commun'): SourceExo[] {
   const gens: SourceExo[] = GENERATEURS.filter((g) => g.serie === c.serie && g.acquis === c.acquis).map((g) => ({ t: 'gen', g }));
   const ai = SEQX[c.serie]?.ai || [];
   const niv = NIV[c.serie] || [];
@@ -59,7 +65,10 @@ export function reservoir(c: Competence, lv: number): SourceExo[] {
     if (qs.length) break;
     qs = [...deNiveau(lv - d), ...deNiveau(lv + d)];
   }
-  return [...gens, ...qs];
+  // chapitres sans générateur dédié : première question des exercices de la filière (situation + question)
+  const fil: SourceExo[] = gens.length ? [] : (MINI_FILIERE[filiere]?.[c.serie]?.[lv] || []).filter((g) => g[0] === c.acquis).map((g, k) => ({ t: 'filiere', id: `${c.serie}:${lv}:${k}`, g }));
+  const tab: SourceExo[] = EXOS_TABLEUR.filter((e) => e.competence === c.id).map((e) => ({ t: 'tableur', e }));
+  return [...gens, ...tab, ...fil, ...qs];
 }
 
 export interface ExerciceTire {
@@ -69,21 +78,25 @@ export interface ExerciceTire {
 }
 
 const produire = (s: SourceExo, lv: number, filiere: FiliereId | string): Question =>
-  s.t === 'gen' ? s.g.gen(lv, contexteDe(filiere)) : F[s.serie][s.i]();
+  s.t === 'gen' ? s.g.gen(lv, contexteDe(filiere)) : s.t === 'tableur' ? s.e.gen(lv, filiere) : s.t === 'serie' ? F[s.serie][s.i]() : isoler(s.g);
+/** la situation d'un petit exercice et sa première question, en une seule question */
+function isoler(g: MiniGen): Question {
+  const e = g[1]();
+  return { ...e.q[0].q, q: `${e.i} ${e.q[0].q.q}`, hint: e.q[0].a[0], ...(e.f ? { fig: e.f } : {}) };
+}
 
 /**
  * Tire un exercice. `rang` fait tourner les sources (variété des formes) ; la graine rend le tirage
  * reproductible ; `precedente` (clé) n'est jamais reproduite.
  */
 export function tirerExercice(c: Competence, lv: number, filiere: FiliereId | string, graine: string | number, rang: number, precedente?: string): ExerciceTire {
-  chargerContenus();
-  const R_ = reservoir(c, lv);
+  const R_ = reservoir(c, lv, filiere);
   if (!R_.length) throw new Error(`aucun exercice pour la compétence ${c.id}`);
   for (let essai = 0; essai < 40; essai++) {
     const s = R_[(rang + essai) % R_.length];
     const q = avecGraine(`${graine}:${rang}:${essai}`, () => produire(s, lv, filiere));
     const cle = cleQuestion(q);
-    if (cle !== precedente) return { question: q, source: s.t === 'gen' ? s.g.id : `${s.serie}#${s.i}`, cle };
+    if (cle !== precedente) return { question: q, source: s.t === 'gen' ? s.g.id : s.t === 'serie' ? `${s.serie}#${s.i}` : s.t === 'tableur' ? `tableur:${s.e.id}` : `filiere:${s.id}`, cle };
   }
   throw new Error('impossible de tirer un exercice différent du précédent');
 }

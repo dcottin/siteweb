@@ -1,11 +1,11 @@
 /**
  * Mode démo : toute l'application fonctionne sans serveur, données dans le localStorage du navigateur.
  * Activé automatiquement quand VITE_SUPABASE_URL ou VITE_SUPABASE_ANON_KEY manquent.
- * Comptes pré-remplis (mot de passe « demo ») : prof@demo.fr, eleve2de@demo.fr, eleve1re@demo.fr, eleveTle@demo.fr.
+ * Comptes pré-remplis (mot de passe « demo ») : prof@demo.fr et eleve6e@demo.fr … eleveTle@demo.fr (un élève par niveau).
  * Les mêmes règles que la base (rôle verrouillé, activations, copies) sont appliquées ici.
  */
 import { mulberry32 } from '../engine/random';
-import { chargerContenus, CATALOGUE, type Niveau } from '../content/index';
+import { infoSequence, type Niveau } from '../content/index';
 import { bonneReponse } from '../engine/answer';
 import { competencesSequence, type Tentative } from '../exerciseur/moteur';
 import { nouvelleCopie, rendre, repondre, sujetDm, type Copie, type Devoir } from '../dm/devoirs';
@@ -28,23 +28,31 @@ interface Base {
   copies: Copie[];
 }
 
-const CLE = 'plateforme-probas:demo:v1';
+const CLE = 'plateforme-probas:demo:v2';
 const CLE_SESSION = 'plateforme-probas:demo:session';
-const VERSION = 1;
+const VERSION = 2;
 export const MOT_DE_PASSE_DEMO = 'demo';
 
 const jour = 86400000;
 const iso = (t: number) => new Date(t).toISOString();
 
+/** chapitre travaillé par chaque classe de démonstration */
+const SEQ_DEMO: Record<Niveau, string> = { '6e': 'sixieme-k0', '5e': 'cinquieme-k1', '4e': 'quatrieme-k3', '3e': 'troisieme-k2', '2de': 'probas-2de', '1re': 'probas-1re', Tle: 'probas-tle' };
+/** exercice tableur du DM de démonstration (lycée) */
+const TABLEUR_DEMO: Partial<Record<Niveau, string>> = { '2de': 't2-simulation', '1re': 't1-croise', Tle: 'tT-conditionnelle' };
+
 export function baseDemo(maintenant = Date.now()): Base {
-  chargerContenus();
   const rnd = mulberry32(20261231);
   const r = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
   const prof: Compte = { id: 'prof-demo', email: 'prof@demo.fr', motDePasse: MOT_DE_PASSE_DEMO, prenom: 'Camille', nom: 'Martin', role: 'teacher', classeId: null, creeLe: iso(maintenant - 60 * jour) };
   const defs: [string, Niveau, FiliereId, string][] = [
     ['2PRO MRC', '2de', 'commerce', 'DEMO2DE'],
     ['1PRO MSPC', '1re', 'industrie', 'DEMO1RE'],
-    ['TPRO AGORA', 'Tle', 'gestion', 'DEMOTLE']
+    ['TPRO AGORA', 'Tle', 'gestion', 'DEMOTLE'],
+    ['3e prépa-métiers', '3e', 'commun', 'DEMO3E'],
+    ['4e B', '4e', 'commun', 'DEMO4E'],
+    ['5e A', '5e', 'commun', 'DEMO5E'],
+    ['6e C', '6e', 'commun', 'DEMO6E']
   ];
   const classes: Classe[] = defs.map(([nom, niveau, filiere, code], i) => ({
     id: `classe-${niveau}`,
@@ -68,9 +76,9 @@ export function baseDemo(maintenant = Date.now()): Base {
   const tentatives: TentativeEleve[] = [];
   const progressions: ProgressionLigne[] = [];
   classes.forEach((c, ci) => {
-    const seq = CATALOGUE.find((s) => s.niveau === c.niveau)!;
+    const seq = infoSequence(SEQ_DEMO[c.niveau])!;
     const comps = competencesSequence(seq.id);
-    for (let e = 0; e < 6; e++) {
+    for (let e = 0; e < (ci < 3 ? 6 : 4); e++) {
       const principal = e === 0;
       const id = principal ? `eleve-${c.niveau}` : `eleve-${c.niveau}-${e}`;
       comptes.push({
@@ -111,7 +119,7 @@ export function baseDemo(maintenant = Date.now()): Base {
   });
 
   const devoirs: Devoir[] = classes.map((c, i) => {
-    const seq = CATALOGUE.find((s) => s.niveau === c.niveau)!;
+    const seq = infoSequence(SEQ_DEMO[c.niveau])!;
     const comps = competencesSequence(seq.id);
     const passe = i === 1;
     return {
@@ -122,8 +130,8 @@ export function baseDemo(maintenant = Date.now()): Base {
       items: [
         { type: 'competence', competence: comps[0].id, lv: 1, points: 4 },
         { type: 'competence', competence: comps[1].id, lv: 2, points: 4 },
-        { type: 'competence', competence: comps[3].id, lv: 2, points: 6 },
-        { type: 'tableur', exo: c.niveau === '2de' ? 't2-simulation' : c.niveau === '1re' ? 't1-croise' : 'tT-conditionnelle', lv: 1, points: 6 }
+        { type: 'competence', competence: comps[Math.min(3, comps.length - 1)].id, lv: 2, points: 6 },
+        ...(TABLEUR_DEMO[c.niveau] ? [{ type: 'tableur', exo: TABLEUR_DEMO[c.niveau], lv: 1, points: 6 }] : [{ type: 'competence', competence: comps[comps.length - 1].id, lv: 1, points: 6 }])
       ],
       individualise: true,
       essais: 2,

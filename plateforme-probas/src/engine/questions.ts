@@ -29,6 +29,29 @@ interface Base {
   pct?: boolean;
   /** données à charger dans le tableur intégré (lignes de cellules) */
   feuille?: (string | number)[][];
+  /** figure à manipuler affichée au-dessus de la réponse (tableau de mesures) */
+  manip?: Manip;
+}
+
+/** Figure à manipuler : des curseurs règlent le dessin. */
+export interface Manip {
+  /** hauteur du dessin (largeur 340) */
+  h: number;
+  /** curseurs : nom, minimum, maximum, pas, départ, unité */
+  s: { nom: string; min: number; max: number; pas: number; depart: number; unite?: string }[];
+  d: (...v: number[]) => string;
+  /** lecture affichée sous le dessin */
+  b?: (...v: number[]) => string;
+}
+/** Régler une figure jusqu'à la position demandée. */
+export interface QManip extends Base {
+  kind: 'manip';
+  m: Manip;
+  ok: (...v: number[]) => boolean;
+  /** une position qui convient */
+  a: number[];
+  /** indication après un essai faux */
+  non: string;
 }
 
 export interface QNum extends Base { kind: 'num'; a: number }
@@ -60,7 +83,7 @@ export interface QArbre extends Base {
   fields: Champ[];
 }
 
-export type Question = QNum | QQcm | QMulti | QMatch | QPlace | QFrac | QOrder | QCheck | QArbre;
+export type Question = QNum | QQcm | QMulti | QMatch | QPlace | QFrac | QOrder | QCheck | QArbre | QManip;
 export type Extra = Partial<Omit<Base, 'q' | 'expl'>> & Record<string, unknown>;
 
 export const qcm = (q: string, good: string, bad: string[], expl: string, extra: Extra = {}): QQcm => ({
@@ -143,6 +166,7 @@ export const cleQuestion = (q: Question): string => {
     case 'frac':
       return base + q.a.join('/');
     case 'num':
+    case 'manip':
       return base + q.a;
     default:
       return base + JSON.stringify(q.a);
@@ -159,7 +183,9 @@ export const solution = (q: Question): string => {
     case 'frac':
       return `{${q.a[0]}|${q.a[1]}}`;
     case 'place':
-      return `(${nf(q.a[0])} ; ${nf(q.a[1])})`;
+      return q.geo.line ? nf(q.a[0]) : `(${nf(q.a[0])} ; ${nf(q.a[1])})`;
+    case 'manip':
+      return q.a.map((v, i) => `${q.m.s[i].nom} : ${nf(v)}${q.m.s[i].unite ? ' ' + q.m.s[i].unite : ''}`).join(' ; ');
     case 'order':
       return q.a.join(' ; ');
     case 'check':

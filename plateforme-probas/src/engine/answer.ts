@@ -49,7 +49,7 @@ export interface Verdict {
   part: number;
 }
 
-export type Reponse = string | string[] | [number, number] | Record<string, string>;
+export type Reponse = string | string[] | number[] | [number, number] | Record<string, string>;
 
 const champJuste = (f: Champ, saisie: string, o: OptionsLecture, tol = 0): boolean =>
   f.opts || typeof f.a === 'string' ? String(saisie) === String(f.a) : memeNombre(lireNombre(saisie, o), f.a as number, f.tol ?? tol);
@@ -120,8 +120,17 @@ export function juger(q: Question, r: Reponse, oj: OptionsJuge = {}): Verdict {
     }
     case 'place': {
       const [x, y] = r as [number, number];
+      if (q.geo.line) {
+        const bon = memeNombre(x, q.a[0], q.geo.sx / 4);
+        return { ok: bon, part: bon ? 1 : 0 };
+      }
       const ok = memeNombre(x, q.a[0], q.geo.sx / 4) && memeNombre(y, q.a[1], q.geo.sy / 4);
-      return { ok, part: ok ? 1 : 0 };
+      const inverse = !ok && memeNombre(x, q.a[1]) && memeNombre(y, q.a[0]);
+      return { ok, part: ok ? 1 : 0, near: inverse ? 'L\u2019abscisse et l\u2019ordonnée sont inversées.' : undefined };
+    }
+    case 'manip': {
+      const ok = q.ok(...(r as number[]));
+      return { ok, part: ok ? 1 : 0, near: ok ? undefined : q.non };
     }
     case 'order': {
       const s = r as string[];
@@ -157,6 +166,8 @@ export function bonneReponse(q: Question): Reponse {
       return Object.fromEntries(q.pairs);
     case 'place':
       return [q.a[0], q.a[1]];
+    case 'manip':
+      return q.a.slice();
     case 'order':
     case 'check':
       return q.a.slice();

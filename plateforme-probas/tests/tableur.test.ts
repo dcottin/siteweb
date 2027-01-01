@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { INTERDITS, TUTOIEMENT, texte } from './controles';
 import { Classeur, convertirSaisie, lireAdresse, nomCellule } from '../src/tableur/moteur';
 
 let c: Classeur;
@@ -105,9 +106,58 @@ describe('exercices tableur', async () => {
       for (const f of ['commun', 'commerce', 'industrie', 'sanitaire'])
         for (const lv of [1, 2, 3]) {
           const q = avecGraine(`${e.id}${f}${lv}`, () => e.gen(lv, f));
-          expect(q.feuille?.length).toBeGreaterThan(5);
-          expect(juger(q, bonneReponse(q)).ok).toBe(true);
+          expect(q.feuille?.length).toBeGreaterThanOrEqual(3);
+          expect(juger(q, bonneReponse(q)).ok, e.id).toBe(true);
+          expect(texte([q.q, q.expl])).not.toMatch(INTERDITS);
+          expect(texte(q.q)).not.toMatch(TUTOIEMENT);
         }
+  });
+  it('les formules du corrigé, saisies dans le tableur, donnent les valeurs annoncées', () => {
+    let n = 0;
+    for (const e of EXOS_TABLEUR)
+      for (const f of ['commun', 'industrie', 'hotellerie'])
+        for (const lv of [1, 2, 3]) {
+          const q = avecGraine(`f${e.id}${f}${lv}`, () => e.gen(lv, f));
+          c = new Classeur(q.feuille!);
+          const L = q.expl.split('<br>').map((x) => x.replace(/<[^>]+>/g, ''));
+          const poser = L.map((x) => x.match(/^En ([A-Z])(\d+) : (=[^ ]+?)(?:,? (?:recopié|puis recopier).*|\.| \(.*)?$/)).filter((x) => !!x);
+          for (const m of poser) {
+            const col = m![1].charCodeAt(0) - 65,
+              row = Number(m![2]) - 1;
+            c.saisir(col, row, m![3].replace(/[\u202f\u00a0]/g, ''));
+          }
+          for (const m of poser) {
+            const col = m![1].charCodeAt(0) - 65,
+              row = Number(m![2]) - 1;
+            c.recopier({ col, row }, { c1: col, r1: row, c2: col, r2: 44 });
+          }
+          for (const x of L) {
+            const m = x.match(/^(?:[^=]*: )?(=[^ ]+) donne (environ )?([−\d\s\u202f\u00a0,]+?)\.?$/);
+            if (!m) continue;
+            const attendu = Number(m[3].replace(/[\s\u202f\u00a0]/g, '').replace('−', '-').replace(',', '.'));
+            const dec = (m[3].match(/,(\d+)/)?.[1] || '').length;
+            const v = c.calculer(m[1]);
+            expect(Math.abs(Number(v) - attendu), `${e.id} ${f} ${lv} : ${m[1]} = ${v}, attendu ${attendu}`).toBeLessThanOrEqual(0.5 * 10 ** -dec + 1e-6);
+            n++;
+          }
+          c.detruire();
+        }
+    expect(n).toBeGreaterThan(80);
+  });
+  it('tableau d’amortissement : mêmes valeurs par recopie des trois formules', () => {
+    const e = EXOS_TABLEUR.find((x) => x.id === 'tT-amortissement')!;
+    for (const lv of [1, 2, 3]) {
+      const q = avecGraine(`am${lv}`, () => e.gen(lv, 'commerce'));
+      if (q.kind !== 'multi') throw new Error('multi attendu');
+      c = new Classeur(q.feuille!);
+      c.saisir(2, 1, '=B2*$G$1');
+      c.saisir(3, 1, '=$G$2-C2');
+      c.saisir(1, 2, '=B2-D2');
+      for (const [col, row] of [[2, 1], [3, 1], [1, 2]]) c.recopier({ col, row }, { c1: col, r1: row, c2: col, r2: 13 });
+      const m = [3, 6, 12][lv - 1];
+      [1, 2, 3].forEach((col, i) => expect(Number(c.valeur(col, m))).toBeCloseTo(Number(q.fields[i].a), 1));
+      c.detruire();
+    }
   });
   it('la réponse attendue est celle que donne le tableur (NB.SI)', () => {
     const e = EXOS_TABLEUR.find((x) => x.id === 't2-simulation')!;

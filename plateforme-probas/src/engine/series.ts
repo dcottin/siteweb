@@ -35,10 +35,12 @@ export function planSerie(id: string, lv: number, filiere = 'commun'): ItemSerie
     .map((v, i) => (v === lv && (!ai || ai[i] >= 0) ? ({ t: 'q', id, i, ac: ai ? ai[i] : 0 } as ItemSerie) : null))
     .filter((x): x is ItemSerie => x !== null);
   const m: ItemSerie[] = [];
-  for (const { gen, source, c } of minisDe(id, lv, filiere)) {
-    const total = tailleMini(gen);
-    // un exercice de filière ne fait jamais dépasser MAX_SERIE questions (il garde au moins 2 questions)
-    const n = source === 'filiere' ? Math.max(2, Math.min(total, MAX_SERIE - q.length - m.length)) : total;
+  const minis = minisDe(id, lv, filiere);
+  const reserve = minis.some((x) => x.source === 'filiere') ? 2 : 0;
+  for (const { gen, source, c } of minis) {
+    // jamais plus de MAX_SERIE questions : le dernier exercice est raccourci ; celui de la filière garde au moins 2 questions
+    const place = MAX_SERIE - q.length - m.length;
+    const n = Math.min(tailleMini(gen), source === 'filiere' ? Math.max(2, place) : Math.max(0, place - reserve));
     for (let k = 0; k < n; k++) m.push({ t: 'mi', id, source, c, k, n, ac: gen[0] });
   }
   return [...q, ...m];

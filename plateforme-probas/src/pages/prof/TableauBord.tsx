@@ -1,3 +1,4 @@
+import { estCollege, nomNiveau } from '../../content/index';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { useDonnees } from './donnees';
@@ -28,7 +29,7 @@ export default function TableauBord() {
                 <div>
                   <h3 className="text-lg font-black">{c.nom}</h3>
                   <p className="text-sm text-slate-600">
-                    {c.niveau === '2de' ? 'Seconde' : c.niveau === '1re' ? 'Première' : 'Terminale'}, {f.nom}
+                    {nomNiveau(c.niveau)}{estCollege(c.niveau) ? '' : `, ${f.nom}`}
                   </p>
                 </div>
                 <span className="text-right text-sm text-slate-600">

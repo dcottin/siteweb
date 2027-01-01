@@ -1,0 +1,78 @@
+{
+ "sixieme": {
+  "0": "Nombres décimaux",
+  "1": "Multiplier et partager",
+  "2": "Fractions",
+  "3": "Longueurs, aires et durées",
+  "4": "Droites, angles et triangles",
+  "6": "Solides et volumes",
+  "5": "Proportionnalité, données et hasard",
+  "7": "Motifs et programmes"
+ },
+ "cinquieme": {
+  "0": "Enchaîner des opérations",
+  "1": "Nombres relatifs et repérage",
+  "2": "Fractions",
+  "3": "Calcul littéral et équations",
+  "4": "Angles et triangles",
+  "8": "Parallélogrammes et symétrie centrale",
+  "5": "Aires et volumes",
+  "6": "Proportionnalité et formules",
+  "7": "Statistiques et probabilités",
+  "9": "Programmes"
+ },
+ "quatrieme": {
+  "0": "Nombres relatifs et fractions",
+  "1": "Puissances",
+  "2": "Calcul littéral et équations",
+  "3": "Triangle rectangle",
+  "6": "Triangles égaux, Thalès et translation",
+  "4": "Vitesses, ratios et grandeurs",
+  "7": "Espace",
+  "5": "Statistiques et probabilités"
+ },
+ "troisieme": {
+  "0": "Nombres et évolutions",
+  "1": "Calcul littéral et équations",
+  "2": "Fonctions",
+  "3": "Thalès et trigonométrie",
+  "5": "Triangles semblables et homothétie",
+  "6": "Géométrie dans l'espace",
+  "7": "Statistiques",
+  "4": "Probabilités",
+  "8": "Algorithmique et programmation"
+ },
+ "seconde": {
+  "0": "Automatismes",
+  "1": "Proportionnalité et pourcentages",
+  "5": "Calculs commerciaux et financiers",
+  "6": "Équations, inéquations et systèmes",
+  "2": "Fonctions",
+  "3": "Statistiques",
+  "7": "Probabilités",
+  "4": "Géométrie",
+  "8": "Algorithmique et programmation"
+ },
+ "premiere": {
+  "0": "Suites numériques",
+  "5": "Fonctions et polynômes de degré 2",
+  "1": "Dérivation",
+  "2": "Calculs commerciaux et financiers",
+  "6": "Statistique à deux variables",
+  "3": "Probabilités",
+  "4": "Vecteurs et trigonométrie",
+  "7": "Géométrie dans l'espace",
+  "8": "Algorithmique et programmation"
+ },
+ "terminale": {
+  "0": "Suites géométriques",
+  "1": "Exponentielles et logarithme",
+  "2": "Dérivation et degré 3",
+  "4": "Statistique à deux variables",
+  "3": "Probabilités",
+  "5": "Calculs financiers",
+  "6": "Vecteurs du plan et de l'espace",
+  "7": "Trigonométrie",
+  "8": "Algorithmique et programmation"
+ }
+}

@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useDonnees, dateFr } from './donnees';
-import { CATALOGUE } from '../../content/index';
+import { infoSequence } from '../../content/index';
+import ChoixSequence from '../../components/ChoixSequence';
+import { sequenceTravaillee } from './donnees';
 import { competencesSequence, etiquetteMaitrise, maitrise } from '../../exerciseur/moteur';
 import { regularite, xp } from '../eleve/stats';
 import { cleProgression } from '../../services/progression';
@@ -16,12 +19,13 @@ export default function FicheEleve() {
     const [P, T] = await Promise.all([s.progressions(eleve), s.tentatives(eleve)]);
     return { c, e, P, T };
   }, [classe, eleve]);
+  const [choisi, setChoisi] = useState<string | null>(null);
   if (!d) return <p>Chargement…</p>;
-  const seq = CATALOGUE.find((s) => s.niveau === d.c.niveau)!;
+  const seq = infoSequence(choisi || sequenceTravaillee(d.c.niveau, d.T))!;
   const r = regularite(d.T);
   const comps = competencesSequence(seq.id).map((c) => ({ c, m: maitrise(d.T, c.id) }));
   const difficultes = comps.filter((x) => x.m.n >= 3 && x.m.taux < 0.6);
-  const series = [0, 1, 2].flatMap((k) => [1, 2, 3].map((lv) => ({ k, lv, p: d.P[cleProgression.serie(seq.id, k, lv)] as { valide?: boolean; meilleur?: number } | undefined })));
+  const series = seq.parties.flatMap((_, k) => [1, 2, 3].map((lv) => ({ k, lv, p: d.P[cleProgression.serie(seq.id, k, lv)] as { valide?: boolean; meilleur?: number } | undefined })));
   const ctrl = d.P[cleProgression.controle(seq.id)] as { meilleure?: number } | undefined;
   const bilan = d.P[cleProgression.bilan(seq.id)] as { meilleure?: number } | undefined;
   return (
@@ -35,6 +39,9 @@ export default function FicheEleve() {
       <p className="text-slate-600">
         {d.c.nom}, {d.e.email}, dernière activité : {dateFr(r.derniere)}
       </p>
+      <div className="mt-2 max-w-md">
+        <ChoixSequence valeur={seq.id} onChange={setChoisi} dabord={d.c.niveau} label="Chapitre suivi" />
+      </div>
       <div className="mt-3 chiffres">
         {[
           ['XP', xp(d.T)],

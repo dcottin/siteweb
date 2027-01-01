@@ -63,6 +63,8 @@ export const sect = (x: number, y: number, r: number, a1: number, a2: number, f:
 };
 
 export interface Geo {
+  /** droite graduée : seule l'abscisse compte */
+  line?: boolean;
   ml: number;
   mt: number;
   u: number;

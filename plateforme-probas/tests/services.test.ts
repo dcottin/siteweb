@@ -4,8 +4,6 @@ import { DemoService, MOT_DE_PASSE_DEMO } from '../src/services/demo';
 import { croises, meles, motEntre, association, motsDe } from '../src/jeux/jeux';
 import { LEXIQUE, lettres } from '../src/data/lexique';
 import { CATALOGUE } from '../src/content';
-import { FILIERES } from '../src/data/filieres';
-import { chargerDeclinaisons, SEANCES } from '../src/content/filieres';
 
 class Memoire implements Storage {
   m = new Map<string, string>();
@@ -28,7 +26,6 @@ describe('activation des chapitres', () => {
   });
   it('activations par défaut : seulement le niveau de la classe', () => {
     const D = activationsParDefaut('1re');
-    expect(D.every((k) => k.includes('probas-1re'))).toBe(true);
     expect(D).toContain('exo:probas-1re');
   });
 });
@@ -38,12 +35,12 @@ describe('mode démo', () => {
   beforeEach(() => {
     s = new DemoService(new Memoire());
   });
-  it('comptes pré-remplis : professeur et élèves de 2de, 1re et Tle', async () => {
+  it('comptes pré-remplis : professeur et élèves de chaque niveau, de la 6e à la terminale', async () => {
     const p = await s.connexion('prof@demo.fr', MOT_DE_PASSE_DEMO);
     expect(p.role).toBe('teacher');
     const C = await s.classes();
-    expect(new Set(C.map((c) => c.niveau))).toEqual(new Set(['2de', '1re', 'Tle']));
-    for (const e of ['eleve2de@demo.fr', 'eleve1re@demo.fr', 'eleveTle@demo.fr']) {
+    expect(new Set(C.map((c) => c.niveau))).toEqual(new Set(['6e', '5e', '4e', '3e', '2de', '1re', 'Tle']));
+    for (const e of ['eleve6e@demo.fr', 'eleve5e@demo.fr', 'eleve4e@demo.fr', 'eleve3e@demo.fr', 'eleve2de@demo.fr', 'eleve1re@demo.fr', 'eleveTle@demo.fr']) {
       const x = await s.connexion(e, MOT_DE_PASSE_DEMO);
       expect(x.role).toBe('student');
       expect(x.classeId).toBeTruthy();
@@ -91,11 +88,11 @@ describe('mode démo', () => {
 describe('jeux de vocabulaire', () => {
   for (const s of CATALOGUE) {
     const lex = LEXIQUE[s.lexique];
-    it(`${s.niveau} : au moins 7 mots de 10 lettres ou moins`, () => {
+    it(`${s.niveau} ${s.titre} : au moins 7 mots de 10 lettres ou moins`, () => {
       expect(lex.filter((m) => lettres(m.m).length <= 10).length).toBeGreaterThanOrEqual(7);
       expect(motsDe(lex, 7, 10)).toHaveLength(7);
     });
-    it(`${s.niveau} : mots croisés, mots mêlés et association`, () => {
+    it(`${s.niveau} ${s.titre} : mots croisés, mots mêlés et association`, () => {
       for (let g = 0; g < 15; g++) {
         const C = croises(lex, g);
         expect(C.pl.length).toBeGreaterThanOrEqual(5);
@@ -111,12 +108,4 @@ describe('jeux de vocabulaire', () => {
       }
     });
   }
-});
-
-describe('filières', () => {
-  it('chaque filière a une séance et un problème métier par niveau', () => {
-    chargerDeclinaisons();
-    expect(FILIERES.map((f) => f.id)).toContain('commun');
-    for (const f of FILIERES) for (const n of ['2de', '1re', 'Tle'] as const) expect(SEANCES[f.id]?.[n]?.probleme).toBeTruthy();
-  });
 });

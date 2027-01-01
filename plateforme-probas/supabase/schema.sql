@@ -1,5 +1,5 @@
 -- =====================================================================
--- Plateforme Probabilités Bac Pro : schéma Supabase (PostgreSQL)
+-- Maths en série, plateforme React : schéma Supabase (PostgreSQL)
 -- À exécuter une fois dans l'éditeur SQL du projet Supabase (région UE).
 -- Toutes les tables ont la Row Level Security activée : un élève ne lit
 -- que ses données et les contenus ouverts pour sa classe ; le rôle
@@ -12,7 +12,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.classes (
   id uuid primary key default gen_random_uuid(),
   nom text not null check (length(nom) between 1 and 60),
-  niveau text not null check (niveau in ('2de', '1re', 'Tle')),
+  niveau text not null check (niveau in ('6e', '5e', '4e', '3e', '2de', '1re', 'Tle')),
   filiere text not null default 'commun' check (filiere in ('commun', 'industrie', 'commerce', 'gestion', 'hotellerie', 'sanitaire')),
   code text not null unique check (code ~ '^[A-Z0-9]{6,10}$'),
   archivee boolean not null default false,
@@ -172,18 +172,86 @@ begin
 end;
 $$;
 
--- catalogue des séquences (même liste que CATALOGUE dans src/content/index.ts).
--- Ajouter une séquence = ajouter une ligne ici ; les fonctions et politiques ne changent pas.
+-- catalogue des séquences (même liste que TOUT dans src/content/index.ts) : id, clé « classe:k », niveau, nombre de parties.
+-- Liste produite par : node scripts/lancer.mjs scripts/sequences-sql.ts
 create table if not exists public.sequences (
   id text primary key,
-  niveau text not null check (niveau in ('2de', '1re', 'Tle')),
-  parties int not null default 3 check (parties between 1 and 10)
+  cle text not null unique,
+  niveau text not null check (niveau in ('6e', '5e', '4e', '3e', '2de', '1re', 'Tle')),
+  parties int not null default 3 check (parties between 1 and 12)
 );
-insert into public.sequences (id, niveau, parties) values
-  ('probas-2de', '2de', 3),
-  ('probas-1re', '1re', 3),
-  ('probas-tle', 'Tle', 3)
-on conflict (id) do nothing;
+-- <sequences>
+insert into public.sequences (id, cle, niveau, parties) values
+  ('sixieme-k0', 'sixieme:0', '6e', 3),
+  ('sixieme-k1', 'sixieme:1', '6e', 3),
+  ('sixieme-k2', 'sixieme:2', '6e', 3),
+  ('sixieme-k3', 'sixieme:3', '6e', 3),
+  ('sixieme-k4', 'sixieme:4', '6e', 3),
+  ('sixieme-k6', 'sixieme:6', '6e', 3),
+  ('sixieme-k5', 'sixieme:5', '6e', 3),
+  ('sixieme-k7', 'sixieme:7', '6e', 3),
+  ('cinquieme-k0', 'cinquieme:0', '5e', 3),
+  ('cinquieme-k1', 'cinquieme:1', '5e', 3),
+  ('cinquieme-k2', 'cinquieme:2', '5e', 3),
+  ('cinquieme-k3', 'cinquieme:3', '5e', 3),
+  ('cinquieme-k4', 'cinquieme:4', '5e', 3),
+  ('cinquieme-k8', 'cinquieme:8', '5e', 3),
+  ('cinquieme-k5', 'cinquieme:5', '5e', 3),
+  ('cinquieme-k6', 'cinquieme:6', '5e', 3),
+  ('cinquieme-k7', 'cinquieme:7', '5e', 3),
+  ('cinquieme-k9', 'cinquieme:9', '5e', 3),
+  ('quatrieme-k0', 'quatrieme:0', '4e', 3),
+  ('quatrieme-k1', 'quatrieme:1', '4e', 3),
+  ('quatrieme-k2', 'quatrieme:2', '4e', 3),
+  ('quatrieme-k3', 'quatrieme:3', '4e', 3),
+  ('quatrieme-k6', 'quatrieme:6', '4e', 3),
+  ('quatrieme-k4', 'quatrieme:4', '4e', 3),
+  ('quatrieme-k7', 'quatrieme:7', '4e', 3),
+  ('quatrieme-k5', 'quatrieme:5', '4e', 3),
+  ('troisieme-k0', 'troisieme:0', '3e', 3),
+  ('troisieme-k1', 'troisieme:1', '3e', 3),
+  ('troisieme-k2', 'troisieme:2', '3e', 3),
+  ('troisieme-k3', 'troisieme:3', '3e', 3),
+  ('troisieme-k5', 'troisieme:5', '3e', 3),
+  ('troisieme-k6', 'troisieme:6', '3e', 3),
+  ('troisieme-k7', 'troisieme:7', '3e', 3),
+  ('troisieme-k4', 'troisieme:4', '3e', 3),
+  ('troisieme-k8', 'troisieme:8', '3e', 3),
+  ('seconde-k0', 'seconde:0', '2de', 3),
+  ('seconde-k1', 'seconde:1', '2de', 3),
+  ('seconde-k5', 'seconde:5', '2de', 3),
+  ('seconde-k6', 'seconde:6', '2de', 3),
+  ('seconde-k2', 'seconde:2', '2de', 3),
+  ('seconde-k3', 'seconde:3', '2de', 3),
+  ('probas-2de', 'seconde:7', '2de', 3),
+  ('seconde-k4', 'seconde:4', '2de', 3),
+  ('seconde-k8', 'seconde:8', '2de', 3),
+  ('premiere-k0', 'premiere:0', '1re', 3),
+  ('premiere-k5', 'premiere:5', '1re', 3),
+  ('premiere-k1', 'premiere:1', '1re', 3),
+  ('premiere-k2', 'premiere:2', '1re', 3),
+  ('premiere-k6', 'premiere:6', '1re', 3),
+  ('probas-1re', 'premiere:3', '1re', 3),
+  ('premiere-k4', 'premiere:4', '1re', 3),
+  ('premiere-k7', 'premiere:7', '1re', 3),
+  ('premiere-k8', 'premiere:8', '1re', 3),
+  ('terminale-k0', 'terminale:0', 'Tle', 3),
+  ('terminale-k1', 'terminale:1', 'Tle', 3),
+  ('terminale-k2', 'terminale:2', 'Tle', 3),
+  ('terminale-k4', 'terminale:4', 'Tle', 3),
+  ('probas-tle', 'terminale:3', 'Tle', 3),
+  ('terminale-k5', 'terminale:5', 'Tle', 3),
+  ('terminale-k6', 'terminale:6', 'Tle', 3),
+  ('terminale-k7', 'terminale:7', 'Tle', 3),
+  ('terminale-k8', 'terminale:8', 'Tle', 3),
+  ('brevet-0', 'brevet:0', '3e', 11),
+  ('brevet-1', 'brevet:1', '3e', 7),
+  ('brevet-2', 'brevet:2', '3e', 9),
+  ('brevet-3', 'brevet:3', '3e', 6),
+  ('brevet-4', 'brevet:4', '3e', 5),
+  ('brevet-5', 'brevet:5', '3e', 4)
+on conflict (id) do update set cle = excluded.cle, niveau = excluded.niveau, parties = excluded.parties;
+-- </sequences>
 
 -- clés ouvertes par défaut pour une nouvelle classe : toutes les séquences de son niveau
 create or replace function public.activations_defaut(p_niveau text) returns text[]

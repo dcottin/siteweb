@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { surveillerTableaux } from '../app/tableaux';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useApp } from '../app/contexte';
+import { CATALOGUE_BREVET } from '../content/index';
 import { FILIERES } from '../data/filieres';
 import { Compteurs, Mascotte } from './Mascotte';
 import { OBJECTIF_JOUR, regularite, xp, xpDuJour } from '../pages/eleve/stats';
@@ -24,7 +25,8 @@ export default function Layout({ children }: { children: ReactNode }) {
           ['/tableur', 'Tableur', '📊']
         ]
       : [
-          ['/eleve', 'Séquences', '🧭'],
+          ['/eleve', 'Chapitres', '🧭'],
+          ...(CATALOGUE_BREVET.some((s) => a.ouvert(`seq:${s.id}`)) ? [['/brevet', 'Brevet', '🎓'] as [string, string, string]] : []),
           ['/exerciseur', 'Exerciseur', '🎯'],
           ['/dm', 'Mes DM', '📝'],
           ['/acquis', 'Acquis', '🏅'],
@@ -34,12 +36,12 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-screen">
       <header className="entete no-print">
         <div className="large">
-          <Link to="/" className="marque" aria-label="Probabilités bac pro, accueil">
+          <Link to="/" className="marque" aria-label="Maths en série, accueil">
             <span className="rond">
               <Mascotte taille={44} />
             </span>
             <span className="nom-site">
-              Probabilités <span>bac pro</span>
+              Maths <span>en série</span>
             </span>
           </Link>
           {p && (

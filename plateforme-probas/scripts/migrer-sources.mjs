@@ -154,3 +154,49 @@ for (const [f, nom, fn] of [
   const corps = `export function chargerExercices() {\n${c}\n}\n`;
   await ecrire('exercices.ts', SOURCE('probas_ex.js') + '/* eslint-disable @typescript-eslint/no-explicit-any */\n' + imports(c, ['acq']), annoter(corps).replace('export function chargerExercices() {', 'export function chargerExercices(): void {'));
 }
+
+/* suites numériques de première : version 2 (suites2.js), outils communs (suites.js), séries (suites_ex.js), animations (film6, film7) */
+{
+  const coupe = (c, a, b) => {
+    const i = c.indexOf(a),
+      j = c.indexOf(b, i);
+    if (i < 0 || j < 0) throw new Error(`repère introuvable : ${a.slice(0, 40)} / ${b.slice(0, 40)}`);
+    return c.slice(i, j);
+  };
+  const s1 = lit('suites.js'),
+    s2 = lit('suites2.js'),
+    sx = lit('suites_ex.js'),
+    f6 = lit('film6.js'),
+    f7 = lit('film7.js');
+  const corps = [
+    "const pas = (g, ...l) => l.map(z => `${g} = ${z}`).join('<br>');",
+    "const serieV = (id, t, ac, n1, n2, n3, mi) => { const L_ = [...n1, ...n2, ...n3]; SEQX[id] = { t, ac, ai: L_.map(z => z[0]), mi: fmtMi(mi) }; F[id] = L_.map(z => () => z[1]().q); NIV[id] = [...n1.map(() => 1), ...n2.map(() => 2), ...n3.map(() => 3)]; };",
+    coupe(s1, 'const ux = ', 'const tk = '),
+    coupe(s1, 'const tableau = ', '/* =================== COURS-ACTIVITÉ'),
+    coupe(s1, 'const signe = ', '/* ----- 1.'),
+    coupe(s2, 'const etape_ = ', '/* version 1, longue'),
+    coupe(sx, '\n{\n', '], MI3);') + '], MI3);\n}',
+    `(() => {\n${coupe(f6, 'const N_ = ', 'add({')}${f7.trim()}\n})();`,
+    "SEQ['premiere:0'] = { controle, seuil: 15, rappels: rappels.map(r => ({ ...r, an: r.an && 'film:' + r.an, b: () => r.b().slice(0, 2) })), pb: {}, parties: [\n{ t: 'Découvrir les suites', ic: '🔢', b: p1v2, ids: ['n_suite'], x: 'ss1', e0: 0 },\n{ t: 'Les suites arithmétiques', ic: '🪜', b: p2v2, ids: ['suite_suiv', 'suite_terme', 'suite_raison', 'l_seuil'], x: 'ss2', e0: 2 },\n{ t: 'La somme des termes', ic: '➕', b: p3v2, ids: ['suite_somme'], x: 'ss3', e0: 7 }\n] };"
+  ]
+    .join('\n')
+    .replace(/FT\[k\] = t; FI\[k\] = f;/, 'FILMS[k] = { titre: t, film: f };')
+    .replace(/AN\('v_/g, "AN('film:v_")
+    .replace(/film: '\w+', |, film: '\w+'|muet: 1, |, muet: 1/g, '')
+    .replace('Un festival vend', 'Un théâtre vend')
+    .replace('Le festival vend', 'Le théâtre vend');
+  const seq = lit('sequence.js');
+  const situ = coupe(seq, "'premiere:0': [", "],\n  'premiere:3'").replace("'premiere:0': [", "SITU['premiere:0'] = [") + '\n];';
+  const c = corps + '\n' + situ;
+  const L = libres(c);
+  const FIG = ['dixSeances', 'seg', 'arc', 'op', 'lisse', 'mix', 'poly_', 'tete', 'trace', 'dro', 'rep_', 'sect', 'rc', 'ci', 'tt', 'fle', 'K', 'CL', 'arc2'];
+  const RT = [...RUNTIME, 'FILMS', 'order'].filter((x) => !['rc', 'ci', 'tt', 'fle', 'K', 'CL', 'sect'].includes(x));
+  const inconnus = [...L].filter((x) => !RT.includes(x) && !GLOBALS.has(x) && !FIG.includes(x) && !['INK'].includes(x));
+  if (inconnus.length) throw new Error('suites : identifiants inconnus : ' + inconnus.join(', '));
+  const OUT2 = path.resolve('src/content/suites');
+  fs.mkdirSync(OUT2, { recursive: true });
+  const entete = `/* Contenu migré depuis Maths en série (suites.js, suites2.js, suites_ex.js, film7.js) par scripts/migrer-sources.mjs. */\n/* eslint-disable */\nimport { ${RT.filter((x) => L.has(x)).join(', ').replace(/\brepere\b/, 'repere as repere0').replace(/\bZ\b/, 'Z as Z0')} } from '../runtime';\nimport { ${FIG.filter((x) => L.has(x)).join(', ')} } from '../maths/film';\n${L.has('INK') ? "import { INK } from '../maths/figures';\n" : ''}const repere = repere0 as any,\n  Z = Z0 as any;\n`;
+  const out = await prettier.format(entete + annoter(`export function chargerSuites() {\n${c}\n}\n`).replace('chargerSuites() {', 'chargerSuites(): void {'), { parser: 'typescript', printWidth: 150, singleQuote: true, trailingComma: 'none' });
+  fs.writeFileSync(path.join(OUT2, 'premiere.ts'), out);
+  console.log('écrit suites/premiere.ts', out.length);
+}

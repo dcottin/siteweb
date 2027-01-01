@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { EcranSequence, type CtxSequence } from './commun';
-import { SEANCES } from '../../content/filieres/index';
+import { SEANCES } from '../../content/filieres/seances';
 import { avecGraine } from '../../engine/random';
 import { estActif } from '../../engine/blocks';
 import { filiere } from '../../data/filieres';
@@ -13,7 +13,7 @@ import { Fin } from '../../components/Mascotte';
 /** Séance d'approfondissement contextualisée : choisie automatiquement selon la filière de la classe. */
 function Seance({ c }: { c: CtxSequence }) {
   const a = useApp();
-  const s = SEANCES[a.filiere]?.[c.info.niveau] || SEANCES.commun![c.info.niveau];
+  const s = SEANCES[a.filiere]?.[c.sid] || SEANCES.commun![c.sid];
   const cle = cleProgression.filiere(c.sid);
   const [graine, setGraine] = useState(() => `fil:${a.profil?.id}:${c.sid}:${Date.now()}`);
   const blocs = useMemo(() => avecGraine(graine, s.blocs), [graine, s]);

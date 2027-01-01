@@ -11,7 +11,10 @@ import MathText, { Figure, htmlDe, rendreHtml } from './MathText';
 import Champ from './Champ';
 import ArbreSVG from './ArbreSVG';
 import Duo from './Duo';
+import FigureReglable from './FigureReglable';
+import type { Geo } from '../engine/svg';
 import { Mascotte } from './Mascotte';
+import TableurQuestion, { colonnesDe } from './TableurQuestion';
 
 export interface ResultatQuestion {
   ok: boolean;
@@ -37,8 +40,6 @@ interface Props {
   intro?: string;
   introFig?: string;
   precedentes?: Question[];
-  /** contenu ajouté à gauche (tableur, simulateur…) ou sous la question */
-  outil?: ReactNode;
   tolerance?: number;
   /** essais déjà faits (reprise d'un DM) */
   deja?: Reponse[];
@@ -65,6 +66,8 @@ const vide = (q: Question): Reponse => {
       return [];
     case 'place':
       return [NaN, NaN];
+    case 'manip':
+      return q.m.s.map((c) => c.depart);
     default:
       return '';
   }
@@ -75,8 +78,18 @@ const repVide = (q: Question, r: Reponse): boolean => {
   if (q.kind === 'multi' || q.kind === 'arbre' || q.kind === 'frac') return (r as string[]).some((x) => !String(x).trim());
   if (q.kind === 'match') return Object.keys(r as object).length < q.pairs.length;
   if (q.kind === 'order') return (r as string[]).length < q.a.length;
+  if (q.kind === 'manip') return false;
   if (q.kind === 'place') return !Number.isFinite((r as number[])[0]);
   return (r as string[]).length === 0;
+};
+
+const arr = (v: number) => Math.round(v * 1e6) / 1e6;
+/** dessine le point placé par l'élève dans la figure */
+const marque = (fig: string, g: Geo, r: [number, number], c: string): string => {
+  if (!Number.isFinite(r[0])) return fig;
+  const x = g.ml + ((r[0] - g.x0) / g.sx) * g.u,
+    y = g.line ? g.mt : g.mt + ((g.y1 - r[1]) / g.sy) * g.u;
+  return fig.replace('<g class="mark"></g>', `<g class="mark"><circle cx="${x}" cy="${y}" r="7" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/></g>`);
 };
 
 /** sépare le contexte (données) de la consigne, pour la mise en page 1/3 – 2/3 */
@@ -103,6 +116,7 @@ export default function QuestionView(p: Props) {
   const historique = useRef<Reponse[]>(p.deja ? [...p.deja] : []);
   const resultat = useRef<ResultatQuestion | null>(null);
   const dernier = verdicts[verdicts.length - 1];
+  const colonnes = useMemo(() => (q.feuille ? colonnesDe(q.feuille) : []), [q]);
   const fini = !!p.lectureSeule || (!!dernier && (dernier.ok || verdicts.length >= max));
   const aides = useMemo(() => [q.hint, ...(p.aides || [])].filter((x): x is string => !!x && !!x.trim()).filter((x, i, t) => t.indexOf(x) === i), [q, p.aides]);
   const { contexte, consigne } = useMemo(() => decoupe(q), [q]);
@@ -294,18 +308,23 @@ export default function QuestionView(p: Props) {
               const vb = svg.viewBox.baseVal;
               const X = ((e.clientX - b.left) / b.width) * vb.width,
                 Y = ((e.clientY - b.top) / b.height) * vb.height;
-              const x = Math.round(((X - g.ml) / g.u) * 2) / 2,
-                y = Math.round(((Y - g.mt) / g.u) * 2) / 2;
-              setRep([g.x0 + x * g.sx, g.y1 - y * g.sy]);
+              const i = Math.max(0, Math.min(g.nx, Math.round((X - g.ml) / g.u))),
+                j = g.line ? 0 : Math.max(0, Math.min(g.ny, Math.round((Y - g.mt) / g.u)));
+              setRep([arr(g.x0 + i * g.sx), g.line ? 0 : arr(g.y1 - j * g.sy)]);
             }}
           >
-            <Figure html={q.fig} />
+            <Figure html={marque(q.fig, g, r, fini && dernier?.ok ? '#12A150' : '#5B4BDB')} />
           </div>
-          <p className="text-center font-bold">{Number.isFinite(r[0]) ? `Point placé : (${nf(r[0])} ; ${nf(r[1])})` : 'Cliquer dans le repère pour placer le point.'}</p>
+          <p className="text-center font-bold">
+            {Number.isFinite(r[0]) ? (g.line ? `Point placé : ${nf(r[0])}` : `Point placé : (${nf(r[0])} ; ${nf(r[1])})`) : g.line ? 'Toucher la droite pour placer le point.' : 'Toucher le repère pour placer le point.'}
+          </p>
         </div>
       );
       break;
     }
+    case 'manip':
+      zone = <FigureReglable m={q.m} valeurs={rep as number[]} onChange={setRep} desactive={fini} />;
+      break;
   }
 
   const gaucheHtml = (
@@ -327,16 +346,27 @@ export default function QuestionView(p: Props) {
           </ol>
         </details>
       )}
-      {p.outil}
+      {colonnes.length > 0 && (
+        <>
+          <h3 className="font-black">Données du tableur</h3>
+          <ul className="pu">
+            {colonnes.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
-  const aGauche = !!(p.intro || p.introFig || contexte || (q.fig && q.kind !== 'place') || p.precedentes?.length || p.outil);
+  const aGauche = !!(p.intro || p.introFig || contexte || (q.fig && q.kind !== 'place') || p.precedentes?.length || colonnes.length);
 
   const droite = (
     <div className="question" data-question={q.kind}>
       {p.numero && <div className="numero">{p.numero}</div>}
       {aGauche && <div className={`${p.sansDuo ? '' : 'seul-mobile'} document mb-3`}>{gaucheHtml}</div>}
       <div className="question-texte">{rendreHtml(consigne)}</div>
+      {q.manip && <FigureReglable m={q.manip} />}
+      {q.feuille && <TableurQuestion feuille={q.feuille} ferme={p.lectureSeule} />}
       {zone}
       {!fini && (
         <div className="mt-4 flex flex-wrap gap-2">

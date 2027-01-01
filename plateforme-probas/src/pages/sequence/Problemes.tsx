@@ -5,6 +5,7 @@ import { EX } from '../../engine/registre';
 import { avecGraine } from '../../engine/random';
 import { cleProgression, type ProgProblemes } from '../../services/progression';
 import QuestionView from '../../components/QuestionView';
+import { EXOS_TABLEUR } from '../../tableur/exercices';
 import { Fin } from '../../components/Mascotte';
 
 /** Problèmes de la séquence (tronc commun) + problème métier de la filière de la classe. */
@@ -13,8 +14,10 @@ export const problemesDe = (c: CtxSequence, filiere: string): string[] => {
     .join(' ')
     .split(/\s+/)
     .filter((id) => id && EX[id]);
-  const pf = `pf_${c.info.niveau}_${filiere}`;
-  return [...new Set([...ids, ...(EX[pf] ? [pf] : [])])];
+  // exercices au tableur rattachés à une compétence du chapitre, dans le contexte de la filière
+  const tab = EXOS_TABLEUR.filter((e) => c.seq.parties.some((p) => p.x === e.competence.split(':')[0])).map((e) => `tab_${e.id}_${filiere}`);
+  const pf = `pf_${c.sid}_${filiere}`;
+  return [...new Set([...ids, ...tab.filter((id) => EX[id]), ...(EX[pf] ? [pf] : [])])];
 };
 
 function Probleme({ id, onFini }: { id: string; onFini: () => void }) {
@@ -81,6 +84,7 @@ export default function Problemes() {
                 <span>
                   {EX[id].t}
                   {id.startsWith('pf_') && <span className="block text-sm font-normal text-slate-600">Problème de la filière</span>}
+                  {id.startsWith('tab_') && <span className="block text-sm font-normal text-slate-600">Avec le tableur</span>}
                 </span>
                 {faits.includes(id) && <span className="etat">fait</span>}
               </button>

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { useDonnees } from './donnees';
 import { FILIERES, filiere, type FiliereId } from '../../data/filieres';
-import { NIVEAUX, type Niveau } from '../../content/index';
+import { NIVEAUX, estCollege, type Niveau } from '../../content/index';
 
 export default function Classes() {
   const a = useApp();
@@ -27,7 +27,8 @@ export default function Classes() {
                 <span>
                   <b className="text-indigo-900">{c.nom}</b> {c.archivee && <span className="rounded bg-slate-200 px-1.5 text-xs">archivée</span>}
                   <span className="block text-sm text-slate-600">
-                    {NIVEAUX.find((n) => n.id === c.niveau)?.nom}, {filiere(c.filiere).nom}, {c.annee}
+                    {NIVEAUX.find((n) => n.id === c.niveau)?.nom}, {!estCollege(c.niveau) && `${filiere(c.filiere).nom}, `}
+                    {c.annee}
                   </span>
                 </span>
                 <b className="code">{c.code}</b>
@@ -56,13 +57,15 @@ export default function Classes() {
         <label className="lbl" htmlFor="niv">
           Niveau
         </label>
-        <select id="niv" className="champ-form" value={f.niveau} onChange={(e) => setF({ ...f, niveau: e.target.value as Niveau })}>
+        <select id="niv" className="champ-form" value={f.niveau} onChange={(e) => setF({ ...f, niveau: e.target.value as Niveau, filiere: estCollege(e.target.value) ? 'commun' : f.filiere })}>
           {NIVEAUX.map((n) => (
             <option key={n.id} value={n.id}>
               {n.nom}
             </option>
           ))}
         </select>
+        {!estCollege(f.niveau) && (
+          <>
         <label className="lbl" htmlFor="fil">
           Filière
         </label>
@@ -73,13 +76,15 @@ export default function Classes() {
             </option>
           ))}
         </select>
+          </>
+        )}
         <label className="lbl" htmlFor="an">
           Année scolaire
         </label>
         <input id="an" className="champ-form" value={f.annee} onChange={(e) => setF({ ...f, annee: e.target.value })} />
         {msg && <p className="mt-2 font-bold text-red-700">{msg}</p>}
         <button className="btn mt-4 w-full">Créer la classe</button>
-        <p className="mt-2 text-sm text-slate-600">La séquence du niveau est ouverte par défaut. Le code classe est créé automatiquement.</p>
+        <p className="mt-2 text-sm text-slate-600">Tous les chapitres du niveau sont ouverts par défaut. Le code classe est créé automatiquement.</p>
       </form>
     </div>
   );

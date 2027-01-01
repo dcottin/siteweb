@@ -14,6 +14,15 @@ const versJeu = (L: Mot[]): MotJeu[] => L.map((m) => ({ ...m, k: lettres(m.m) })
 
 /** n mots dont aucune définition ne donne un autre mot choisi. */
 export function motsDe(lex: Mot[], n: number, max = 12): MotJeu[] {
+  // certains mots s'excluent entre eux (l'un est dans la définition de l'autre) : on garde le meilleur de plusieurs tirages
+  let mieux: MotJeu[] = [];
+  for (let e = 0; e < 25 && mieux.length < n; e++) {
+    const L = tirageMots(lex, n, max);
+    if (L.length > mieux.length) mieux = L;
+  }
+  return mieux;
+}
+function tirageMots(lex: Mot[], n: number, max: number): MotJeu[] {
   const out: MotJeu[] = [];
   const mots = (d: string) =>
     d

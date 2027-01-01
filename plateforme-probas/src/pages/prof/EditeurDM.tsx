@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { useDonnees } from './donnees';
-import { CATALOGUE, defSequence } from '../../content/index';
+import { defSequence } from '../../content/index';
+import ChoixSequence from '../../components/ChoixSequence';
 import { competence, competencesSequence } from '../../exerciseur/moteur';
 import { EXOS_TABLEUR } from '../../tableur/exercices';
 import { planSerie } from '../../engine/series';
@@ -22,7 +23,7 @@ const versLocal = (iso: string) => {
 
 function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
   const [type, setType] = useState<ItemDm['type']>('competence');
-  const [sid, setSid] = useState(CATALOGUE[0].id);
+  const [sid, setSid] = useState('probas-2de');
   const comps = useMemo(() => competencesSequence(sid), [sid]);
   const [comp, setComp] = useState('');
   const [lv, setLv] = useState(1);
@@ -62,13 +63,7 @@ function AjoutItem({ onAjout }: { onAjout: (it: ItemDm) => void }) {
         {type !== 'tableur' && (
           <label className="block">
             <span className="lbl">Séquence</span>
-            <select className="champ-form" value={sid} onChange={(e) => (setSid(e.target.value), setComp(''), setQi(null))}>
-              {CATALOGUE.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.niveau}, {s.titre}
-                </option>
-              ))}
-            </select>
+            <ChoixSequence valeur={sid} onChange={(v) => (setSid(v), setComp(''), setQi(null), setPartie(0))} />
           </label>
         )}
         {type === 'competence' && (

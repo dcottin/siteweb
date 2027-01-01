@@ -2,6 +2,49 @@ import { test, expect } from '@playwright/test';
 import { connecter, sansDebordement, largeur, PC, surveillerErreurs } from './outils';
 
 const ECRANS = [
+  // lot 1 : suites et statistiques
+  '/sequence/premiere-k0/activite/0',
+  '/sequence/premiere-k0/exercices/1/1',
+  '/sequence/terminale-k0/activite/1',
+  '/sequence/terminale-k4/cours/2',
+  '/sequence/premiere-k6/filiere',
+  '/sequence/seconde-k3/activite/2',
+  '/sequence/seconde-k3/exercices/2/2',
+  // lot 2 : fonctions, analyse, calculs commerciaux et financiers
+  '/sequence/seconde-k0/activite/1',
+  '/sequence/seconde-k1/exercices/0/1',
+  '/sequence/seconde-k2/activite/0',
+  '/sequence/seconde-k5/filiere',
+  '/sequence/seconde-k6/activite/2',
+  '/sequence/premiere-k1/activite/1',
+  '/sequence/premiere-k2/filiere',
+  '/sequence/premiere-k5/activite/2',
+  '/sequence/terminale-k1/activite/0',
+  '/sequence/terminale-k2/exercices/1/2',
+  '/sequence/terminale-k5/filiere',
+  // lot 3 : géométrie, vecteurs, trigonométrie, algorithmique
+  '/sequence/seconde-k4/activite/1',
+  '/sequence/seconde-k8/exercices/0/2',
+  '/sequence/premiere-k4/activite/2',
+  '/sequence/premiere-k7/activite/0',
+  '/sequence/premiere-k8/filiere',
+  '/sequence/terminale-k6/activite/1',
+  '/sequence/terminale-k7/activite/0',
+  '/sequence/terminale-k8/activite/0',
+  // lot 4 : collège et brevet
+  '/brevet',
+  '/sequence/sixieme-k2/activite/0',
+  '/sequence/sixieme-k5/exercices/1/1',
+  '/sequence/cinquieme-k1/activite/1',
+  '/sequence/cinquieme-k8/cours/0',
+  '/sequence/quatrieme-k3/activite/0',
+  '/sequence/quatrieme-k7/jeux',
+  '/sequence/troisieme-k3/activite/1',
+  '/sequence/troisieme-k2/problemes',
+  '/sequence/brevet-3/activite/1',
+  '/prof/activation',
+  '/prof/apercu',
+  // probabilités
   '/sequence/probas-2de',
   '/sequence/probas-2de/rappels',
   '/sequence/probas-2de/controle',
@@ -64,6 +107,18 @@ test.describe('mise en page (aperçu professeur, tout est ouvert)', () => {
     }
   });
 
+  test('tableau, figure à régler : 1/3 – 2/3 sur ordinateur dans les nouveaux chapitres', async ({ page }) => {
+    for (const r of ['/sequence/seconde-k2/activite/0', '/sequence/terminale-k5/filiere', '/sequence/quatrieme-k3/activite/0']) {
+      await page.goto('/#' + r);
+      const d = page.locator('.duo.actif .duo-d').first();
+      await expect(d).toBeVisible();
+      const g = page.locator('.duo.actif .duo-g').first();
+      if (largeur(page) >= PC) expect((await g.boundingBox())!.width).toBeGreaterThanOrEqual(340);
+      else expect((await d.boundingBox())!.width).toBeGreaterThan(largeur(page) * 0.85);
+      await expect(page.getByTestId('plan')).toBeVisible();
+    }
+  });
+
   test('question courte : colonne centrée', async ({ page }) => {
     await page.goto('/#/sequence/probas-2de/controle');
     const c = page.locator('.colonne').first();
@@ -78,7 +133,7 @@ test.describe('mise en page (aperçu professeur, tout est ouvert)', () => {
   test('arbre pondéré seulement en Terminale', async ({ page }) => {
     await page.goto('/#/sequence/probas-tle/exercices/0/1');
     await expect(page.locator('[data-arbre="pondere"]:visible, [data-testid="arbre-svg"]:visible').first()).toBeVisible();
-    for (const r of ['/sequence/probas-2de/activite/2', '/sequence/probas-1re/activite/2', '/sequence/probas-1re/exercices/2/3']) {
+    for (const r of ['/sequence/troisieme-k4/activite/1', '/sequence/quatrieme-k5/exercices/2/3', '/sequence/probas-2de/activite/2', '/sequence/probas-1re/activite/2', '/sequence/probas-1re/exercices/2/3']) {
       await page.goto('/#' + r);
       await page.waitForTimeout(300);
       expect(await page.locator('[data-arbre="pondere"], [data-testid="arbre-svg"]').count()).toBe(0);

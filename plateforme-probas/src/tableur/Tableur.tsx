@@ -371,7 +371,7 @@ export default function Tableur({ initial = [], hauteur = 460, compact = false, 
         )}
       </div>
       <div ref={grille} tabIndex={0} onKeyDown={clavierGrille} className="overflow-auto outline-none select-none" style={{ maxHeight: hauteur }} aria-label="Feuille de calcul" role="grid">
-        <table className="border-collapse" style={{ tableLayout: 'fixed' }}>
+        <table className="border-collapse" style={{ tableLayout: 'fixed', width: 40 + 92 * NC }}>
           <colgroup>
             <col style={{ width: 40 }} />
             {Array.from({ length: NC }).map((_, c) => (

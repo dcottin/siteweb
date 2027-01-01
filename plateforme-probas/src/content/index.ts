@@ -1,82 +1,93 @@
 /**
- * Point d'entrée des contenus. Pour ajouter une séquence (suites, statistiques à deux variables…) :
- *  1. écrire son fichier de contenu (rappels, contrôle, parties, séries) qui s'inscrit dans SEQ / SEQX ;
- *  2. l'appeler dans `chargerContenus` ;
- *  3. déclarer la séquence dans CATALOGUE (titre, niveau, clé) et ses mots dans LEXIQUE.
- * Le moteur ne change pas.
+ * Catalogue des séquences (léger, toujours chargé) et accès aux contenus (chargés à la demande).
+ * Une séquence = un chapitre : sa clé `classe:k` est celle de src/content/notions/parcours.ts et ne change jamais.
+ * Pour ajouter un chapitre, ajouter une ligne dans parcours.ts : catalogue, navigation, exerciseur, DM et
+ * activation suivent sans toucher au moteur.
  */
-import { chargerSeconde } from './probas/seconde';
-import { chargerPremiere } from './probas/premiere';
-import { chargerTerminale } from './probas/terminale';
-import { chargerExercices } from './probas/exercices';
-import { chargerSituations } from './probas/situations';
-import { chargerDeclinaisons } from './filieres';
 import { SEQ } from '../engine/registre';
+import { BREVET, CLASSES, PARCOURS, estCollege, type Niveau } from './notions/parcours';
 
-let charge = false;
-export function chargerContenus(): void {
-  if (charge) return;
-  charge = true;
-  chargerSeconde();
-  chargerPremiere();
-  chargerTerminale();
-  chargerExercices();
-  chargerSituations();
-  chargerDeclinaisons();
-}
-
-export type Niveau = '2de' | '1re' | 'Tle';
+export type { Niveau } from './notions/parcours';
+export { estCollege } from './notions/parcours';
 
 export interface SequenceInfo {
   /** identifiant stable (lié aux progressions enregistrées : ne jamais le changer) */
   id: string;
-  /** clé dans SEQ */
+  /** clé dans SEQ : « classe:k » */
   cle: string;
+  k: number;
   niveau: Niveau;
   titre: string;
   resume: string;
   ic: string;
+  /** titres des parties */
+  parties: string[];
   lexique: string;
+  /** entraînements sans séquence complète (automatismes du brevet) */
+  brevet?: boolean;
 }
 
-export const CATALOGUE: SequenceInfo[] = [
-  {
-    id: 'probas-2de',
-    cle: 'seconde:7',
-    niveau: '2de',
-    titre: 'Probabilités et fluctuation',
-    resume: 'Expériences aléatoires, événements, probabilité, fluctuation et stabilisation des fréquences, dénombrement.',
-    ic: '🎲',
-    lexique: 'proba2'
-  },
-  {
-    id: 'probas-1re',
-    cle: 'premiere:3',
-    niveau: '1re',
-    titre: 'Probabilités et tableaux croisés',
-    resume: 'Loi de probabilité, intersection et réunion, P(A ∪ B), probabilités conditionnelles lues dans un tableau croisé.',
-    ic: '🎡',
-    lexique: 'proba1'
-  },
-  {
-    id: 'probas-tle',
-    cle: 'terminale:3',
-    niveau: 'Tle',
-    titre: 'Arbres pondérés et indépendance',
-    resume: 'Probabilité conditionnelle P[A](B), arbres pondérés, formule des probabilités totales, événements indépendants.',
-    ic: '🌳',
-    lexique: 'probaT'
-  }
-];
+/** Identifiants et textes des trois séquences de probabilités, antérieurs au catalogue général. */
+const PROBAS: Record<string, { id: string; lexique: string }> = {
+  'seconde:7': { id: 'probas-2de', lexique: 'proba2' },
+  'premiere:3': { id: 'probas-1re', lexique: 'proba1' },
+  'terminale:3': { id: 'probas-tle', lexique: 'probaT' }
+};
 
-export const infoSequence = (id: string): SequenceInfo | undefined => CATALOGUE.find((s) => s.id === id);
+export const CATALOGUE: SequenceInfo[] = CLASSES.flatMap(({ c, id: niveau }) =>
+  PARCOURS[c].map((ch) => {
+    const cle = `${c}:${ch.k}`;
+    return {
+      id: PROBAS[cle]?.id || `${c}-k${ch.k}`,
+      cle,
+      k: ch.k,
+      niveau,
+      titre: ch.titre,
+      resume: ch.parties.map((p) => p.t).join(', ') + '.',
+      ic: ch.ic,
+      parties: ch.parties.map((p) => p.t),
+      lexique: PROBAS[cle]?.lexique || `${c}-${ch.k}`
+    };
+  })
+);
+
+/** Onglet « Automatismes du brevet » : six thèmes, 42 automatismes (une « partie » par automatisme). */
+export const CATALOGUE_BREVET: SequenceInfo[] = BREVET.map((b, k) => ({
+  id: `brevet-${k}`,
+  cle: `brevet:${k}`,
+  k,
+  niveau: '3e',
+  titre: b.t,
+  resume: `${b.ids.length} automatismes.`,
+  ic: b.ic,
+  parties: b.ids,
+  lexique: '',
+  brevet: true
+}));
+export const TOUT: SequenceInfo[] = [...CATALOGUE, ...CATALOGUE_BREVET];
+
+const parId = new Map(TOUT.map((s) => [s.id, s]));
+export const infoSequence = (id: string): SequenceInfo | undefined => parId.get(id);
+export const sequencesDe = (n: Niveau): SequenceInfo[] => CATALOGUE.filter((s) => s.niveau === n);
 export const defSequence = (id: string) => {
-  chargerContenus();
   const i = infoSequence(id);
   return i ? SEQ[i.cle] : undefined;
 };
-export const NIVEAUX: { id: Niveau; nom: string }[] = [
-  { id: '2de', nom: 'Seconde' },
-  { id: '1re', nom: 'Première' },
-  { id: 'Tle', nom: 'Terminale' }
-];
+
+/* ---------- contenus ---------- */
+let pret = false;
+let encours: Promise<void> | null = null;
+export const contenusPrets = (): boolean => pret;
+/** Charge tous les contenus (un seul fichier, mis en cache par le navigateur). Sans effet la deuxième fois. */
+export function chargerContenus(): Promise<void> {
+  encours ??= import('./tout').then((m) => {
+    m.inscrireContenus();
+    pret = true;
+  });
+  return encours;
+}
+
+export const NIVEAUX: { id: Niveau; nom: string; cycle: 'college' | 'lycee' }[] = CLASSES.map(({ id, nom, cycle }) => ({ id, nom, cycle }));
+export const nomNiveau = (n: string): string => NIVEAUX.find((x) => x.id === n)?.nom || n;
+/** « Seconde bac pro », « Sixième » */
+export const nomNiveauLong = (n: string): string => nomNiveau(n) + (estCollege(n) ? '' : ' bac pro');

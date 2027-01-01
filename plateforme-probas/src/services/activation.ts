@@ -8,7 +8,7 @@
  *   ex:<séquence>:<k>              les exercices de la partie k (parents : seq, partie)
  *   exo:<séquence>                 l'exerciseur de la séquence  (parent : seq)
  */
-import { CATALOGUE, type Niveau } from '../content/index';
+import { CATALOGUE_BREVET, infoSequence, sequencesDe, type Niveau } from '../content/index';
 
 export type Activations = Record<string, boolean>;
 
@@ -21,12 +21,13 @@ export const parents = (cle: string): string[] => {
 
 export const cleOuverte = (A: Activations, cle: string): boolean => !!A[cle] && parents(cle).every((p) => !!A[p]);
 
-/** Toutes les clés d'une séquence (3 parties). */
-export const clesSequence = (seq: string, nbParties = 3): string[] => [
+/** Toutes les clés d'une séquence (une partie par automatisme pour un thème du brevet). */
+export const clesSequence = (seq: string, nbParties = infoSequence(seq)?.parties.length ?? 3): string[] => [
   `seq:${seq}`,
   `exo:${seq}`,
   ...Array.from({ length: nbParties }, (_, k) => [`partie:${seq}:${k}`, `act:${seq}:${k}`, `cours:${seq}:${k}`, `ex:${seq}:${k}`]).flat()
 ];
 
-/** Activations par défaut d'une nouvelle classe : la séquence de son niveau, tout ouvert. */
-export const activationsParDefaut = (niveau: Niveau): string[] => CATALOGUE.filter((s) => s.niveau === niveau).flatMap((s) => clesSequence(s.id));
+/** Activations par défaut d'une nouvelle classe : tous les chapitres de son niveau ; en 3e, aussi les automatismes du brevet. */
+export const activationsParDefaut = (niveau: Niveau): string[] =>
+  [...sequencesDe(niveau), ...(niveau === '3e' ? CATALOGUE_BREVET : [])].flatMap((s) => clesSequence(s.id));

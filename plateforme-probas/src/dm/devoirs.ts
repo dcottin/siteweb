@@ -6,7 +6,6 @@ import { avecGraine, hashString } from '../engine/random';
 import { juger, type Reponse } from '../engine/answer';
 import type { Question } from '../engine/questions';
 import { F } from '../engine/registre';
-import { chargerContenus } from '../content/index';
 import { competence, tirerExercice } from '../exerciseur/moteur';
 import { exoTableur } from '../tableur/exercices';
 import type { FiliereId } from '../data/filieres';
@@ -88,7 +87,6 @@ const titreItem = (it: ItemDm): string => {
 
 /** Sujet exact d'un élève : même graine = mêmes énoncés, pour l'élève comme pour le professeur. */
 export function sujetDm(dm: Devoir, eleveId: string, filiere: FiliereId | string): QuestionDm[] {
-  chargerContenus();
   const g = graineDm(dm, eleveId);
   return dm.items.map((item, k) => {
     const graine = `${g}:${k}`;

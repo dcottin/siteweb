@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
-import { CATALOGUE, NIVEAUX } from '../../content/index';
+import { TOUT } from '../../content/index';
+import ChoixSequence from '../../components/ChoixSequence';
 import { competencesSequence, etiquetteMaitrise, maitrise, tirerExercice, type Competence } from '../../exerciseur/moteur';
 import QuestionView from '../../components/QuestionView';
 import { filiere } from '../../data/filieres';
@@ -58,7 +59,7 @@ function Entrainement({ comp, lv, onQuitter }: { comp: Competence; lv: number; o
 export default function Exerciseur() {
   const a = useApp();
   const [sp] = useSearchParams();
-  const ouvertes = CATALOGUE.filter((s) => a.ouvert(`exo:${s.id}`));
+  const ouvertes = TOUT.filter((s) => a.ouvert(`exo:${s.id}`));
   const [sid, setSid] = useState(() => sp.get('sequence') && ouvertes.some((s) => s.id === sp.get('sequence')) ? sp.get('sequence')! : ouvertes[0]?.id || '');
   const [comp, setComp] = useState<Competence | null>(null);
   const [lv, setLv] = useState(1);
@@ -67,7 +68,7 @@ export default function Exerciseur() {
   return (
     <div className="colonne">
       <h1 className="text-2xl font-black">Exerciseur</h1>
-      <p className="text-slate-700">Entraînement illimité sur une compétence, avec des situations de la filière {filiere(a.filiere).nom.toLowerCase()}.</p>
+      <p className="text-slate-700">Entraînement illimité sur une compétence{a.filiere === 'commun' ? '.' : `, avec des situations de la filière ${filiere(a.filiere).nom.toLowerCase()}.`}</p>
       {!ouvertes.length ? (
         <p className="carte mt-3">L&apos;exerciseur n&apos;est pas encore ouvert pour la classe.</p>
       ) : (
@@ -75,13 +76,7 @@ export default function Exerciseur() {
           <label className="lbl" htmlFor="seq">
             Niveau et chapitre
           </label>
-          <select id="seq" className="champ-form" value={sid} onChange={(e) => setSid(e.target.value)}>
-            {ouvertes.map((s) => (
-              <option key={s.id} value={s.id}>
-                {NIVEAUX.find((n) => n.id === s.niveau)?.nom} : {s.titre}
-              </option>
-            ))}
-          </select>
+          <ChoixSequence id="seq" valeur={sid} onChange={setSid} choix={ouvertes} dabord={a.classe?.niveau} />
           <p className="lbl">Difficulté</p>
           <div className="flex gap-2">
             {[1, 2, 3].map((d) => (
@@ -99,7 +94,7 @@ export default function Exerciseur() {
                 <button key={c.id} type="button" className="ligne" onClick={() => setComp(c)} data-competence={c.id}>
                   <span>
                     {c.titre}
-                    <span className="block text-sm font-normal text-slate-600">Partie {c.partie + 1} : {c.partieTitre}</span>
+                    {c.partieTitre !== c.titre && <span className="block text-sm font-normal text-slate-600">Partie {c.partie + 1} : {c.partieTitre}</span>}
                   </span>
                   {m.n >= 3 && (<span className="shrink-0 text-sm font-bold" style={{ color: e.couleur }}>
                     {e.nom}

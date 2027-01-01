@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
 import { useDonnees } from './donnees';
 import { FILIERES, type FiliereId } from '../../data/filieres';
-import { NIVEAUX, type Niveau } from '../../content/index';
+import { NIVEAUX, estCollege, type Niveau } from '../../content/index';
 
 export default function ClasseDetail() {
   const { id = '' } = useParams();
@@ -97,7 +97,7 @@ export default function ClasseDetail() {
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
-            agir(() => s.modifierClasse(c.id, { nom: String(fd.get('nom')), niveau: fd.get('niveau') as Niveau, filiere: fd.get('filiere') as FiliereId, annee: String(fd.get('annee')) }), 'Classe modifiée.');
+            agir(() => s.modifierClasse(c.id, { nom: String(fd.get('nom')), niveau: fd.get('niveau') as Niveau, filiere: (estCollege(String(fd.get('niveau'))) ? 'commun' : fd.get('filiere')) as FiliereId, annee: String(fd.get('annee')) }), 'Classe modifiée.');
           }}
         >
           <h2 className="font-black">Modifier</h2>

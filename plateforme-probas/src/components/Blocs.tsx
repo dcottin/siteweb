@@ -5,6 +5,7 @@ import { estActivite, estAnimation, estExemple, estRepere, estSituation, estTitr
 import { avecGraine, shuffle } from '../engine/random';
 import MathText, { Figure } from './MathText';
 import Schema from './Schemas';
+import Film from './Film';
 
 const sansTitre = (s: string) => s.replace(/^Rappel · /, '');
 
@@ -166,6 +167,6 @@ export function BlocFixe({ b }: { b: Bloc }) {
         {b.f && <Figure html={htmlFigure(b.f)} />}
       </div>
     );
-  if (estAnimation(b)) return <Schema id={b.an} />;
+  if (estAnimation(b)) return b.an.startsWith('film:') ? <Film id={b.an.slice(5)} /> : <Schema id={b.an} />;
   return null;
 }

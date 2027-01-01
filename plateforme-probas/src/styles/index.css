@@ -779,6 +779,12 @@ table.qt {
 .qt tr > :first-child {
   width: 32%;
 }
+.qt.debout {
+  max-width: 340px;
+}
+.qt.debout tr > :first-child {
+  width: auto;
+}
 .qt .cell {
   width: 100%;
   max-width: min(7ch, calc(100% - 6px));
@@ -1720,4 +1726,210 @@ table.qt {
   .page-a4 {
     break-after: page;
   }
+}
+
+/* ---------- figures à régler et explications animées ---------- */
+.reglable,
+.film {
+  margin: 12px 0;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.reglable svg,
+.film > svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 4px auto;
+}
+.lecture,
+.film-calcul {
+  text-align: center;
+  font-weight: 700;
+  font-size: 18px;
+  text-wrap: balance;
+}
+.reglage {
+  margin-top: 10px;
+}
+.reglage-nom {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.reglage-nom b {
+  white-space: nowrap;
+}
+.reglage-ligne {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 10px;
+  align-items: center;
+}
+.reglage-ligne button {
+  height: 44px;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--pri);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+.reglage-ligne button:disabled {
+  color: #8a89a6;
+  cursor: default;
+}
+.reglage-ligne input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--pri);
+}
+.film-titre {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.film-titre span {
+  color: var(--gris);
+  white-space: nowrap;
+}
+.film-calcul {
+  margin-top: 6px;
+  overflow-x: auto;
+}
+.film-legende {
+  min-height: 3.1em;
+  margin: 6px 0 10px;
+  text-align: center;
+  text-wrap: balance;
+}
+.film-boutons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.film-boutons .btn {
+  padding-inline: 4px;
+}
+
+/* ---------- écritures reprises de « Maths en série » ---------- */
+.ang,
+.vec {
+  position: relative;
+  display: inline-block;
+}
+.ang::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: -0.1em;
+  height: 0.36em;
+  border: 1.6px solid currentColor;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.vec::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.5em;
+  text-align: center;
+  font: 400 0.9em/1 var(--font-sans);
+}
+.rac {
+  white-space: nowrap;
+}
+.rac > span {
+  border-top: 1.6px solid currentColor;
+  padding: 0 0.15em;
+}
+.cit,
+.prog {
+  border-left: 5px solid var(--pri);
+  border-radius: 8px;
+  background: #f1efff;
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-weight: 700;
+}
+.prog {
+  border-left-color: var(--surligne);
+  background: #fff8e1;
+  line-height: 1.9;
+}
+.py {
+  font: 600 15px/1.6 ui-monospace, Menlo, Consolas, monospace;
+  background: #f4f3ff;
+  border-left: 4px solid var(--pri);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 10px 0;
+  text-align: left;
+  white-space: pre;
+  overflow-x: auto;
+}
+.pts {
+  line-height: 1.25;
+  letter-spacing: 6px;
+  color: var(--pri);
+  margin-top: 6px;
+}
+.pts i {
+  display: block;
+  font-style: normal;
+}
+.legf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gris);
+  margin-top: 4px;
+}
+.legf i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 5px;
+}
+.sous-q {
+  margin-top: 10px;
+}
+
+/* ---------- listes de chapitres et volets ---------- */
+.volet {
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  margin-top: 10px;
+  padding: 0 14px;
+}
+.volet > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 800;
+}
+.volet[open] {
+  padding-bottom: 12px;
+}
+.ligne.automatisme {
+  flex-wrap: wrap;
+}
+.ligne.automatisme > span:first-child {
+  flex: 1 1 240px;
+}
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

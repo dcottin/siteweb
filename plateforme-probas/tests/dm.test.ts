@@ -4,10 +4,8 @@ import { bonneReponse } from '../src/engine/answer';
 import { cleQuestion } from '../src/engine/questions';
 import { hashString } from '../src/engine/random';
 import { competencesSequence } from '../src/exerciseur/moteur';
-import { chargerContenus } from '../src/content';
 import { EXOS_TABLEUR } from '../src/tableur/exercices';
 
-chargerContenus();
 const comp = competencesSequence('probas-1re');
 const base = (individualise: boolean): Devoir => ({
   id: 'dm-test',

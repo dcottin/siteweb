@@ -49,17 +49,52 @@ test.describe('parcours élève (mode démo)', () => {
   });
 });
 
+test.describe('parcours élève au collège (mode démo)', () => {
+  test('3e : chapitres de la classe, onglet Brevet, exerciseur, pas de filière', async ({ page }) => {
+    const E = surveillerErreurs(page);
+    await connecter(page, 'Élève de Troisième');
+    await page.getByRole('link', { name: /Brevet/ }).first().click();
+    await expect(page.getByRole('heading', { name: 'Automatismes du brevet' })).toBeVisible();
+    await page.getByTestId('brevet-0').getByRole('link', { name: 'Activité' }).first().click();
+    await expect(page.getByRole('heading', { name: /Activité/ }).first()).toBeVisible();
+    await sansDebordement(page);
+    await page.goto('/#/sequence/troisieme-k3');
+    await expect(page.getByTestId('plan')).toBeVisible();
+    await expect(page.getByTestId('plan').getByRole('link', { name: /filière/i })).toHaveCount(0);
+    await page.goto('/#/exerciseur');
+    await sansDebordement(page);
+    expect(E).toEqual([]);
+  });
+  test('6e : pas d’onglet Brevet, chapitres d’un autre niveau fermés', async ({ page }) => {
+    await connecter(page, 'Élève de Sixième');
+    await expect(page.getByRole('link', { name: /Brevet/ })).toHaveCount(0);
+    await page.goto('/#/sequence/terminale-k0');
+    await expect(page.getByTestId('plan')).toHaveCount(0);
+    await page.goto('/#/sequence/sixieme-k2/rappels');
+    await expect(page.getByTestId('plan')).toBeVisible();
+    await sansDebordement(page);
+  });
+});
+
 test.describe('parcours professeur (mode démo)', () => {
   test('classes, activation, DM, suivi et export Pronote', async ({ page }) => {
     const E = surveillerErreurs(page);
     await connecter(page, 'Professeur');
-    await expect(page.getByTestId('carte-classe')).toHaveCount(3);
+    await expect(page.getByTestId('carte-classe')).toHaveCount(7);
 
     await page.goto('/#/prof/classes');
     await expect(page.getByText('2PRO MRC').first()).toBeVisible();
     await sansDebordement(page);
 
     await page.goto('/#/prof/activation');
+    // un chapitre du collège s'ouvre ou se ferme en un clic pour une classe
+    await page.getByRole('button', { name: 'Sixième', exact: true }).click();
+    const college = page.getByTestId('matrice-chapitres').getByRole('switch').first();
+    const etat = await college.getAttribute('aria-checked');
+    await college.click();
+    await expect(college).toHaveAttribute('aria-checked', etat === 'true' ? 'false' : 'true');
+    await college.click();
+    await page.getByRole('button', { name: 'Seconde', exact: true }).click();
     const m = page.getByTestId('matrice');
     await expect(m).toBeVisible();
     const sw = m.getByRole('switch').first();

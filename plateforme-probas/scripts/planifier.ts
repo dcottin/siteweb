@@ -1,0 +1,57 @@
+/** Établit, pour chaque notion et chaque niveau, la liste des formes de questions retenues (src/content/notions/plans.json). */
+import fs from 'node:fs';
+import '../src/content/maths/index';
+import '../src/content/notions/nouvelles';
+import { F, NIV, COURSES } from '../src/content/maths/index';
+import { formsCalc, coursOf, build, modele } from '../src/content/maths/vary';
+import { acceptable, adapter, ecrireForme, empreinte } from '../src/content/notions/formes';
+import { PARCOURS, BREVET } from '../src/content/notions/parcours';
+import { cleQuestion } from '../src/engine/questions';
+import { avecGraine } from '../src/engine/random';
+
+const ids = new Set<string>();
+Object.values(PARCOURS).flat().forEach((c) => (c.pre.forEach((x) => ids.add(x)), c.parties.forEach((p) => p.ids.forEach((x) => ids.add(x)))));
+BREVET.forEach((b) => b.ids.forEach((x) => ids.add(x)));
+void COURSES;
+const sixieme = new Set(PARCOURS.sixieme.flatMap((c) => [...c.pre, ...c.parties.flatMap((p) => p.ids)]));
+const P: Record<string, [string, number, number][][]> = {};
+for (const id of [...ids].sort()) {
+  P[id] = [1, 2, 3].map((lv) =>
+    avecGraine(id + lv, () => {
+      const formes = [...formsCalc(id, lv), ...coursOf(id, lv).filter((f: any) => ['rel', 'ord', 'coche', 'err'].includes(f.no))];
+      const L: { ref: string; tpl: number; cap: number; d: number; n: number; o: number; cours: boolean }[] = [];
+      const vus = new Set<number>();
+      formes.forEach((f: any, o: number) => {
+        if (f.fmt === 'juge') return;
+        const m = new Map<number, { n: number; v: Set<string> }>();
+        for (let k = 0; k < 40; k++) {
+          const q = build(f, lv);
+          if (!acceptable(q, sixieme.has(id))) continue;
+          const t = f.no ? 0 : empreinte(q);
+          const z = m.get(t) || { n: 0, v: new Set() };
+          z.n++;
+          z.v.add(cleQuestion(adapter(q)));
+          m.set(t, z);
+        }
+        // trop rarement conforme (nombres négatifs en 6e…) : forme écartée
+        if ([...m.values()].reduce((t, z) => t + z.n, 0) < 8) return;
+        [...m]
+          .sort((a, b) => b[1].n - a[1].n)
+          .slice(0, 4)
+          .forEach(([tpl, z], r) => {
+            if (tpl && (vus.has(tpl) || (r > 0 && (z.v.size < 3 || z.n < 3)))) return;
+            vus.add(tpl);
+            L.push({ ref: ecrireForme(id, f), tpl, cap: Math.min(3, z.v.size), d: f.i !== undefined && f.id === id && F[id] ? Math.abs(NIV[id][f.i] - lv) : 0, n: r, o, cours: !!f.no });
+          });
+      });
+      L.sort((a, b) => +a.cours - +b.cours || a.d - b.d || a.n - b.n || a.o - b.o);
+      const refs = new Set<string>();
+      return L.filter((x) => (x.cours ? !refs.has(x.ref) && refs.add(x.ref) : true)).map((x) => [x.ref, x.tpl, x.cap] as [string, number, number]);
+    })
+  );
+}
+void modele;
+fs.writeFileSync('src/content/notions/plans.json', '{\n' + Object.entries(P).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(',\n') + '\n}\n');
+console.log(Object.keys(P).length, 'notions');
+const maigres = Object.entries(P).map(([k, v]) => [k, v.map((l) => l.filter((x) => x[0][0] !== 'n').length + '/' + l.reduce((s, x) => s + x[2], 0))] as const).filter(([, v]) => v.some((x) => +x.split('/')[0] < 6));
+console.log(maigres.map(([k, v]) => k + ' ' + v.join(' ')).join('\n'));

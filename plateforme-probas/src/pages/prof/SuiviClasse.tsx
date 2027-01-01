@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useDonnees } from './donnees';
-import { CATALOGUE } from '../../content/index';
+import { infoSequence } from '../../content/index';
+import ChoixSequence from '../../components/ChoixSequence';
+import { sequenceTravaillee } from './donnees';
 import { competencesSequence, maitrise, etiquetteMaitrise, type Tentative } from '../../exerciseur/moteur';
 import { noter, recalculer, statutSuivi, sujetDm } from '../../dm/devoirs';
 import { regularite, xp } from '../eleve/stats';
@@ -18,15 +21,16 @@ export default function SuiviClasse() {
     const copies = await Promise.all(DM.map((x) => s.copiesDevoir(x.id)));
     return { c, E, P, T, DM, copies };
   }, [classe]);
+  const [choisi, setChoisi] = useState<string | null>(null);
   if (!d) return <p>Chargement…</p>;
-  const seq = CATALOGUE.find((s) => s.niveau === d.c.niveau)!;
+  const seq = infoSequence(choisi || sequenceTravaillee(d.c.niveau, d.T))!;
   const comps = competencesSequence(seq.id);
   const tE = (id: string): Tentative[] => d.T.filter((t) => t.eleveId === id);
   const prog = (id: string, cle: string) => d.P.find((p) => p.eleveId === id && p.cle === cle)?.donnees as Record<string, unknown> | undefined;
   const now = new Date().toISOString();
   const etapes = [
-    ['Contrôle', (id: string) => ((prog(id, cleProgression.controle(seq.id))?.meilleure as number) ?? -1) > 15],
-    ...[0, 1, 2].flatMap((k) => [
+    ...(seq.brevet ? [] : [['Contrôle', (id: string) => ((prog(id, cleProgression.controle(seq.id))?.meilleure as number) ?? -1) > 15]]),
+    ...seq.parties.flatMap((_, k) => [
       [`Act. ${k + 1}`, (id: string) => !!prog(id, cleProgression.activite(seq.id, k))?.fini],
       [`Ex. ${k + 1}`, (id: string) => [1, 2, 3].some((lv) => !!prog(id, cleProgression.serie(seq.id, k, lv))?.valide)]
     ])
@@ -43,8 +47,11 @@ export default function SuiviClasse() {
         </button>
       </div>
       <p className="text-slate-600">
-        {seq.titre}, {d.E.length} élèves
+        {d.E.length} élèves
       </p>
+      <div className="mt-2 max-w-md">
+        <ChoixSequence valeur={seq.id} onChange={setChoisi} dabord={d.c.niveau} label="Chapitre suivi" />
+      </div>
       <section className="carte mt-3 overflow-x-auto">
         <h2 className="font-black">Avancement</h2>
         <table className="mt-2 w-full text-center text-[14px]">

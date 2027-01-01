@@ -22,6 +22,7 @@ import Exerciseur from './pages/eleve/Exerciseur';
 import MesDM from './pages/eleve/MesDM';
 import FaireDM from './pages/eleve/FaireDM';
 import MesAcquis from './pages/eleve/MesAcquis';
+import Brevet from './pages/eleve/Brevet';
 import Chargement from './components/Chargement';
 
 const FeuilleLibre = lazy(() => import('./pages/FeuilleLibre'));
@@ -67,6 +68,7 @@ export default function App() {
               <Route path="/sequence/:sid/jeux" element={<Garde><Jeux /></Garde>} />
               <Route path="/sequence/:sid/bilan" element={<Garde><Bilan /></Garde>} />
               <Route path="/sequence/:sid/fiche" element={<Garde><Fiche /></Garde>} />
+              <Route path="/brevet" element={<Garde><Brevet /></Garde>} />
               <Route path="/exerciseur" element={<Garde><Exerciseur /></Garde>} />
               <Route path="/tableur" element={<Garde><FeuilleLibre /></Garde>} />
               <Route path="/dm" element={<Garde role="student"><MesDM /></Garde>} />

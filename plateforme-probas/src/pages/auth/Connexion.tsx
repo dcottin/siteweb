@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useApp } from '../../app/contexte';
-import { MOT_DE_PASSE_DEMO } from '../../services/demo';
 import { Mascotte } from '../../components/Mascotte';
 
+const MOT_DE_PASSE_DEMO = 'demo';
 const COMPTES_DEMO: [string, string][] = [
   ['prof@demo.fr', 'Professeur'],
   ['eleve2de@demo.fr', 'Élève de Seconde (commerce)'],
   ['eleve1re@demo.fr', 'Élève de Première (industrie)'],
-  ['eleveTle@demo.fr', 'Élève de Terminale (gestion)']
+  ['eleveTle@demo.fr', 'Élève de Terminale (gestion)'],
+  ['eleve3e@demo.fr', 'Élève de Troisième'],
+  ['eleve4e@demo.fr', 'Élève de Quatrième'],
+  ['eleve5e@demo.fr', 'Élève de Cinquième'],
+  ['eleve6e@demo.fr', 'Élève de Sixième']
 ];
 
 export default function Connexion() {
@@ -38,8 +42,8 @@ export default function Connexion() {
       <div className="ouverture avec-pi">
         <Mascotte taille={130} saute />
         <div>
-          <p>Seconde, première et terminale</p>
-          <h1>Probabilités en bac pro</h1>
+          <p>De la sixième à la terminale bac pro</p>
+          <h1>Maths en série</h1>
         </div>
       </div>
       <form
@@ -75,7 +79,7 @@ export default function Connexion() {
           <p>Choisir un profil. Le travail reste sur cet appareil.</p>
           <div className="liste mt-3">
             {COMPTES_DEMO.map(([e, t]) => (
-              <button key={e} type="button" className="ligne" onClick={() => go(e, MOT_DE_PASSE_DEMO)} disabled={occupe}>
+              <button key={e} type="button" className="ligne" onClick={() => go(e, MOT_DE_PASSE_DEMO)} disabled={occupe || !a.service}>
                 {t}
               </button>
             ))}
