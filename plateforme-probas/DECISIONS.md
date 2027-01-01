@@ -121,3 +121,10 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Exemple** : énoncé, figure en géométrie, puis rédaction attendue (hypothèses, théorème cité, calcul ligne par ligne, unité, phrase de conclusion).
 - **Filières** : les exemples des cinq filières suivent la même rédaction. La figure commune n'y est pas reprise, car l'énoncé est différent.
 - **Contrôle** : `tests/cours-redaction.test.ts` vérifie ces règles sur toutes les notions.
+
+## Cohérence, difficulté et exercices en DM (1er janvier 2027, demande de Dc)
+- **Constat** : les niveaux 2 et 3 reprenaient plus de la moitié des questions du niveau précédent, souvent avec d'autres nombres seulement.
+- **Niveaux** : niveau 1, application directe ; niveau 2, plusieurs étapes ou sens de lecture inversé ; niveau 3, situation à organiser, erreur à expliquer, résultat à interpréter.
+- **Notion reprise dans une classe suivante** : sa série démarre plus haut et commence par un autre exercice.
+- **Ordre des notions** : pas de cône, de pyramide ni de boule dans les volumes de 5e, pas de boule en 4e, pas de calcul avec des lettres en 6e en dehors de la notion qui les présente. En Terminale, les extremums portent sur le degré 3.
+- **DM** : le professeur donne un niveau entier ou coche des exercices et des problèmes d'une séquence. Un petit exercice se donne en entier, et ses questions s'ouvrent l'une après l'autre. Les valeurs changent d'un élève à l'autre si le sujet est individualisé.

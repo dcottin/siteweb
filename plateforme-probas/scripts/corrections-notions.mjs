@@ -1,5 +1,7 @@
 /** Corrections de contenu appliquées au fonds de notions pendant la migration : [texte d'origine, remplacement]. */
 export const CORRECTIONS = {
+  // capital multiple de 1 200 : les intérêts sur quelques mois tombent juste, l'égalité écrite est exacte
+  lyc2: [['const c = R(2, 9) * 1000, m = pick([3, 4, 6]), t = pick([2, 3, 4]), q = pr()', 'const c = R(2, 9) * 1200, m = pick([3, 4, 6]), t = pick([2, 3, 4]), q = pr()']],
   vary: [["(a.form.fmt === 'juge') - (b.form.fmt === 'juge')", "+(a.form.fmt === 'juge') - +(b.form.fmt === 'juge')"]],
   // les cases attendaient un texte libre : formule écrite, puis valeurs à calculer
   lyc4: [[

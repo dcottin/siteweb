@@ -78,3 +78,12 @@ Comptes de démo (mot de passe « demo ») : `prof@demo.fr`, puis `eleve6e@demo.
 - Tous les encadrés de cours ont été relus et réécrits quand il le fallait, de la 6e à la Terminale.
 - Vitest : 905 tests au vert, 6 non applicables au brevet. Playwright : 284 tests au vert.
 - Tous les écrans de cours ont été ouverts à 360 px : aucune page ne déborde.
+
+## Cohérence, difficulté et exercices en DM (1er janvier, soir)
+
+- 580 petits exercices ajoutés aux niveaux 2 et 3, de la 6e à la Terminale et pour le brevet.
+- Questions communes entre deux niveaux qui se suivent : environ 5 par série, contre plus de la moitié de la série avant. Entre les niveaux 1 et 3 : 4 au plus.
+- Exercices et problèmes des séquences disponibles dans les DM.
+- Vitest : 985 tests au vert, 6 non applicables au brevet. Playwright : 288 tests au vert sur les 4 largeurs.
+- Textes de tous les nouveaux exercices relus sur un tirage ; égalités recalculées sur 40 tirages.
+- Les activités d'une notion reprise dans plusieurs classes restent les mêmes.

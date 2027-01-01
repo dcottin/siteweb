@@ -264,6 +264,18 @@ export function controlerSequences(liste: SequenceInfo[]): void {
           }
     });
 
+    it('séries : nombres écrits à la française, aucune syntaxe de rédaction visible', () => {
+      const faux = new Set<string>();
+      for (const p of d.parties)
+        for (const lv of [1, 2, 3])
+          for (const z of genererSerie(p.x, lv, 'n')) {
+            const t = [z.intro || '', z.question.q, (z.question as { body?: string }).body || '', z.question.expl].map((x) => toHtml(sansDessin(String(x))).replace(/<[^>]*>/g, ' ').replace(/\[\[[^]*?\]\]/g, '')).join(' ¶ ');
+            const m = /NaN|undefined|Infinity|\d[.,]\d{7,}|\d puissance|\^\{|(?<!\p{L})_\p{L}(?!\p{L})/u.exec(t);
+            if (m) faux.add(`${p.x} niveau ${lv} : …${t.slice(Math.max(0, m.index - 60), m.index + 60)}…`);
+          }
+      expect([...faux]).toEqual([]);
+    });
+
     it('même graine = même série (reprise)', () => {
       const p = d.parties[0];
       const tirage = () => genererSerie(p.x, 2, 'fixe', 'commerce').map((x) => cleQuestion(x.question));

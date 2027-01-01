@@ -42,6 +42,18 @@ export const MN = (id: string, ...g: (() => any[])[]): void => {
   );
 };
 
+/** Un petit exercice de plus pour une notion et un niveau. */
+export const MN1 = (id: string, lv: number, z: () => any[]): void => {
+  const L = ((PETITS[id] ||= {})[lv] ||= []);
+  L.push([
+    0,
+    (): MiniExo => {
+      const [e, ...q] = z();
+      return Array.isArray(e) ? { i: mil(e[0]), f: e[1], q: q.map(milQ) } : { i: mil(e), q: q.map(milQ) };
+    }
+  ] as MiniGen);
+};
+
 /** QCM des petits exercices : les propositions peuvent être des nombres. */
 export const C = (q: any, bon: any, faux: any[], e: any, a?: any, x?: any): BlocQuestion =>
   CHOIX(q, typeof bon === 'number' ? nf(bon) : bon, faux.map((z) => (typeof z === 'number' ? nf(z) : z)), e, a, x);

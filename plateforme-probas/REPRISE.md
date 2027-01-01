@@ -26,6 +26,9 @@
 | l'autre exemple qui accompagne une animation dans une filière, et le passage de l'activité au cours | `src/content/notions/autres-exemples.ts` |
 | l'exemple de métier dans le cours | `src/content/filieres/cours-sequences.ts` (suites, probabilités), `exemples-notions.ts` (autres chapitres) |
 | une filière, un contexte métier | `src/data/filieres.ts`, `src/content/filieres/` |
+| un petit exercice des niveaux 2 et 3 | `src/content/notions/approfondir-*.ts` (`PLUS('notion', niveau, …)`) ; pour une seule classe : `PLUS('notion@classe', …)` |
+| la composition des niveaux 1 à 3 (ordre, notions reprises d'une classe à l'autre) | `composer` et `PAS_ENCORE` dans `src/content/notions/assembler.ts` |
+| les exercices proposés dans un DM | `src/dm/exercices.ts`, écran `src/pages/prof/ChoixExercicesDM.tsx` |
 | un exercice au tableur | `src/tableur/exercices.ts` |
 | l'écriture mathématique et les coupures de ligne | `src/engine/mathText.ts` |
 | la mise en forme des énoncés | `src/engine/enonces.ts` |
@@ -42,6 +45,8 @@ Ne jamais modifier à la main `src/content/maths/` ni `src/content/probas/` : ce
 - Chaque animation bouge et se dessine sans erreur ; chaque filière a autant d'animations que le tronc commun, avec leur situation.
 - Le cours de chaque filière diffère de la version commune.
 - Au moins 7 mots de 10 lettres ou moins par chapitre.
+
+- Progression (`tests/progression.test.ts`) : au moins deux petits exercices par notion aux niveaux 2 et 3 ; quatre questions au plus communes aux niveaux 1 et 3 ; pas de cône en 5e ; extremums de degré 3 en Terminale.
 
 ## Règles à contrôler à l'œil
 - Un théorème s'énonce en entier : hypothèses (« Si… »), conclusion (« alors… »), puis la formule.

@@ -26,6 +26,7 @@ const cz = (s: string): string =>
   s
     .replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0')
     .replace(/\*([^*]+)\*/g, '<b class="def">$1</b>')
+    .replace(/\^\{([^{}]*\{[^{}|]+\|[^{}|]+\}[^{}]*)\}/g, '<sup>$1</sup>')
     .replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
     .replace(/\b([uvq])~(\(?)([a-z])\b/g, (_m, u: string, _p: string, n: string) => `${V(u)}<sub>${V(n)}</sub>`)
     .replace(/\b([uv])~(\d+)/g, (_m, u: string, n: string) => `${V(u)}<sub>${n}</sub>`)

@@ -1195,7 +1195,7 @@ import { PB } from './problemes';
       );
     },
     () => {
-      const c: any = R(2, 9) * 1000,
+      const c: any = R(2, 9) * 1200,
         m: any = pick([3, 4, 6]),
         t: any = pick([2, 3, 4]),
         q: any = pr();
