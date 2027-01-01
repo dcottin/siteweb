@@ -1,6 +1,6 @@
 // « Ma boussole d'orientation » : interface élève et espace professeur.
 // Page gardée en mémoire par le navigateur avec des fichiers plus récents : la recharger une fois (même numéro que dans index.html).
-const OR_V = '20270101c';
+const OR_V = '20270101d';
 if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.replace(location.pathname + '?maj=' + OR_V + location.hash); throw new Error('rechargement'); }
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
@@ -415,8 +415,11 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
         <div class="chips">${[['', 'Tout'], ['s', '🏫 Au lycée ou en MFR'], ['a', '🤝 En apprentissage']].map(([k, t]) => `<button class="chip ${FF.type === k ? 'on' : ''}" data-ty="${k}">${t}</button>`).join('')}</div>
       </div>
       <div class="onglets vue62">${[['e', 'Par établissement'], ['f', 'Par formation']].map(([k, t]) => `<button data-vue="${k}" class="${FF.vue === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <details class="carte aidepress"><summary><b>Comprendre le taux de pression</b></summary><p>C’est le nombre d’élèves qui ont mis la formation en vœu n° 1, divisé par le nombre de places. Exemple : 30 vœux n° 1 pour 15 places donnent un taux de 2.</p><p>Les chiffres sont ceux de la rentrée 2025 et changent chaque année. Une formation très demandée reste possible : la garder si elle plaît, et ajouter d’autres vœux. Un taux bas ne garantit pas une place.</p><p>« Équilibrée » : à peu près autant de vœux n° 1 que de places (taux entre 0,8 et 1,2).</p><p>Le taux n’est pas affiché pour certaines formations nouvelles, les établissements privés, les lycées agricoles, les MFR et l’apprentissage : il n’est pas publié, ou il est peu parlant parce que l’inscription se fait souvent directement auprès de l’établissement.</p><p class="aide">Source : Orion, ministère de l’Éducation nationale.</p></details>
       <div id="res62" aria-live="polite"></div>${source62}`, { tab: 'form', back: S.me ? '' : '#/' });
     const lienF = i => `<a target="_blank" rel="noopener" href="https://www.onisep.fr/http/redirection/formation/slug/${OR62.f[i].u}">${esc(maj1(OR62.f[i].n))}</a>`;
+    const pression = p => { if (!p) return ''; const [v, c, com] = p, t = v / c; const k = t > 1.2 ? ['p-h', 'Très demandée'] : t >= .8 ? ['p-m', 'Équilibrée'] : ['p-b', 'Moins demandée'];
+      return `<span class="press ${k[0]}"><b>${k[1]}</b> ${v} vœu${v > 1 ? 'x' : ''} n° 1 pour ${c} places, taux ${t.toFixed(2).replace('.', ',')}${com ? ' (2de commune de la famille)' : ''}</span>`; };
     const plus = (e, i, st) => S.me ? ` <button class="chip petit" data-v="${esc(e.id)}|${i}|${st}">＋ vœu</button>` : '';
     const go = () => {
       const mots = sansAccent(FF.q).split(/\s+/).filter(Boolean);
@@ -425,9 +428,9 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
         return { e, d, s: FF.type === 'a' ? [] : e.s.filter(ok), a: FF.type === 's' ? [] : e.a.filter(ok) };
       }).filter(x => x.s.length + x.a.length);
       const par = new Map();
-      list.forEach(({ e, d, s, a }) => [[s, 's'], [a, 'a']].forEach(([l, st]) => l.forEach(([i, direct]) => { if (!par.has(i)) par.set(i, []); par.get(i).push({ e, d, st, direct }); })));
+      list.forEach(({ e, d, s, a }) => [[s, 's'], [a, 'a']].forEach(([l, st]) => l.forEach(([i, direct, p]) => { if (!par.has(i)) par.set(i, []); par.get(i).push({ e, d, st, direct, p }); })));
       const tout = FF.dom || mots.length;
-      const ligne = (e, st) => ([i, direct]) => `<li>${lienF(i)}${direct ? plus(e, i, st) : ''}</li>`;
+      const ligne = (e, st) => ([i, direct, p]) => `<li>${lienF(i)}${direct ? plus(e, i, st) : ''}${pression(p)}</li>`;
       const bloc = (t, l, e, st) => l.length ? `<h4>${t}</h4><ul>${l.map(ligne(e, st)).join('')}</ul>` : '';
       const ouEtab = (e, d) => esc(e.v) + (FF.com ? ' · ' + kmTexte(d) : '');
       const vueE = () => list.map(({ e, s, a, d }) => `
@@ -442,7 +445,7 @@ if (window.OR_PAGE !== OR_V && !location.search.includes(OR_V)) { location.repla
       const vueF = () => [['Juste après la 3e', x => x.direct], ['Après une 2de professionnelle ou un CAP', x => !x.direct]].map(([titre, filtre]) => {
         const l = [...par].map(([i, x]) => [i, x.filter(filtre)]).filter(x => x[1].length).sort((x, y) => OR62.f[x[0]].n.localeCompare(OR62.f[y[0]].n, 'fr'));
         return l.length ? `<h2>${titre} (${l.length})</h2>` + l.map(([i, x]) => `<details class="carte etab"><summary><span><b>${esc(maj1(OR62.f[i].n))}</b><small>${x.length > 1 ? x.length + ' possibilités' : '1 possibilité'}${FF.com ? ', la plus proche : ' + esc(x[0].e.v) + ' (' + kmTexte(x[0].d) + ')' : ''}</small></span></summary>
-          <ul>${x.map(({ e, d, st, direct }) => `<li>${esc(e.n)}, ${ouEtab(e, d)} · ${st === 's' ? '🏫 élève' : '🤝 apprenti'}${direct ? plus(e, i, st) : ''}</li>`).join('')}</ul><p class="contact"><a target="_blank" rel="noopener" href="https://www.onisep.fr/http/redirection/formation/slug/${OR62.f[i].u}">Fiche Onisep de la formation</a></p></details>`).join('') : '';
+          <ul>${x.map(({ e, d, st, direct, p }) => `<li>${esc(e.n)}, ${ouEtab(e, d)} · ${st === 's' ? '🏫 élève' : '🤝 apprenti'}${direct ? plus(e, i, st) : ''}${pression(p)}</li>`).join('')}</ul><p class="contact"><a target="_blank" rel="noopener" href="https://www.onisep.fr/http/redirection/formation/slug/${OR62.f[i].u}">Fiche Onisep de la formation</a></p></details>`).join('') : '';
       }).join('');
       $('#res62').innerHTML = `<p><b>${plur(par.size, 'formation')} dans ${plur(list.length, 'établissement')}</b>${FF.com ? ', à ' + FF.r + ' km au plus ' + esc(de(FF.com[0])) + '.' : ' du Pas-de-Calais. Écrire une ville pour chercher autour de chez soi.'}</p>` + (list.length ? (FF.vue === 'f' ? vueF() : vueE()) : '<p class="aide vide">Aucune formation trouvée. Augmenter le rayon, essayer un autre mot ou enlever un filtre.</p>');
       app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
