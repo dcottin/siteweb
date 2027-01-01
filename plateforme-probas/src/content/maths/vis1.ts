@@ -105,7 +105,7 @@ export const VIS: any = (id?: any, o?: any) => {
         b: (v?: any) => `<2:${9 * v} €> sans carte ; <1:${24 + 5 * v} €> avec la carte`,
         ok: (v?: any) => v === 7,
         non: "Ce n'est pas le plus petit nombre de séances qui convient.",
-        oui: 'À partir de 7 séances, la barre bleue est plus courte. Il y a donc plusieurs solutions : 7, 8, 9…'
+        oui: 'À partir de 7 séances, la carte est moins chère. Il y a donc plusieurs solutions : 7, 8, 9…'
       },
       e: [
         st('Sans carte, 6 séances : [[9]] × [[6]] = § €', 'Combien paie-t-on sans carte ?', 54, "Prix d'une séance × nombre de séances", 6),

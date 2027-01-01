@@ -38,10 +38,16 @@ export interface Manip {
   /** hauteur du dessin (largeur 340) */
   h: number;
   /** curseurs : nom, minimum, maximum, pas, départ, unité */
-  s: { nom: string; min: number; max: number; pas: number; depart: number; unite?: string }[];
+  s: {
+    nom: string; min: number; max: number; pas: number; depart: number; unite?: string;
+    /** geste : libellés des boutons à la place du curseur, et grands pas éventuels */
+    g?: { moins: string; plus: string; pas?: number[] };
+  }[];
   d: (...v: number[]) => string;
   /** lecture affichée sous le dessin */
   b?: (...v: number[]) => string;
+  /** figure où l'on agit en touchant les objets */
+  objets?: boolean;
 }
 /** Régler une figure jusqu'à la position demandée. */
 export interface QManip extends Base {

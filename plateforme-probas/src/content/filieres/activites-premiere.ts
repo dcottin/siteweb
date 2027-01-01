@@ -4,8 +4,10 @@ import { nf, rnd } from '../../engine/format';
 import { ci, K, ln, tt } from '../../engine/svg';
 import { py } from '../notions/nouvelles';
 import { C, N, X, eur, maj } from './outils';
-import { ech, fig, lecture, M, mBarres, par, plan, S, tab, trait, type Activite } from './figures';
+import { ech, fig, lecture, G, M, objet, par, plan, S, tab, trait, un, type Activite } from './figures';
 import { origine } from './origine';
+import { UNITES } from './vignettes';
+import { deuxPiles, etapes, etiquette, panier, partage, tuiles } from '../../engine/scenes';
 
 /** partie d'une courbe visible dans le repère */
 const visible = (f: (x: number) => number, a: number, b: number, lo: number, hi: number): [number, number][] => ech(f, a, b, 120).filter(([, y]) => y >= lo - 1e-9 && y <= hi + 1e-9);
@@ -25,7 +27,7 @@ export const PREMIERE: Record<string, Activite> = {
     return {
       t, s: `${s} ${deb} _f(_x) = _x² + ${bx}.`,
       q: [
-        M(`Trouver la valeur de _x pour laquelle _f(_x) est égal à ${T}.`, [S('Valeur de _x', 1, 10, 1, 1)], mBarres(2, (x) => [{ t: 'Carré', v: x * x, u }, { t: 'Total', v: g(x), u, c: 2 }], g(10), { v: T, t: `${T}` }), (x) => x === x0, `${calc(x0)} = ${x0 * x0} + ${b * x0} = ${T}`, 'Le total n’est pas le bon.'),
+        M(`Trouver la valeur de _x pour laquelle _f(_x) est égal à ${T}.`, [G(S('Valeur de _x', 1, 10, 1, 1), 'Réduire le carré', 'Agrandir le carré')], objet(tuiles(b, ['Carré', b === 1 ? 'Bande de 1' : `Bande de ${b}`], u)), (x) => x === x0, `${calc(x0)} = ${x0 * x0} + ${b * x0} = ${T}`, 'Le total n’est pas le bon.'),
         N('Calculer _f(3).', g(3), `${calc(3)} = 9 + ${3 * b} = ${g(3)}`, 'Remplacer _x par 3. Le carré de 3 est 3 × 3.'),
         N('Calculer _f(10).', g(10), `${calc(10)} = 100 + ${10 * b} = ${g(10)}`, 'Remplacer _x par 10.'),
         C(`Une personne affirme que _f(6) est le double de _f(3). Que peut-on répondre ?`, `C’est faux, car _f(6) = ${g(6)}`, [`C’est vrai, car 6 est le double de 3`, `C’est faux, car _f(6) = ${6 * 2 + 6 * b}`, `C’est vrai, car _f(6) = ${2 * g(3)}`], `${calc(6)} = ${g(6)}, alors que 2 × ${g(3)} = ${2 * g(3)}.`, 'Calculer _f(6), puis comparer au double de _f(3).')
@@ -145,7 +147,7 @@ export const PREMIERE: Record<string, Activite> = {
     return {
       t, s,
       q: [
-        M(`Régler _x pour obtenir ${nf(T)} ${u}.`, [S('Valeur de _x', 1, 10, 1, 1)], mBarres(1, (x) => [{ t: maj(un), v: A / x, u }], A, { v: T, t: `${nf(T)} ${u}` }), (x) => x === k, `{${nf(A)}|${k}} = ${nf(T)}`, 'La barre ne s’arrête pas au repère.'),
+        M(`Régler _x pour obtenir ${nf(T)} ${u}.`, [G(S('Valeur de _x', 1, 10, 1, 1), 'Une part de moins', 'Une part de plus')], objet(partage(A, u, maj(un))), (x) => x === k, `{${nf(A)}|${k}} = ${nf(T)}`, 'La barre ne s’arrête pas au repère.'),
         X('Calculer le résultat du partage.', (h) => [`Pour _x = 2 : ${h(A / 2)} ${u}`, `Pour _x = 4 : ${h(A / 4)} ${u}`], `{${nf(A)}|2} = ${nf(A / 2)} et {${nf(A)}|4} = ${nf(A / 4)}`, 'Diviser la quantité totale par _x.'),
         C('Que devient le résultat quand _x est multiplié par 2 ?', 'Il est divisé par 2', ['Il est multiplié par 2', 'Il diminue de 2', 'Il ne change pas'], `${nf(A / 2)} est le double de ${nf(A / 4)}.`, 'Comparer les deux résultats calculés.'),
         C('Pour quelle valeur de _x le calcul est-il impossible ?', '0', ['1', '10', '0,5'], 'On ne peut pas diviser par 0.', 'Chercher un partage qui n’a pas de sens.')
@@ -166,7 +168,7 @@ export const PREMIERE: Record<string, Activite> = {
       t: 'Deux remises à la suite',
       s: `${s} Une personne pense que la remise totale est de ${a + b} %.`,
       q: [
-        M('Trouver la remise unique qui donne le même prix final.', [S('Remise unique', 0, 60, 1, a + b, '%')], mBarres(2, (x) => [{ t: 'Après les deux remises', v: p2, u: '€' }, { t: `Après une remise de ${x} %`, v: P * (1 - x / 100), u: '€', c: 2 }], P), (x) => x === t, `${nf(P)} × (1 − ${nf(t / 100)}) = ${nf(p2)}`, 'Les deux prix sont différents.'),
+        M('Trouver la remise unique qui donne le même prix final.', [G(S('Remise unique', 0, 60, 1, a + b, '%'), 'Enlever 1 %', 'Ajouter 1 %', [10])], objet(etiquette({ ic: ['high-voltage', 'coat', 'computer-disk', 'bed', 'bed'][['industrie', 'commerce', 'gestion', 'hotellerie', 'sanitaire'].indexOf(f)], n: 1, titre: 'Prix avec une remise unique', max: P, grad: P / 20, cible: p2, fond: { t: 'Prix de départ', v: P }, L: (x) => [{ t: `Après une remise de ${x} %`, v: P * (1 - x / 100), c: 3 }] })), (x) => x === t, `${nf(P)} × (1 − ${nf(t / 100)}) = ${nf(p2)}`, 'Les deux prix sont différents.'),
         N('Calculer le prix après la première remise.', p1, `${nf(P)} × ${nf(1 - a / 100)} = ${nf(p1)}`, `Il reste ${100 - a} % du prix.`, { unit: '€' }),
         N('Calculer le prix après la seconde remise.', p2, `${nf(p1)} × ${nf(1 - b / 100)} = ${nf(p2)}`, 'La seconde remise se calcule sur le prix déjà réduit.', { unit: '€' }),
         N('Par quel nombre a-t-on multiplié le prix de départ en tout ?', rnd(1 - t / 100, 4), `${nf(1 - a / 100)} × ${nf(1 - b / 100)} = ${nf(1 - t / 100)}`, 'Multiplier entre eux les deux nombres utilisés.')
@@ -185,7 +187,7 @@ export const PREMIERE: Record<string, Activite> = {
     return {
       t, s,
       q: [
-        M('Trouver la quantité pour laquelle on ne gagne rien et on ne perd rien.', [S('Quantité vendue', 0, n + 20, 1, 0)], mBarres(2, (x) => [{ t: 'Dépense', v: F + v * x, u: '€', c: 2 }, { t: 'Argent reçu', v: p * x, u: '€', c: 3 }], mx), (x) => x === n, `${F} + ${v} × ${n} = ${F + v * n} et ${p} × ${n} = ${p * n}`, 'Les deux barres n’ont pas la même longueur.'),
+        M('Trouver la quantité pour laquelle on ne gagne rien et on ne perd rien.', [G(S('Quantité vendue', 0, n + 20, 1, 0), 'Une vente de moins', 'Une vente de plus', [10])], objet(deuxPiles({ ic: ['equerre', 'ceinture', 'spiral-calendar', 'pancakes', 'open-book'][['industrie', 'commerce', 'gestion', 'hotellerie', 'sanitaire'].indexOf(f)], D: (x) => F + v * x, R: (x) => p * x, max: n + 20 })), (x) => x === n, `${F} + ${v} × ${n} = ${F + v * n} et ${p} × ${n} = ${p * n}`, 'Les deux barres n’ont pas la même longueur.'),
         X(`Calculer la dépense et l'argent reçu pour ${a} ${o}.`, (h) => [`Dépense : ${h(F + v * a)} €`, `Argent reçu : ${h(p * a)} €`], `${F} + ${v} × ${a} = ${F + v * a}<br>${p} × ${a} = ${p * a}`, 'La somme payée au départ ne dépend pas de la quantité.'),
         N(`Calculer la perte pour ${a} ${o}. Donner un nombre positif.`, F + v * a - p * a, `${F + v * a} − ${p * a} = ${F + v * a - p * a}`, 'Soustraire l’argent reçu de la dépense.', { unit: '€' }),
         N(`Calculer le gain pour ${z} ${o}.`, p * z - F - v * z, `${p} × ${z} − (${F} + ${v} × ${z}) = ${p * z} − ${F + v * z} = ${p * z - F - v * z}`, 'Calculer l’argent reçu et la dépense, puis leur différence.', { unit: '€' })
@@ -337,14 +339,14 @@ export const PREMIERE: Record<string, Activite> = {
     };
   },
   /* ---------- programmation ---------- */
-  py_fonc: (c) => {
+  py_fonc: (c, f) => {
     const s = c.service, a = R(...s.f), v = R(...s.v), n = R(5, 9);
     return {
       t: 'Un calcul refait des centaines de fois',
       s: `${s.un} coûte ${a} € ${s.fixe}, puis ${v} € ${s.par}. Pour répondre aux clients, un programme refait toujours le même calcul. On lui donne un nom : « prix ».`,
       f: py('def prix(x):', `    return ${v} * x + ${a}`),
       q: [
-        M(`Régler le nombre entre parenthèses pour obtenir ${v * n + a}.`, [S('Valeur de _x', 0, 10, 1, 0)], mBarres(1, (x) => [{ t: `prix(${x})`, v: v * x + a, u: '' }], v * 10.5 + a, { v: v * n + a, t: `${v * n + a}` }), (x) => x === n, `${v} × ${n} + ${a} = ${v * n + a}`, 'Le résultat n’est pas le bon.'),
+        M(`Régler le nombre entre parenthèses pour obtenir ${v * n + a}.`, [G(S('Valeur de _x', 0, 10, 1, 0), `Retirer ${un(s.u)}`, `Ajouter ${un(s.u)}`)], objet(panier({ ic: UNITES[f], prix: () => '+ 1', max: 10, lieu: maj(s.u), lignes: (x) => [`prix(${x})`], caisses: [{ t: 'Résultat', v: (x) => v * x + a, u: '' }] })), (x) => x === n, `${v} × ${n} + ${a} = ${v * n + a}`, 'Le résultat n’est pas le bon.'),
         N('Quel résultat donne prix(4) ?', 4 * v + a, `${v} × 4 + ${a} = ${4 * v + a}`, 'Remplacer _x par 4 dans le calcul.'),
         C('Que représente le nombre écrit entre les parenthèses ?', maj(s.x), ['Le prix à payer', 'La somme fixe', 'Le nombre de lignes du programme'], `Ce nombre remplace _x dans le calcul ${v} × _x + ${a}.`, 'Chercher ce qui change d’un client à l’autre.'),
         N('De combien le résultat augmente-t-il quand on passe de prix(4) à prix(5) ?', v, `${5 * v + a} − ${4 * v + a} = ${v}`, 'Comparer les deux résultats.')
@@ -365,7 +367,7 @@ export const PREMIERE: Record<string, Activite> = {
       t, s: `${s} Un programme garde toutes les valeurs, dans l’ordre.`,
       f: py(`S = ${a}`, 'L = [S]', `while S < ${L}:`, `    S = S + ${r}`, '    L.append(S)'),
       q: [
-        M('Trouver le nombre de répétitions après lequel le programme s’arrête.', [S('Répétitions', 0, n + 2, 1, 0)], mBarres(1, (x) => [{ t: 'Valeur de S', v: a + r * x, u }], a + r * (n + 2), { v: L, t: `${L}` }), (x) => x === n, `${a} + ${n} × ${r} = ${V[n]}. Le seuil de ${L} est atteint pour la première fois.`, 'Chercher la première valeur qui atteint le seuil.'),
+        M('Trouver le nombre de répétitions après lequel le programme s’arrête.', [G(S('Répétitions', 0, n + 2, 1, 0), 'Une de moins', 'Répéter')], objet(etapes({ nom: 'Répétition', de: 0, a: n + 2, V: (x) => a + r * x, u, seuil: { v: L, t: `${L} ${u}` } })), (x) => x === n, `${a} + ${n} × ${r} = ${V[n]}. Le seuil de ${L} est atteint pour la première fois.`, 'Chercher la première valeur qui atteint le seuil.'),
         X('Compléter les valeurs gardées par le programme.', (h) => [`${a} ; ${h(V[1])} ; ${h(V[2])} ; ${h(V[3])}`], `On ajoute ${r} à chaque répétition.`, 'Partir de la valeur de départ.'),
         N('Combien de valeurs le programme a-t-il gardées à la fin, avec la valeur de départ ?', n + 1, `1 valeur de départ et ${n} répétitions : 1 + ${n} = ${n + 1}`, 'Ne pas oublier la valeur de départ.'),
         C(`S est égal à ${V[n - 1]}. Que fait le programme ?`, 'Il répète encore une fois les deux lignes décalées', ['Il s’arrête', 'Il recommence depuis la première ligne', 'Il efface les valeurs gardées'], `${V[n - 1]} est plus petit que ${L} : la condition est encore vraie.`, `Comparer ${V[n - 1]} et ${L}.`)

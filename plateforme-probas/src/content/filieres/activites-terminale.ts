@@ -4,8 +4,9 @@ import { nf, rnd } from '../../engine/format';
 import { ci, K, tt } from '../../engine/svg';
 import { py } from '../notions/nouvelles';
 import { C, N, X, enU, maj } from './outils';
-import { ech, lecture, M, mBarres, par, plan, S, tab, trait, type Activite } from './figures';
+import { ech, lecture, G, M, objet, par, plan, S, tab, trait, type Activite } from './figures';
 import { origine } from './origine';
+import { etapes, niveaux, plaque, volets } from '../../engine/scenes';
 
 const pct = (t: number) => `${nf(t)}\u00a0%`;
 const ap = (v: number, d = 0) => `${Math.abs(v - rnd(v, d)) < 1e-9 ? '=' : '≈'} ${nf(rnd(v, d))}`;
@@ -17,7 +18,7 @@ export const TERMINALE: Record<string, Activite> = {
       t: 'Des nombres sans étiquette',
       s: `On a relevé ${r.nom}${enU(r.u)}, qui augmente chaque ${r.rang}. Sur une feuille, on lit : ${mel.join(' ; ')}. Personne n’a écrit le numéro du relevé.`,
       q: [
-        M(`Les nombres sont remis dans l'ordre. Trouver le numéro du relevé qui donne ${V[3]}.`, [S(rang, 1, 6, 1, 1)], mBarres(1, (x) => [{ t: `${rang} ${x}`, v: V[x - 1], u: r.u }], V[5] * 1.05), (x) => x === 4, `Le nombre ${V[3]} est le quatrième de la liste rangée.`, 'Le nombre affiché n’est pas le bon.'),
+        M(`Les nombres sont remis dans l'ordre. Trouver le numéro du relevé qui donne ${V[3]}.`, [G(S(rang, 1, 6, 1, 1), 'Numéro précédent', 'Numéro suivant')], objet(volets(V, r.rang, r.u)), (x) => x === 4, `Le nombre ${V[3]} est le quatrième de la liste rangée.`, 'Le nombre affiché n’est pas le bon.'),
         N('Quel nombre porte le numéro 1 ?', V[0], `Le plus petit nombre est ${V[0]}, car les valeurs augmentent.`, 'Chercher le plus petit nombre de la liste.'),
         N('Quel nombre porte le numéro 6 ?', V[5], `Le plus grand nombre est ${V[5]}.`, 'Chercher le plus grand nombre de la liste.'),
         C('Pourquoi la liste mélangée ne suffit-elle pas ?', `On ne sait pas à quel relevé correspond chaque nombre`, ['Il manque des nombres', 'Les nombres ne sont pas tous différents', 'Les nombres sont trop grands'], 'L’ordre des nombres donne une information : le numéro du relevé.', 'Chercher ce que l’ordre permet de savoir.')
@@ -33,7 +34,7 @@ export const TERMINALE: Record<string, Activite> = {
       t: 'Deux scénarios pour l’avenir',
       s: `On prévoit ${z.nom} pour les prochaines années. L’année 1, la valeur est de ${nf(V)} ${z.u}. Scénario A : ${r} ${z.u} de plus chaque année. Scénario B : ${pct(t)} de plus chaque année.`,
       q: [
-        M('Trouver la première année où le scénario B dépasse le scénario A.', [S('Année', 1, n + 3, 1, 1)], mBarres(2, (x) => [{ t: 'Scénario A', v: A(x), u: z.u }, { t: 'Scénario B', v: rnd(B(x), 0), u: z.u, c: 2 }], B(n + 3) * 1.02), (x) => x === n, `L'année ${n}, le scénario B donne environ ${nf(rnd(B(n), 0))} ${z.u} et le scénario A ${nf(A(n))} ${z.u}.`, 'Chercher la première année où la barre orange est la plus longue.'),
+        M('Trouver la première année où le scénario B dépasse le scénario A.', [G(S('Année', 1, n + 3, 1, 1), 'Année précédente', 'Année suivante')], objet(etapes({ nom: 'Année', de: 1, a: n + 3, V: A, W: B, noms: ['Scénario A', 'Scénario B'], u: z.u, d: 0 })), (x) => x === n, `L'année ${n}, le scénario B donne environ ${nf(rnd(B(n), 0))} ${z.u} et le scénario A ${nf(A(n))} ${z.u}.`, 'Chercher la première année où la colonne orange est la plus haute.'),
         N('Scénario A : quel nombre ajoute-t-on chaque année ?', r, `On passe de ${nf(A(1))} à ${nf(A(2))} : ${nf(A(2))} − ${nf(A(1))} = ${r}`, 'Relire la description du scénario A.'),
         N('Scénario B : par quel nombre multiplie-t-on chaque année ?', rnd(1 + t / 100, 2), `1 + {${t}|100} = ${nf(1 + t / 100)}`, `Après une hausse de ${t} %, on a ${100 + t} % de l'ancienne valeur.`),
         X('Scénario B : calculer deux quotients.', (h) => [`{${nf(rnd(b2, 2))}|${nf(V)}} = ${h(rnd(1 + t / 100, 2))}`, `{${nf(rnd(b3, 2))}|${nf(rnd(b2, 2))}} = ${h(rnd(1 + t / 100, 2))}`], 'Les deux quotients sont égaux : on multiplie toujours par le même nombre.', 'Diviser chaque valeur par la valeur de l’année précédente.')
@@ -52,7 +53,7 @@ export const TERMINALE: Record<string, Activite> = {
     return {
       t, s,
       q: [
-        M(`Trouver le nombre d'étapes nécessaires pour obtenir ${nf(V(n))} ${u}.`, [S('Étapes', 0, 6, 1, 0)], mBarres(1, (x) => [{ t: `Après ${x} étape${x > 1 ? 's' : ''}`, v: V(x), u }], u1, { v: V(n), t: `${nf(V(n))}` }), (x) => x === n, `Après ${n} étapes, on obtient ${nf(V(n))} ${u}.`, 'La valeur affichée n’est pas la bonne.'),
+        M(`Trouver le nombre d'étapes nécessaires pour obtenir ${nf(V(n))} ${u}.`, [G(S('Étapes', 0, 6, 1, 0), 'Étape précédente', 'Étape suivante')], objet(etapes({ nom: 'Étape', de: 0, a: 6, V, u, seuil: { v: V(n), t: `${nf(V(n))} ${u}` } })), (x) => x === n, `Après ${n} étapes, on obtient ${nf(V(n))} ${u}.`, 'La valeur affichée n’est pas la bonne.'),
         X('Calculer les trois valeurs suivantes.', (h) => [`${u1} ; ${h(V(1))} ; ${h(V(2))} ; ${h(V(3))}`], `On divise par ${q} à chaque ${lib}.`, `Diviser chaque valeur par ${q}.`),
         q === 2 ? N('Diviser par 2 revient à multiplier par un nombre décimal. Lequel ?', 0.5, '{1|2} = 0,5', 'Chercher la moitié de 1.') : C('Diviser par 3 revient à multiplier par une fraction. Laquelle ?', '{1|3}', ['{3|1}', '{2|3}', '{1|30}'], `${u1} × {1|3} = ${V(1)}`, 'Chercher le tiers de 1.'),
         N(`Une autre quantité est multipliée par 3 à chaque étape : 5 ; 15 ; 45. Calculer la valeur suivante.`, 135, '45 × 3 = 135', 'Multiplier la dernière valeur par 3.')
@@ -71,7 +72,7 @@ export const TERMINALE: Record<string, Activite> = {
     return {
       t, s,
       q: [
-        M(`Trouver le premier numéro de ${r} où la valeur dépasse ${nf(L)}.`, [S(maj(r), 1, n + 1, 1, 1)], mBarres(1, (x) => [{ t: `${maj(r)} ${x}`, v: V(x), u }], V(n + 1), { v: L, t: nf(L) }), (x) => x === n, `${maj(r)} ${n} : ${a} × ${q}^{${n - 1}} = ${nf(V(n))}`, 'Chercher la première valeur qui dépasse le seuil.'),
+        M(`Trouver le premier numéro de ${r} où la valeur dépasse ${nf(L)}.`, [G(S(maj(r), 1, n + 1, 1, 1), 'Revenir en arrière', `Avancer d’${/heure|semaine/.test(r) ? 'une' : 'un'} ${r}`)], objet(etapes({ nom: maj(r), de: 1, a: n + 1, V, u, seuil: { v: L, t: `${nf(L)} ${u}` } })), (x) => x === n, `${maj(r)} ${n} : ${a} × ${q}^{${n - 1}} = ${nf(V(n))}`, 'Chercher la première valeur qui dépasse le seuil.'),
         N(`Jusqu'au numéro 4, combien de fois a-t-on multiplié par ${q} ?`, 3, `${a} ; ${V(2)} ; ${V(3)} ; ${V(4)} : il y a 3 multiplications.`, 'Le numéro 1 est la valeur de départ : on n’a encore rien multiplié.'),
         N(`Jusqu'au numéro 15, combien de fois a-t-on multiplié par ${q} ?`, 14, '15 − 1 = 14', 'Comparer avec le numéro 4.'),
         C('Et jusqu’au numéro _n ?', '_n − 1 fois', ['_n fois', '_n + 1 fois', `${q}_n fois`], 'Il y a toujours une multiplication de moins que le numéro.', 'Comparer 4 et 3, puis 15 et 14.')
@@ -90,7 +91,7 @@ export const TERMINALE: Record<string, Activite> = {
     return {
       t, s: `${s} On s’intéresse au total depuis le début.`,
       q: [
-        M(`Trouver à partir de quel moment le total atteint ${nf(T(N5))} ${u}.`, [S(maj(r), 1, 6, 1, 1)], mBarres(2, (x) => [{ t: `${maj(r)} ${x} seulement`, v: V(x), u }, { t: 'Total depuis le début', v: T(x), u, c: 2 }], T(6), { v: T(N5), t: nf(T(N5)) }), (x) => x === N5, `${[1, 2, 3, 4, 5].map((k) => nf(V(k))).join(' + ')} = ${nf(T(5))}`, 'La barre du total ne s’arrête pas au repère.'),
+        M(`Trouver à partir de quel moment le total atteint ${nf(T(N5))} ${u}.`, [G(S(maj(r), 1, 6, 1, 1), 'Revenir en arrière', `Avancer d’${/heure|semaine/.test(r) ? 'une' : 'un'} ${r}`)], objet(etapes({ nom: maj(r), de: 1, a: 6, V, u, cumul: true, seuil: { v: T(N5), t: nf(T(N5)) } })), (x) => x === N5, `${[1, 2, 3, 4, 5].map((k) => nf(V(k))).join(' + ')} = ${nf(T(5))}`, 'Le total affiché n’est pas le bon.'),
         N(`Calculer la valeur du numéro 4.`, V(4), `${a} × ${q} × ${q} × ${q} = ${V(4)}`, `Multiplier par ${q} trois fois.`),
         N('Calculer le total des quatre premières valeurs.', T(4), `${[1, 2, 3, 4].map(V).join(' + ')} = ${T(4)}`, 'Additionner les quatre valeurs.'),
         C('Pourquoi ne fait-on pas ce calcul à la main pour 30 valeurs ?', 'Il faudrait additionner 30 nombres, dont certains sont très grands', ['Le total devient négatif', 'Les valeurs ne sont plus entières', 'Le total ne change plus'], 'Une formule permettra de calculer le total directement.', 'Imaginer la longueur du calcul.')
@@ -128,7 +129,7 @@ export const TERMINALE: Record<string, Activite> = {
       q: [
         X('Calculer.', (h) => [`10^{${a}} = ${h(10 ** a)}`, `10^{${a + 1}} = ${h(10 ** (a + 1))}`], `10^{${a}} = ${nf(10 ** a)} et 10^{${a + 1}} = ${nf(10 ** (a + 1))}`, 'L’exposant donne le nombre de zéros.'),
         C(`Où se trouve le niveau qui correspond à ${nf(T)} ?`, `Entre ${a} et ${a + 1}`, [`Entre ${a - 1} et ${a}`, `Entre ${a + 1} et ${a + 2}`, `Exactement à ${a + 1}`], `${nf(T)} est compris entre ${nf(10 ** a)} et ${nf(10 ** (a + 1))}.`, 'Comparer avec les deux puissances calculées.'),
-        M(`Régler le niveau pour s'approcher le plus possible de ${nf(T)}.`, [S('Niveau', a, a + 1, 0.1, a)], mBarres(1, (x) => [{ t: `10 puissance ${nf(x)}`, v: rnd(10 ** x, 0), u: '' }], 10 ** (a + 1), { v: T, t: nf(T) }), (x) => Math.abs(x - e) < 1e-6, `10^{${nf(e)}} ≈ ${nf(rnd(10 ** e, 0))}`, 'Un autre niveau est plus proche.'),
+        M(`Régler le niveau pour s'approcher le plus possible de ${nf(T)}.`, [G(S('Niveau', a, a + 1, 0.1, a), 'Descendre de 0,1', 'Monter de 0,1')], objet(niveaux(a, T)), (x) => Math.abs(x - e) < 1e-6, `10^{${nf(e)}} ≈ ${nf(rnd(10 ** e, 0))}`, 'Un autre niveau est plus proche.'),
         N('Quel niveau correspond à 10 000 ?', 4, '10⁴ = 10 000', 'Compter les zéros.')
       ]
     };
@@ -140,7 +141,7 @@ export const TERMINALE: Record<string, Activite> = {
       t: 'Quand le seuil sera-t-il dépassé ?',
       s: `${z.phrase(nf(v), pct(t))} On note _x le nombre d’années écoulées depuis la première année. On veut savoir quand la valeur dépassera ${nf(L)}.`,
       q: [
-        M(`Trouver le plus petit nombre entier d'années écoulées pour dépasser ${nf(L)}.`, [S('Années écoulées', 0, n + 3, 1, 0)], mBarres(1, (x) => [{ t: maj(z.nom), v: rnd(B(x), 0), u: z.u }], B(n + 3), { v: L, t: nf(L) }), (x) => x === n, `${nf(v)} × ${nf(q)}^{${n}} ${ap(B(n))}`, 'Chercher la première valeur qui dépasse le seuil.'),
+        M(`Trouver le plus petit nombre entier d'années écoulées pour dépasser ${nf(L)}.`, [G(S('Années écoulées', 0, n + 3, 1, 0), 'Un an de moins', 'Un an de plus')], objet({ ...etapes({ nom: 'Années écoulées', de: 0, a: n + 3, V: B, u: z.u, d: 0, seuil: { v: L, t: `${nf(L)} ${z.u}` } }), b: (x) => `Après ${x} an${x > 1 ? 's' : ''} : <b>${nf(rnd(B(x), 0))} ${z.u}</b>` }), (x) => x === n, `${nf(v)} × ${nf(q)}^{${n}} ${ap(B(n))}`, 'Chercher la première valeur qui dépasse le seuil.'),
         N('Par quel nombre la valeur est-elle multipliée chaque année ?', rnd(q, 2), `1 + {${t}|100} = ${nf(q)}`, `Après une hausse de ${t} %, on a ${100 + t} % de l'ancienne valeur.`),
         N('Par combien la valeur de départ doit-elle être multipliée pour atteindre le seuil ?', 1.5, `{${nf(L)}|${nf(v)}} = 1,5`, 'Diviser le seuil par la valeur de départ.'),
         C('Quelle condition faut-il résoudre ?', `${nf(q)}^{_x} > 1,5`, [`${nf(q)} × _x > 1,5`, `1,5^{_x} > ${nf(q)}`, `_x^{${nf(q)}} > 1,5`], `Après _x années, la valeur de départ est multipliée par ${nf(q)}^{_x}.`, 'On multiplie par le même nombre chaque année.')
@@ -164,7 +165,7 @@ export const TERMINALE: Record<string, Activite> = {
       t: 'La boîte la plus grande possible',
       s: `${o} de ${a} cm de côté. On découpe un carré de côté _x à chaque coin, puis on plie les bords.`,
       q: [
-        M('Régler le côté des carrés découpés pour obtenir le plus grand volume.', [S('Côté _x', 0, h_, 1, 1, 'cm')], { h: 210, d: (x) => plan({ x1: h_, y1: mx, px: a / 6, py: mx / 5, xn: 'x', yn: 'volume (cm³)' }, (X, Y) => trait(X, Y, ech(V, 0, h_, 80)) + lecture(X, Y, x, V(x))), b: (x) => `Côté <b>${x} cm</b> : volume <b>${nf(V(x))} cm³</b>` }, (x) => x === m, `Le plus grand volume est ${nf(V(m))} cm³, pour des carrés de ${m} cm.`, 'Un autre point de la courbe est plus haut.'),
+        M('Régler le côté des carrés découpés pour obtenir le plus grand volume.', [S('Côté _x', 0, h_, 1, 1, 'cm')], { h: 312, d: (x) => plaque(a, x) + `<g transform="translate(0 102)">` + plan({ x1: h_, y1: mx, px: a / 6, py: mx / 5, xn: 'x', yn: 'volume (cm³)' }, (X, Y) => trait(X, Y, ech(V, 0, h_, 80)) + lecture(X, Y, x, V(x))) + '</g>', b: (x) => `Côté <b>${x} cm</b> : volume <b>${nf(V(x))} cm³</b>` }, (x) => x === m, `Le plus grand volume est ${nf(V(m))} cm³, pour des carrés de ${m} cm.`, 'Un autre point de la courbe est plus haut.'),
         N('On découpe des carrés de 1 cm. Calculer le côté du fond de la boîte.', a - 2, `${a} − 2 × 1 = ${a - 2}`, 'On enlève un carré à chaque extrémité du côté.', { unit: 'cm' }),
         N('Calculer alors le volume de la boîte.', V(1), `1 × ${a - 2} × ${a - 2} = ${nf(V(1))}`, 'Multiplier la hauteur par l’aire du fond.', { unit: 'cm³' }),
         N('Quelle est la pente de la tangente au point le plus haut de la courbe ?', 0, 'Au sommet, la tangente est horizontale : sa pente est nulle.', 'Imaginer une règle posée sur le sommet de la courbe.')
@@ -199,7 +200,7 @@ export const TERMINALE: Record<string, Activite> = {
       t: 'Deux façons de faire grandir une somme',
       s: `Pour ${c.projet}, on place ${nf(V)} € à ${t} % par an. Placement A : ${I} € de gain chaque année. Placement B : le gain de l’année est ajouté à la somme placée, et il rapporte à son tour. On voudrait dépasser ${nf(L)} €.`,
       q: [
-        M(`Trouver le nombre d'années pour que le placement B dépasse ${nf(L)} €.`, [S('Années', 0, n + 2, 1, 0)], mBarres(2, (x) => [{ t: 'Placement A', v: A(x), u: '€' }, { t: 'Placement B', v: rnd(B(x), 0), u: '€', c: 2 }], B(n + 2), { v: L, t: `${nf(L)} €` }), (x) => x === n, `Après ${n} ans, le placement B donne environ ${nf(rnd(B(n), 0))} € et le placement A ${nf(A(n))} €.`, 'Chercher la première année où la barre orange dépasse le repère.'),
+        M(`Trouver le nombre d'années pour que le placement B dépasse ${nf(L)} €.`, [G(S('Années', 0, n + 2, 1, 0), 'Un an de moins', 'Un an de plus')], objet(etapes({ nom: 'Année', de: 0, a: n + 2, V: A, W: B, noms: ['Placement A', 'Placement B'], u: '€', d: 0, seuil: { v: L, t: `${nf(L)} €` } })), (x) => x === n, `Après ${n} ans, le placement B donne environ ${nf(rnd(B(n), 0))} € et le placement A ${nf(A(n))} €.`, 'Chercher la première année où la colonne orange dépasse la ligne en pointillés.'),
         N('Placement B : calculer la somme après 1 an.', B(1), `${nf(V)} × ${nf(1 + t / 100)} = ${nf(rnd(B(1), 2))}`, 'Ajouter le gain de la première année.', { unit: '€' }),
         N('Placement B : calculer la somme après 2 ans.', rnd(B(2), 2), `${nf(rnd(B(1), 2))} × ${nf(1 + t / 100)} = ${nf(rnd(B(2), 2))}`, `Multiplier la somme précédente par ${nf(1 + t / 100)}.`, { unit: '€' }),
         C('Pourquoi le placement B rapporte-t-il davantage la deuxième année ?', 'Le gain est calculé sur une somme plus grande', ['Le pourcentage augmente chaque année', 'La somme de départ est plus grande', 'La banque ajoute une prime'], `La deuxième année, le gain est calculé sur ${nf(rnd(B(1), 2))} €, et non sur ${nf(V)} €.`, 'Chercher sur quelle somme le gain est calculé.')
@@ -212,7 +213,7 @@ export const TERMINALE: Record<string, Activite> = {
       t: 'Un petit pourcentage chaque mois',
       s: `Pour ${c.projet}, on veut placer ${nf(V)} € pendant un an. La banque A propose ${pct(m)} par mois : chaque gain est ajouté à la somme placée. La banque B propose ${pct(A)} en une seule fois, à la fin de l’année.`,
       q: [
-        M('Avancer jusqu’à la fin de l’année dans la banque A.', [S('Mois', 0, 12, 1, 0)], mBarres(2, (x) => [{ t: `Banque A, après ${x} mois`, v: rnd(B(x), 2), u: '€' }, { t: 'Banque B, après un an', v: V * (1 + A / 100), u: '€', c: 2 }], V * 1.35), (x) => x === 12, `La banque A donne ${nf(rnd(B(12), 2))} € et la banque B ${nf(rnd(V * (1 + A / 100), 2))} €.`, 'Une année compte 12 mois.'),
+        M('Avancer jusqu’à la fin de l’année dans la banque A.', [G(S('Mois', 0, 12, 1, 0), 'Un mois de moins', 'Un mois de plus')], objet(etapes({ nom: 'Gain de la banque A, mois', de: 0, a: 12, V: (x) => B(x) - V, u: '€', seuil: { v: (V * A) / 100, t: `Banque B : ${nf((V * A) / 100)} € de gain` } })), (x) => x === 12, `La banque A donne ${nf(rnd(B(12), 2))} € et la banque B ${nf(rnd(V * (1 + A / 100), 2))} €.`, 'Une année compte 12 mois.'),
         N('Banque B : calculer la somme après un an.', rnd(V * (1 + A / 100), 2), `${nf(V)} × ${nf(rnd(1 + A / 100, 4))} = ${nf(rnd(V * (1 + A / 100), 2))}`, `Ajouter ${nf(A)} % de la somme placée.`, { unit: '€' }),
         N('Banque A : calculer la somme après 2 mois. Arrondir au centième si besoin.', rnd(B(2), 2), `${nf(V)} × ${nf(q)}² ${ap(B(2), 2)}`, `Multiplier deux fois par ${nf(q)}.`, { unit: '€', tol: 0.006 }),
         C(`En un an, la banque A multiplie la somme par ${nf(q)}^{12} ≈ ${nf(rnd(q ** 12, 4))}. Quel pourcentage de gain cela représente-t-il ?`, `Environ ${pct(g)}`, [`Exactement ${pct(A)}`, `Environ ${pct(rnd(100 + g, 2))}`, `Environ ${pct(rnd(g / 12, 2))}`], `${nf(rnd(q ** 12, 4))} − 1 = ${nf(rnd(q ** 12 - 1, 4))}, soit ${pct(g)}.`, 'Retirer 1, puis multiplier par 100.')
@@ -225,7 +226,7 @@ export const TERMINALE: Record<string, Activite> = {
       t: 'Le vrai coût d’un emprunt',
       s: `Pour ${c.projet}, ${c.lieu.charAt(0).toLowerCase() + c.lieu.slice(1)} emprunte ${nf(V)} € à ${t} % par an. Chaque année, on rend ${nf(A)} € de la somme empruntée, plus les intérêts calculés sur la somme encore due.`,
       q: [
-        M(`Trouver l'année où les intérêts sont de ${I(n)} €.`, [S('Année', 1, n, 1, 1)], mBarres(2, (x) => [{ t: 'Somme encore due', v: D(x), u: '€' }, { t: 'Intérêts de l’année', v: I(x), u: '€', c: 2 }], V), (x) => x === n, `L'année ${n}, on doit encore ${nf(D(n))} € : ${nf(D(n))} × {${t}|100} = ${I(n)}`, 'Les intérêts diminuent chaque année.'),
+        M(`Trouver l'année où les intérêts sont de ${I(n)} €.`, [G(S('Année', 1, n, 1, 1), 'Année précédente', 'Année suivante')], objet({ ...etapes({ nom: 'Intérêts de l’année', de: 1, a: n, V: I, u: '€' }), b: (x) => `Année ${x}. Somme encore due : <b>${nf(D(x))} €</b><br>Intérêts de l’année : <b>${nf(rnd(I(x), 2))} €</b>` }), (x) => x === n, `L'année ${n}, on doit encore ${nf(D(n))} € : ${nf(D(n))} × {${t}|100} = ${I(n)}`, 'Les intérêts diminuent chaque année.'),
         N('Calculer les intérêts de la première année.', I(1), `${nf(V)} × {${t}|100} = ${I(1)}`, `Calculer ${t} % de la somme empruntée.`, { unit: '€' }),
         N('Calculer la somme totale payée la première année.', A + I(1), `${nf(A)} + ${I(1)} = ${nf(A + I(1))}`, 'Ajouter les intérêts à la somme rendue.', { unit: '€' }),
         N('Calculer le total des intérêts payés jusqu’à la fin.', tot, `${Array.from({ length: n }, (_, k) => nf(I(k + 1))).join(' + ')} = ${nf(tot)}`, 'Additionner les intérêts de toutes les années.', { unit: '€' })
@@ -275,7 +276,7 @@ export const TERMINALE: Record<string, Activite> = {
       t, s,
       f: py(`u = ${a}`, 'n = 1', `while u < ${L}:`, `    u = u * ${q}`, '    n = n + 1', 'print(n)'),
       q: [
-        M(`Trouver le premier ${r} où la valeur atteint au moins ${L}.`, [S(maj(r), 1, n + 1, 1, 1)], mBarres(1, (x) => [{ t: `${maj(r)} ${x}`, v: V(x), u }], V(n + 1), { v: L, t: `${L}` }), (x) => x === n, `${maj(r)} ${n} : ${nf(V(n))} ${u}`, 'Chercher la première valeur qui atteint le seuil.'),
+        M(`Trouver le premier ${r} où la valeur atteint au moins ${L}.`, [G(S(maj(r), 1, n + 1, 1, 1), 'Revenir en arrière', `Avancer d’un ${r}`)], objet(etapes({ nom: maj(r), de: 1, a: n + 1, V, u, seuil: { v: L, t: `${L} ${u}` } })), (x) => x === n, `${maj(r)} ${n} : ${nf(V(n))} ${u}`, 'Chercher la première valeur qui atteint le seuil.'),
         X('Suivre le programme pas à pas.', (h) => [`Au départ : u = ${h(a)} et n = ${h(1)}`, `Après une répétition : u = ${h(V(2))} et n = ${h(2)}`, `Après deux répétitions : u = ${h(V(3))} et n = ${h(3)}`], `On multiplie u par ${q} et on ajoute 1 à n.`, 'Lire les deux lignes décalées.'),
         C('À quel moment le programme arrête-t-il de répéter ?', `Dès que u est supérieur ou égal à ${L}`, [`Dès que n est égal à ${L}`, `Dès que u est inférieur à ${L}`, 'Après une seule répétition'], `Le programme répète tant que u est plus petit que ${L}.`, 'Lire la ligne qui commence par while.'),
         N('Quel nombre le programme affiche-t-il à la fin ?', n, `La valeur ${nf(V(n))} est obtenue au numéro ${n}.`, 'La dernière ligne affiche n.')

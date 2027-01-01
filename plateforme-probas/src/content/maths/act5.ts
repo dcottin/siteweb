@@ -101,7 +101,7 @@ import { PTS } from './film1';
       q: 'La balance fonctionne-t-elle correctement ?',
       av: ['Non, une même masse doit donner un seul prix', 'Oui, un prix peut changer sans raison', 'On ne peut pas savoir'],
       m: {
-        c: 'La balance est réparée. Trouver la masse qui coûte 20 €.',
+        c: 'La balance est réparée : une même masse donne maintenant toujours le même prix. Trouver la masse qui coûte 20 €.',
         s: [['Masse', 0, 7, 0.5, 1, 'kg']],
         h: 150,
         d: (v?: any) => {

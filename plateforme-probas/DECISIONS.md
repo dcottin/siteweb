@@ -99,3 +99,9 @@ Ce fichier consigne les choix faits sans question de cadrage, comme demandé.
 - **Chargement** : les contenus (environ 0,9 Mo compressés) sont téléchargés une fois, après la page de connexion.
 - **Commits** : le fonds commun (migration et assemblage de tous les chapitres) est arrivé avec le commit du Lot 1 ; les commits suivants portent les corrections et les relectures de chaque lot.
 - **Typographie** : le dernier mot d'une phrase, une fraction et des coordonnées restent avec leurs voisins sur téléphone.
+
+## Activités : but, images et manipulations (1er janvier 2027, remarque de Dc)
+- **But annoncé** : chaque section d'activité commence par « Ce que l'on cherche » et se termine, avant le cours, par « Ce que l'on a trouvé » (`src/content/notions/buts.ts`).
+- **Images** : chaque situation de filière a une image légendée qui montre les objets et ce que l'on cherche (`src/content/filieres/vignettes.ts`). Les pictogrammes viennent de Fluent Emoji (Microsoft, licence MIT) et de dessins propres au projet.
+- **Manipulations** : les barres réglées au curseur sont remplacées par des objets à toucher (`src/engine/scenes.ts`) : ajouter un article et voir le prix changer, peser un colis, remplir des doses, avancer jour par jour. Chaque geste existe aussi en bouton, utilisable au clavier.
+- **Graphiques** : les repères et les courbes gardent leur curseur. On peut aussi glisser directement sur la figure.

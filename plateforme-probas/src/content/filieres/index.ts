@@ -2,6 +2,8 @@
  * Inscription des déclinaisons : petits exercices de filière dans les séries, séances d'approfondissement
  * et problèmes métiers. Le tronc commun (filière « commun ») a lui aussi ses situations générales.
  */
+import { vignette } from '../../engine/scenes';
+import { vignetteDe } from './vignettes';
 import { FILIERES, type FiliereId } from '../../data/filieres';
 import { MINI_FILIERE } from '../../engine/series';
 import { ACTIVITES, SEQ, EX, SEQX } from '../../engine/registre';
@@ -29,16 +31,17 @@ const NOTIONS: Record<string, Activite> = { ...SECONDE, ...PREMIERE, ...TERMINAL
 /** Situations d'activité propres à chaque filière, au lycée : une par section. */
 function chargerActivites(f: FiliereId): void {
   const A: (typeof ACTIVITES)[string] = {};
-  const poser = (cle: string, g: Activite, cite: boolean) => {
+  const poser = (cle: string, image: string, g: Activite, cite: boolean) => {
     const b = () => {
       const z = g(METIERS[f], f);
-      return [SIT(soin(z.s), { t: soin(z.t), f: z.f ? () => z.f! : undefined }), ...z.q.map((b) => ({ ...b, q: soigner(b.q), a: b.a.map(soin) }))];
+      const v = vignetteDe(image, f);
+      return [SIT(soin(z.s), { t: soin(z.t), f: () => (v ? vignette(v) : '') + (z.f || '') }), ...z.q.map((b) => ({ ...b, q: soigner(b.q), a: b.a.map(soin) }))];
     };
     A[cle] = { b, cite };
   };
   for (const [cle, seq] of Object.entries(SEQ))
-    if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((id, s) => NOTIONS[id] && !SEQUENCES[`${p.x}:0`] && poser(`${p.x}:${s}`, NOTIONS[id], false)));
-  for (const [cle, g] of Object.entries(SEQUENCES)) poser(cle, g, true);
+    if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((id, s) => NOTIONS[id] && !SEQUENCES[`${p.x}:0`] && poser(`${p.x}:${s}`, id, NOTIONS[id], false)));
+  for (const [cle, g] of Object.entries(SEQUENCES)) poser(cle, cle, g, true);
   ACTIVITES[f] = A;
 }
 

@@ -137,10 +137,29 @@ export function EncadreACompleter({ b, graine, onFini }: { b: BlocCours; graine:
 
 /** Blocs sans réponse attendue. */
 export function BlocFixe({ b }: { b: Bloc }) {
-  if (estTitre(b)) return <h2 className="titre-section">{b.h}</h2>;
+  if (estTitre(b))
+    return (
+      <>
+        <h2 className="titre-section">{b.h}</h2>
+        {b.but && (
+          <div className="but" data-but>
+            <b>Ce que l&apos;on cherche</b>
+            <MathText src={b.but} />
+          </div>
+        )}
+      </>
+    );
   if (estRepere(b))
     return (
-      <h3 className="titre-etape">{b.r === 'ap' ? 'J\u2019applique' : 'Ce que je retiens'}</h3>
+      <>
+        {b.bilan && (
+          <div className="but trouve" data-bilan>
+            <b>Ce que l&apos;on a trouvé</b>
+            <MathText src={b.bilan} />
+          </div>
+        )}
+        <h3 className="titre-etape">{b.r === 'ap' ? 'J\u2019applique' : 'Ce que je retiens'}</h3>
+      </>
     );
   if (estActivite(b))
     return (

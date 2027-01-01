@@ -102,3 +102,6 @@ export interface ActiviteFiliere {
   /** le cours de la section cite la situation commune : retirer ses légendes, figures et animations */
   cite: boolean;
 }
+
+/** Fil des activités : ce que l'on cherche, puis ce que les questions ont montré. Clé : notion ou « série:section ». */
+export const BUTS: Record<string, [string, string]> = {};

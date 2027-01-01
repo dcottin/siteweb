@@ -9,13 +9,15 @@ import { ACT, AP, C as COURS, CF, COURSES, EX as EXV, FI, NO, SC, LX, LXCH } fro
 import { joli } from '../maths/film';
 import { pbOf } from '../maths/problemes';
 import { AN, C, D, EXO, H, N, SIT, X, type Bloc, type BlocQuestion } from '../../engine/blocks';
-import { EX, F, FILMS, NIV, SEQ, SEQX, type MiniGen, type Probleme } from '../../engine/registre';
+import { BUTS, EX, F, FILMS, NIV, SEQ, SEQX, type MiniGen, type Probleme } from '../../engine/registre';
 import { nf, rnd } from '../../engine/format';
 import { avecGraine } from '../../engine/random';
 import type { Manip } from '../../engine/questions';
 import { LEXIQUE } from '../../data/lexique';
 import { acceptable, adapter, propre, tirer } from './formes';
 import { TITRES } from './nouvelles';
+import { TEXTES_BUTS } from './buts';
+import { RICHES } from './manipulations';
 import { PETITS } from './petits';
 import { BREVET, CLASSES, PARCOURS, type Classe, type PlanChapitre } from './parcours';
 import PLANS_ from './plans.json';
@@ -50,14 +52,16 @@ const manipDe = (M: any): Manip => ({
   d: M.d,
   b: M.b && ((...v: number[]) => jo(M.b(...v)))
 });
+/** figure du fonds remplacée par des objets à manipuler, quand elle existe (mêmes réglages, même réponse) */
+const enrichir = (m: Manip, id?: string): Manip => (id && RICHES[id] ? RICHES[id](m) : m);
 /** première position de la figure qui convient */
 function cherche(M: any): number[] {
   const v = (c: any): number[] => Array.from({ length: Math.round((c[2] - c[1]) / c[3]) + 1 }, (_, k) => rnd(c[1] + k * c[3], 4));
   for (const x of v(M.s[0])) for (const y of M.s[1] ? v(M.s[1]) : [0]) if (M.ok(x, y)) return M.s[1] ? [x, y] : [x];
   return M.s.map((c: any) => c[4]);
 }
-export const manipuler = (M: any): BlocQuestion => ({
-  q: { q: jo(M.c), kind: 'manip', m: manipDe(M), ok: M.ok, a: cherche(M), non: jo(M.non), expl: jo(M.oui) },
+export const manipuler = (M: any, id?: string): BlocQuestion => ({
+  q: { q: jo(M.c), kind: 'manip', m: enrichir(manipDe(M), id), ok: M.ok, a: cherche(M), non: jo(M.non), expl: jo(M.oui) },
   a: []
 });
 
@@ -105,7 +109,7 @@ function tableau(id: string): BlocQuestion[] {
     (c) => [`<div class="tw"><table class="qt"><tr><th>${jo(l1)}</th>${V.map((v) => `<td>${nf(v[0])}</td>`).join('')}</tr><tr><th>${jo(l2)}</th>${V.map((v, k) => `<td>${k ? c(v[1]) : nf(v[1])}</td>`).join('')}</tr></table></div>`],
     V.map((v) => `${nf(v[0])} → ${nf(v[1])}`).join(' ; '),
     'Placer le curseur sur chaque valeur de la première ligne, puis lire la figure.',
-    { manip: manipDe(M) }
+    { manip: enrichir(manipDe(M), id) }
   );
   return [t, ...(new Set(rep).size >= 3 ? [C(jo(qu), jo(rep[0]), rep.slice(1).map(jo), jo(rep[0]) + '.', 'Comparer les colonnes du tableau deux à deux.')] : [])];
 }
@@ -116,7 +120,7 @@ function section(id: string, classe: string, n: number, part: number): Bloc[] {
     c = COURS[id],
     t = titreNotion(id, classe);
   const B: Bloc[] = [H(`${n}. ${t}`), SIT(jo(A.s), { t: jo(A.t), f: () => (A.im ? dessin(A.ih || A.m.h, A.im(), 'La situation') : '') })];
-  B.push(manipuler(A.m), ...etapes(A.e.map((e: any) => ({ ...e, l: jo(e.l), q: jo(e.q), h: jo(e.h), a: Array.isArray(e.a) ? e.a.map(jo) : e.a }))));
+  B.push(manipuler(A.m, id), ...etapes(A.e.map((e: any) => ({ ...e, l: jo(e.l), q: jo(e.q), h: jo(e.h), a: Array.isArray(e.a) ? e.a.map(jo) : e.a }))));
   if (part < 3 && new Set(A.av).size >= 3) B.push(C(jo(A.q), jo(A.av[0]), A.av.slice(1).map(jo), jo(A.c || A.av[0]), 'Relire les réponses précédentes.'));
   if (part === 1) B.push(...tableau(id));
   if (FI[id]) B.push(AN(`film:${id}`));
@@ -292,6 +296,7 @@ function assemblerBrevet(): void {
 }
 
 export function chargerNotions(): void {
+  Object.assign(BUTS, TEXTES_BUTS);
   Object.keys(FI).filter((id) => FI[id]).forEach((id) => (FILMS[id] = { titre: titreNotion(id), film: () => { const F = FI[id](); return { ...F, s: F.s.map(([a, b, ...r]: [string, string]) => [a && jo(a), jo(b), ...r]) } as typeof F; } }));
   (Object.keys(PARCOURS) as Classe[]).forEach((classe) => {
     PARCOURS[classe].forEach((ch, rang) => {

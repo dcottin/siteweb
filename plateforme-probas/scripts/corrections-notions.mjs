@@ -7,6 +7,7 @@ export const CORRECTIONS = {
     "row(`S = ${z.a} × {1 − ${z.q}^{${z.n}}|1 − ${z.q}} = ${z.a} × ${f.fr(1 - z.q ** z.n, 1 - z.q)}`, `S = ${f(z.S)}`)"
   ]],
   // nom de l'axe vertical écrit à droite de la flèche, sans la recouvrir
+  act5: [['La balance est réparée. Trouver la masse qui coûte 20 €.', 'La balance est réparée : une même masse donne maintenant toujours le même prix. Trouver la masse qui coûte 20 €.']],
   film: [['tt(ay + 14, Y(y1) - 4, yn, K[0], 13)', "tt(ay + 11, Y(y1) - 4, yn, K[0], 13, 1, 'start')"]],
   // patron réduit pour ne pas toucher les graduations
   vis3: [['return patron(v) + r.g', 'return `<g transform="translate(-6 14) scale(.86)">${patron(v)}</g>` + r.g']],
@@ -23,7 +24,7 @@ export const CORRECTIONS = {
   vis5: [["t: 'Tourner une carte'", "t: 'Tourner un motif'"], ["Sur une carte à jouer, la figure du haut se retrouve en bas, à l\\'envers. Ainsi, la carte se lit dans les deux sens.", "Sur une étiquette, le motif du haut se retrouve en bas, à l\\'envers. Ainsi, l\\'étiquette se lit dans les deux sens."]],
   // rédaction
   nomi6: [['Une calculatrice affiche', 'Le ticket de caisse affiche']],
-  vis1: [['Sur la calculatrice, (−3)^{2} = §', '(−3)^{2} = §']],
+  vis1: [['À partir de 7 séances, la barre bleue est plus courte.', 'À partir de 7 séances, la carte est moins chère.'], ['Sur la calculatrice, (−3)^{2} = §', '(−3)^{2} = §']],
   vis7: [['On garde la valeur de π dans la calculatrice et', 'On garde la valeur exacte de π et']],
   exos: [["ok ? 'Oui' : 'Non', ['Oui', 'Non'], `${nf(L)}", "`${ok ? 'Oui, il reste' : 'Non, il manque'} ${nf(rnd(Math.abs(L - c), 2))} m`, [`${ok ? 'Non, il manque' : 'Oui, il reste'} ${nf(rnd(Math.abs(L - c), 2))} m`, `Oui, il reste ${nf(L)} m`], `${nf(L)}"]],
   // aucun nombre négatif en 6e : l'opération contraire est écrite en mots

@@ -54,3 +54,6 @@ Playwright utilise `/usr/bin/google-chrome` s'il existe, sinon `CHROME_PATH`, si
 Le moteur, les pages, l'activation, l'exerciseur et les DM le prennent en charge sans autre modification.
 
 Choix et justifications : [DECISIONS.md](DECISIONS.md). Mise en ligne : [DEPLOIEMENT.md](DEPLOIEMENT.md).
+
+## Pictogrammes
+`src/engine/icones.ts` contient des pictogrammes de Fluent Emoji, © Microsoft Corporation, licence MIT (https://github.com/microsoft/fluentui-emoji). Ceux de `src/engine/icones-metier.ts` sont propres au projet.

@@ -21,7 +21,7 @@ function Deroule({ c, k }: { c: CtxSequence; k: number }) {
   const fini = pos >= total;
   return (
     <Flux
-      key={graine}
+      key={`${graine} ${a.filiere}`}
       blocs={blocs}
       graine={graine}
       pos={pos}

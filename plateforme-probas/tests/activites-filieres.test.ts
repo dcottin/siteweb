@@ -1,7 +1,9 @@
 /** Activités de filière : figures à régler (réponse atteignable, jamais déjà en place, meilleur réglage réel). */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { inscrireContenus } from '../src/content/tout';
-import { ACTIVITES } from '../src/engine/registre';
+import { ACTIVITES, BUTS, SEQ } from '../src/engine/registre';
+import { blocsActivite } from '../src/engine/sequence';
+import { estTitre } from '../src/engine/blocks';
 import { avecGraine } from '../src/engine/random';
 import type { QManip } from '../src/engine/questions';
 import { visible, toHtml } from '../src/engine/mathText';
@@ -54,5 +56,24 @@ describe('activités de filière', () => {
       expect(new Set(Q).size, cle).toBe(Q.length);
       expect(Q.length, cle).toBeGreaterThanOrEqual(2);
     });
+  });
+  it('une image pour chaque situation', () => {
+    const sans: string[] = [];
+    pour((cle, B) => {
+      const f = (B[0] as unknown as { f?: () => string }).f?.() || '';
+      if (!f.includes('class="fig vignette"')) sans.push(cle);
+    });
+    expect(sans).toEqual([]);
+  });
+  it('chaque section de chaque chapitre annonce ce que l’on cherche, puis ce que l’on a trouvé', () => {
+    const sans: string[] = [];
+    for (const [cle, seq] of Object.entries(SEQ))
+      seq.parties.forEach((_, k) => {
+        const B = blocsActivite(seq, k, 'a') as { but?: string; bilan?: string; titre?: string }[];
+        const buts = B.filter((b) => b.but).length, bilans = B.filter((b) => b.bilan).length, n = B.filter((b) => 'b' in b || estTitre(b as never)).length;
+        if (!buts || buts !== bilans || buts !== B.filter((b) => estTitre(b as never)).length) sans.push(`${cle} ${k} : ${buts} ${bilans} ${n}`);
+      });
+    expect(sans).toEqual([]);
+    for (const [cle, t] of Object.entries(BUTS)) expect(t.join(' '), cle).not.toMatch(/\b(tu|ton|tes)\b|calculatrice|÷/i);
   });
 });

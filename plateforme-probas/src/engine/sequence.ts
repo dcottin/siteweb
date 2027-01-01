@@ -2,7 +2,7 @@
 import { avecGraine, shuffle } from './random';
 import { ordonne, numerote, estAnimation, estCours, estExemple, estQuestion, estRepere, estTitre, type Bloc, type BlocCours, type BlocQuestion } from './blocks';
 import { cleQuestion } from './questions';
-import { ACTIVITES, type SequenceDef } from './registre';
+import { ACTIVITES, BUTS, type SequenceDef } from './registre';
 
 /** Note sur 20 strictement supérieure au seuil (15) pour ouvrir la séquence. */
 export const prerequisAcquis = (note: number, seq: SequenceDef): boolean => note > seq.seuil;
@@ -60,9 +60,20 @@ function decliner(B: Bloc[], serie: string, filiere: string): Bloc[] {
   });
 }
 
+/** Annonce ce que l'on cherche sous le titre de chaque section, et ce qui a été trouvé avant le cours. */
+function guider(B: Bloc[], p: SequenceDef['parties'][number]): Bloc[] {
+  let s = -1;
+  return B.map((b) => {
+    if (estTitre(b)) s++;
+    const z = BUTS[`${p.x}:${s}`] || (/^s[sq]/.test(p.x) ? undefined : BUTS[p.ids[s]]);
+    if (!z) return b;
+    return estTitre(b) ? { ...b, but: z[0] } : estRepere(b) && b.r === 'cours' ? { ...b, bilan: z[1] } : b;
+  });
+}
+
 /** Blocs d'une activité (rangés, numérotés), reproductibles par graine, avec les situations de la filière. */
 export const blocsActivite = (seq: SequenceDef, k: number, graine: string, filiere = 'commun'): Bloc[] =>
-  avecGraine(graine, () => numerote(decliner(ordonne(seq.parties[k].b()), seq.parties[k].x, filiere), seq.parties[k].e0));
+  avecGraine(graine, () => numerote(guider(decliner(ordonne(seq.parties[k].b()), seq.parties[k].x, filiere), seq.parties[k]), seq.parties[k].e0));
 
 /** Blocs d'un rappel guidé. */
 export const blocsRappel = (seq: SequenceDef, k: number, graine: string): Bloc[] => avecGraine(graine, () => seq.rappels[k].b());

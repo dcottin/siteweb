@@ -48,3 +48,23 @@ test('cours à compléter : aucun champ ne sort de l’encadré', async ({ page 
     expect(sorties).toBe(0);
   }
 });
+
+test('figure à manipuler : toucher les objets change le prix, et le but de l’activité est annoncé', async ({ page }) => {
+  await connecter(page, 'Professeur');
+  await page.goto('/#/sequence/seconde-k2/activite/0');
+  await page.getByLabel(/^Filière/).selectOption('commerce');
+  await expect(page.locator('[data-but]').first()).toBeVisible();
+  await expect(page.locator('svg.vignette:visible').first()).toBeVisible();
+  const scene = page.locator('.reglable .scene').first(), prix = () => scene.innerText();
+  const vide = await prix();
+  await scene.locator('[data-r="0:+1"]').first().click();
+  await scene.locator('[data-r="0:+1"]').first().click();
+  const deux = await prix();
+  expect(deux).not.toBe(vide);
+  await expect(scene.locator('[data-r="0:-1"]')).toHaveCount(2);
+  await scene.locator('[data-r="0:-1"]').first().click();
+  await expect(scene.locator('[data-r="0:-1"]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Augmenter : Articles' }).click();
+  expect(await prix()).toBe(deux);
+  await sansDebordement(page);
+});

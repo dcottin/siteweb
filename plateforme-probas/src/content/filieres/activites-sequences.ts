@@ -10,8 +10,9 @@ import type { FiliereId } from '../../data/filieres';
 import { arbD, arbP, croise } from '../probas/outils';
 import { CONTEXTES } from './contextes';
 import type { Metier } from './metiers';
+import { etapes, lotObjets } from '../../engine/scenes';
 import { C, N, X, enU, maj, signe } from './outils';
-import { ech, fig, M, mBarres, par, plan, S, tab, trait, type Activite } from './figures';
+import { ech, fig, M, G, objet, par, plan, S, tab, trait, type Activite } from './figures';
 
 const v4 = (v: number) => rnd(v, 4);
 const que = (s: string) => (/^[aeiouyéèêh]/i.test(s) ? `qu’${s}` : `que ${s}`);
@@ -144,7 +145,7 @@ export const SEQUENCES: Record<string, Activite> = {
       t: 'Une progression régulière',
       s: `${z.phrase} On note u~n ${z.r.nom}${enU(z.uni)} au numéro _n.`,
       q: [
-        M(`Trouver le numéro qui donne ${z.V(6)}.`, [S(maj(z.rang), 1, 8, 1, 1)], mBarres(1, (x) => [{ t: `${maj(z.rang)} ${x}`, v: z.V(x), u: z.uni }], z.V(8), { v: z.V(6), t: `${z.V(6)}` }), (x) => x === 6, `On a ajouté 5 fois ${z.d} : ${z.u} + 5 × ${z.d} = ${z.V(6)}`, 'La valeur affichée n’est pas la bonne.'),
+        M(`Trouver le numéro qui donne ${z.V(6)}.`, [G(S(maj(z.rang), 1, 8, 1, 1), 'Revenir en arrière', `Avancer d’${z.r.le === 'la' ? 'une' : 'un'} ${z.rang}`)], objet(etapes({ nom: maj(z.rang), de: 1, a: 8, V: z.V, u: z.uni, seuil: { v: z.V(6), t: `${z.V(6)} ${z.uni}` } })), (x) => x === 6, `On a ajouté 5 fois ${z.d} : ${z.u} + 5 × ${z.d} = ${z.V(6)}`, 'La valeur affichée n’est pas la bonne.'),
         X('Calculer les trois valeurs suivantes.', (h) => [`u~1 = ${z.u}`, `u~2 = ${h(z.V(2))}`, `u~3 = ${h(z.V(3))}`, `u~4 = ${h(z.V(4))}`], `On ajoute ${z.d} à chaque fois.`, 'Partir de la première valeur.'),
         N('De combien la valeur augmente-t-elle entre les numéros 8 et 9 ?', z.d, 'L’augmentation est la même à chaque étape.', 'Il n’est pas nécessaire de calculer les deux valeurs.'),
         C('Comment écrire la règle avec les notations des suites ?', `u~[_n + 1] = u~n + ${z.d}`, [`u~[_n + 1] = u~n + ${z.u}`, `u~n = u~[_n + 1] + ${z.d}`, `u~[_n + 1] = ${z.d} × u~n`], `Pour obtenir le terme suivant, on ajoute ${z.d}.`, 'Le terme qui suit u~n est u~[_n + 1].')
@@ -182,7 +183,7 @@ export const SEQUENCES: Record<string, Activite> = {
       t: 'Prévoir quand agir',
       s: `${z.phrase} Une décision sera prise dès que la valeur dépassera ${L}.`,
       q: [
-        M(`Trouver le premier numéro pour lequel la valeur dépasse ${L}.`, [S(maj(z.rang), 1, 12, 1, 1)], mBarres(1, (x) => [{ t: `${maj(z.rang)} ${x}`, v: z.V(x), u: z.uni }], z.V(12), { v: L, t: `${L}` }), (x) => x === 10, `u~9 = ${z.V(9)} et u~10 = ${z.V(10)}`, 'Chercher la première valeur qui dépasse le repère.'),
+        M(`Trouver le premier numéro pour lequel la valeur dépasse ${L}.`, [G(S(maj(z.rang), 1, 12, 1, 1), 'Revenir en arrière', `Avancer d’${z.r.le === 'la' ? 'une' : 'un'} ${z.rang}`)], objet(etapes({ nom: maj(z.rang), de: 1, a: 12, V: z.V, u: z.uni, seuil: { v: L, t: `${L} ${z.uni}` } })), (x) => x === 10, `u~9 = ${z.V(9)} et u~10 = ${z.V(10)}`, 'Chercher la première colonne plus haute que la ligne en pointillés.'),
         X(`Retrouver ce résultat en résolvant l'équation ${z.u} + (_x − 1) × ${z.d} = ${L}. Arrondir au centième si besoin.`, (h) => [`(_x − 1) × ${z.d} = ${h(L - z.u)}`, `_x ${Math.abs(sol - rnd(sol, 2)) < 1e-9 ? '=' : '≈'} ${h(rnd(sol, 2), { tol: 0.011 })}`], `${L} − ${z.u} = ${L - z.u}, puis _x = 1 + {${L - z.u}|${z.d}} ${Math.abs(sol - rnd(sol, 2)) < 1e-9 ? '=' : '≈'} ${nf(rnd(sol, 2))}`, `Soustraire ${z.u}, puis diviser par ${z.d} et ajouter 1.`),
         C('Comment utiliser cette solution, qui n’est pas un nombre entier ?', 'Prendre le premier nombre entier plus grand', ['Prendre le nombre entier plus petit', 'Garder le nombre décimal', 'Multiplier la solution par 2'], `Au numéro 9, la valeur est ${z.V(9)} : c'est encore trop peu. Au numéro 10, elle est ${z.V(10)}.`, 'Un numéro est toujours un nombre entier.')
       ]
@@ -208,7 +209,7 @@ export const SEQUENCES: Record<string, Activite> = {
       s: `${z.phrase} On étudie les 10 premières valeurs.`,
       q: [
         Y('Relier chaque demande au calcul qui permet d’y répondre.', [[`La valeur au numéro 10 seulement`, `${z.u} + 9 × ${z.d}`], ['Le total des 10 premières valeurs', `{10 × (${z.u} + ${z.V(10)})|2}`], ['L’écart entre les numéros 1 et 10', `9 × ${z.d}`]], `La valeur au numéro 10 est ${z.V(10)}. Le total est ${nf(5 * (z.u + z.V(10)))}. L'écart est ${9 * z.d}.`, 'Chercher si la demande porte sur un seul numéro ou sur plusieurs.'),
-        M(`Trouver à partir de quel numéro le total depuis le début atteint ${som([1, 2, 3, 4, 5].map(z.V))}.`, [S(maj(z.rang), 1, 7, 1, 1)], mBarres(2, (x) => [{ t: `${maj(z.rang)} ${x} seulement`, v: z.V(x), u: z.uni }, { t: 'Total depuis le début', v: som(Array.from({ length: x }, (_, k) => z.V(k + 1))), u: z.uni, c: 2 }], som([1, 2, 3, 4, 5, 6, 7].map(z.V)), { v: som([1, 2, 3, 4, 5].map(z.V)), t: `${som([1, 2, 3, 4, 5].map(z.V))}` }), (x) => x === 5, `${[1, 2, 3, 4, 5].map(z.V).join(' + ')} = ${som([1, 2, 3, 4, 5].map(z.V))}`, 'La barre du total ne s’arrête pas au repère.')
+        M(`Trouver à partir de quel numéro le total depuis le début atteint ${som([1, 2, 3, 4, 5].map(z.V))}.`, [G(S(maj(z.rang), 1, 7, 1, 1), 'Revenir en arrière', `Avancer d’${z.r.le === 'la' ? 'une' : 'un'} ${z.rang}`)], objet(etapes({ nom: maj(z.rang), de: 1, a: 7, V: z.V, u: z.uni, cumul: true, seuil: { v: som([1, 2, 3, 4, 5].map(z.V)), t: '' } })), (x) => x === 5, `${[1, 2, 3, 4, 5].map(z.V).join(' + ')} = ${som([1, 2, 3, 4, 5].map(z.V))}`, 'Le total affiché n’est pas le bon.')
       ]
     };
   },
@@ -233,7 +234,7 @@ export const SEQUENCES: Record<string, Activite> = {
       q: [
         C('Quelle catégorie a le plus de chances de sortir ?', maj(L.noms[i]), [...L.noms.filter((_, k) => k !== i).map(maj), 'Les trois catégories ont la même chance'], `Il y a ${a} ${L.noms[0]}, ${b} ${L.noms[1]} et ${z} ${L.noms[2]}.`, 'Comparer le nombre d’objets de chaque catégorie.'),
         X(`Mesurer les chances d'obtenir ${/^bacs/.test(L.noms[0]) ? "l'un" : "l'une"} des ${L.noms[0]}.`, (h) => [`${L.noms[0].charAt(0).toUpperCase() + L.noms[0].slice(1)} : ${h(a)} sur ${h(n)}`, `{${a}|${n}} = ${h(v4(a / n))}`], `{${a}|${n}} = ${nf(a / n)}, soit ${nf(v4(a / n) * 100)} %`, 'Diviser le nombre d’objets qui conviennent par le nombre total.'),
-        M(`Sans changer le total de ${n}, régler le nombre de ${L.noms[0]} pour avoir ${w === n / 2 ? '1 chance sur 2' : '1 chance sur 5'} d'en obtenir une.`, [S('Nombre', 0, n, 1, a)], mBarres(1, (x) => [{ t: 'Objets qui conviennent', v: x, u: `sur ${n}` }], n), (x) => x === w, `{${w}|${n}} = ${nf(w / n)}`, w === n / 2 ? 'Chercher la moitié du total.' : 'Chercher un cinquième du total.')
+        M(`Sans changer le total de ${n}, régler le nombre de ${L.noms[0]} pour avoir ${w === n / 2 ? '1 chance sur 2' : '1 chance sur 5'} d'en obtenir une.`, [G(S('Objets colorés', 0, n, 1, a), 'En retirer un', 'En ajouter un')], objet(lotObjets(n)), (x) => x === w, `{${w}|${n}} = ${nf(w / n)}`, w === n / 2 ? 'Chercher la moitié du total.' : 'Chercher un cinquième du total.')
       ]
     };
   },

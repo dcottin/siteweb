@@ -19,7 +19,7 @@ export const LIBELLE_ENCADRE: Record<TypeEncadre, string> = {
 type Figure = string | { html: string };
 export type FigureFn = () => Figure;
 
-export interface BlocTitre { h: string; sous?: string; k?: number }
+export interface BlocTitre { h: string; sous?: string; k?: number; but?: string }
 export interface BlocActivite { act: string; l?: string }
 export interface BlocSituation { s: string; t?: string; f?: FigureFn }
 export interface BlocExemple { ex: string; l: string; f?: FigureFn; an_?: string; no?: number }
@@ -34,7 +34,7 @@ export interface BlocCours {
   p?: string;
   f?: FigureFn;
 }
-export interface BlocRepere { r: 'cours' | 'ap' }
+export interface BlocRepere { r: 'cours' | 'ap'; bilan?: string }
 
 export type Bloc = BlocTitre | BlocActivite | BlocSituation | BlocExemple | BlocAnimation | BlocQuestion | BlocCours | BlocRepere;
 

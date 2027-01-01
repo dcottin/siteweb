@@ -25,23 +25,18 @@ export const S = (nom: string, min: number, max: number, pas: number, depart: nu
 const valeurs = (c: Curseur) => Array.from({ length: Math.round((c.max - c.min) / c.pas) + 1 }, (_, k) => rnd(c.min + k * c.pas, 6));
 
 /** Question « régler la figure ». */
-export function M(q: string, s: Curseur[], m: { h: number; d: (...v: number[]) => string; b?: (...v: number[]) => string }, ok: (...v: number[]) => boolean, oui: string, non: string): BlocQuestion {
+export function M(q: string, s: Curseur[], m: Pick<Manip, 'h' | 'd' | 'b' | 'objets'>, ok: (...v: number[]) => boolean, oui: string, non: string): BlocQuestion {
   let a: number[] = s.map((c) => c.depart);
   boucle: for (const x of valeurs(s[0])) for (const y of s[1] ? valeurs(s[1]) : [0]) if (ok(x, y)) { a = s[1] ? [x, y] : [x]; break boucle; }
   return { q: { q, kind: 'manip', m: { ...m, s }, ok, a, non, expl: oui }, a: [] };
 }
 
-/** Barres horizontales, avec une valeur à atteindre en pointillés. */
-export const barres = (L: { t: string; v: number; u: string; c?: number }[], max: number, cible?: { v: number; t: string }): { h: number; svg: string } => {
-  const X = (v: number) => 14 + (Math.max(0, Math.min(v, max)) / max) * 300, h = 26 + L.length * 56;
-  const noms = L.map((l, i) => tt(14, 36 + i * 56, `${l.t} : ${nf(rnd(l.v, 2))}${l.u ? ' ' + l.u : ''}`, K[0], 14, 1, 'start')).join('');
-  const traits = L.map((l, i) => rc(14, 43 + i * 56, X(l.v) - 14, 24, K[l.c ?? ((i % 3) + 1)], 0.85)).join('');
-  const but = cible ? ln(X(cible.v), 20, X(cible.v), h - 4, K[2], 2.5, '6 5') + tt(Math.max(40, Math.min(300, X(cible.v))), 14, cible.t, K[2], 13) : '';
-  // les textes passent devant le repère, avec un contour blanc
-  return { h, svg: `${traits}${but}<g style="paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round">${noms}</g>` };
-};
-/** la même chose, pour un curseur */
-export const mBarres = (n: number, L: (...v: number[]) => { t: string; v: number; u: string; c?: number }[], max: number, cible?: { v: number; t: string }) => ({ h: 26 + n * 56, d: (...v: number[]) => barres(L(...v), max, cible).svg });
+/** réglage commandé par deux boutons qui disent ce que l'on fait : « Retirer un article », « Ajouter un article » */
+export const G = (c: Curseur, moins: string, plus: string, pas?: number[]): Curseur => ({ ...c, g: { moins, plus, pas } });
+/** figure faite d'objets à toucher (voir engine/scenes.ts) */
+export const objet = (m: Pick<Manip, 'h' | 'd' | 'b'>) => ({ ...m, objets: true });
+/** « heures » → « une heure » */
+export const un = (pluriel: string): string => (pluriel === 'heures' ? 'une ' : 'un ') + pluriel.replace(/s$/, '');
 
 export interface Cadre { x0?: number; x1: number; y0?: number; y1: number; px: number; py: number; xn: string; yn: string; h?: number }
 /** Repère gradué : `corps` reçoit les fonctions de placement. */
@@ -70,6 +65,6 @@ export const bande = (y: number, n: number, k: number, c = 1, h = 34): string =>
 export const fig = (o: Cadre, corps: Parameters<typeof plan>[1], l?: string): string => fg(o.h ?? 210, plan(o, corps), l);
 /** tableau couché, colonnes de même largeur */
 export const tab = (L: [string, (string | number)[]][]): string =>
-  `<div class="tw"><table class="qt">${L.map(([t, v]) => `<tr><th>${t}</th>${v.map((z) => `<td>${typeof z === 'number' ? nf(z) : z}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  `<div class="tw"><table class="qt">${L.map(([t, v]) => `<tr><th>${t.replace(/_([a-z])/g, '<i class="v">$1</i>')}</th>${v.map((z) => `<td>${typeof z === 'number' ? nf(z) : z}</td>`).join('')}</tr>`).join('')}</table></div>`;
 /** « Une intervention de maintenance coûte 40 € de déplacement, puis 45 € par heure de travail. » */
 export const tarif = (c: Metier, f: number, v: number): string => `${c.service.un} coûte ${f} € ${c.service.fixe}, puis ${v} € ${c.service.par}.`;

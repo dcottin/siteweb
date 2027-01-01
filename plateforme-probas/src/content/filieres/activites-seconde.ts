@@ -8,20 +8,22 @@ import { nf, rnd } from '../../engine/format';
 import { ci, fle, K, CL, ln, rc, tt } from '../../engine/svg';
 import { py } from '../notions/nouvelles';
 import { C, N, X, enU, eur, maj } from './outils';
-import { bande, brisee, ech, fig, lecture, M, mBarres, par, plan, S, tab, tarif, trait, type Activite } from './figures';
+import { bande, brisee, ech, fig, lecture, G, M, objet, par, plan, S, tab, tarif, trait, un, type Activite } from './figures';
 import { origine } from './origine';
+import { ARTICLES, UNITES } from './vignettes';
+import { balance, doses, equilibre, etapes, etiquette, groupes, panier } from '../../engine/scenes';
 
 const art = (n: number, des: string) => `${n} ${des}`;
 
 export const SECONDE: Record<string, Activite> = {
   /* ---------- automatismes ---------- */
-  priorites: (c) => {
+  priorites: (c, f) => {
     const p = R(...c.b.prix), l = R(5, 12), n = R(4, 7), T = l + n * p;
     return {
       t: 'Deux résultats pour une même commande',
       s: `${c.lieu} commande ${art(n, c.b.des)} à ${p} € pièce. La livraison coûte ${l} €. Pour calculer ${l} + ${n} × ${p}, deux personnes ne trouvent pas le même résultat.`,
       q: [
-        M(`Régler le nombre d'articles pour payer exactement ${T} €, livraison comprise.`, [S('Articles', 0, 10, 1, 1)], mBarres(2, (x) => [{ t: 'Livraison', v: l, u: '€', c: 2 }, { t: `Total avec ${x} article${x > 1 ? 's' : ''}`, v: l + x * p, u: '€' }], l + 10 * p, { v: T, t: `${T} €` }), (x) => x === n, `La livraison est payée une seule fois : ${l} + ${n} × ${p} = ${T}.`, `Le total n'est pas égal à ${T} €.`),
+        M(`Régler le nombre d'articles pour payer exactement ${T} €, livraison comprise.`, [G(S('Articles', 0, 10, 1, 0), 'Retirer un article', 'Ajouter un article')], objet(panier({ ic: ARTICLES[f].b[0], prix: () => `${p} €`, max: 10, lignes: (x) => [`Livraison : ${l} €`, `${x} article${x > 1 ? 's' : ''} à ${p} €`], caisses: [{ t: 'Total', v: (x) => l + x * p }] })), (x) => x === n, `La livraison est payée une seule fois : ${l} + ${n} × ${p} = ${T}.`, `Le total n'est pas égal à ${T} €.`),
         N(`Calculer le prix des ${n} ${c.b.des}, sans la livraison.`, n * p, `${n} × ${p} = ${n * p}`, 'Multiplier le prix d’un article par le nombre d’articles.', { unit: '€' }),
         N('Calculer le montant total à payer.', T, `${l} + ${n * p} = ${T}`, 'Ajouter la livraison au prix des articles.', { unit: '€' }),
         C(`Une personne commence par calculer ${l} + ${n}. D'où vient son erreur ?`, 'Elle ajoute des euros et un nombre d’articles', ['Elle oublie la livraison', 'Elle compte deux fois la livraison', 'Elle multiplie les mauvais nombres entre eux'], `${l} est un prix et ${n} est un nombre d'articles. Il faut calculer le prix des articles en premier.`, 'Chercher ce que représente chacun des deux nombres.')
@@ -111,7 +113,7 @@ export const SECONDE: Record<string, Activite> = {
     return {
       t, s,
       q: [
-        M(`Trouver la première étape qui dépasse ${seuil} ${u}.`, [S('Étape', 1, n + 2, 1, 1)], mBarres(1, (x) => [{ t: `Étape ${x}`, v: k ** x, u }], k ** (n + 1), { v: seuil, t: `${seuil}` }), (x) => x === n, `À l'étape ${n}, on obtient ${nf(k ** n)} ${u}.`, 'Chercher l’étape où la barre dépasse le repère pour la première fois.'),
+        M(`Trouver la première étape qui dépasse ${seuil} ${u}.`, [G(S('Étape', 1, n + 2, 1, 1), 'Étape précédente', 'Étape suivante')], objet(etapes({ nom: 'Étape', de: 1, a: n + 2, V: (x) => k ** x, u, seuil: { v: seuil, t: `${seuil} ${u}` } })), (x) => x === n, `À l'étape ${n}, on obtient ${nf(k ** n)} ${u}.`, 'Avancer jusqu’à la première colonne plus haute que la ligne en pointillés.'),
         X(`Calculer le nombre de ${u} à l'étape 3.`, (g) => [`${k} × ${k} × ${k} = ${g(k ** 3)}`], `${k} × ${k} = ${k * k}, puis ${k * k} × ${k} = ${k ** 3}`, `On multiplie par ${k} à chaque étape.`),
         N(`Pour écrire le calcul de l'étape ${n}, combien de fois faut-il écrire le nombre ${k} ?`, n, `On multiplie par ${k} à chacune des ${n} étapes.`, 'Comparer avec l’étape 3.'),
         C(`Une personne calcule 3 × ${k} pour l'étape 3. Quelle est son erreur ?`, `Elle ajoute ${k} à chaque étape au lieu de multiplier par ${k}`, [`Elle multiplie par ${k} une fois de trop`, 'Elle oublie la première étape', `Elle divise par ${k} à chaque étape`], `3 × ${k} = ${k} + ${k} + ${k} = ${3 * k}, alors que ${k} × ${k} × ${k} = ${k ** 3}.`, `Écrire 3 × ${k} sous la forme d'une somme.`)
@@ -125,7 +127,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Garder les mêmes quantités par unité',
       s: `${r.verbe} ${a} ${r.X}, il faut ${nf(rnd(k * a, 2))} ${rnd(k * a, 2) < 2 ? r.Y.replace('kilogrammes', 'kilogramme') : r.Y}. Une nouvelle demande porte sur ${b} ${r.X}.`,
       q: [
-        M(`Régler la quantité de matière pour ${b} ${r.X}, avec le même besoin par unité.`, [S('Quantité', 0, mx, rnd(k * 5, 4), 0, r.u)], mBarres(2, (x) => [{ t: `Pour ${a}`, v: k * a, u: r.u }, { t: `Pour ${b}`, v: x, u: r.u, c: 2 }], mx), (x) => Math.abs(x - k * b) < 1e-6, `Pour ${b} ${r.X}, il faut ${nf(rnd(k * b, 2))} ${r.Y}.`, `Comparer ${b} et ${a}, puis comparer les deux barres.`),
+        M(`Régler la quantité de matière pour ${b} ${r.X}, avec le même besoin par unité.`, [G(S('Quantité', 0, mx, rnd(k * 5, 4), 0, r.u), 'En enlever', 'En ajouter')], objet(doses({ a, qa: rnd(k * a, 4), b, u: r.u, X: r.X })), (x) => Math.abs(x - k * b) < 1e-6, `Pour ${b} ${r.X}, il faut ${nf(rnd(k * b, 2))} ${r.Y}.`, `Comparer ${b} et ${a}, puis comparer le niveau des cases avec celui du modèle.`),
         N(`Calculer la quantité nécessaire pour une seule unité.`, k, `{${nf(rnd(k * a, 2))}|${a}} = ${nf(k)}`, `Partager la quantité entre les ${a} unités.`, { unit: r.u }),
         N(`Calculer la quantité nécessaire pour ${d} unités.`, rnd(k * d, 4), `${d} × ${nf(k)} = ${nf(rnd(k * d, 4))}`, 'Utiliser la quantité nécessaire pour une unité.', { unit: r.u }),
         C('Comment passe-t-on toujours du nombre d’unités à la quantité de matière ?', `En multipliant par ${nf(k)}`, [`En ajoutant ${nf(rnd(k * a - a, 2)).replace('-', '−')}`, `En multipliant par ${a}`, `En divisant par ${nf(k)}`], `${a} × ${nf(k)} = ${nf(rnd(k * a, 2))} et ${b} × ${nf(k)} = ${nf(rnd(k * b, 2))}`, 'Tester chaque règle avec les deux commandes.')
@@ -138,7 +140,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Modifier tous les tarifs d’un coup',
       s: `${c.vendeur} augmente tous ses prix de ${t} %. Le catalogue contient des centaines de références. On cherche un seul nombre par lequel multiplier chaque ancien prix.`,
       q: [
-        M(`Régler le nombre pour qu'un article à 100 € passe à ${100 + t} €.`, [S('Multiplier par', 0.5, 1.5, 0.05, 0.8)], mBarres(2, (x) => [{ t: 'Ancien prix', v: 100, u: '€' }, { t: `100 × ${nf(x)}`, v: 100 * x, u: '€', c: 2 }], 160, { v: 100 + t, t: `${100 + t} €` }), (x) => Math.abs(x - 1 - t / 100) < 1e-6, `100 × ${nf(1 + t / 100)} = ${100 + t}`, `Le nouveau prix n'est pas de ${100 + t} €.`),
+        M(`Régler le nombre pour qu'un article à 100 € passe à ${100 + t} €.`, [G(S('Multiplier par', 0.5, 1.5, 0.05, 0.8), 'Diminuer', 'Augmenter')], objet(etiquette({ ic: ARTICLES[f].b[0], n: 1, titre: 'Nouveau prix', max: 160, grad: 5, cible: 100 + t, fond: { t: 'Ancien prix', v: 100 }, L: (x) => [{ t: `100 × ${nf(x)}`, v: 100 * x, c: 2 }] })), (x) => Math.abs(x - 1 - t / 100) < 1e-6, `100 × ${nf(1 + t / 100)} = ${100 + t}`, `Le nouveau prix n'est pas de ${100 + t} €.`),
         N(`De combien d'euros le prix d'un article à 200 € augmente-t-il ?`, 2 * t, `200 × {${t}|100} = ${2 * t}`, `Calculer ${t} % de 200.`, { unit: '€' }),
         N('Quel pourcentage de l’ancien prix le nouveau prix représente-t-il ?', 100 + t, `L'ancien prix représente 100 %. On ajoute ${t} % : 100 + ${t} = ${100 + t}`, 'L’ancien prix représente 100 %.', { unit: '%' }),
         N(`Par quel nombre faudrait-il multiplier les prix pour une baisse de ${t} % ?`, rnd(1 - t / 100, 2), `100 − ${t} = ${100 - t}. Il reste ${100 - t} % de l'ancien prix : {${100 - t}|100} = ${nf(1 - t / 100)}`, 'Chercher le pourcentage de l’ancien prix qui reste à payer.')
@@ -151,7 +153,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Quelle hausse est la plus forte ?',
       s: `Le prix d’${c.b.un} passe de ${a} € à ${a + h} €. Le prix d’${c.a.un} passe de ${A} € à ${A + H} €. Une personne regarde seulement le nombre d’euros ajoutés pour comparer les deux hausses.`,
       q: [
-        M(`Trouver le pourcentage de hausse de l'article le moins cher.`, [S('Hausse', 0, 50, 5, 5, '%')], mBarres(2, (x) => [{ t: 'Ancien prix', v: a, u: '€' }, { t: `Après une hausse de ${x} %`, v: a * (1 + x / 100), u: '€', c: 2 }], a * 1.6, { v: a + h, t: `${a + h} €` }), (x) => Math.abs(x - t) < 1e-6, `Une hausse de ${nf(t)} % fait passer le prix de ${a} € à ${a + h} €.`, `Le nouveau prix n'est pas de ${a + h} €.`),
+        M(`Trouver le pourcentage de hausse de l'article le moins cher.`, [G(S('Hausse', 0, 50, 5, 5, '%'), 'Enlever 5 %', 'Ajouter 5 %')], objet(etiquette({ ic: ARTICLES[f].b[0], n: 2, titre: 'Nouveau prix', max: a * 1.6, grad: a / 20, cible: a + h, fond: { t: 'Ancien prix', v: a }, L: (x) => [{ t: 'Ancien prix', v: a, c: 1 }, { t: `Hausse de ${x} %`, v: (a * x) / 100, c: 2 }] })), (x) => Math.abs(x - t) < 1e-6, `Une hausse de ${nf(t)} % fait passer le prix de ${a} € à ${a + h} €.`, `Le nouveau prix n'est pas de ${a + h} €.`),
         N('Article le moins cher : diviser l’augmentation par le prix de départ.', h / a, `{${h}|${a}} = ${nf(h / a)}`, `L'augmentation est la différence entre les deux prix.`),
         N('Article le plus cher : faire le même calcul.', H / A, `{${H}|${A}} = ${nf(H / A)}`, 'Diviser l’augmentation par le prix de départ.'),
         C('Que peut-on conclure ?', 'L’article le moins cher a la plus forte hausse par rapport à son prix', ['L’article le plus cher a la plus forte hausse par rapport à son prix', 'Les deux hausses sont égales par rapport au prix de départ', 'On ne peut pas comparer des articles de prix différents'], `${nf(t)} % est plus grand que ${nf(T)} %.`, 'Comparer les deux quotients obtenus.')
@@ -165,7 +167,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Retrouver le prix sans la taxe',
       s: `${c.lieu} reçoit une facture de ${T} €, taxe comprise. La taxe, appelée TVA, est égale à 20 % du prix sans taxe. Une personne enlève 20 % de ${T} € pour retrouver le prix sans taxe.`,
       q: [
-        M(`Régler le prix sans taxe pour obtenir ${T} € taxe comprise.`, [S('Prix sans taxe', 100, 350, 10, 100, '€')], mBarres(3, (x) => [{ t: 'Prix sans taxe', v: x, u: '€' }, { t: 'Taxe (20 %)', v: x * 0.2, u: '€', c: 2 }, { t: 'Prix taxe comprise', v: x * 1.2, u: '€', c: 3 }], 430, { v: T, t: `${T} €` }), (x) => x === H, `${H} + ${H * 0.2} = ${T}`, `Le prix taxe comprise n'est pas de ${T} €.`),
+        M(`Régler le prix sans taxe pour obtenir ${T} € taxe comprise.`, [G(S('Prix sans taxe', 100, 350, 10, 100, '€'), 'Enlever 10 €', 'Ajouter 10 €', [50])], objet(etiquette({ ic: 'receipt', n: 2, titre: 'Montant à payer', max: 430, grad: 10, cible: T, L: (x) => [{ t: 'Prix sans taxe', v: x, c: 1 }, { t: 'Taxe (20 %)', v: x * 0.2, c: 2 }] })), (x) => x === H, `${H} + ${H * 0.2} = ${T}`, `Le prix taxe comprise n'est pas de ${T} €.`),
         N('Calculer le montant de la taxe.', H * 0.2, `${H} × 0,2 = ${H * 0.2}`, 'Prendre 20 % du prix sans taxe.', { unit: '€' }),
         N('Par quel nombre multiplie-t-on le prix sans taxe pour obtenir le prix taxe comprise ?', 1.2, `{${T}|${H}} = 1,2`, 'Diviser le prix taxe comprise par le prix sans taxe.'),
         C('Pourquoi la personne se trompe-t-elle ?', 'Les 20 % sont calculés sur le prix sans taxe', ['Les 20 % sont calculés sur la livraison', 'Il faut enlever 40 %', 'Il faut ajouter 20 %'], `Elle trouve ${T} − ${nf(T * 0.2)} = ${nf(T * 0.8)} €, alors que le prix sans taxe est de ${H} €.`, 'Chercher de quel prix on a pris 20 %.')
@@ -178,7 +180,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'D’où vient le prix affiché ?',
       s: `${f === 'industrie' ? 'Une quincaillerie professionnelle' : c.vendeur} achète un article ${A} € et le revend avec une marge, c’est-à-dire un supplément pour payer ses frais et gagner de l’argent. Une TVA de 20 % s’ajoute ensuite au prix hors taxes. Le prix affiché doit être de ${T} €.`,
       q: [
-        M(`Régler la marge pour que le prix affiché soit de ${T} €.`, [S('Marge', 0, 50, 5, 0, '€')], mBarres(3, (x) => [{ t: 'Prix d’achat', v: A, u: '€' }, { t: 'Prix hors taxes', v: A + x, u: '€', c: 2 }, { t: 'Prix affiché', v: (A + x) * 1.2, u: '€', c: 3 }], (A + 50) * 1.25, { v: T, t: `${T} €` }), (x) => x === H - A, `${A} + ${H - A} = ${H}, puis ${H} × 1,2 = ${T}`, `Le prix affiché n'est pas de ${T} €.`),
+        M(`Régler la marge pour que le prix affiché soit de ${T} €.`, [G(S('Marge', 0, 50, 5, 0, '€'), 'Enlever 5 €', 'Ajouter 5 €')], objet(etiquette({ ic: ARTICLES[f].b[0], n: 3, titre: 'Prix affiché', max: (A + 50) * 1.25, grad: 5, cible: T, L: (x) => [{ t: 'Prix d’achat', v: A, c: 1 }, { t: 'Marge', v: x, c: 3 }, { t: 'Taxe (20 %)', v: (A + x) * 0.2, c: 2 }] })), (x) => x === H - A, `${A} + ${H - A} = ${H}, puis ${H} × 1,2 = ${T}`, `Le prix affiché n'est pas de ${T} €.`),
         N('Quel est le prix hors taxes ?', H, `${A} + ${H - A} = ${H}`, 'Ajouter la marge au prix d’achat.', { unit: '€' }),
         N('Quel est le montant de la TVA ?', H * 0.2, `${H} × 0,2 = ${H * 0.2}`, 'Calculer 20 % du prix hors taxes.', { unit: '€' }),
         N('Calculer la marge en pourcentage du prix d’achat.', rnd(((H - A) / A) * 100, 2), `{${H - A}|${A}} × 100 = ${nf(((H - A) / A) * 100)}`, 'Diviser la marge par le prix d’achat, puis multiplier par 100.', { unit: '%' })
@@ -191,7 +193,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Une somme placée pour un projet',
       s: `Pour ${c.projet}, on place ${nf(C0)} € à ${t} % par an. Chaque année, la somme gagnée est calculée sur les ${nf(C0)} € du départ. On voudrait obtenir ${nf(V)} €.`,
       q: [
-        M(`Trouver au bout de combien d'années on dispose de ${nf(V)} €.`, [S('Années', 0, 10, 1, 0)], mBarres(1, (x) => [{ t: `Après ${x} an${x > 1 ? 's' : ''}`, v: C0 + x * I, u: '€' }], C0 + 11 * I, { v: V, t: `${nf(V)} €` }), (x) => x === n, `Après ${n} ans : ${nf(C0)} + ${n} × ${I} = ${nf(V)}`, 'La barre ne s’arrête pas au repère.'),
+        M(`Trouver au bout de combien d'années on dispose de ${nf(V)} €.`, [G(S('Années', 0, 10, 1, 0), 'Un an de moins', 'Un an de plus')], objet(etapes({ nom: 'Année', de: 0, a: 10, V: (x) => C0 + x * I, u: '€', seuil: { v: V, t: `${nf(V)} €` } })), (x) => x === n, `Après ${n} ans : ${nf(C0)} + ${n} × ${I} = ${nf(V)}`, 'La colonne ne s’arrête pas à la ligne en pointillés.'),
         N('Combien gagne-t-on en un an ?', I, `${nf(C0)} × {${t}|100} = ${I}`, `Calculer ${t} % de la somme placée.`, { unit: '€' }),
         N('Combien gagne-t-on en 3 ans ?', 3 * I, `3 × ${I} = ${3 * I}`, 'Le gain est le même chaque année.', { unit: '€' }),
         N('Combien gagne-t-on en 6 mois ?', I / 2, `6 mois représentent la moitié d'une année : {${I}|2} = ${nf(I / 2)}`, 'Comparer 6 mois à une année.', { unit: '€' })
@@ -212,26 +214,26 @@ export const SECONDE: Record<string, Activite> = {
       ]
     };
   },
-  equations: (c) => {
+  equations: (c, f) => {
     const n = pick([3, 4, 5]), m = R(2, 9) * 50, e = pick([100, 150, 200]), T = n * m + e;
     return {
       t: 'La masse d’un article',
       s: `Un colis contient ${n} ${c.b.des} identiques. L’emballage vide pèse ${e} g. Le colis complet pèse ${nf(T)} g. On note _x la masse d’un article, en grammes.`,
       q: [
-        M('Régler la masse d’un article pour retrouver la masse du colis.', [S('Masse', 0, 500, 50, 0, 'g')], mBarres(2, (x) => [{ t: 'Emballage', v: e, u: 'g', c: 2 }, { t: 'Colis complet', v: n * x + e, u: 'g' }], n * 500 + e, { v: T, t: `${nf(T)} g` }), (x) => x === m, `${n} × ${m} + ${e} = ${nf(T)}`, 'Le colis n’a pas la bonne masse.'),
+        M('Régler la masse d’un article pour retrouver la masse du colis.', [G(S('Masse', 0, 500, 50, 0, 'g'), 'Plus léger', 'Plus lourd')], objet(balance({ ic: ARTICLES[f].b[0], n, e, T, u: 'g' })), (x) => x === m, `${n} × ${m} + ${e} = ${nf(T)}`, 'Le colis n’a pas la bonne masse.'),
         C('Quelle égalité traduit la situation ?', `${n}_x + ${e} = ${nf(T)}`, [`${n}_x = ${nf(T)} + ${e}`, `_x + ${e} = ${nf(T)}`, `${e}_x + ${n} = ${nf(T)}`], `Les ${n} articles pèsent ${n}_x. On ajoute l'emballage.`, 'Écrire la masse des articles, puis ajouter celle de l’emballage.'),
         N(`Quelle est la masse des ${n} articles réunis, sans l'emballage ?`, T - e, `${nf(T)} − ${e} = ${nf(T - e)}`, 'Retirer la masse de l’emballage.', { unit: 'g' }),
         N('Calculer la masse d’un article.', m, `{${nf(T - e)}|${n}} = ${m}`, `Partager la masse obtenue entre les ${n} articles.`, { unit: 'g' })
       ]
     };
   },
-  l_ineq: (c) => {
+  l_ineq: (c, f) => {
     const v = R(...c.service.v) + 4, d = pick([2, 3]), k = R(6, 9), F = d * k, w = v - d;
     return {
       t: 'Choisir un abonnement',
       s: `Sans abonnement, un service est facturé ${v} € ${c.service.par}. Avec un abonnement de ${F} €, il n’est plus facturé que ${w} € ${c.service.par}.`,
       q: [
-        M(`Trouver le plus petit nombre entier pour lequel l'abonnement est moins cher.`, [S(maj(c.service.u), 0, 15, 1, 1)], mBarres(2, (x) => [{ t: 'Sans abonnement', v: v * x, u: '€' }, { t: 'Avec abonnement', v: F + w * x, u: '€', c: 2 }], v * 15), (x) => x === k + 1, `Pour ${k + 1} ${c.service.u} : ${v * (k + 1)} € sans abonnement et ${F + w * (k + 1)} € avec.`, 'Chercher le premier nombre pour lequel la barre orange est plus courte que la bleue.'),
+        M(`Trouver le plus petit nombre entier pour lequel l'abonnement est moins cher.`, [G(S(maj(c.service.u), 0, 15, 1, 0), `Retirer ${un(c.service.u)}`, `Ajouter ${un(c.service.u)}`)], objet(panier({ ic: UNITES[f], prix: () => '+ 1', max: 15, lieu: maj(c.service.u), caisses: [{ t: 'Sans abonnement', v: (x) => v * x }, { t: 'Avec abonnement', v: (x) => F + w * x }] })), (x) => x === k + 1, `Pour ${k + 1} ${c.service.u} : ${v * (k + 1)} € sans abonnement et ${F + w * (k + 1)} € avec.`, 'Comparer les deux prix affichés, puis ajouter ou retirer une unité.'),
         X(`Calculer les deux prix pour ${k} ${c.service.u}.`, (g) => [`Sans abonnement : ${g(v * k)} €`, `Avec abonnement : ${g(F + w * k)} €`], `${v} × ${k} = ${v * k}<br>${F} + ${w} × ${k} = ${F + w * k}`, 'Ne pas oublier le prix de l’abonnement dans le second calcul.'),
         N(`Combien l'abonnement fait-il économiser ${c.service.par} ?`, d, `${v} − ${w} = ${d}`, 'Comparer les deux tarifs.', { unit: '€' }),
         C('Quelle condition doit vérifier le nombre _x pour que l’abonnement soit moins cher ?', `${F} + ${w}_x < ${v}_x`, [`${F} + ${w}_x > ${v}_x`, `${F} + ${v}_x < ${w}_x`, `${F} + ${w}_x = ${v}_x`], `Le prix avec abonnement, ${F} + ${w}_x, doit être plus petit que le prix sans abonnement, ${v}_x.`, 'Écrire les deux prix avec _x, puis les comparer.')
@@ -252,16 +254,16 @@ export const SECONDE: Record<string, Activite> = {
     };
   },
   /* ---------- fonctions ---------- */
-  n_fonction: (c) => {
+  n_fonction: (c, f) => {
     const p = R(...c.b.prix), n = R(6, 9);
     return {
-      t: 'Un logiciel en panne',
-      s: `Un logiciel calcule le prix d’une commande de ${c.b.des}. On saisit un nombre d’articles et le prix s’affiche. Un matin, il affiche ${4 * p} € pour 4 articles, puis ${4 * p + 3} € pour la même saisie.`,
+      t: 'Le logiciel de caisse',
+      s: `Un logiciel calcule le prix d’une commande de ${c.b.des}. On saisit le nombre d’articles et le prix s’affiche.`,
       q: [
-        C('Pourquoi peut-on dire que le logiciel est en panne ?', 'Une même saisie donne deux prix différents', ['Deux saisies différentes donnent des prix différents', 'Le prix est un nombre entier', 'Le prix augmente avec le nombre d’articles'], 'Pour un nombre d’articles donné, il doit y avoir un seul prix.', 'Comparer les deux essais.'),
-        M(`Le logiciel est réparé. Trouver le nombre d'articles qui coûte ${n * p} €.`, [S('Articles', 1, 10, 1, 1)], mBarres(1, (x) => [{ t: `Prix de ${x} article${x > 1 ? 's' : ''}`, v: p * x, u: '€' }], p * 10.5, { v: n * p, t: `${n * p} €` }), (x) => x === n, `${n} × ${p} = ${n * p}`, 'Le prix affiché n’est pas le bon.'),
-        N('Quel prix s’affiche pour 3 articles ?', 3 * p, `3 × ${p} = ${3 * p}`, 'Chercher d’abord le prix d’un article.', { unit: '€' }),
-        N('Par quel nombre le logiciel multiplie-t-il le nombre saisi ?', p, `{${n * p}|${n}} = ${p}`, 'Diviser un prix par le nombre d’articles.')
+        M(`Composer une commande qui coûte ${n * p} €.`, [G(S('Articles', 0, 10, 1, 0), 'Retirer un article', 'Ajouter un article')], objet(panier({ ic: ARTICLES[f].b[0], prix: () => '+ 1', max: 10, lignes: (x) => ['Nombre saisi', `${x} article${x > 1 ? 's' : ''}`], caisses: [{ t: 'Prix', v: (x) => p * x }] })), (x) => x === n, `${n} × ${p} = ${n * p}`, `Le prix affiché n'est pas de ${n * p} €.`),
+        N('Retrouver le prix d’un seul article.', p, `{${n * p}|${n}} = ${p}`, 'Diviser un prix affiché par le nombre d’articles.', { unit: '€' }),
+        N('Quel prix s’affiche pour 3 articles ?', 3 * p, `3 × ${p} = ${3 * p}`, 'Multiplier le nombre d’articles par le prix d’un article.', { unit: '€' }),
+        C(`Un matin, on saisit deux fois 4 articles. Le logiciel affiche ${4 * p} €, puis ${4 * p + 3} €. Que faut-il en conclure ?`, 'Il est en panne : une même saisie doit donner un seul prix', ['Il fonctionne : le prix augmente avec le nombre d’articles', 'Il fonctionne : deux saisies donnent toujours deux prix', 'Il est en panne : tous les prix devraient être égaux'], 'Pour un nombre d’articles donné, il doit y avoir un seul prix.', 'Comparer ce qui a été saisi, puis ce qui s’est affiché.')
       ]
     };
   },
@@ -279,7 +281,7 @@ export const SECONDE: Record<string, Activite> = {
       ]
     };
   },
-  fonctions: (c) => {
+  fonctions: (c, fil) => {
     const s = c.service, f = R(...s.f), v = R(...s.v), x0 = R(6, 9);
     return {
       t: 'Retrouver un tarif',
@@ -287,7 +289,7 @@ export const SECONDE: Record<string, Activite> = {
       q: [
         N('De combien le prix augmente-t-il d’une facture à la suivante ?', v, `${f + 2 * v} − ${f + v} = ${v}`, 'Comparer deux factures qui se suivent.', { unit: '€' }),
         C('Quelle règle permet de calculer le prix à partir du nombre _x ?', `${v}_x + ${f}`, [`${f}_x + ${v}`, `${f + v}_x`, `_x + ${f + v}`], `Pour _x = 1 : ${v} × 1 + ${f} = ${f + v}. Pour _x = 2 : ${v} × 2 + ${f} = ${f + 2 * v}.`, 'Tester chaque règle avec les trois factures.'),
-        M(`Trouver le nombre qui correspond à une facture de ${f + v * x0} €.`, [S(maj(s.u), 1, 10, 1, 1)], mBarres(1, (x) => [{ t: 'Montant', v: f + v * x, u: '€' }], f + v * 10.5, { v: f + v * x0, t: `${f + v * x0} €` }), (x) => x === x0, `${v} × ${x0} + ${f} = ${f + v * x0}`, 'Le montant n’est pas le bon.'),
+        M(`Trouver le nombre qui correspond à une facture de ${f + v * x0} €.`, [G(S(maj(s.u), 0, 10, 1, 0), `Retirer ${un(s.u)}`, `Ajouter ${un(s.u)}`)], objet(panier({ ic: UNITES[fil], prix: () => `${v} €`, max: 10, lieu: maj(s.u), lignes: (x) => [`Somme fixe : ${f} €`, `${x} × ${v} €`], caisses: [{ t: 'Facture', v: (x) => f + v * x }] })), (x) => x === x0, `${v} × ${x0} + ${f} = ${f + v * x0}`, 'Le montant n’est pas le bon.'),
         N(`Calculer le prix pour 10 ${s.u}.`, f + 10 * v, `${v} × 10 + ${f} = ${f + 10 * v}`, 'Remplacer _x par 10 dans la règle.', { unit: '€' })
       ]
     };
@@ -376,7 +378,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Comparer deux résultats',
       s: `${A} compte ${a} ${q} sur ${n} ${tot}. ${B} compte ${b} ${q} sur ${m} ${tot}. Une personne compare seulement ${a} et ${b}.`,
       q: [
-        M(`À ce rythme, trouver le résultat de A sur ${m} ${tot}.`, [S('Résultat de A', 0, 30, 1, a)], mBarres(2, (x) => [{ t: `A, sur ${n}`, v: a, u: '' }, { t: `A, sur ${m}`, v: x, u: '', c: 2 }], 32), (x) => x === (a * m) / n, `${m} est égal à ${nf(m / n)} × ${n}, donc ${nf(m / n)} × ${a} = ${(a * m) / n}.`, `Chercher par combien il faut multiplier ${n} pour obtenir ${m}.`),
+        M(`À ce rythme, trouver le résultat de A sur ${m} ${tot}.`, [G(S('Cas colorés', 0, 30, 1, a), 'En retirer un', 'En ajouter un')], objet(groupes({ a, n, m })), (x) => x === (a * m) / n, `${m} est égal à ${nf(m / n)} × ${n}, donc ${nf(m / n)} × ${a} = ${(a * m) / n}.`, `Chercher par combien il faut multiplier ${n} pour obtenir ${m}.`),
         N(`Pour A, diviser le nombre de ${q} par le nombre total.`, a / n, `{${a}|${n}} = ${nf(a / n)}`, 'Le nombre total se place en bas.'),
         N('Pour B, faire le même calcul.', b / m, `{${b}|${m}} = ${nf(b / m)}`, 'Le nombre total se place en bas.'),
         C('Que peut-on conclure ?', `A a le moins bon résultat, avec ${nf((a / n) * 100)} sur 100`, [`B a le moins bon résultat, avec ${b} sur 100`, 'Les deux résultats sont identiques', 'On ne peut pas comparer, car les totaux sont différents'], `${nf(a / n)} est plus grand que ${nf(b / m)}.`, 'Comparer les deux quotients, et non les deux nombres de départ.')
@@ -402,7 +404,7 @@ export const SECONDE: Record<string, Activite> = {
       t: 'Une moyenne trop rapide',
       s: `${z.phrase} On trouve ${n} fois la valeur ${a} et ${m} fois la valeur ${b}. Une personne calcule la moyenne de ${a} et de ${b}, sans tenir compte du nombre de fois.`,
       q: [
-        M(`Trouver combien de fois il faudrait la valeur ${b} pour que la moyenne soit égale à ${nf((a + b) / 2)}.`, [S(`Nombre de fois ${b}`, 0, 12, 1, m)], mBarres(3, (x) => [{ t: `Nombre de fois ${a}`, v: n, u: '' }, { t: `Nombre de fois ${b}`, v: x, u: '', c: 2 }, { t: 'Moyenne', v: rnd((n * a + x * b) / (n + x), 2), u: '', c: 3 }], 13), (x) => x === n, `La moyenne est au milieu seulement si les deux valeurs apparaissent autant de fois : ${n} fois chacune.`, 'La moyenne n’est pas la bonne.'),
+        M(`Trouver combien de fois il faudrait la valeur ${b} pour que la moyenne soit égale à ${nf((a + b) / 2)}.`, [G(S(`Nombre de fois ${b}`, 0, 12, 1, m), 'Retirer une valeur', 'Ajouter une valeur')], objet(equilibre({ a, b, n, lib: z.nom })), (x) => x === n, `La moyenne est au milieu seulement si les deux valeurs apparaissent autant de fois : ${n} fois chacune.`, 'La moyenne n’est pas la bonne.'),
         N('Calculer la somme de toutes les valeurs relevées.', T, `${n} × ${a} + ${m} × ${b} = ${T}`, 'Chaque valeur compte autant de fois qu’elle apparaît.'),
         N('Combien de valeurs a-t-on relevées ?', n + m, `${n} + ${m} = ${n + m}`, 'Additionner les deux nombres de fois.'),
         N('Calculer la vraie moyenne.', T / (n + m), `{${T}|${n + m}} = ${nf(T / (n + m))}`, 'Diviser la somme par le nombre de valeurs.', { tol: 0.005 })
@@ -527,28 +529,28 @@ export const SECONDE: Record<string, Activite> = {
     ]
   }),
   /* ---------- programmation ---------- */
-  py_var: (c) => {
+  py_var: (c, f) => {
     const p = R(...c.b.prix), n = R(5, 9), P = (x: number | string) => py(`n = ${x}`, `prix = ${p}`, 'total = prix * n', 'print(total)');
     return {
       t: 'Un petit programme de caisse',
       s: `${c.vendeur} vend des ${c.b.des} à ${p} € pièce. Un programme calcule le prix à payer. On indique seulement le nombre d’articles, noté n.`,
       f: P('…'),
       q: [
-        M(`Régler la valeur de n pour que le programme affiche ${n * p}.`, [S('Valeur de n', 0, 10, 1, 0)], mBarres(1, (x) => [{ t: 'Nombre affiché', v: p * x, u: '' }], p * 10.5, { v: n * p, t: `${n * p}` }), (x) => x === n, `${p} × ${n} = ${n * p}`, 'Le nombre affiché n’est pas le bon.'),
+        M(`Régler la valeur de n pour que le programme affiche ${n * p}.`, [G(S('Valeur de n', 0, 10, 1, 0), 'Retirer un article', 'Ajouter un article')], objet(panier({ ic: ARTICLES[f].b[0], prix: () => `${p} €`, max: 10, lieu: 'Commande : n articles', lignes: (x) => [`n = ${x}`, `prix = ${p}`], caisses: [{ t: 'Écran', v: (x) => p * x, u: '' }] })), (x) => x === n, `${p} × ${n} = ${n * p}`, 'Le nombre affiché n’est pas le bon.'),
         N('Quelle valeur la ligne « prix = … » range-t-elle dans prix ?', p, `La ligne est prix = ${p}.`, 'Lire le programme.'),
         N('Quelle valeur le programme range-t-il dans total quand n vaut 3 ?', 3 * p, `${p} × 3 = ${3 * p}`, 'Le signe &#42; représente une multiplication.'),
         N('Quel nombre le programme affiche-t-il quand n vaut 10 ?', 10 * p, `${p} × 10 = ${10 * p}`, 'La dernière ligne affiche la valeur de total.')
       ]
     };
   },
-  py_si: (c) => {
-    const p = R(...c.b.prix) + 3, s = pick([10, 20]), r = p - 2;
+  py_si: (c, f) => {
+    const p = R(...c.b.prix) + 3, s = 10, r = Math.round(p * 0.8);
     return {
       t: 'Un tarif qui dépend de la quantité',
       s: `${c.vendeur} vend des ${c.b.des} à ${p} € pièce. À partir de ${s} articles achetés ensemble, chaque article coûte ${r} €. Un programme calcule le prix.`,
       f: py(`if n >= ${s}:`, `    prix = ${r} * n`, 'else:', `    prix = ${p} * n`, 'print(prix)'),
       q: [
-        M(`Trouver le plus petit nombre d'articles vendus ${r} € chacun.`, [S('Articles', s - 5, s + 5, 1, s - 5)], mBarres(1, (x) => [{ t: `Prix total de ${x} articles`, v: (x >= s ? r : p) * x, u: '€' }], p * (s + 6)), (x) => x === s, `À partir de ${s} articles, le prix d'un article baisse.`, `Chercher à partir de quel nombre le total diminue d'un coup.`),
+        M(`Trouver le plus petit nombre d'articles vendus ${r} € chacun.`, [G(S('Articles', 0, 15, 1, 5), 'Retirer un article', 'Ajouter un article')], objet(panier({ ic: ARTICLES[f].b[0], prix: (x) => `${x >= s ? r : p} €`, max: 15, lignes: (x) => [`n = ${x}`, `Prix d’un article : ${x >= s ? r : p} €`], caisses: [{ t: 'Total', v: (x) => (x >= s ? r : p) * x }] })), (x) => x === s, `À partir de ${s} articles, le prix d'un article baisse.`, `Chercher à partir de quel nombre le total diminue d'un coup.`),
         X('Calculer le prix total des deux commandes.', (g) => [`${s - 1} articles : ${g(p * (s - 1))} €`, `${s} articles : ${g(r * s)} €`], `${p} × ${s - 1} = ${p * (s - 1)} et ${r} × ${s} = ${r * s}`, 'Choisir le bon prix pour chaque commande.'),
         C(`Quelle ligne calcule le prix de ${s + 2} articles ?`, `prix = ${r} &#42; n`, [`prix = ${p} &#42; n`, 'print(prix)', 'else:'], `${s + 2} est plus grand que ${s} : le programme utilise la première ligne de calcul.`, `Comparer ${s + 2} et ${s}.`)
       ]
@@ -561,7 +563,7 @@ export const SECONDE: Record<string, Activite> = {
       s: `${r.phrase(u, d)} Un programme calcule ${r.nom}${enU(r.u)}. Il répète la même ligne plusieurs fois.`,
       f: py(`S = ${u}`, 'for i in range(n):', `    S = S + ${d}`, 'print(S)'),
       q: [
-        M(`Régler le nombre de répétitions pour que le programme affiche ${u + n * d}.`, [S('Répétitions', 0, 8, 1, 0)], mBarres(1, (x) => [{ t: 'Valeur de S', v: u + x * d, u: '' }], u + 9 * d, { v: u + n * d, t: `${u + n * d}` }), (x) => x === n, `${u} + ${n} × ${d} = ${u + n * d}`, 'Le nombre affiché n’est pas le bon.'),
+        M(`Régler le nombre de répétitions pour que le programme affiche ${u + n * d}.`, [G(S('Répétitions', 0, 8, 1, 0), 'Une de moins', 'Répéter')], objet(etapes({ nom: 'Répétition', de: 0, a: 8, V: (x) => u + x * d, u: '', seuil: { v: u + n * d, t: `${u + n * d}` } })), (x) => x === n, `${u} + ${n} × ${d} = ${u + n * d}`, 'Le nombre affiché n’est pas le bon.'),
         X('Suivre le programme pas à pas.', (g) => [`Au départ : S = ${g(u)}`, `Après la première répétition : S = ${g(u + d)}`, `Après la deuxième répétition : S = ${g(u + 2 * d)}`], `${u}, puis ${u} + ${d} = ${u + d}, puis ${u + d} + ${d} = ${u + 2 * d}`, 'Ajouter le même nombre à chaque répétition.'),
         C('À quoi reconnaît-on la ligne répétée dans le programme ?', 'Elle est décalée vers la droite', ['Elle est écrite en premier', 'Elle contient un nombre', 'Elle est écrite plusieurs fois'], 'En Python, le décalage indique les lignes qui appartiennent à la répétition.', 'Comparer la position des lignes.')
       ]

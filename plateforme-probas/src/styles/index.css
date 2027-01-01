@@ -676,6 +676,13 @@ b.cle,
   max-width: 100%;
 }
 /* champ et mots voisins : ensemble sur la ligne, sans jamais dépasser l'encadré */
+/* une liste de choix longue passe à la ligne plutôt que de sortir de la carte */
+.nw:has(select) {
+  white-space: normal;
+}
+.nw select {
+  max-width: 100%;
+}
 .nw:has(.trou-champ) {
   display: inline-flex;
   align-items: baseline;
@@ -1783,6 +1790,102 @@ b.c4 {
   font-weight: 700;
   font-size: 18px;
   text-wrap: balance;
+}
+/* le geste : toucher, glisser */
+.geste {
+  margin: 0 0 6px;
+  color: #5e5c80;
+  font-size: 14px;
+}
+.scene {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.glisse-1 {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.glisse-2 {
+  cursor: move;
+  touch-action: none;
+}
+.scene .tap {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scene .tap:hover {
+  filter: brightness(1.06);
+}
+.gestes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.gestes button {
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--pri);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.gestes button.plus {
+  border-color: var(--pri);
+  background: #efedfd;
+}
+.gestes button:disabled {
+  border-color: var(--line);
+  background: #f4f3fa;
+  color: #77759a;
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene .neuf,
+  .scene .monte {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: pose 0.28s ease-out;
+  }
+  .scene .monte {
+    animation-name: monte;
+  }
+}
+@keyframes pose {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes monte {
+  from {
+    transform: scaleY(0.05);
+  }
+}
+/* le fil de l'activité : ce que l'on cherche, ce que l'on a trouvé */
+.but {
+  margin: 8px 0 4px;
+  padding: 10px 14px;
+  border-left: 5px solid var(--pri);
+  border-radius: 4px 14px 14px 4px;
+  background: #efedfd;
+}
+.but > b {
+  display: block;
+  color: var(--pri);
+  font-size: 14px;
+}
+.but.trouve {
+  margin-bottom: 14px;
+  border-left-color: #0b8f6b;
+  background: #e6f7f0;
+}
+.but.trouve > b {
+  color: #08704f;
 }
 .reglage {
   margin-top: 10px;
