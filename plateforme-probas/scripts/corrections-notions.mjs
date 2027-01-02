@@ -86,5 +86,20 @@ DEUX.cours = [
   [/m: \['Dessiner l\\'arbre ou le tableau\.'[^\n]*?\]/, () => "m: ['Écrire tous les résultats dans un arbre ou un tableau.', 'Compter les résultats favorables.', 'Diviser par le nombre total de résultats.']"]
 ];
 for (const f in DEUX) CORRECTIONS[f] = [...(CORRECTIONS[f] || []), ...DEUX[f]];
+/** Relecture du 2 janvier 2027 : phrases maladroites, mots interdits, questions qui s'écrivent mieux. */
+const RELECTURE = {
+  nomi6: [["return ['Le quotient de _a par _b est le nombre qui, multiplié par _b, donne _a.',", "return ['Une fraction est un quotient : {3|4} est le nombre qui, multiplié par 4, donne 3.',"]],
+  exos: [['`${g} personnes lancent la roue. Combien', '`La roue est lancée ${g} fois. Combien'], ["'Multiplier le nombre de personnes par la probabilité.'", "'Multiplier le nombre de lancers par la probabilité.'"]],
+  nouveau: [
+    ['${b} personnes se partagent ${a} cartes équitablement. Compléter.', '${b} enfants se partagent ${a} images. Chacun en reçoit le même nombre. Compléter.'],
+    ['`cartes par personne : ', '`images par enfant : '],
+    ['`cartes restantes : ', '`images qui restent : ']
+  ],
+  col1: [
+    [/Un motif contient \$\{a\} fois son numéro, plus \$\{b\}\. Quel calcul/, () => 'Pour trouver le nombre de carrés d\'un motif, on multiplie son numéro par ${a}, puis on ajoute ${b}. Quel calcul'],
+    [/Un motif contient \$\{a\} fois son numéro, plus \$\{b\} carrés\. Quel est le numéro du motif qui contient/, () => 'Le nombre de carrés d\'un motif est égal à ${a} × numéro + ${b}. Quel est le numéro du motif qui contient']
+  ]
+};
+for (const f in RELECTURE) CORRECTIONS[f] = [...(CORRECTIONS[f] || []), ...RELECTURE[f]];
 /** Remplacements faits dans tous les fichiers : [expression, remplacement]. */
 export const PARTOUT = [];

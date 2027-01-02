@@ -1534,7 +1534,7 @@ export const C6: any = {}; // dessins partagés avec les schémas
       const a: any = R(3, 6),
         b: any = R(1, 4);
       return Q(
-        `Un motif contient ${a} fois son numéro, plus ${b}. Quel calcul donne le nombre de carrés du motif 8 ?`,
+        `Pour trouver le nombre de carrés d'un motif, on multiplie son numéro par ${a}, puis on ajoute ${b}. Quel calcul donne le nombre de carrés du motif 8 ?`,
         `${a} × 8 + ${b}`,
         [`${a} + 8 + ${b}`, `${a} × ${b} + 8`],
         `Le numéro du motif est multiplié par ${a}.`
@@ -1554,7 +1554,7 @@ export const C6: any = {}; // dessins partagés avec les schémas
         b: any = R(1, 6),
         n: any = R(8, 15);
       return N(
-        `Un motif contient ${a} fois son numéro, plus ${b} carrés. Quel est le numéro du motif qui contient ${a * n + b} carrés ?`,
+        `Le nombre de carrés d'un motif est égal à ${a} × numéro + ${b}. Quel est le numéro du motif qui contient ${a * n + b} carrés ?`,
         n,
         `${a * n + b} − ${b} = ${a * n}<br>{${a * n}|${a}} = ${n}`
       );

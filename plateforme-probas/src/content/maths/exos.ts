@@ -476,10 +476,10 @@ ex('x_roue', 'Tenter sa chance à la roue', '🎡', ['brevet', 'college', 'secon
         'Gagner est le contraire de perdre.'
       ),
       H(
-        num(`${g} personnes lancent la roue. Combien de boissons peut-on prévoir de donner ?`, (g * b) / 10, `${nf(b / 10)} × ${g} = ${(g * b) / 10}`, {
+        num(`La roue est lancée ${g} fois. Combien de boissons peut-on prévoir de donner ?`, (g * b) / 10, `${nf(b / 10)} × ${g} = ${(g * b) / 10}`, {
           unit: 'boissons'
         }),
-        'Multiplier le nombre de personnes par la probabilité.'
+        'Multiplier le nombre de lancers par la probabilité.'
       )
     ]
   };

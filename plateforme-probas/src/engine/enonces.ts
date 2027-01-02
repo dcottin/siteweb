@@ -69,8 +69,35 @@ const defs_ = (p: string): Liste | null => {
   return L.length > 1 && /^[A-Z]\u0305? : «/.test(vis_(p)) ? { t: '', I: L.map((z) => z.replace(/\.$/, '')) } : null;
 };
 
-const ligne_ = (p: string): string => {
-  const d = evts_(p) || defs_(p) || donnees_(p);
+const UN_ = 'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split(' ');
+const DIX_ = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt'];
+/** nombre entier de 2 à 99, en lettres */
+export const enLettres = (n: number): string => {
+  if (n < 20) return UN_[n];
+  const d = Math.floor(n / 10),
+    u = n % 10,
+    r = d === 7 || d === 9 ? u + 10 : u;
+  if (!r) return DIX_[d] + (d === 8 ? 's' : '');
+  return `${DIX_[d]}${(r === 1 || r === 11) && d < 8 ? ' et ' : '-'}${UN_[r]}`;
+};
+const UNITE_ = /^(?:[mcdk]?[mgLl]|k?m²|[cdm]?m[²³]|h|min|s|t|ha|km\/h|kWh|W|V|A|°C)(?![a-zà-ÿ])/;
+/** Une phrase ne commence pas par un chiffre : « Sept personnes… », « On sait que 20 % des élèves… » */
+export const majuscule = (p: string): string => {
+  const m = /^(\d[\d\u00a0\u202f]*(?:,\d+)?)([ \u00a0]+)(.+)$/s.exec(p);
+  if (!m || !/[.?!]$/.test(vis_(p))) return p;
+  const suite = vis_(m[3]),
+    n = Number(m[1].replace(/[^\d,]/g, '').replace(',', '.'));
+  if (/^[×+−=<>:;,)/]/.test(suite) || /^(?:est|se lit|s.écrit|n.est|divise|×)\b/.test(suite) || !/[a-zà-ÿ]{3,}/.test(suite)) return p;
+  if (Number.isInteger(n) && n > 1 && n < 100 && /^[a-zà-ÿ]{2,}/.test(suite) && !UNITE_.test(suite)) {
+    const l = enLettres(n);
+    return l[0].toUpperCase() + l.slice(1) + ' ' + m[3];
+  }
+  return /\.$/.test(suite) && !/^\d+(?:er|e|re|ème)\b/.test(vis_(p)) ? `On sait que ${p}` : p;
+};
+
+const ligne_ = (p0: string): string => {
+  const d = evts_(p0) || defs_(p0) || donnees_(p0),
+    p = d ? p0 : majuscule(p0);
   if (d) return `${d.t ? `<p>${d.t.replace(/[ ,\u00a0]+$/, '')} :</p>` : ''}<ul class="dn">${d.I.map((z) => `<li>${z}</li>`).join('')}</ul>`;
   const v = vis_(p);
   return /^[A-Z]\u0305? : «.*»\.?$|^(Ville|Élève|Offre|Tarif|Classe|Groupe|Salle|Devis|Atelier|Ligne|Machine|Rayon|Service) [A-Z\d] : /.test(v)
@@ -151,7 +178,7 @@ export const aereQ = (h: string): string =>
         garde_('q', h, (x) => {
           const M = morceaux_(x);
           const P = M.filter((m): m is string => !estBloc(m));
-          if (P.length < 2) return x;
+          if (P.length < 2) return M.length === 1 && P.length ? majuscule(x.trim()) : x;
           const df = (m: string) => /^[A-Z]\u0305? : «/.test(vis_(m));
           const R_ = P.filter((m) => !df(m));
           const d = M.lastIndexOf(R_.length ? R_[R_.length - 1] : P[P.length - 1]);
@@ -164,7 +191,7 @@ export const aereQ = (h: string): string =>
           )
             q--;
           return `<div class="qc">${M.slice(0, q).map((m) => (estBloc(m) ? m.b : ligne_(m))).join('')}</div>${M.slice(q)
-            .map((m, n) => (estBloc(m) ? m.b : q + n > d ? ligne_(m) : `<p class="qz">${m}</p>`))
+            .map((m, n) => (estBloc(m) ? m.b : q + n > d ? ligne_(m) : `<p class="qz">${majuscule(m)}</p>`))
             .join('')}`.replace(/<\/ul><ul class="dn">/g, '');
         })
       );

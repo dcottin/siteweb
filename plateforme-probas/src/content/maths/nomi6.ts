@@ -562,7 +562,7 @@ import { K, tt } from './film';
         a: any = pick([2, 4, 5, 7, 8].filter((v?: any) => v !== b)),
         k: any = R(2, 6);
       return [
-        'Le quotient de _a par _b est le nombre qui, multiplié par _b, donne _a.',
+        'Une fraction est un quotient : {3|4} est le nombre qui, multiplié par 4, donne 3.',
         X('Compléter.', (f?: any) => [`${b} × {${a}|${b}} = ${f(a)}`, `{${b * k}|${b}} = ${f(k)}`], `${b} × ${k} = ${b * k}`),
         X('Écrire sous forme de fraction.', (f?: any) => [`Quotient de ${a + 6} par ${b} : {${f(a + 6)}|${f(b)}}`], 'Le premier nombre est le numérateur.'),
         C('Quelle fraction est un nombre entier ?', '{12|4}', ['{12|5}', '{4|12}', '{10|4}'], '4 × 3 = 12')

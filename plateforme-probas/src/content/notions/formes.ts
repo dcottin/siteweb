@@ -45,10 +45,30 @@ export function acceptable(q: any, sansNegatif: boolean): boolean {
   return !INTERDITS.test(t);
 }
 
+/** mots qui gardent leur s au singulier */
+const INVARIABLES = 'fois|cas|bus|jus|mois|pas|repas|os|as|plus|moins|sous|bras|temps|tapis|corps|colis|radis|cours|fils|bois|poids|prix|noix|choix|croix|voix|dans|sans|puis|mais|les|des|ses|ces|est|accès|succès|relais|ils|gros|après|treillis|châssis|rebus|talus|virus|sas|tas|gaz|dans|dès|très|sept|avis|devis|permis|tournevis|radis|anis|vis|puits|bas|compas|matelas|cadenas|verglas|ananas|lilas';
+const UN_SEUL = new RegExp(`(?<![\\d,.|×+−=][\\s\\u00a0]?)(?<![\\d\\p{L}])1([\\s\\u00a0])(?!(?:${INVARIABLES})(?![\\p{L}]))(\\p{Ll}{2,})s(?![\\p{L}’'])`, 'gu');
+/** « 1 parts » devient « 1 part » */
+export const accords = (s: string): string => s.replace(UN_SEUL, '1$1$2');
+/** sommes d'argent à deux décimales (12,50 €) et espace entre les tranches de trois chiffres, hors dessins, programmes et années */
+export function nombres(s: string): string {
+  return s
+    .split(/(<pre[^]*?<\/pre>|<svg[^]*?<\/svg>|<[^>]*>)/)
+    .map((z, k) => (k % 2 ? z : accords(z).replace(/(\d,\d)(?=[\s\u00a0\u202f]*€)/g, '$10').replace(/(^|[^\d,.#&])(\d{4,})(?![\d;])/g, (m, a: string, n: string, o: number, t: string) => (/^(?:1[5-9]|20)\d\d$/.test(n) && /(?:^|[\s(\u00a0])(?:en|En|année|depuis|Depuis|entre|et|à|janvier|juin|septembre|novembre)[\s\u00a0]$/.test(t.slice(Math.max(0, o - 12), o) + a) && !/^[\s\u00a0](?:€|m|cm|km|g|kg|L|h|élèves|×|÷|[+−=])/.test(t.slice(o + m.length)) ? m : a + nf(+n)))))
+    .join('');
+}
+
+/** « ≈ » devient « = » quand le quotient écrit est exact */
+const exacts = (s: string): string =>
+  s.replace(/(<span class="frc"><span>([\d\s\u00a0\u202f,]+)<\/span><span>([\d\s\u00a0\u202f,]+)<\/span><\/span>[\s\u00a0]*)≈([\s\u00a0]*)(\d+(?:,\d+)?)(?![\d,])/g, (m, f: string, a: string, b: string, e: string, r: string) => {
+    const v = (t: string) => +t.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+    return Math.abs(v(a) / v(b) - v(r)) < 1e-9 ? `${f}=${e}${r}` : m;
+  });
+
 /** a ÷ b devient une fraction quand les deux termes sont simples, sinon deux-points. Les astérisques de Python sont protégés. */
 export function propre(s: any): string {
   if (s === undefined || s === null) return '';
-  return String(s)
+  return exacts(nombres(String(s)))
     .split(/(<svg[^]*?<\/svg>)/)
     .map((z, k) =>
       k % 2

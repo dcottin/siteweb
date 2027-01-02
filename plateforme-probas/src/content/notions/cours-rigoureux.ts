@@ -77,8 +77,8 @@ export const REDACTIONS: Record<string, Redaction> = {
   b_fracdec: { t: ['Fractions à connaître', 'Passer d’une fraction à un nombre décimal'], ex: ['Écrire {3|2} sous forme décimale.', '{3|2}, c’est 3 fois {1|2}.', '{1|2} = 0,5, donc {3|2} = 3 × 0,5', '{3|2} = 1,5'] },
   c_quot: {
     t: ['Quotient et fraction', 'Écrire un partage avec une fraction'],
-    d: ['Le *quotient* d’un nombre _a par un nombre _b est le nombre qui, {{multiplié par _b}}, donne _a.', 'La *fraction* {_a|_b} est {{le quotient de _a par _b}}. Le nombre _b ne peut pas être 0.', null],
-    r: ['Si _b est différent de 0, alors _b × {_a|_b} = {{_a}}. Par exemple : 4 × {3|4} = 3.', null, null],
+    d: ['Le *quotient* de 3 par 4 est le nombre qui, {{multiplié par 4}}, donne 3.', 'La *fraction* {3|4} est {{le quotient de 3 par 4}}. On ne divise jamais par 0.', null],
+    r: ['4 × {3|4} = {{3}} : le dénominateur multiplié par la fraction redonne le numérateur.', null, null],
     ex: ['On partage 7 L d’eau entre 4 bouteilles identiques. Calculer la quantité d’eau dans une bouteille.', 'Une bouteille contient {7|4} L.', '{7|4} = 1,75', 'Vérification : 4 × 1,75 = 7', 'Chaque bouteille contient 1,75 L d’eau.']
   },
   frac_quant: { t: ['Fractions et pourcentages à connaître', 'Calculer une fraction d’un nombre'], ex: ['Calculer les {3|4} de 60.', 'Un quart de 60 : {60|4} = 15', 'Trois quarts de 60 : 3 × 15 = 45', 'Les {3|4} de 60 sont égaux à 45.'] },

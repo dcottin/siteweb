@@ -53,7 +53,7 @@ export const COLLEGE: Record<string, Retouche> = {
   },
   c_quot: {
     ee: { 1: { l: 'On coupe chaque crêpe en 4 : 3 × 4 = § parts', q: 'Combien de parts obtient-on en tout ?' }, 2: { q: 'Combien de parts reçoit chaque personne ?' }, 3: { l: 'Chaque part représente § de crêpe', q: 'Quelle fraction de crêpe représente une part ?', a: ['{1|4}', '{1|3}', '{3|4}'] }, 4: { q: 'On réunit ce que reçoivent les 4 personnes. Combien de crêpes retrouve-t-on ?' } },
-    r: ['b × {a|b} = {{a}}. Par exemple : 4 × {3|4} = 3.', null, null]
+    r: ['4 × {3|4} = {{3}} : le dénominateur multiplié par la fraction redonne le numérateur.', null, null]
   },
   frac_quant: {
     ee: { 1: { q: 'Calculer la durée qui correspond à un quart de la batterie.' }, 2: { q: 'Calculer la durée qui correspond à trois quarts de la batterie.' }, 3: { q: 'Calculer la durée restante si la batterie était chargée aux {2|5}.' } }
@@ -136,7 +136,7 @@ export const COLLEGE: Record<string, Retouche> = {
   b_instr: {
     ee: { 1: { l: 'angle du triangle + angle du robot = 60 + 120 = §°', q: 'Ajouter l’angle du triangle et l’angle dont tourne le robot.' }, 2: { q: 'De combien de degrés le robot a-t-il tourné en tout ?' }, 3: { l: '{360|6} = §°', q: 'Le robot doit dessiner un hexagone régulier, avec 6 virages égaux. De quel angle tourne-t-il à chaque coin ?' } }
   },
-  b_prog: { ee: { 1: { q: 'Quel nombre avait-on avant d’ajouter 6 ?' }, 2: { q: 'Quel nombre avait-on avant de multiplier par 4 ?' }, 3: { l: '50 − 6 = 44 et {44|4} = §', q: 'Avec un autre nombre de départ, la personne annonce 50. Retrouver ce nombre.' } } },
+  b_prog: { ee: { 1: { q: 'Quel nombre avait-on avant d’ajouter 6 ?' }, 2: { q: 'Quel nombre avait-on avant de multiplier par 4 ?' }, 3: { h: 'Reprendre les deux calculs, avec 50 à la place de 38.', l: '{50 − 6|4} = §', q: 'Avec un autre nombre de départ, la personne annonce 50. Retrouver ce nombre.' } } },
   /* ---------------------------------------------------------------- 5e */
   priorites: { ee: { 1: { q: 'Calculer le prix des 3 tours de manège.' }, 2: { q: 'Calculer le prix total, avec l’entrée.' }, 3: { l: '(5 + 3) × 2 = 16 : avec ce calcul, §', q: 'Une personne trouve 16. Qu’a-t-elle calculé en trop ?', a: ['elle a aussi multiplié l’entrée par 2', 'elle a oublié l’entrée', 'elle a compté un tour de trop'], h: 'Dans (5 + 3) × 2, le 5 est multiplié par 2.' } } },
   b_divis: { ee: { 1: { q: 'Calculer la somme des chiffres de 54.' }, 2: { l: '9 est dans la table de 3, donc 54 est §', q: 'Que peut-on en déduire, sans poser de division ?', a: ['divisible par 3', 'divisible par 5', 'divisible par 10'] }, 3: { q: 'Combien de pages faut-il avec 3 photos par page ?' } } },

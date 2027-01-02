@@ -16,13 +16,18 @@ import { avecGraine } from '../../engine/random';
 import { NOTIONS } from './schemas-situations';
 import type { Manip } from '../../engine/questions';
 import { LEXIQUE } from '../../data/lexique';
-import { acceptable, adapter, propre, tirer } from './formes';
+import { acceptable, accords, adapter, propre, tirer } from './formes';
 import { TITRES } from './nouvelles';
 import { TEXTES_BUTS } from './buts';
 import { RICHES } from './manipulations';
 import { PETITS } from './petits';
 import './approfondir-tous';
 import { retoucher, retoucheDe } from './retouches';
+import { APPLIQUER, poserDeclinaisons } from './ecrire';
+import './applications';
+import './neuf/index';
+import './guides';
+import { aDesRegles, pourClasse, tropTot } from './programme';
 import { REDACTIONS, type Redaction } from './cours-rigoureux';
 import { cz } from '../maths/texte';
 import { BREVET, CLASSES, PARCOURS, type Classe, type PlanChapitre } from './parcours';
@@ -81,7 +86,7 @@ function etapes(E: Etape[]): BlocQuestion[] {
       choix = Array.isArray(e.a);
     return { l: l.includes('§') ? l : `${l} : §`, sansCase: !l.includes('§'), q: propre(e.q), h: propre(e.h), choix, a: choix ? e.a.map((z: any) => propre(texte(z))) : e.a };
   });
-  const rendu = (e: (typeof L)[number]) => e.l.replace('§', `<b class="rep">${e.choix ? e.a[0] : nf(e.a)}</b>`);
+  const rendu = (e: (typeof L)[number]) => e.l.replace(/§(?=([\s\u00a0]*€)?)/, (_m, eur) => `<b class="rep">${e.choix ? e.a[0] : eur && !Number.isInteger(e.a) ? e.a.toFixed(2).replace('.', ',') : nf(e.a)}</b>`).replace(/(<b class="rep">)1(<\/b>[\s\u00a0])(\p{L}+)/gu, (_m, a: string, b: string, m: string) => `${a}1${b}${accords(`1 ${m}`).slice(2)}`);
   const seule = (l: string): boolean => l.replace(/<[^>]+>/g, '').replace(/[§\s.:]/g, '').length < 2;
   const groupes: (typeof L)[] = [];
   for (const e of L) {
@@ -99,8 +104,8 @@ function etapes(E: Etape[]): BlocQuestion[] {
       return X(e.q, (f) => [e.l.replace('§', f(e.a))], rendu(e), e.h);
     }
     return X(
-      'Répondre aux questions dans l\u2019ordre.',
-      (f) => g.flatMap((e) => [`<span class="sous-q">${e.q}</span>`, e.l.replace('§', e.choix ? f.s(e.a[0], e.a) : f(e.a))]),
+      g[0].q,
+      (f) => g.flatMap((e, k) => [...(k ? [`<span class="sous-q">${e.q}</span>`] : []), e.l.replace('§', e.choix ? f.s(e.a[0], e.a) : f(e.a))]),
       g.map(rendu).join('<br>'),
       g.map((e) => e.h)
     );
@@ -112,6 +117,7 @@ function etapes(E: Etape[]): BlocQuestion[] {
  * sur la figure réglée : sinon l'élève chercherait un nombre qui n'y est pas.
  */
 export function releve(id: string): BlocQuestion[] {
+  if (!AP[id].o) return [];
   const [l1, l2, col, f, qu, rep] = AP[id].o;
   const m = enrichir(manipDe(ACT[id].m), id);
   const V: [number, number][] = col.map((e: any) => (Array.isArray(e) ? e[0] : e)).map((x: number) => [x, rnd(f(x), 4)]);
@@ -154,7 +160,8 @@ function section(id: string, classe: string, n: number, part: number): Bloc[] {
   );
   if (part < 3) {
     const [q, a, h] = AP[id].t;
-    B.push({ ...N(jo(q), a, jo(h), jo(h), R?.apf ? { fig: R.apf() } : {}), ap: 2 });
+    const s = APPLIQUER[`${id}@${classe}`] || APPLIQUER[id];
+    B.push({ ...N(jo(s?.q ?? q), s?.q ? s.r! : a, jo(s?.corr ?? h), jo(s?.aide ?? h), R?.apf ? { fig: R.apf() } : {}), ap: 2 });
   }
   return B;
 }
@@ -171,31 +178,22 @@ const LONGUEUR = { lycee: 20, college: 21 };
 /** Formes choisies pour chaque série (contrôle de la progression). */
 export const COMPOSITION: Record<string, string[]> = {};
 
-/** Ce qu'une classe n'a pas encore étudié : une forme ou un petit exercice qui en parle est écarté de ses séries. */
-const PAS_ENCORE: Record<string, (id: string) => RegExp | null> = {
-  // en 6e, seule « Nommer les opérations » présente l'écriture avec une lettre ; les autres notions n'en utilisent pas
-  sixieme: (id) => id.startsWith('b_vocab') ? null : /(?:\d|[+−×(=][\s\u00a0]*)_?[nxy](?![\p{L}\d])|(?<![\p{L}\d])_?[nxy][\s\u00a0]*(?:[+−×=²)]|\^)/u,
-  // pyramides et cônes : chapitre de 4e ; boules : chapitre de 3e
-  cinquieme: (id) => (/volum|pave|patron|solide/.test(id) ? /cône|pyramide|boule|sphère/i : null),
-  quatrieme: (id) => (/volum|pave|pyram/.test(id) ? /boule|sphère/i : null)
-};
 const lisible = (q: any): string => JSON.stringify([q.q, q.body, q.choices, q.pairs, q.right, q.expl, q.hint]).replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, '');
 const etudie = new Map<string, boolean>();
 function dejaEtudie(classe: string, cle: string, textes: () => string[]): boolean {
-  const R = PAS_ENCORE[classe]?.(cle);
-  if (!R) return true;
+  if (!aDesRegles(classe)) return true;
   const k = `${classe}|${cle}`;
-  if (!etudie.has(k)) etudie.set(k,  ![1, 2, 3, 4].some((g) => avecGraine(`etudie${g}`, textes).some((t) => R.test(t))));
+  if (!etudie.has(k)) etudie.set(k,  ![1, 2, 3, 4].some((g) => avecGraine(`etudie${g}`, textes).some((t) => tropTot(classe, cle.split('|')[0], t))));
   return etudie.get(k)!;
 }
 const formesDe = (id: string, niveau: number, classe: string): [string, number, number][] =>
-  (PLANS[id]?.[niveau - 1] || []).filter((p) => dejaEtudie(classe, `${id}|${niveau}|${p[0]}|${p[1]}`, () => [lisible(tirer(id, niveau, p[0], p[1], classe === 'sixieme'))]));
+  (PLANS[id]?.[niveau - 1] || []).filter((p) => dejaEtudie(classe, `${id}|${niveau}|${p[0]}|${p[1]}`, () => [lisible(pourClasse(classe, tirer(id, niveau, p[0], p[1], classe === 'sixieme')))]));
 /** petits exercices d'une notion : d'abord ceux qui sont réservés à la classe (« notion@classe ») */
 const petitsDe = (id: string, lv: number, classe: string): MiniGen[] =>
   [...(PETITS[`${id}@${classe}`]?.[lv] || []), ...(PETITS[id]?.[lv] || [])].filter((g, n) =>
     dejaEtudie(classe, `${id}|mi${lv}|${n}`, () => {
       const e = g[1]();
-      return [String(e.i).replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ''), ...e.q.map((b) => lisible(b.q))];
+      return [String(e.i).replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ''), ...e.q.map((b) => lisible(pourClasse(classe, b.q)))];
     })
   );
 
@@ -289,21 +287,21 @@ function inscrireSerie(serie: string, titre: string, ids: string[], classe: stri
   const mi: Record<string, MiniGen[]> = {};
   const L: (Entree & { niv: number })[] = [];
   for (const lv of [1, 2, 3]) {
-    mi[lv] = choisirPetits(ids, lv, classe).map(([n, g]) => [n, () => neutre(g, sansNegatif)] as MiniGen);
+    mi[lv] = choisirPetits(ids, lv, classe).map(([n, g]) => [n, () => neutre(g, sansNegatif, classe)] as MiniGen);
     const petites = mi[lv].reduce((s, g) => s + avecGraine(1, () => g[1]().q.length), 0);
     const vise = CLASSES.find((c) => c.c === classe)?.cycle === 'lycee' ? LONGUEUR.lycee : LONGUEUR.college;
     composer(ids, lv, vise - petites, classe, reprises).forEach((e) => L.push({ ...e, niv: lv }));
   }
   SEQX[serie] = { t: titre, ac, ai: L.map((e) => e.ac), mi };
-  F[serie] = L.map((e) => () => tirer(e.id, e.lv, e.ref, e.tpl, sansNegatif));
+  F[serie] = L.map((e) => () => pourClasse(classe, tirer(e.id, e.lv, e.ref, e.tpl, sansNegatif)));
   NIV[serie] = L.map((e) => e.niv);
   COMPOSITION[serie] = L.map((e) => `${e.niv}|${e.id}|${e.ref}|${e.tpl}`);
 }
 /** petit exercice remis aux normes (divisions en fraction, pas de négatif en 6e) */
-function neutre(g: MiniGen[1], sansNegatif: boolean): ReturnType<MiniGen[1]> {
+function neutre(g: MiniGen[1], sansNegatif: boolean, classe: string): ReturnType<MiniGen[1]> {
   for (let n = 0; ; n++) {
     const e = g();
-    if (!sansNegatif || n > 60 || e.q.every((b) => acceptable(b.q, true))) return { i: propre(e.i), f: e.f, q: e.q.map((b) => ({ ...b, a: b.a.map(propre), q: adapter(b.q) })) };
+    if (!sansNegatif || n > 60 || e.q.every((b) => acceptable(b.q, true))) return { i: propre(e.i), f: e.f, q: e.q.map((b) => ({ ...b, a: b.a.map(propre), q: pourClasse(classe, adapter(b.q)) })) };
   }
 }
 
@@ -319,7 +317,7 @@ const controle = (id: string, classe: string): (() => BlocQuestion)[] => {
     .filter(({ p }) => !vus.has(p[0]) && vus.add(p[0]))
     .slice(0, 5);
   return formes.map(({ p, lv }) => () => {
-    const q = tirer(id, lv, p[0], p[1], classe === 'sixieme');
+    const q = pourClasse(classe, tirer(id, lv, p[0], p[1], classe === 'sixieme'));
     return { q, a: q.hint ? [q.hint] : [] };
   });
 };
@@ -410,6 +408,7 @@ function assemblerBrevet(): void {
 
 export function chargerNotions(): void {
   retoucher();
+  poserDeclinaisons();
   Object.assign(BUTS, TEXTES_BUTS);
   Object.keys(FI).filter((id) => FI[id]).forEach((id) => (FILMS[id] = { titre: titreNotion(id), film: () => { const F = FI[id](); return { ...F, s: F.s.map(([a, b, ...r]: [string, string]) => [a && jo(a), jo(b), ...r]) } as typeof F; } }));
   (Object.keys(PARCOURS) as Classe[]).forEach((classe) => {

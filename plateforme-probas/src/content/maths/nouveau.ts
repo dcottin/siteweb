@@ -177,8 +177,8 @@ NF_('n_diveucl', '1112223333', [
       r: any = R(1, b - 1),
       a: any = b * q + r;
     return M(
-      `${b} personnes se partagent ${a} cartes équitablement. Compléter.`,
-      (f?: any) => row(`cartes par personne : ${f(q)}`, `cartes restantes : ${f(r)}`),
+      `${b} enfants se partagent ${a} images. Chacun en reçoit le même nombre. Compléter.`,
+      (f?: any) => row(`images par enfant : ${f(q)}`, `images qui restent : ${f(r)}`),
       `${a} = ${b} × ${q} + ${r}`
     );
   },

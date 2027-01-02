@@ -2,6 +2,7 @@
 import './maths/index';
 import './notions/nouvelles';
 import './notions/triangle';
+import './notions/neuf/index';
 import { chargerSuites } from './suites/premiere';
 import { chargerSeconde } from './probas/seconde';
 import { chargerPremiere } from './probas/premiere';
