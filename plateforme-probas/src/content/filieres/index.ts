@@ -10,6 +10,8 @@ import { ACTIVITES, COURS, EXEMPLES, EXEMPLES_COURS, SEQ, EX, SEQX } from '../..
 import { SIT } from '../../engine/blocks';
 import { METIERS } from './metiers';
 import { SECONDE } from './activites-seconde';
+import { SECONDE_NEUF } from './activites-seconde-neuf';
+import { ORIGINE } from '../notions/ecrire';
 import { PREMIERE } from './activites-premiere';
 import { TERMINALE } from './activites-terminale';
 import { SEQUENCES } from './activites-sequences';
@@ -28,7 +30,9 @@ const CLES: Record<Niv, string> = { '2de': 'seconde:7', '1re': 'premiere:3', Tle
 
 export { SEANCES } from './seances';
 
-const NOTIONS: Record<string, Activite> = { ...SECONDE, ...PREMIERE, ...TERMINALE };
+const NOTIONS: Record<string, Activite> = { ...SECONDE, ...SECONDE_NEUF, ...PREMIERE, ...TERMINALE };
+/** clé de la notion, ou de la notion d'origine quand elle a été déclinée pour une classe */
+const cleDans = (R: Record<string, unknown>, id: string): string | undefined => (R[id] ? id : R[ORIGINE[id]] ? ORIGINE[id] : undefined);
 
 /** Situations d'activité propres à chaque filière, au lycée : une par section. */
 function chargerActivites(f: FiliereId): void {
@@ -43,10 +47,10 @@ function chargerActivites(f: FiliereId): void {
   };
   const R: Record<string, string> = {};
   for (const [cle, seq] of Object.entries(SEQ))
-    if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((id, s) => NOTIONS[id] && !SEQUENCES[`${p.x}:0`] && poser(`${p.x}:${s}`, id, NOTIONS[id], false)));
+    if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((n, s) => { const id = cleDans(NOTIONS, n); if (id && !SEQUENCES[`${p.x}:0`]) poser(`${p.x}:${s}`, id, NOTIONS[id], false); }));
   for (const [cle, g] of Object.entries(SEQUENCES)) poser(cle, cle, g, true);
   for (const [cle, seq] of Object.entries(SEQ))
-    if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((id, s) => EXEMPLES_NOTIONS[id] && !SEQUENCES[`${p.x}:0`] && (R[`${p.x}:${s}`] = EXEMPLES_NOTIONS[id](f).map(soin).join('<br>'))));
+    if (/^(seconde|premiere|terminale):/.test(cle)) seq.parties.forEach((p) => p.ids.forEach((n, s) => { const id = cleDans(EXEMPLES_NOTIONS, n); return id && !SEQUENCES[`${p.x}:0`] && (R[`${p.x}:${s}`] = EXEMPLES_NOTIONS[id](f).map(soin).join('<br>')); }));
   ACTIVITES[f] = A;
   EXEMPLES_COURS[f] = R;
   COURS[f] = Object.fromEntries(

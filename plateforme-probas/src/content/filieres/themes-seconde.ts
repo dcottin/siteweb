@@ -373,7 +373,7 @@ export const pyboucle: Theme = (c, lv) => {
       N('Combien de fois la ligne décalée est-elle exécutée ?', n, `range(${n}) fait prendre à k les valeurs de 0 à ${n - 1}, soit ${n} tours.`, 'Le nombre entre parenthèses donne le nombre de tours.'),
       N('Donner la valeur de la variable après deux tours de boucle.', u + 2 * d, `${u} + ${d} + ${d} = ${u + 2 * d}`, 'Ajouter le même nombre à chaque tour.'),
       N('Donner le nombre affiché par le programme.', u + n * d, `${u} + ${n} × ${d} = ${u + n * d}`, 'La boucle ajoute le même nombre à chaque tour.'),
-      QC(`À quel rang correspond le nombre affiché ?`, `${r.rang} ${n + 1}`, [`${r.rang} ${n}`, `${r.rang} ${n - 1}`, `${r.rang} ${n + 2}`], `Le départ correspond ${r.le === 'le' ? 'au' : 'à la'} ${r.rang} 1. Après ${n} tours, on arrive ${r.le === 'le' ? 'au' : 'à la'} ${r.rang} ${n + 1}.`, `La valeur de départ est celle ${r.le === 'le' ? 'du' : 'de la'} ${r.rang} 1.`),
+      QC(`À ${r.le === 'le' ? 'quel' : 'quelle'} ${r.rang} correspond le nombre affiché ?`, `${r.rang} ${n + 1}`, [`${r.rang} ${n}`, `${r.rang} ${n - 1}`, `${r.rang} ${n + 2}`], `Le départ correspond ${r.le === 'le' ? 'au' : 'à la'} ${r.rang} 1. Après ${n} tours, on arrive ${r.le === 'le' ? 'au' : 'à la'} ${r.rang} ${n + 1}.`, `La valeur de départ est celle ${r.le === 'le' ? 'du' : 'de la'} ${r.rang} 1.`),
       N(`Quel nombre faut-il écrire dans range( ) pour obtenir ${r.nom} ${r.le} ${r.rang} 12 ?`, 11, `Il y a 11 passages entre ${r.le} ${r.rang} 1 et ${r.le} ${r.rang} 12.`, 'Compter le nombre d’augmentations.')
     ]
   };

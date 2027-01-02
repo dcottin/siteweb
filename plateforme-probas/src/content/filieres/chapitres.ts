@@ -12,6 +12,7 @@ import { METIERS } from './metiers';
 import type { Situation, Theme } from './outils';
 import { schemaExercice } from './schemas-exercices';
 import * as S from './themes-seconde';
+import * as S2 from './themes-seconde-neuf';
 import * as P from './themes-premiere';
 import * as T from './themes-terminale';
 
@@ -20,8 +21,9 @@ export const THEMES: Record<string, { titre: string; p: [Theme, Theme, Theme] }>
   'seconde-k0': { titre: 'Gérer une commande et un stock', p: [S.panier, S.fractions, S.puissances] },
   'seconde-k1': { titre: 'Prévoir des quantités et suivre des prix', p: [S.proportion, S.coef, S.taux] },
   'seconde-k5': { titre: 'Acheter, vendre et placer', p: [S.tva, S.marge, S.intsimp] },
-  'seconde-k6': { titre: 'Choisir un tarif et retrouver un prix', p: [S.equation, S.inequation, S.systeme] },
-  'seconde-k2': { titre: 'Modéliser un prix et lire une courbe', p: [S.fonction, S.lecture, S.affineT] },
+  'seconde-k6': { titre: 'Choisir un tarif et retrouver un prix', p: [S.equation, S2.intervalle, S.inequation] },
+  'seconde-k2': { titre: 'Modéliser un prix et lire une courbe', p: [S.fonction, S.lecture, S2.solutions] },
+  'seconde-k9': { titre: 'Comparer des prix et calculer une aire', p: [S.affineT, S2.deuxOffres, S2.carre2] },
   'seconde-k3': { titre: 'Analyser des relevés', p: [S.classes, S.moyenneT, S.quartiles] },
   'seconde-k4': { titre: 'Mesurer, contrôler et calculer un volume', p: [S.pythagoreT, S.thalesT, S.volumeT] },
   'seconde-k8': { titre: 'Automatiser un calcul', p: [S.pyvar, S.pysi, S.pyboucle] },

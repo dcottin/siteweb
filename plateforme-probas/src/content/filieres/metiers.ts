@@ -37,7 +37,7 @@ export interface Metier {
   /** deux équipes, deux machines… dont on compare la régularité */
   duo: { phrase: string; A: string; B: string; u: string; m: number };
   /** grandeur qui varie pendant la journée */
-  courbe: { de: string; y: string; u: string; pas: number };
+  courbe: { de: string; /** nom court : « la température du four » */ nom: string; /** accord de « égal » */ egal: string; /** ce qui se passe quand la valeur § est atteinte */ seuil: string; y: string; u: string; pas: number };
   /** situation à angle droit */
   droit: { phrase: string; h: string; b: string; hyp: string; u: string; e: number };
   /** contrôle d'un angle droit */
@@ -78,7 +78,7 @@ export const METIERS: Record<FiliereId, Metier> = {
     serie: { de: 'la durée des séances d\u2019entraînement', ind: 'séances', u: 'min', debut: 20, w: 10 },
     petits: { phrase: 'Le club note le nombre de séances suivies dans la semaine par chaque adhérent.', nom: 'Nombre de séances', ind: 'adhérents', min: 0 },
     duo: { phrase: 'Deux sportifs courent plusieurs fois le même parcours.', A: 'Sportif A', B: 'Sportif B', u: 'min', m: 42 },
-    courbe: { de: 'la température extérieure', y: 'température (°C)', u: '°C', pas: 2 },
+    courbe: { de: 'la température extérieure', nom: 'la température', egal: 'égale', seuil: 'Un relevé écrit est prévu chaque fois que la température est égale à §.', y: 'température (°C)', u: '°C', pas: 2 },
     droit: { phrase: 'Un câble est tendu entre le haut d\u2019un poteau vertical et le sol.', h: 'hauteur du poteau', b: 'distance au sol entre le poteau et le câble', hyp: 'longueur du câble', u: 'm', e: 1 },
     equerre: 'Pour tracer le coin d\u2019un terrain de jeu, on mesure deux côtés et la diagonale.',
     support: 'Une voile a la forme d\u2019un triangle ABC. Une bande de renfort [MN] est cousue parallèlement au bord [BC].',
@@ -108,7 +108,7 @@ export const METIERS: Record<FiliereId, Metier> = {
     serie: { de: 'la durée des interventions de maintenance', ind: 'interventions', u: 'min', debut: 10, w: 20 },
     petits: { phrase: 'Le service qualité note le nombre de défauts relevés sur chaque pièce d\u2019un lot.', nom: 'Nombre de défauts', ind: 'pièces', min: 0 },
     duo: { phrase: 'Deux machines percent des trous. On mesure le diamètre de plusieurs trous.', A: 'Machine A', B: 'Machine B', u: 'mm', m: 12 },
-    courbe: { de: 'la température d\u2019un four de traitement', y: 'température (°C)', u: '°C', pas: 100 },
+    courbe: { de: 'la température d\u2019un four de traitement', nom: 'la température du four', egal: 'égale', seuil: 'Une pièce passe à l\u2019étape suivante du traitement chaque fois que la température est égale à §.', y: 'température (°C)', u: '°C', pas: 100 },
     droit: { phrase: 'Une traverse renforce un cadre métallique rectangulaire : elle relie deux coins opposés.', h: 'hauteur du cadre', b: 'largeur du cadre', hyp: 'longueur de la traverse', u: 'cm', e: 10 },
     equerre: 'Avant de souder un cadre, on mesure deux côtés et la diagonale pour contrôler l\u2019équerrage.',
     support: 'Un gousset a la forme d\u2019un triangle ABC. Un pli [MN] est tracé parallèlement au bord [BC].',
@@ -138,7 +138,7 @@ export const METIERS: Record<FiliereId, Metier> = {
     serie: { de: 'le montant des achats', ind: 'clients', u: '€', debut: 0, w: 20 },
     petits: { phrase: 'Le magasin note le nombre d\u2019articles achetés par chaque client.', nom: 'Nombre d\u2019articles', ind: 'clients', min: 1 },
     duo: { phrase: 'Deux caisses sont ouvertes. On mesure la durée d\u2019attente de plusieurs clients.', A: 'Caisse A', B: 'Caisse B', u: 'min', m: 6 },
-    courbe: { de: 'le nombre de clients présents dans le magasin', y: 'nombre de clients', u: 'clients', pas: 10 },
+    courbe: { de: 'le nombre de clients présents dans le magasin', nom: 'le nombre de clients', egal: 'égal', seuil: 'Une caisse supplémentaire ouvre, puis ferme, quand le nombre de clients est égal à §.', y: 'nombre de clients', u: 'clients', pas: 10 },
     droit: { phrase: 'Un support relie le mur et le bord d\u2019une étagère de présentation.', h: 'hauteur sur le mur', b: 'profondeur de l\u2019étagère', hyp: 'longueur du support', u: 'cm', e: 5 },
     equerre: 'Pour installer une vitrine bien d\u2019équerre, on mesure deux côtés et la diagonale.',
     support: 'Un présentoir a la forme d\u2019un triangle ABC. Une tablette [MN] est posée parallèlement à la base [BC].',
@@ -168,7 +168,7 @@ export const METIERS: Record<FiliereId, Metier> = {
     serie: { de: 'la durée des appels téléphoniques', ind: 'appels', u: 'min', debut: 0, w: 4 },
     petits: { phrase: 'Le service note le nombre de pièces manquantes dans chaque dossier reçu.', nom: 'Nombre de pièces manquantes', ind: 'dossiers', min: 0 },
     duo: { phrase: 'Deux bureaux répondent aux demandes. On mesure le délai de réponse à plusieurs demandes.', A: 'Bureau A', B: 'Bureau B', u: 'jours', m: 5 },
-    courbe: { de: 'le nombre d\u2019appels reçus par heure', y: 'appels par heure', u: 'appels', pas: 5 },
+    courbe: { de: 'le nombre d\u2019appels reçus par heure', nom: 'le nombre d\u2019appels', egal: 'égal', seuil: 'Un second standardiste commence, puis arrête de répondre, quand le nombre d\u2019appels est égal à §.', y: 'appels par heure', u: 'appels', pas: 5 },
     droit: { phrase: 'Une barre renforce le dos d\u2019une étagère d\u2019archives\u00a0: elle relie deux coins opposés.', h: 'hauteur de l\u2019étagère', b: 'largeur de l\u2019étagère', hyp: 'longueur de la barre', u: 'cm', e: 20 },
     equerre: 'Avant de poser une cloison de bureau, on mesure deux côtés et la diagonale pour contrôler l\u2019angle droit.',
     support: 'Une façade d\u2019accueil a la forme d\u2019un triangle ABC. Une enseigne [MN] est fixée parallèlement au sol [BC].',
@@ -189,7 +189,7 @@ export const METIERS: Record<FiliereId, Metier> = {
     vendeur: 'Un magasin d\u2019arts de la table',
     a: { un: 'une nappe', des: 'nappes', prix: [14, 30], g: [350, 600] },
     b: { un: 'un verre à pied', des: 'verres à pied', prix: [2, 7], g: [130, 220] },
-    service: { un: 'La location d\u2019une salle de réception', fixe: 'de frais de ménage', par: 'par convive', u: 'convives', x: 'le nombre de convives', f: [60, 120], v: [18, 32], autre: 'un autre traiteur' },
+    service: { un: 'La location d\u2019une salle de réception', fixe: 'de frais de ménage', par: 'par convive', u: 'convives', x: 'le nombre de convives', f: [60, 120], v: [18, 32], autre: 'une autre salle' },
     recette: { verbe: 'Pour préparer', X: 'portions', Y: 'kilogrammes de légumes', u: 'kg', k: [0.15, 0.2, 0.25] },
     suivi: { de: 'Le nombre de repas servis dans le mois', u: 'repas', v: [800, 1600] },
     rythme: { phrase: (u, r) => `Un restaurant vient d\u2019ouvrir : il sert ${u} repas la première semaine, puis, chaque semaine, ${r} repas de plus que la semaine précédente.`, nom: 'le nombre de repas servis', u: 'repas', rang: 'semaine', le: 'la', u1: [60, 120], r: [8, 15] },
@@ -198,7 +198,7 @@ export const METIERS: Record<FiliereId, Metier> = {
     serie: { de: 'la durée des repas en salle', ind: 'tables', u: 'min', debut: 30, w: 15 },
     petits: { phrase: 'Le restaurant note le nombre de personnes par table réservée.', nom: 'Nombre de personnes', ind: 'tables', min: 1 },
     duo: { phrase: 'Deux machines découpent des pâtons. On pèse plusieurs pâtons.', A: 'Machine A', B: 'Machine B', u: 'g', m: 250 },
-    courbe: { de: 'la température d\u2019une chambre froide', y: 'température (°C)', u: '°C', pas: 1 },
+    courbe: { de: 'la température d\u2019une chambre froide', nom: 'la température de la chambre froide', egal: 'égale', seuil: 'Un message est envoyé au cuisinier chaque fois que la température est égale à §.', y: 'température (°C)', u: '°C', pas: 1 },
     droit: { phrase: 'Un auvent protège la terrasse : sa toile est tendue entre le mur et le bord de la terrasse.', h: 'écart de hauteur entre le mur et le bord', b: 'largeur de la terrasse', hyp: 'longueur de la toile', u: 'm', e: 1 },
     equerre: 'Pour placer un buffet bien d\u2019équerre dans la salle, on mesure deux côtés et la diagonale.',
     support: 'Une part de gâteau a la forme d\u2019un triangle ABC. Une ligne de décor [MN] est tracée parallèlement au bord [BC].',
@@ -228,7 +228,7 @@ export const METIERS: Record<FiliereId, Metier> = {
     serie: { de: 'la durée des visites à domicile', ind: 'visites', u: 'min', debut: 15, w: 15 },
     petits: { phrase: 'Le centre note le nombre de visites reçues dans la semaine par chaque résident.', nom: 'Nombre de visites', ind: 'résidents', min: 0 },
     duo: { phrase: 'Deux thermomètres sont testés dans la même eau chaude. On relève plusieurs mesures.', A: 'Thermomètre A', B: 'Thermomètre B', u: '°C', m: 37 },
-    courbe: { de: 'la température d\u2019un réfrigérateur à médicaments', y: 'température (°C)', u: '°C', pas: 1 },
+    courbe: { de: 'la température d\u2019un réfrigérateur à médicaments', nom: 'la température du réfrigérateur', egal: 'égale', seuil: 'Un message est envoyé au pharmacien chaque fois que la température est égale à §.', y: 'température (°C)', u: '°C', pas: 1 },
     droit: { phrase: 'Une bande de couleur traverse un tapis de motricité, d\u2019un coin au coin opposé.', h: 'largeur du tapis', b: 'longueur du tapis', hyp: 'longueur de la bande', u: 'cm', e: 20 },
     equerre: 'Pour poser une barrière de sécurité, on mesure deux côtés et la diagonale de l\u2019ouverture.',
     support: 'Une écharpe de maintien a la forme d\u2019un triangle ABC. Une couture [MN] est faite parallèlement au bord [BC].',

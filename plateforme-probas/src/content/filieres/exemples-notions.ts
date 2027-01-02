@@ -7,6 +7,7 @@ import { nf, rnd } from '../../engine/format';
 import type { FiliereId } from '../../data/filieres';
 import { eur } from './outils';
 import { par } from './figures';
+import { py } from '../notions/nouvelles';
 
 type Redige = (f: FiliereId) => string[];
 const v = (x: number) => nf(rnd(x, 4));
@@ -164,6 +165,77 @@ export const EXEMPLES_NOTIONS: Record<string, Redige> = {
       ['Deux tarifs de transport, selon le nombre de kilomètres _x', 2, 15, 3, 'kilomètres']
     ]), x = b / (c - a);
     return [`${o} : _y = ${aff(a, b)} et _y = ${c}_x. Pour quelle valeur de _x les deux prix _y sont-ils égaux ?`, `Les deux prix sont égaux : ${c}_x = ${aff(a, b)}`, `${c - a === 1 ? '' : c - a}_x = ${b}`, ...(c - a === 1 ? [] : [`_x = {${b}|${c - a}} = ${x}`]), `_y = ${c} × ${x} = ${c * x}`, `Pour ${x} ${n}, les deux tarifs donnent ${c * x} €.`];
+  },
+  interv2: (f) => {
+    const [s, u, a, b, x] = par<[string, string, number, number, string]>(f, [
+      ['La pression _x d’un compresseur, en bars, est correcte si 6 ≤ _x ≤ 8. Une alarme se déclenche si _x > 8.', 'bars', 6, 8, 'L’alarme se déclenche'],
+      ['Un point relais accepte un colis si sa masse _x, en kilogrammes, vérifie 0,1 ≤ _x ≤ 20. Le colis est refusé si _x > 20.', 'kg', 0.1, 20, 'Le colis est refusé'],
+      ['Une note de frais de montant _x, en euros, est remboursée sans accord si 1 ≤ _x ≤ 150. Un accord est nécessaire si _x > 150.', '€', 1, 150, 'Un accord est nécessaire'],
+      ['La température _x d’une cave à vin, en °C, est correcte si 10 ≤ _x ≤ 14. Un voyant s’allume si _x > 14.', '°C', 10, 14, 'Le voyant s’allume'],
+      ['Chez un adulte au repos, le pouls _x, en battements par minute, est courant si 60 ≤ _x ≤ 100. Il est rapide si _x > 100.', 'battements par minute', 60, 100, 'Le pouls est rapide']
+    ]);
+    void u;
+    return [`${s} Écrire les deux intervalles.`, `Pour ${v(a)} ≤ _x ≤ ${b}, les deux bornes sont comprises : _x ∈ [${v(a)} ; ${b}].`, `Pour _x > ${b}, la borne ${b} n’est pas comprise, et il n’y a pas de borne supérieure : _x ∈ ]${b} ; +∞[.`, `${x} dans l’intervalle ]${b} ; +∞[.`];
+  },
+  appart2: (f) => {
+    const [s, a, b, x, y, w] = par<[string, number, number, number, number, string]>(f, [
+      ['La température d’une pièce qui chauffe est _f(_x) = 12_x + 20, en °C, après _x minutes. Un capteur affiche 85 °C après 5 minutes.', 12, 20, 5, 85, 'La mesure du capteur'],
+      ['Le prix de _x mètres de ruban est _f(_x) = 2_x + 3, en euros. Un ticket indique 15 € pour 6 mètres.', 2, 3, 6, 15, 'Le ticket'],
+      ['Le prix de _x exemplaires d’un rapport est _f(_x) = 4_x + 10, en euros. Une facture indique 44 € pour 8 exemplaires.', 4, 10, 8, 44, 'La facture'],
+      ['Le prix d’un buffet pour _x convives est _f(_x) = 15_x + 40, en euros. Un devis indique 190 € pour 10 convives.', 15, 40, 10, 190, 'Le devis'],
+      ['Le volume d’une perfusion, en mL, est _f(_x) = −60_x + 500 après _x heures. Un relevé indique 320 mL après 3 heures.', -60, 500, 3, 320, 'Le relevé']
+    ]), r = a * x + b, ok = r === y;
+    return [`${s} Le point A(${x} ; ${y}) est-il sur la courbe de _f ?`, `L’abscisse de A est ${x} et son ordonnée est ${y}.`, `_f(${x}) = ${v(a)} × ${x} + ${b} = ${r}`, ok ? `L’ordonnée de A est égale à _f(${x}).` : `${y} est différent de ${r}.`, `Le point A ${ok ? 'est' : 'n’est pas'} sur la courbe de _f. ${w} ${ok ? 'suit la règle' : 'ne suit pas la règle'}.`];
+  },
+  kf2: (f) => {
+    const [s, a, b, c, m, k, w] = par<[string, number, number, number, number, number, string]>(f, [
+      ['Le profil d’une pièce est donné par une fonction _f, en millimètres. On grave la pièce en creux : _g(_x) = −3 × _f(_x).', 0, 2, 6, 5, -3, 'Le fond du creux est à −15 mm.'],
+      ['Le nombre de clients d’un magasin est donné par une fonction _f. Un jour de soldes : _g(_x) = 2 × _f(_x).', 0, 5, 9, 40, 2, 'Il y a au maximum 80 clients.'],
+      ['Le nombre de courriels reçus est donné par une fonction _f. Pendant une campagne : _g(_x) = 1,5 × _f(_x).', 0, 3, 8, 60, 1.5, 'Il y a au maximum 90 courriels.'],
+      ['Le nombre de plats servis est donné par une fonction _f. Quand la terrasse est ouverte : _g(_x) = 2 × _f(_x).', 0, 2, 4, 35, 2, 'On sert au maximum 70 plats.'],
+      ['La concentration d’un médicament, en mg/L, est donnée par une fonction _f. Avec une dose doublée : _g(_x) = 2 × _f(_x).', 0, 2, 8, 6, 2, 'La concentration maximale est de 12 mg/L.']
+    ]), n = k < 0;
+    return [`${s} La fonction _f est croissante sur [${a} ; ${b}], puis décroissante sur [${b} ; ${c}]. Son maximum est ${m}. Donner les variations et l’extremum de _g.`, `${v(k)} est strictement ${n ? 'négatif : les variations sont inversées' : 'positif : les variations ne changent pas'}.`, `_g est ${n ? 'décroissante' : 'croissante'} sur [${a} ; ${b}], puis ${n ? 'croissante' : 'décroissante'} sur [${b} ; ${c}].`, `${v(k)} × ${m} = ${v(k * m)}`, `Le ${n ? 'minimum' : 'maximum'} de _g est ${v(k * m)}. ${w}`];
+  },
+  affine2: (f) => {
+    const [s, x, y, X_, Y_, w] = par<[string, number, number, number, number, string]>(f, [
+      ['Une pompe remplit une cuve à vitesse constante. Le volume, en litres, est une fonction affine du temps, en minutes : _f(1) = 15 et _f(4) = 45.', 1, 15, 4, 45, 'La pompe débite § L par minute.'],
+      ['Le prix d’une commande, en euros, est une fonction affine du nombre d’articles : _f(3) = 20 et _f(7) = 40.', 3, 20, 7, 40, 'Un article coûte § €.'],
+      ['Le prix d’une formation, en euros, est une fonction affine du nombre d’heures : _f(2) = 50 et _f(5) = 110.', 2, 50, 5, 110, 'Une heure coûte § €.'],
+      ['Le prix d’un repas de groupe, en euros, est une fonction affine du nombre de couverts : _f(10) = 250 et _f(30) = 650.', 10, 250, 30, 650, 'Un couvert coûte § €.'],
+      ['Le prix d’un transport, en euros, est une fonction affine du nombre de kilomètres : _f(2) = 14 et _f(10) = 30.', 2, 14, 10, 30, 'Un kilomètre coûte § €.']
+    ]), a = (Y_ - y) / (X_ - x), b = y - a * x;
+    return [`${s} Trouver l’expression de _f.`, `La droite passe par A(${x} ; ${y}) et B(${X_} ; ${Y_}).`, `_a = {${Y_} − ${y}|${X_} − ${x}} = {${Y_ - y}|${X_ - x}} = ${v(a)}`, `Avec le point A : ${y} = ${v(a)} × ${x} + _b, donc _b = ${v(b)}.`, `Vérification avec B : ${v(a)} × ${X_} + ${v(b)} = ${Y_}`, `L’expression est _f(_x) = ${aff(a, b)}. ${w.replace('§', v(a))}`];
+  },
+  syst2: (f) => {
+    const [o, a, b, c, n] = par<[string, number, number, number, string]>(f, [
+      ['Deux tarifs de location d’une nacelle sont donnés en fonction du nombre de jours _x', 30, 40, 40, 'jours'],
+      ['Deux tarifs de livraison sont donnés en fonction du nombre de colis _x', 5, 30, 8, 'colis'],
+      ['Deux tarifs d’un logiciel sont donnés en fonction du nombre d’utilisateurs _x', 2, 12, 5, 'utilisateurs'],
+      ['Deux tarifs d’un traiteur sont donnés en fonction du nombre de convives _x', 18, 120, 22, 'convives'],
+      ['Deux tarifs de transport sont donnés en fonction du nombre de kilomètres _x', 2, 15, 3, 'kilomètres']
+    ]), x = b / (c - a);
+    return [`${o} : _y = ${aff(a, b)} et _y = ${c}_x. Résoudre ce système avec un graphique.`, 'Chaque équation est de la forme _y = _a_x + _b : on trace deux droites.', `Les deux droites tracées se coupent au point (${x} ; ${c * x}).`, `Vérification : ${a} × ${x} + ${b} = ${c * x} et ${c} × ${x} = ${c * x}`, `La solution est le couple (${x} ; ${c * x}) : pour ${x} ${n}, les deux tarifs donnent ${c * x} €.`];
+  },
+  boucle2: (f) => {
+    const [o, s, a] = par<[string, number, number]>(f, [
+      ['Ce programme calcule un stock de pièces après 3 livraisons.', 10, 4],
+      ['Ce programme calcule le nombre d’articles vendus après 3 heures.', 20, 6],
+      ['Ce programme calcule le nombre de dossiers classés après 3 jours.', 12, 5],
+      ['Ce programme calcule le nombre de couverts servis après 3 services.', 30, 10],
+      ['Ce programme calcule le nombre de visites faites après 3 jours.', 5, 3]
+    ]);
+    return [`${o} Donner le nombre affiché.${py(`s = ${s}`, 'for i in range(3):', `    s = s + ${a}`, 'print(s)')}`, `Départ : s = ${s}`, 'La boucle fait 3 tours.', ...[1, 2, 3].map((k) => `Tour ${k} : s = ${s + (k - 1) * a} + ${a} = ${s + k * a}`), `Le programme affiche ${s + 3 * a}.`];
+  },
+  seuil2: (f) => {
+    const [o, u, q, L] = par<[string, number, number, number]>(f, [
+      ['L’aire d’une tache de rouille, en cm², double chaque semaine.', 15, 2, 100],
+      ['Le nombre de vues d’une publicité triple chaque jour.', 20, 3, 500],
+      ['Le nombre de postes touchés par une panne triple chaque heure.', 5, 3, 100],
+      ['La masse d’un levain, en grammes, double chaque jour.', 50, 2, 300],
+      ['Le nombre de bactéries d’une culture double chaque heure.', 10, 2, 70]
+    ]), T = [u]; while (T[T.length - 1] < L) T.push(T[T.length - 1] * q);
+    return [`${o} Donner le nombre affiché par ce programme.${py(`u = ${u}`, 'n = 0', `while u < ${L}:`, `    u = u * ${q}`, '    n = n + 1', 'print(n)')}`, `Départ : u = ${u} et n = 0`, ...T.slice(1).map((x, k) => `Tour ${k + 1} : u = ${T[k]} × ${q} = ${x} et n = ${k + 1}`), `${T[T.length - 1]} n’est plus inférieur à ${L} : la boucle s’arrête.`, `Le programme affiche ${T.length - 1}.`];
   },
   /* ---------- Seconde : fonctions ---------- */
   n_fonction: (f) => {

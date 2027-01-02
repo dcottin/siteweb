@@ -243,11 +243,11 @@ export const SECONDE: Record<string, Activite> = {
   l_syst: (c) => {
     const s = c.service, v = R(...s.v) + 2, d = Math.max(pick([1, 2]), Math.round(v / 6)), x0 = R(3, 6), f1 = Math.max(R(...s.f), d * x0 + 2), w = v + d, f2 = f1 - d * x0, y = (k: number) => f1 + v * k, z = (k: number) => f2 + w * k, mx = Math.ceil(z(8) / 50) * 50;
     return {
-      t: 'Comparer deux prestataires',
+      t: 'Comparer deux offres',
       s: `${tarif(c, f1, v).replace('.', '')} : c’est l’offre A. L’offre B vient d’${s.autre.replace(/^une? /, (m) => m)} : ${f2} € au départ, puis ${w} € ${s.par}.`,
       q: [
         M('Trouver le nombre pour lequel les deux offres ont le même prix.', [S(maj(s.u), 0, 8, 1, 0)], { h: 210, d: (x) => plan({ x1: 8, y1: mx, px: 1, py: mx / 5, xn: s.u, yn: 'prix (€)' }, (X, Y) => trait(X, Y, [[0, y(0)], [8, y(8)]], K[1]) + trait(X, Y, [[0, z(0)], [8, z(8)]], K[2]) + ln(X(x), Y(0), X(x), Y(mx), K[4], 2, '5 4')), b: (x) => `Offre A : <b>${y(x)} €</b>. Offre B : <b>${z(x)} €</b>` }, (x) => x === x0, `Pour ${x0} ${s.u}, les deux offres coûtent ${y(x0)} €.`, 'Les deux prix sont encore différents.'),
-        X('Écrire le prix _y de chaque offre pour _x unités.', (g) => [`Offre A : _y = ${g(v)}_x + ${g(f1)}`, `Offre B : _y = ${g(w)}_x + ${g(f2)}`], `Offre A : _y = ${v}_x + ${f1}. Offre B : _y = ${w}_x + ${f2}.`, 'Le prix d’une unité multiplie _x. La somme de départ est ajoutée une seule fois.'),
+        X(`On note _x le nombre ${de(s.u)} et _y le prix. Écrire le prix de chaque offre.`, (g) => [`Offre A : _y = ${g(v)}_x + ${g(f1)}`, `Offre B : _y = ${g(w)}_x + ${g(f2)}`], `Offre A : _y = ${v}_x + ${f1}. Offre B : _y = ${w}_x + ${f2}.`, `Le prix ${s.par} est multiplié par _x. La somme de départ est ajoutée une seule fois.`),
         N(`Calculer le prix de l'offre B pour ${x0 + 2} ${s.u}.`, z(x0 + 2), `${w} × ${x0 + 2} + ${f2} = ${z(x0 + 2)}`, 'Utiliser l’écriture de l’offre B.', { unit: '€' }),
         C(`Quelle offre choisir pour ${x0 + 2} ${s.u} ?`, `L'offre A, car elle coûte ${y(x0 + 2)} €`, [`L'offre B, car elle coûte ${z(x0 + 2)} €`, 'L’offre B, car sa somme de départ est plus petite', 'Les deux offres coûtent le même prix'], `Offre A : ${y(x0 + 2)} €. Offre B : ${z(x0 + 2)} €.`, 'Calculer le prix de l’offre A pour la même quantité.')
       ]
@@ -271,13 +271,13 @@ export const SECONDE: Record<string, Activite> = {
     const u = c.courbe.pas, V = [1, 2, 3, 4, 5, 4, 3, 2, 1].map((z) => z * u), g = brisee(V), o = { x1: 8, y1: 6 * u, px: 1, py: u, xn: 'heures', yn: c.courbe.y };
     return {
       t: 'Un relevé sur 8 heures',
-      s: `La courbe donne ${c.courbe.de} pendant 8 heures. La valeur augmente, puis diminue.`,
+      s: `La courbe donne ${c.courbe.de} pendant 8 heures. Elle monte, puis elle descend.`,
       f: fig(o, (X, Y) => trait(X, Y, V.map((y, x) => [x, y]))),
       q: [
-        M(`Trouver le second moment où la valeur est égale à ${nf(3 * u)}.`, [S('Temps', 0, 8, 0.5, 2, 'h')], { h: 210, d: (x) => plan(o, (X, Y) => trait(X, Y, V.map((y, k) => [k, y])) + lecture(X, Y, x, g(x))), b: (x) => `Après <b>${nf(x)} h</b> : valeur <b>${nf(g(x))}</b>` }, (x) => x === 6, `Après 6 heures, la valeur est de nouveau égale à ${nf(3 * u)}.`, `Chercher sur la partie de la courbe qui descend.`),
-        N('Quelle valeur lit-on après 4 heures ?', 5 * u, `Le point de la courbe situé au-dessus de 4 est à la hauteur ${nf(5 * u)}.`, 'Partir de 4 sur l’axe horizontal, monter jusqu’à la courbe, puis lire à gauche.'),
-        N(`Quel est le premier moment où la valeur est égale à ${nf(3 * u)} ?`, 2, `La courbe passe à la hauteur ${nf(3 * u)} une première fois après 2 heures.`, 'Partir de la valeur sur l’axe vertical.', { unit: 'h' }),
-        C('Combien de valeurs lit-on sur la courbe à un moment donné ?', 'Une seule', ['Deux', 'Trois', 'Cela dépend du moment'], 'À chaque instant correspond un seul point de la courbe.', 'Tracer en pensée une droite verticale.')
+        M(`Trouver le second moment où ${c.courbe.nom} est ${c.courbe.egal} à ${nf(3 * u)}.`, [S('Temps', 0, 8, 0.5, 2, 'h')], { h: 210, d: (x) => plan(o, (X, Y) => trait(X, Y, V.map((y, k) => [k, y])) + lecture(X, Y, x, g(x))), b: (x) => `Après <b>${nf(x)} h</b> : <b>${nf(g(x))} ${c.courbe.u}</b>` }, (x) => x === 6, `Après 6 heures, ${c.courbe.nom} est de nouveau ${c.courbe.egal} à ${nf(3 * u)}.`, `Chercher sur la partie de la courbe qui descend.`),
+        N(`Lire ${c.courbe.nom} après 4 heures.`, 5 * u, `Le point de la courbe situé au-dessus de 4 est à la hauteur ${nf(5 * u)}.`, 'Partir de 4 sur l’axe horizontal, monter jusqu’à la courbe, puis lire à gauche.', { unit: c.courbe.u }),
+        N(`Quel est le premier moment où ${c.courbe.nom} est ${c.courbe.egal} à ${nf(3 * u)} ?`, 2, `La courbe passe à la hauteur ${nf(3 * u)} une première fois après 2 heures.`, 'Partir de la valeur sur l’axe vertical.', { unit: 'h' }),
+        C('À un moment donné, combien de valeurs peut-on lire sur la courbe ?', 'Une seule', ['Deux', 'Trois', 'Cela dépend du moment'], 'À chaque instant correspond un seul point de la courbe.', 'Tracer en pensée une droite verticale.')
       ]
     };
   },
@@ -298,12 +298,12 @@ export const SECONDE: Record<string, Activite> = {
     const u = c.courbe.pas, V = [3, 1, 2, 4, 6, 5, 2].map((z) => z * u), g = brisee(V), o = { x1: 6, y1: 7 * u, px: 1, py: u, xn: 'heures', yn: c.courbe.y };
     return {
       t: 'Décrire un relevé en quelques mots',
-      s: `Un autre jour, on relève ${c.courbe.de} pendant 6 heures. Le responsable veut un résumé court : quand la valeur monte, quand elle descend.`,
+      s: `Un autre jour, on relève ${c.courbe.de} pendant 6 heures. On veut résumer la courbe en quelques phrases courtes.`,
       f: fig(o, (X, Y) => trait(X, Y, V.map((y, x) => [x, y]))),
       q: [
-        M('Avancer jusqu’au moment où la valeur est la plus grande.', [S('Temps', 0, 6, 1, 0, 'h')], { h: 210, d: (x) => plan(o, (X, Y) => trait(X, Y, V.map((y, k) => [k, y])) + lecture(X, Y, x, g(x))), b: (x) => `Après <b>${x} h</b> : valeur <b>${nf(g(x))}</b>` }, (x) => x === 4, `La plus grande valeur, ${nf(6 * u)}, est atteinte après 4 heures.`, 'La courbe passe plus haut à un autre moment.'),
-        N('À quel moment la valeur est-elle la plus petite ?', 1, 'Le point le plus bas de la courbe est au-dessus de 1.', 'Chercher le point le plus bas.', { unit: 'h' }),
-        X('Compléter le résumé du responsable.', (h) => [`De 0 h à 1 h, la valeur ${h.s('diminue', ['augmente', 'diminue', 'ne change pas'])}.`, `De 1 h à 4 h, la valeur ${h.s('augmente', ['augmente', 'diminue', 'ne change pas'])}.`, `De 4 h à 6 h, la valeur ${h.s('diminue', ['augmente', 'diminue', 'ne change pas'])}.`], 'La courbe descend, puis monte, puis descend.', 'Suivre la courbe de gauche à droite.')
+        M(`Avancer jusqu’au moment où ${c.courbe.nom} est au plus haut.`, [S('Temps', 0, 6, 1, 0, 'h')], { h: 210, d: (x) => plan(o, (X, Y) => trait(X, Y, V.map((y, k) => [k, y])) + lecture(X, Y, x, g(x))), b: (x) => `Après <b>${x} h</b> : <b>${nf(g(x))} ${c.courbe.u}</b>` }, (x) => x === 4, `La plus grande valeur, ${nf(6 * u)}, est atteinte après 4 heures.`, 'La courbe passe plus haut à un autre moment.'),
+        N(`À quel moment ${c.courbe.nom} est-${c.courbe.egal === 'égale' ? 'elle' : 'il'} au plus bas ?`, 1, 'Le point le plus bas de la courbe est au-dessus de 1.', 'Chercher le point le plus bas.', { unit: 'h' }),
+        X('Compléter le résumé.', (h) => [`De 0 h à 1 h, ${c.courbe.nom} ${h.s('diminue', ['augmente', 'diminue', 'ne change pas'])}.`, `De 1 h à 4 h, ${c.courbe.nom} ${h.s('augmente', ['augmente', 'diminue', 'ne change pas'])}.`, `De 4 h à 6 h, ${c.courbe.nom} ${h.s('diminue', ['augmente', 'diminue', 'ne change pas'])}.`], 'La courbe descend, puis monte, puis descend.', 'Suivre la courbe de gauche à droite.')
       ]
     };
   },
@@ -311,24 +311,30 @@ export const SECONDE: Record<string, Activite> = {
     const u = c.courbe.pas, g = (x: number) => (5 - ((x - 3) ** 2) / 2) * u, o = { x1: 6, y1: 6 * u, px: 1, py: u, xn: 'heures', yn: c.courbe.y }, P = ech(g, 0, 6);
     return {
       t: 'À quel moment ?',
-      s: `La courbe donne ${c.courbe.de} pendant 6 heures. Un contrôle est prévu chaque fois que la valeur est égale à ${nf(3 * u)}.`,
+      s: `La courbe donne ${c.courbe.de} pendant 6 heures. ${c.courbe.seuil.replace('§', `${nf(3 * u)}${c.courbe.u === '°C' ? ' °C' : ''}`)}`,
       q: [
-        M(`Placer la droite horizontale à la hauteur ${nf(3 * u)}.`, [S('Hauteur', 0, 6 * u, u, 6 * u)], { h: 210, d: (h) => plan(o, (X, Y) => trait(X, Y, P) + ln(44, Y(h), X(6), Y(h), K[4], 2.5) + [-1, 1].map((e) => { const x = 3 + e * Math.sqrt(Math.max(0, 2 * (5 - h / u))); return h <= 5 * u && x >= 0 && x <= 6 ? ln(X(x), Y(h), X(x), Y(0), K[2], 2, '5 4') + ci(X(x), Y(h), 5, K[2]) : ''; }).join('')), b: (h) => `Hauteur : <b>${nf(h)}</b>` }, (h) => Math.abs(h - 3 * u) < 1e-6, 'La droite coupe la courbe en deux points : il y aura deux contrôles.', 'La droite n’est pas à la bonne hauteur.'),
-        X('Lire les deux moments des contrôles.', (h) => [`Premier contrôle : ${h(1)} h`, `Second contrôle : ${h(5)} h`], 'Les points d’intersection sont au-dessus de 1 et de 5.', 'Descendre des points d’intersection jusqu’à l’axe horizontal.'),
+        M(`Placer la droite horizontale à la hauteur ${nf(3 * u)}.`, [S('Hauteur', 0, 6 * u, u, 6 * u)], { h: 210, d: (h) => plan(o, (X, Y) => trait(X, Y, P) + ln(44, Y(h), X(6), Y(h), K[4], 2.5) + [-1, 1].map((e) => { const x = 3 + e * Math.sqrt(Math.max(0, 2 * (5 - h / u))); return h <= 5 * u && x >= 0 && x <= 6 ? ln(X(x), Y(h), X(x), Y(0), K[2], 2, '5 4') + ci(X(x), Y(h), 5, K[2]) : ''; }).join('')), b: (h) => `Hauteur : <b>${nf(h)}</b>` }, (h) => Math.abs(h - 3 * u) < 1e-6, `La droite coupe la courbe en deux points : ${c.courbe.nom} est ${c.courbe.egal} à ${nf(3 * u)} à deux moments.`, 'La droite n’est pas à la bonne hauteur.'),
+        X(`Lire les deux moments où ${c.courbe.nom} est ${c.courbe.egal} à ${nf(3 * u)}.`, (h) => [`Premier moment : ${h(1)} h`, `Second moment : ${h(5)} h`], 'Les points d’intersection sont au-dessus de 1 et de 5.', 'Descendre des points d’intersection jusqu’à l’axe horizontal.'),
         N(`La droite est placée à la hauteur ${nf(6 * u)}. Combien de fois coupe-t-elle la courbe ?`, 0, `La plus grande valeur est ${nf(5 * u)} : la courbe n'atteint pas cette hauteur.`, 'Comparer cette hauteur au point le plus haut de la courbe.')
       ]
     };
   },
   affine_coef: (_c, g) => {
-    const [o, par1, u] = par(g, [['La location d’une perceuse', 'jour', 'jours'], ['L’impression d’étiquettes', 'lot', 'lots'], ['L’envoi d’un colis', 'kilogramme', 'kilogrammes'], ['La livraison du pain', 'kilomètre', 'kilomètres'], ['La location de béquilles', 'semaine', 'semaines']]), v = R(3, 8), f = R(4, 9), mx = Math.ceil((f + 4 * v + 4) / 10) * 10;
+    const [o, par1, u, plus, v, f] = par<[string, string, string, string, number, number]>(g, [
+      ['La location d’une perceuse est facturée', 'jour', 'jours', 'quand la location dure un jour de plus', R(7, 9), R(3, 6)],
+      ['L’impression d’étiquettes est facturée', 'lot', 'lots', 'quand on commande un lot de plus', R(4, 6), R(7, 9)],
+      ['L’envoi d’un colis est facturé', 'kilogramme', 'kilogrammes', 'quand le colis pèse un kilogramme de plus', R(2, 3), R(4, 8)],
+      ['La livraison du pain est facturée', 'kilomètre', 'kilomètres', 'quand la distance augmente d’un kilomètre', R(1, 2), R(5, 9)],
+      ['La location de béquilles est facturée', 'semaine', 'semaines', 'quand la location dure une semaine de plus', R(3, 5), R(6, 10)]
+    ]), mx = Math.ceil((f + 4 * v + 4) / 10) * 10;
     return {
       t: 'Trois factures pour retrouver un tarif',
-      s: `${o} est ${/envoi/.test(o) ? 'facturé' : 'facturée'} avec une somme fixe, puis un prix par ${par1}. Trois factures sont connues : ${f + v} € pour ${unSeul(u)}, ${f + 2 * v} € pour 2 ${u} et ${f + 3 * v} € pour 3 ${u}.`,
+      s: `${o} avec une somme fixe, puis un prix par ${par1}. Trois factures sont connues : ${f + v} € pour ${unSeul(u)}, ${f + 2 * v} € pour 2 ${u} et ${f + 3 * v} € pour 3 ${u}.`,
       q: [
-        M('Régler les deux nombres pour que la droite passe par les trois factures.', [S('Prix par unité', 0, 10, 1, 1, '€'), S('Somme fixe', 0, 10, 1, 0, '€')], { h: 210, d: (a, b) => plan({ x1: 4, y1: mx, px: 1, py: mx / 5, xn: u, yn: 'prix (€)' }, (X, Y) => trait(X, Y, [[0, b], [Math.min(4, a ? (mx - b) / a : 4), Math.min(mx, b + 4 * a)]]) + [1, 2, 3].map((x) => ci(X(x), Y(f + v * x), 6, K[2])).join('')), b: (a, b) => `Prix : <b>${a}</b> × _x + <b>${b}</b>` }, (a, b) => a === v && b === f, `La droite passe par les trois points avec ${v} € par unité et ${f} € au départ.`, 'La droite ne passe pas par les trois points.'),
-        N('De combien le prix augmente-t-il quand on ajoute une unité ?', v, `${f + 2 * v} − ${f + v} = ${v}`, 'Comparer deux factures qui se suivent.', { unit: '€' }),
-        N('Quelle est la somme fixe ?', f, `${f + v} − ${v} = ${f}`, 'Retirer le prix d’une unité à la première facture.', { unit: '€' }),
-        N('Calculer le prix pour 10 unités.', f + 10 * v, `${v} × 10 + ${f} = ${f + 10 * v}`, 'Ne compter la somme fixe qu’une fois.', { unit: '€' })
+        M('Régler les deux prix pour que la droite passe par les trois factures.', [S(`Prix par ${par1}`, 0, 10, 1, 1, '€'), S('Somme fixe', 0, 10, 1, 0, '€')], { h: 210, d: (a, b) => plan({ x1: 4, y1: mx, px: 1, py: mx / 5, xn: u, yn: 'prix (€)' }, (X, Y) => trait(X, Y, [[0, b], [Math.min(4, a ? (mx - b) / a : 4), Math.min(mx, b + 4 * a)]]) + [1, 2, 3].map((x) => ci(X(x), Y(f + v * x), 6, K[2])).join('')), b: (a, b) => `Prix : <b>${a}</b> × _x + <b>${b}</b>` }, (a, b) => a === v && b === f, `La droite passe par les trois points avec ${v} € par ${par1} et une somme fixe de ${f} €.`, 'La droite ne passe pas par les trois points.'),
+        N(`De combien le prix augmente-t-il ${plus} ?`, v, `${f + 2 * v} − ${f + v} = ${v}`, 'Comparer deux factures qui se suivent.', { unit: '€' }),
+        N('Quelle est la somme fixe ?', f, `${f + v} − ${v} = ${f}`, `Retirer le prix d’${unSeul(u)} à la première facture.`, { unit: '€' }),
+        N(`Calculer le prix pour 10 ${u}.`, f + 10 * v, `${v} × 10 + ${f} = ${f + 10 * v}`, 'Ne compter la somme fixe qu’une fois.', { unit: '€' })
       ]
     };
   },

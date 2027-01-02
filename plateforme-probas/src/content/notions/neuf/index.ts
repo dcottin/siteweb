@@ -8,3 +8,5 @@ import './cinquieme-figures';
 import './quatrieme-nombres';
 import './quatrieme-programmes';
 import './troisieme';
+import './seconde';
+import './seconde-python';
