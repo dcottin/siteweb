@@ -2423,7 +2423,7 @@ add(
       p: any = pick([1, 2, 5, 10, 20, 25]),
       g: any = (N * p) / 100;
     return M(
-      `Une tombola vend ${nf(N)} billets. ${g} billets sont gagnants. Compléter.`,
+      `Une tombola vend ${nf(N)} billets. Parmi eux, ${g === 1 ? 'un seul est gagnant' : `${g} sont gagnants`}. Compléter.`,
       (f?: any) => row(`probabilité de gagner : ${f(g / N)}`, `probabilité de perdre : ${f(1 - g / N)}`),
       `${FR(g, nf(N))} = ${nf(g / N)}<br>1 − ${nf(g / N)} = ${nf(1 - g / N)}`
     );

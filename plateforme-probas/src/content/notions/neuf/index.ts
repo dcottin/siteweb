@@ -7,3 +7,4 @@ import './cinquieme-nombres';
 import './cinquieme-figures';
 import './quatrieme-nombres';
 import './quatrieme-programmes';
+import './troisieme';

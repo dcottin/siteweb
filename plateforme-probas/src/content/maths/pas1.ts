@@ -618,7 +618,7 @@ export const NO: any = {};
       f: [
         [`3${x} = 12 a pour solution 9.`, `${x} = ${FR(12, 3)} = 4`],
         [`Pour résoudre ${x} − 3 = 10, on soustrait 3.`, `On ajoute 3 : ${x} = 13`],
-        ["On peut diviser un seul membre d'une équation.", 'Il faut faire la même opération des deux côtés.']
+        ["On peut diviser un seul membre d'une équation.", 'Les deux membres de l’équation doivent être divisés par le même nombre.']
       ],
       r: [
         [`${x} + 3 = 10`, `${x} = 7`],

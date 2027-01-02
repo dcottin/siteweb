@@ -25,7 +25,7 @@ export const TROP_TOT: Record<string, Regle[]> = {
     { seulement: /volum|pave|patron|solide/, r: /cône|pyramide|boule|sphère/i }
   ],
   quatrieme: [
-    { r: /irréductible|boule(?=s? de rayon)|sphère|sinus(?<!cosinus)|tangente/iu },
+    { r: /irréductible|boule(?=s? de rayon)|sphère|sinus(?<!cosinus)|tangente|étendue/iu },
     { seulement: /volum|pave|pyram/, r: /boule|sphère/i }
   ],
   troisieme: [{ r: /arbre pondéré|arbre de probabilité|univers(?!\p{L})/iu }],

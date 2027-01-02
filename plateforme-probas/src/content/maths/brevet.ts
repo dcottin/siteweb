@@ -2443,7 +2443,7 @@ F.b_freq = [
     const N: any = pick([100, 50, 20, 10]),
       k: any = R(1, N - 1);
     return qcm(
-      `${k} billets sur ${N} sont gagnants. Quelle est la fréquence des billets gagnants ?`,
+      `Sur ${N} billets, ${k === 1 ? 'un seul est gagnant' : `${k} sont gagnants`}. Quelle est la fréquence des billets gagnants ?`,
       `${nf((k / N) * 100)} %`,
       [`${nf(k)} %`, `${nf(100 - (k / N) * 100)} %`, `${nf(N / k, 1)} %`].filter((x?: any) => x !== `${nf((k / N) * 100)} %`),
       `${FR(k, N)} = ${nf(k / N)} = ${nf((k / N) * 100)} %`
@@ -2453,7 +2453,7 @@ F.b_freq = [
     const N: any = pick([200, 40, 60, 120]),
       p: any = pick([25, 50, 10, 20]);
     return num(
-      `${p} % des ${N} adhérents d'un club ont moins de 18 ans. Combien d'adhérents ont moins de 18 ans ?`,
+      `Un club compte ${N} adhérents. Parmi eux, ${p} % ont moins de 18 ans. Combien d'adhérents ont moins de 18 ans ?`,
       (N * p) / 100,
       `${FR(p, 100)} × ${N} = ${(N * p) / 100}`,
       { unit: 'adhérents' }

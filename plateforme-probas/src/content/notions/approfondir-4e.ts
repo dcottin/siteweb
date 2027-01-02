@@ -692,6 +692,15 @@ PLUS('mediane', 3, () => {
     C('Quel joueur choisir si l’on veut un résultat régulier ?', 'Le joueur A, car son étendue est plus petite', ['Le joueur B, car son étendue est plus grande', 'Le joueur B, car il a la meilleure médiane', 'L’un ou l’autre, car les médianes sont égales'], 'Une petite étendue montre des résultats proches les uns des autres.')
   ];
 });
+PLUS('mediane', 3, () => {
+  const a = R(4, 7) * 5, L = [a, a + 5, a + 5, a + 10, a + 15, a + 20], g = a + 20 + 6 * pick([10, 15, 20]), S = L.reduce((x, y) => x + y, 0), S2 = S - (a + 20) + g;
+  return [
+    br('Six artisans indiquent leur tarif horaire, en euros :', shuffle(L).join(' ; ')),
+    N('Calculer la médiane des tarifs, en euros.', a + 7.5, `La série rangée est ${L.join(' ; ')}. On prend la moyenne des deux valeurs du milieu : {${a + 5} + ${a + 10}|2} = ${nf(a + 7.5)}`),
+    N(`L’artisan le plus cher passe à ${g} € de l’heure. De combien d’euros la moyenne augmente-t-elle ?`, (g - a - 20) / 6, `La somme augmente de ${g} − ${a + 20} = ${g - a - 20} €. On partage entre six tarifs : {${g - a - 20}|6} = ${(g - a - 20) / 6}`),
+    C('Un client cherche le tarif habituel de ces six artisans. Quel indicateur choisir après ce changement ?', 'La médiane, car le tarif très élevé ne la change pas', ['La moyenne, car elle tient compte du tarif très élevé', 'Le plus grand tarif, car il est le plus récent', 'La somme des tarifs, car elle utilise toutes les valeurs'], `La médiane reste égale à ${nf(a + 7.5)} €. La moyenne passe de ${nf(S / 6, 2)} € à ${nf(S2 / 6, 2)} €.`)
+  ];
+});
 PLUS('moy_pond', 2, () => {
   const a = R(2, 5), b = R(4, 8), c = 20 - a - b, x = [1, 2, 3];
   const T = a + 2 * b + 3 * c;

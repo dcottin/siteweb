@@ -34,7 +34,9 @@ import { cz } from '../maths/texte';
 import { BREVET, CLASSES, PARCOURS, type Classe, type PlanChapitre } from './parcours';
 import PLANS_ from './plans.json';
 
-const PLANS = PLANS_ as unknown as Record<string, [string, number, number][][]>;
+/** forme, énoncé type, copies permises dans un même niveau, gabarit de la phrase */
+type Plan = [string, number, number, number];
+const PLANS = PLANS_ as unknown as Record<string, Plan[][]>;
 
 /* ---------- titres ---------- */
 const titres = new Map<string, string>();
@@ -187,7 +189,7 @@ function dejaEtudie(classe: string, cle: string, textes: () => string[]): boolea
   if (!etudie.has(k)) etudie.set(k,  ![1, 2, 3, 4].some((g) => avecGraine(`etudie${g}`, textes).some((t) => tropTot(classe, cle.split('|')[0], t))));
   return etudie.get(k)!;
 }
-const formesDe = (id: string, niveau: number, classe: string): [string, number, number][] =>
+const formesDe = (id: string, niveau: number, classe: string): Plan[] =>
   (PLANS[id]?.[niveau - 1] || []).filter((p) => dejaEtudie(classe, `${id}|${niveau}|${p[0]}|${p[1]}`, () => [lisible(pourClasse(classe, tirer(id, niveau, p[0], p[1], classe === 'sixieme')))]));
 /** petits exercices d'une notion : d'abord ceux qui sont réservés à la classe (« notion@classe ») */
 const petitsDe = (id: string, lv: number, classe: string): MiniGen[] =>
@@ -208,21 +210,24 @@ export function estReprise(id: string, classe: string): boolean {
   return false;
 }
 
+/** une forme empruntée (« b_fgraph/i4 ») a la même clé que dans sa notion d'origine */
+const cleForme = (e: { id: string; ref: string; tpl: number }): string => (e.ref.includes('/') ? `${e.ref.replace('/', '|')}|${e.tpl}` : `${e.id}|${e.ref}|${e.tpl}`);
+
 /**
  * Formes retenues pour un niveau. Une forme a un « palier » : le premier niveau où elle existe dans le fonds.
  * Niveau 1 : palier 1. Niveau 2 : palier 2, complété par les formes communes aux niveaux 1 et 2.
  * Niveau 3 : palier 3, puis palier 2, jamais une forme qui n'existe qu'au niveau 1.
  * Notion reprise d'une classe précédente : chaque niveau monte d'un demi-palier.
  */
-function composer(ids: string[], lv: number, combien: number, classe: string, reprises = true): Entree[] {
-  type Rang = Entree & { palier: number; max: number; cle: string };
+function composer(ids: string[], lv: number, combien: number, classe: string, reprises = true, eviter = new Map<string, number>()): Entree[] {
+  type Rang = Entree & { palier: number; max: number; cle: string; g: number };
   const groupes = ids.map((id, ac) => {
     const palier = new Map<string, number>();
     const par = [1, 2, 3].map((n) =>
       formesDe(id, n, classe).map((p): Rang => {
         const cle = `${p[0]}|${p[1]}`;
         if (!palier.has(cle)) palier.set(cle, n);
-        return { id, lv: n, ref: p[0], tpl: p[1], ac, palier: palier.get(cle)!, max: p[2], cle: p[0].includes('/') ? cle.replace('/', '|') : `${id}|${cle}` };
+        return { id, lv: n, ref: p[0], tpl: p[1], ac, palier: palier.get(cle)!, max: p[2], g: p[3], cle: p[0].includes('/') ? cle.replace('/', '|') : `${id}|${cle}` };
       })
     );
     const [n1, n2, n3] = par;
@@ -234,30 +239,47 @@ function composer(ids: string[], lv: number, combien: number, classe: string, re
     const ordre: [Rang[], number][] =
       lv === 1
         ? haut
-          ? [[n1, 1], [neufs2, 1], [n1, 2], [neufs2, 2], [n1, 3]]
-          : [[n1, 1], [n1, 2], [n1, 3], [neufs2, 1], [neufs2, 2], [neufs3, 1]]
+          ? [[n1, 1], [neufs2, 1], [n1, 2], [neufs2, 2]]
+          : [[n1, 1], [n1, 2], [neufs2, 1], [neufs2, 2], [neufs3, 1]]
         : lv === 2
           ? haut
-            ? [[neufs2, 1], [neufs3, 1], [neufs2, 2], [communs2, 1], [neufs3, 2], [communs2, 2], [neufs2, 3], [n1, 1]]
-            : [[neufs2, 1], [communs2, 1], [neufs2, 2], [communs2, 2], [neufs3, 1], [neufs2, 3], [n1, 1], [n1, 2]]
+            ? [[neufs2, 1], [neufs3, 1], [neufs2, 2], [communs2, 1], [neufs3, 2], [communs2, 2], [n1, 1]]
+            : [[neufs2, 1], [communs2, 1], [neufs2, 2], [neufs3, 1], [communs2, 2], [n1, 1], [n1, 2]]
           : haut
-            ? [[neufs3, 1], [neufs3, 2], [neufs3, 3], [neufs2, 1], [n3, 1], [neufs2, 2], [n2, 1], [n3, 2], [n2, 2]]
-            : [[neufs3, 1], [neufs2, 1], [neufs3, 2], [neufs2, 2], [n3, 1], [neufs3, 3], [n2, 1], [neufs2, 3], [n3, 2], [n2, 2]];
+            ? [[neufs3, 1], [neufs3, 2], [neufs2, 1], [neufs2, 2], [n3, 1], [n2, 1], [n3, 2], [n2, 2]]
+            : [[neufs3, 1], [neufs2, 1], [neufs3, 2], [neufs2, 2], [n3, 1], [n2, 1], [n3, 2], [n2, 2]];
     return ordre;
   });
   // une forme empruntée à une autre notion (« b_fgraph/i4 ») compte comme celle de la notion d'origine
   const pris = new Map<string, number>();
+  const gabarits = new Map<number, number>();
   const choisies: Rang[] = [];
-  for (let e = 0; choisies.length < combien && groupes.some((g) => g.length > e); e++)
-    for (let k = 0; choisies.length < combien && groupes.some((g) => (g[e]?.[0].length || 0) > k); k++)
-      for (const g of groupes) {
-        const f = g[e]?.[0][k];
-        if (!f || choisies.length >= combien) continue;
-        const deja = pris.get(f.cle) || 0;
-        if (deja >= Math.min(g[e][1], f.max)) continue;
-        pris.set(f.cle, deja + 1);
-        choisies.push(f);
-      }
+  // jamais plus de deux questions sur le même gabarit ; si la série est encore trop courte, quelques emprunts
+  // aux formes des autres niveaux, puis une troisième copie des seules questions de calcul
+  let empruntsPermis = 0;
+  let faciles = 0;
+  const deuxNiveaux = new Set(groupes.flatMap((g) => g.flatMap(([L]) => L.filter((f) => f.palier <= lv).map((f) => f.cle))));
+  const reserve = Math.max(0, 4 - [...eviter].reduce((t, [c, k]) => t + (deuxNiveaux.has(c) ? k : 0), 0));
+  for (const [marge, emprunts] of [[0, 0], [0, Math.min(3, reserve)], [1, 0], [2, 0]]) {
+    empruntsPermis += emprunts;
+    for (let e = 0; choisies.length < combien && groupes.some((g) => g.length > e); e++)
+      for (let k = 0; choisies.length < combien && groupes.some((g) => (g[e]?.[0].length || 0) > k); k++)
+        for (const g of groupes) {
+          const f = g[e]?.[0][k];
+          if (!f || choisies.length >= combien) continue;
+          const deja = pris.get(f.cle) || 0;
+          const semblables = gabarits.get(f.g) || 0;
+          const emprunt = f.palier > lv ? eviter.get(f.cle) || 0 : 0;
+          if (emprunt > empruntsPermis || (lv === 3 && f.palier === 1 && faciles >= 4)) continue;
+          if (deja >= Math.min(g[e][1], f.max) + (f.max > 1 ? marge : 0) || semblables >= 2 + marge) continue;
+          if (f.palier === 1) faciles++;
+          empruntsPermis -= emprunt;
+          if (emprunt) eviter.set(f.cle, 0);
+          pris.set(f.cle, deja + 1);
+          gabarits.set(f.g, semblables + 1);
+          choisies.push(f);
+        }
+  }
   // difficulté croissante : les formes du palier le plus bas d'abord
   return choisies.map((f, n) => ({ f, n })).sort((a, b) => a.f.palier - b.f.palier || a.n - b.n).map(({ f }) => ({ id: f.id, lv: f.lv, ref: f.ref, tpl: f.tpl, ac: f.ac }));
 }
@@ -287,12 +309,17 @@ function inscrireSerie(serie: string, titre: string, ids: string[], classe: stri
   const ac = ids.map((id) => titreNotion(id, classe));
   const mi: Record<string, MiniGen[]> = {};
   const L: (Entree & { niv: number })[] = [];
-  for (const lv of [1, 2, 3]) {
+  const cles = new Map<string, number>();
+  const par: Record<number, Entree[]> = {};
+  // le niveau 3 choisit d'abord : les niveaux 1 et 2 lui empruntent peu de questions
+  for (const lv of [3, 2, 1]) {
     mi[lv] = choisirPetits(ids, lv, classe).map(([n, g]) => [n, () => neutre(g, sansNegatif, classe)] as MiniGen);
     const petites = mi[lv].reduce((s, g) => s + avecGraine(1, () => g[1]().q.length), 0);
     const vise = CLASSES.find((c) => c.c === classe)?.cycle === 'lycee' ? LONGUEUR.lycee : LONGUEUR.college;
-    composer(ids, lv, vise - petites, classe, reprises).forEach((e) => L.push({ ...e, niv: lv }));
+    par[lv] = composer(ids, lv, vise - petites, classe, reprises, new Map(cles));
+    if (lv === 3) par[lv].forEach((e) => cles.set(cleForme(e), (cles.get(cleForme(e)) || 0) + 1));
   }
+  for (const lv of [1, 2, 3]) par[lv].forEach((e) => L.push({ ...e, niv: lv }));
   SEQX[serie] = { t: titre, ac, ai: L.map((e) => e.ac), mi };
   F[serie] = L.map((e) => () => pourClasse(classe, tirer(e.id, e.lv, e.ref, e.tpl, sansNegatif)));
   NIV[serie] = L.map((e) => e.niv);

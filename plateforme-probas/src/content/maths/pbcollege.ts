@@ -608,7 +608,7 @@ import { PB } from './problemes';
           "C'est l'événement contraire."
         ),
         H(
-          num(`${N} personnes jouent. Combien de gros lots peut-on prévoir ?`, (N * a) / (n * m), `${FR(a, n * m)} × ${N} = ${(N * a) / (n * m)}`),
+          num(`On compte ${N} joueurs. Combien de gros lots peut-on prévoir ?`, (N * a) / (n * m), `${FR(a, n * m)} × ${N} = ${(N * a) / (n * m)}`),
           'Multiplier le nombre de personnes par la probabilité.'
         )
       ]

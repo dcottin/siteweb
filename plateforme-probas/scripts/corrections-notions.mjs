@@ -88,6 +88,13 @@ DEUX.cours = [
 for (const f in DEUX) CORRECTIONS[f] = [...(CORRECTIONS[f] || []), ...DEUX[f]];
 /** Relecture du 2 janvier 2027 : phrases maladroites, mots interdits, questions qui s'écrivent mieux. */
 const RELECTURE = {
+  niveaux: [['billets. ${g} billets sont gagnants. Compléter.', 'billets. Parmi eux, ${g === 1 ? \'un seul est gagnant\' : `${g} sont gagnants`}. Compléter.']],
+  brevet: [
+    ['`${k} billets sur ${N} sont gagnants. Quelle est la fréquence', '`Sur ${N} billets, ${k === 1 ? \'un seul est gagnant\' : `${k} sont gagnants`}. Quelle est la fréquence'],
+    ["`${p} % des ${N} adhérents d'un club ont moins de 18 ans. Combien d'adhérents ont moins de 18 ans ?`", "`Un club compte ${N} adhérents. Parmi eux, ${p} % ont moins de 18 ans. Combien d'adhérents ont moins de 18 ans ?`"]
+  ],
+  pbcollege: [['num(`${N} personnes jouent. Combien', 'num(`On compte ${N} joueurs. Combien']],
+  pas1: [['Il faut faire la même opération des deux côtés.', 'Les deux membres de l’équation doivent être divisés par le même nombre.']],
   nomi6: [["return ['Le quotient de _a par _b est le nombre qui, multiplié par _b, donne _a.',", "return ['Une fraction est un quotient : {3|4} est le nombre qui, multiplié par 4, donne 3.',"]],
   exos: [['`${g} personnes lancent la roue. Combien', '`La roue est lancée ${g} fois. Combien'], ["'Multiplier le nombre de personnes par la probabilité.'", "'Multiplier le nombre de lancers par la probabilité.'"]],
   nouveau: [
