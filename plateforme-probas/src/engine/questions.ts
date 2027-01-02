@@ -103,7 +103,9 @@ export const qcm = (q: string, good: string, bad: string[], expl: string, extra:
   ...extra
 });
 
-export const num = (q: string, a: number, expl: string, extra: Extra = {}): QNum => ({ q, kind: 'num', a, expl, ...extra });
+/** 0,00009999999999999999 devient 0,0001 */
+const net = <T,>(a: T): T => (typeof a === 'number' && Number.isFinite(a) ? (+a.toPrecision(12) as T) : a);
+export const num = (q: string, a: number, expl: string, extra: Extra = {}): QNum => ({ q, kind: 'num', a: net(a), expl, ...extra });
 
 /** Fonction de case passée aux textes à compléter : f(réponse), f.s(réponse, choix), f.fr(n, d). */
 export interface FieldFn {
@@ -115,7 +117,7 @@ export interface FieldFn {
 export function multi(q: string, body: (f: FieldFn) => string, expl: string, extra: Extra = {}): QMulti {
   const fields: Champ[] = [];
   const f = ((a: number | string, o: Partial<Champ> = {}) => {
-    fields.push({ a, ...o });
+    fields.push({ a: net(a), ...o });
     return `<span data-f="${fields.length - 1}"></span>`;
   }) as FieldFn;
   f.s = (a, opts, keep) => f(a, { opts: keep ? opts : shuffle(opts) });

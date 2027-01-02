@@ -27,6 +27,7 @@ import { APPLIQUER, poserDeclinaisons } from './ecrire';
 import './applications';
 import './neuf/index';
 import './guides';
+import './formes-revues';
 import { aDesRegles, pourClasse, tropTot } from './programme';
 import { REDACTIONS, type Redaction } from './cours-rigoureux';
 import { cz } from '../maths/texte';

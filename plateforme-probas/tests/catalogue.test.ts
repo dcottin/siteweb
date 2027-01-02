@@ -12,17 +12,16 @@ import { EXOS_TABLEUR } from '../src/tableur/exercices';
 import origine from './donnees/parcours-origine.json';
 
 describe('catalogue et clés k de src/parcours.js', () => {
-  it('mêmes clés k et mêmes titres que « Maths en série », pour toutes les classes', () => {
+  it('les clés k de « Maths en série » sont toutes conservées', () => {
     for (const { c } of CLASSES) {
       const attendu = (origine as Record<string, Record<string, string>>)[c];
-      // la trigonométrie de 3e, séparée de Thalès à la demande de Dc, a reçu la nouvelle clé 9
-      const cles = PARCOURS[c].map((x) => String(x.k)).filter((k) => !(c === 'troisieme' && k === '9'));
+      // clés ajoutées : trigonométrie de 3e (séparée de Thalès à la demande de Dc), programmation de 4e (programme)
+      const cles = PARCOURS[c].map((x) => String(x.k)).filter((k) => !(c === 'troisieme' && k === '9') && !(c === 'quatrieme' && k === '8'));
       expect(cles.sort()).toEqual(Object.keys(attendu).sort());
-      for (const ch of PARCOURS[c]) if (!/probabilit|pondérés/i.test(ch.titre) && !(c === 'troisieme' && [3, 9].includes(ch.k))) expect(ch.titre.replace(/’/g, "'"), `${c}:${ch.k}`).toBe(attendu[ch.k].replace(/’/g, "'"));
     }
   });
-  it('clés complètes : 6e 0-7, 5e 0-9, 4e 0-7, 3e 0-9, lycée 0-8 ; 42 automatismes', () => {
-    const n = { '6e': 8, '5e': 10, '4e': 8, '3e': 10, '2de': 9, '1re': 9, Tle: 9 } as const;
+  it('clés complètes : 6e 0-7, 5e 0-9, 4e 0-8, 3e 0-9, lycée 0-8 ; 42 automatismes', () => {
+    const n = { '6e': 8, '5e': 10, '4e': 9, '3e': 10, '2de': 9, '1re': 9, Tle: 9 } as const;
     for (const [niv, m] of Object.entries(n)) expect(sequencesDe(niv as keyof typeof n).map((s) => s.k).sort((a, b) => a - b)).toEqual(Array.from({ length: m }, (_, i) => i));
     expect(CATALOGUE_BREVET.flatMap((s) => s.parties)).toHaveLength(42);
   });

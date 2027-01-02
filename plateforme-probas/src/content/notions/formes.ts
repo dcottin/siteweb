@@ -46,15 +46,18 @@ export function acceptable(q: any, sansNegatif: boolean): boolean {
 }
 
 /** mots qui gardent leur s au singulier */
-const INVARIABLES = 'fois|cas|bus|jus|mois|pas|repas|os|as|plus|moins|sous|bras|temps|tapis|corps|colis|radis|cours|fils|bois|poids|prix|noix|choix|croix|voix|dans|sans|puis|mais|les|des|ses|ces|est|accès|succès|relais|ils|gros|après|treillis|châssis|rebus|talus|virus|sas|tas|gaz|dans|dès|très|sept|avis|devis|permis|tournevis|radis|anis|vis|puits|bas|compas|matelas|cadenas|verglas|ananas|lilas';
+const INVARIABLES = 'vers|divers|univers|travers|revers|envers|toujours|jamais|alors|lors|ailleurs|dessous|dessus|dehors|près|exprès|progrès|procès|palais|engrais|marais|frais|français|anglais|souris|brebis|os|ours|velours|parcours|discours|concours|secours|recours|sucs|inox|laps|biceps|albatros|héros|fois|cas|bus|jus|mois|pas|repas|os|as|plus|moins|sous|bras|temps|tapis|corps|colis|radis|cours|fils|bois|poids|prix|noix|choix|croix|voix|dans|sans|puis|mais|les|des|ses|ces|est|accès|succès|relais|ils|gros|après|treillis|châssis|rebus|talus|virus|sas|tas|gaz|dans|dès|très|sept|avis|devis|permis|tournevis|radis|anis|vis|puits|bas|compas|matelas|cadenas|verglas|ananas|lilas';
 const UN_SEUL = new RegExp(`(?<![\\d,.|×+−=][\\s\\u00a0]?)(?<![\\d\\p{L}])1([\\s\\u00a0])(?!(?:${INVARIABLES})(?![\\p{L}]))(\\p{Ll}{2,})s(?![\\p{L}’'])`, 'gu');
 /** « 1 parts » devient « 1 part » */
 export const accords = (s: string): string => s.replace(UN_SEUL, '1$1$2');
+/** « l'âge de Inès » devient « l'âge d'Inès » */
+const ELISION = /(?<!\p{L})([DdLlQq]|[Qq]u|[Jj]usqu|[Ll]orsqu|[Pp]uisqu)e[\s\u00a0](?=(?:Inès|Emma|Ilyes|Enzo|Aya|Adam|Alice|Anna|Axel|Élise|Ethan|Inaya|Idriss|Amina|Ali|Omar|Oscar|Arthur|Eva|Éva|Anaïs|Ines|Aïcha)(?!\p{L}))/gu;
+export const elisions = (s: string): string => s.replace(ELISION, '$1’');
 /** sommes d'argent à deux décimales (12,50 €) et espace entre les tranches de trois chiffres, hors dessins, programmes et années */
 export function nombres(s: string): string {
   return s
     .split(/(<pre[^]*?<\/pre>|<svg[^]*?<\/svg>|<[^>]*>)/)
-    .map((z, k) => (k % 2 ? z : accords(z).replace(/(\d,\d)(?=[\s\u00a0\u202f]*€)/g, '$10').replace(/(^|[^\d,.#&])(\d{4,})(?![\d;])/g, (m, a: string, n: string, o: number, t: string) => (/^(?:1[5-9]|20)\d\d$/.test(n) && /(?:^|[\s(\u00a0])(?:en|En|année|depuis|Depuis|entre|et|à|janvier|juin|septembre|novembre)[\s\u00a0]$/.test(t.slice(Math.max(0, o - 12), o) + a) && !/^[\s\u00a0](?:€|m|cm|km|g|kg|L|h|élèves|×|÷|[+−=])/.test(t.slice(o + m.length)) ? m : a + nf(+n)))))
+    .map((z, k) => (k % 2 ? z : elisions(accords(z)).replace(/(\d,\d)(?=[\s\u00a0\u202f]*€)/g, '$10').replace(/(^|[^\d,.#&])(\d{4,})(?![\d;])/g, (m, a: string, n: string, o: number, t: string) => (/^(?:1[5-9]|20)\d\d$/.test(n) && /(?:^|[\s(\u00a0])(?:en|En|année|depuis|Depuis|entre|et|à|janvier|juin|septembre|novembre)[\s\u00a0]$/.test(t.slice(Math.max(0, o - 12), o) + a) && !/^[\s\u00a0](?:€|m|cm|km|g|kg|L|h|élèves|×|÷|[+−=])/.test(t.slice(o + m.length)) ? m : a + nf(+n)))))
     .join('');
 }
 

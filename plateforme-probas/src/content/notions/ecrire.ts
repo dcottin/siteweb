@@ -106,8 +106,8 @@ export const ORIGINE: Record<string, string> = {};
 /** Les formes sont copiées tout de suite (plans.json en dépend) ; les textes le sont après les retouches. */
 export function decliner(id: string, o: Declinaison): void {
   const garde = (_: any, k: number) => !o.sans?.includes(k);
-  F[id] = [...F[o.de].filter(garde), ...(o.formes || [])];
-  NIV[id] = [...NIV[o.de].filter(garde), ...[...(o.niveaux || '')].map(Number)];
+  F[id] = [...(F[o.de] || []).filter(garde), ...(o.formes || [])];
+  NIV[id] = [...(NIV[o.de] || []).filter(garde), ...[...(o.niveaux || '')].map(Number)];
   NO[id] = { ...NO[o.de], ...(o.guide ? { p: () => { const z = o.guide!(); return [cz(z[0]), z[1]]; } } : {}), ...(o.vrai ? { v: o.vrai.map(cz) } : {}), ...(o.faux ? { f: o.faux.map((z) => z.map(cz)) } : {}), ...(o.paires ? { r: o.paires.map((z) => z.map(cz)) } : {}), ...(o.etapes ? { o: o.etapes.map(cz) } : {}) };
   ORIGINE[id] = o.de;
   TITRES[id] = o.titre;
@@ -134,8 +134,12 @@ export function poserDeclinaisons(): void {
     else if (!o.act && NOTIONS[o.de]) NOTIONS[id] = NOTIONS[o.de];
     if (!o.act && RICHES[o.de]) RICHES[id] = RICHES[o.de];
     const V = RETOUCHES[o.de];
-    RETOUCHES[id] = { ...(o.act ? { tab: false as const } : V?.tab === false ? { tab: false as const } : {}), ...(o.classique ? { classique: o.classique } : o.act ? {} : V?.classique ? { classique: V.classique } : {}), ...(!o.app && V?.apf ? { apf: V.apf } : {}) };
+    RETOUCHES[id] = { ...(!o.act && !o.schema && V?.im ? { im: V.im } : {}), ...(!o.act && V?.o ? { o: V.o } : {}), ...(o.act ? { tab: false as const } : V?.tab === false ? { tab: false as const } : {}), ...(o.classique ? { classique: o.classique } : o.act ? {} : V?.classique ? { classique: V.classique } : {}), ...(!o.app && V?.apf ? { apf: V.apf } : {}) };
     PETITS[id] = Object.fromEntries([1, 2, 3].map((lv) => [lv, [...(PETITS[o.de]?.[lv] || []).filter((_, k) => !o.sansPetits?.[lv]?.includes(k)), ...(PETITS[id]?.[lv] || [])]]));
     if (!PB[id]) PB[id] = PB[o.de];
   }
 }
+
+export { PLUS };
+/** remplace l'exemple guidé d'une ou de plusieurs notions */
+export const guider = (ids: string, p: () => [string, any[]]): void => ids.split(' ').forEach((id) => { NO[id] = { ...NO[id], p: () => { const [e, E] = p(); return [cz(e), E]; } }; });

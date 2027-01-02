@@ -7,7 +7,7 @@
 import { MN1 } from './petits';
 import type { BlocQuestion } from '../../engine/blocks';
 
-export const PLUS = (id: string, lv: 2 | 3, g: () => [string | [string, string], ...BlocQuestion[]]): void => MN1(id, lv, g);
+export const PLUS = (id: string, lv: 1 | 2 | 3, g: () => [string | [string, string], ...BlocQuestion[]]): void => MN1(id, lv, g);
 
 /** Programme Python affiché tel quel. */
 export const PY = (...l: string[]): string =>

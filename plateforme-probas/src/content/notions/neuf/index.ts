@@ -3,3 +3,7 @@ import './sixieme-nombres';
 import './sixieme-geometrie';
 import './sixieme-donnees';
 import './sixieme-reprises';
+import './cinquieme-nombres';
+import './cinquieme-figures';
+import './quatrieme-nombres';
+import './quatrieme-programmes';
